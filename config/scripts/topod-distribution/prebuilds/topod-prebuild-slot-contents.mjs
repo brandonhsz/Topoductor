@@ -4,10 +4,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import {
+  TOPOD_PROCESS_QUERY_SLOT_FILE,
   TOPOD_PROVIDER_EXEC_FILENAME,
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_TERMINAL_HOST_SLOT_FILE,
   TOPOD_WORKTREE_COW_CLONE_SLOT_FILE,
+  topodTargetShipsProcessQuery,
   topodTargetShipsTerminalHost,
   topodTargetShipsWorktreeCowClone
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
@@ -226,7 +228,8 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
       ...(isCompatSlot(slot) ? Object.keys(COMPAT_SLOT_ADDONS) : []),
       ...(slotNeedsProviderExec(slot) ? [TOPOD_PROVIDER_EXEC_SLOT_FILE] : []),
       ...(slotNeedsTerminalHost(slot) ? [TOPOD_TERMINAL_HOST_SLOT_FILE] : []),
-      ...(slotNeedsWorktreeCowClone(slot) ? [TOPOD_WORKTREE_COW_CLONE_SLOT_FILE] : [])
+      ...(slotNeedsWorktreeCowClone(slot) ? [TOPOD_WORKTREE_COW_CLONE_SLOT_FILE] : []),
+      ...(topodTargetShipsProcessQuery(slot) ? [TOPOD_PROCESS_QUERY_SLOT_FILE] : [])
     ]
     for (const file of required) {
       if (!Object.hasOwn(entry.files ?? {}, file)) {

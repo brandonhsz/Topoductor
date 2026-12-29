@@ -1063,7 +1063,6 @@
       "clear": "Hedefi temizle",
       "expand": "Hedefin tamamını göster",
       "collapse": "Hedefin tamamını gizle",
-      "attachmentsUnsupported": "Hedef belirlemeden önce ekleri kaldırın.",
       "pause": "Duraklat",
       "resume": "Devam et",
       "checks_one": "{{count}} denetim",
@@ -1105,9 +1104,9 @@
       "filesRestoreFailedAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyaları geri yüklenemedi. Diskteki dosya değişiklikleri korundu.",
       "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu.",
       "folderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
-      "folderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
+      "folderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
       "unavailableFolderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
-      "unavailableFolderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor.",
+      "unavailableFolderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor.",
       "filesPartlyRestored": "Sohbet geri alındı, ancak {{folder}} içindeki dosyalar yalnızca kısmen geri yüklenmiş olabilir. Önceki dosyalarınızın yedeği {{backupDir}} konumunda tutuldu."
     },
     "fork": {
@@ -2358,6 +2357,9 @@
       "label": "Mermaid diyagramı"
     },
     "native-chat": {
+      "reasoning": "Akıl yürütme",
+      "thought": "Düşündü",
+      "thoughtForDuration": "{{duration}} boyunca düşündü",
       "botRuns": {
         "today": "Bugün",
         "yesterday": "Dün",
@@ -4621,6 +4623,7 @@
       "closeFailedPinned": "Bu sekmeyi burada kapatmak için önce bilgisayarınızda sabitlemeyi kaldırın.",
       "chatNameEmpty": "Sohbet adı boş olamaz",
       "chatRenameChangedElsewhere": "Sohbet başka bir yerde yeniden adlandırıldı.",
+      "terminalRenameNotConfirmed": "Tekrar denemeden önce terminalin geçerli adını kontrol edin.",
       "chatRenameNotConfirmed": "Tekrar deneyin."
     },
     "useContentCreateActions": {
@@ -6743,6 +6746,7 @@
     }
   },
   "automations": {
+    "botPaused": "{{bot}} duraklatıldı",
     "mobile": {
       "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bilgisayarınızda bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın. {{distro}} WSL 1 kullanıyorsa önce onu bilgisayarınızda dönüştürün: {{command}}",
       "wslBridgeOfflineDrive": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bilgisayarınızda bunları Windows sürücü yolundan açın veya Topo'dan kaldırın.",
@@ -7444,6 +7448,7 @@
       "controlBriefIfAddedOnHost": "Eklediğiniz herkes {{computer}} üzerinde sizin adınıza işlem yapabilir.",
       "yourComputer": "bilgisayarınız",
       "reachDiscord": "Discord'da {{name}} olarak paylaşım yap",
+      "reachTeams": "Microsoft Teams’te {{name}} olarak gönder",
       "reachTelegram": "Telegram'da {{name}} olarak paylaşım yap",
       "reachLark": "Feishu / Lark üzerinde {{name}} olarak paylaşım yap",
       "titleManyGroups": "{{count}} gruba {{name}} botuna erişim izni verilsin mi?",
@@ -7608,7 +7613,10 @@
         "waitingDetail": "Kurulumu Slack’te tamamlayın. Topo’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
         "continue": "Slack’te devam et",
         "adding": "{{name}} Slack’e ekleniyor…",
-        "ownApproval": "Slack, {{name}} için ayrı onay istiyor."
+        "ownApproval": "Slack, {{name}} için ayrı onay istiyor.",
+        "first": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın. Bunu yalnızca bir kez yaparsınız.",
+        "unopened": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın.",
+        "declined": "Topo Slack’te onaylanmadı."
       },
       "admin": {
         "ask": "Yöneticinize sorun",
@@ -8012,6 +8020,11 @@
       "deleteTitle": "{{name}} silinsin mi?",
       "deleteDetail": "Klasörü ruhu ve belleğiyle birlikte {{path}} konumunda kalır.",
       "deleteConfirm": "Botu sil",
+      "useWorkers": "Worker ajanları kullan",
+      "trackTasks": "Görevleri ve soruları takip et",
+      "onlyForBot": "Yalnızca {{name}} için",
+      "resetToDefault": "Varsayılana sıfırla",
+      "default": "Varsayılan",
       "staleTitle": "Öğeleri şu süreden sonra eskimiş say",
       "staleDetail": "Bu süre boyunca etkinlik olmazsa. Planlanan öğelere üç kat süre tanınır.",
       "staleNever": "Hiçbir zaman",
@@ -9386,6 +9399,15 @@
       "movedSince": "{{reason}} {{name}} taşıdığınız yerde kalır.",
       "leftMoved": "{{reason}} {{name}} artık {{bot}} altında; menüsünden geri taşıyabilirsiniz."
     },
+    "sendTask": {
+      "menu": "Bota gönder…",
+      "title": "Yeni bir sohbette bota gönder",
+      "note": "Bot ne yapmalı?",
+      "send": "Gönder",
+      "moreWorkspaceActions": "Diğer çalışma alanı işlemleri",
+      "notSent": "{{bot}} adlı bota gönderilemedi. Tekrar deneyin.",
+      "unavailable": "{{bot}} şu anda bu görevi üstlenemiyor. Başka bir bot seçin."
+    },
     "import": {
       "oldBot": "Eski bot",
       "importedAs": "daha önce {{bot}} olarak içe aktarıldı",
@@ -9884,7 +9906,8 @@
       "yesterdayAt": "dün, {{time}}"
     },
     "activity": {
-      "loading": "Etkinlikler yükleniyor…"
+      "loading": "Etkinlikler yükleniyor…",
+      "waitsOnBackground": "Arka plan görevinin tamamlanmasını bekliyor"
     },
     "sheet": {
       "automations": "Otomasyonlar",

@@ -87,6 +87,7 @@ function fixture(overrides: Partial<AutomationRun> = {}) {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: observation reaches only these two runtime boundaries.
   const runtime = {
     parts: {
+      bots: { records: { list: () => [] } },
       chatHost: { ensureStructuredAgentSessionHost: vi.fn() },
       host: { openAgentSessionRecordStore: async () => records }
     }

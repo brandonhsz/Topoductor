@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Package the server separately from its compatibility launcher.
+import '../../test-runtime/environment/remove-live-topo-env.mjs'
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
@@ -8,6 +9,7 @@ import {
   TOPOD_COMMONJS_MODULE_OPTIONS,
   topodChildOutputFilename
 } from './topod-entry-build.mjs'
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import {
   chmodSync,
@@ -16,6 +18,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync
 } from 'node:fs'
@@ -46,6 +49,9 @@ import {
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_PARCEL_WATCHER_ENTRY,
   TOPOD_PARCEL_WATCHER_NATIVE,
+  TOPOD_PROCESS_QUERY_FILENAME,
+  TOPOD_PROCESS_QUERY_SHA256_FILENAME,
+  TOPOD_PROCESS_QUERY_SLOT_FILE,
   TOPOD_PROVIDER_EXEC_FILENAME,
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_TERMINAL_HOST_FILENAME,
@@ -55,7 +61,8 @@ import {
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
   topodNodePtySlotFiles,
-  topodRipgrepArtifact
+  topodRipgrepArtifact,
+  topodTargetShipsProcessQuery
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { computeTopodFullVersion } from './topod-artifact-version.mjs'
 import {
@@ -158,7 +165,14 @@ function stagePrebuildSlot(target) {
   const providerExec = targetIsWindows ? [] : [TOPOD_PROVIDER_EXEC_SLOT_FILE]
   const terminalHost = slotNeedsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_SLOT_FILE] : []
   const cowClone = slotNeedsWorktreeCowClone(target) ? [TOPOD_WORKTREE_COW_CLONE_SLOT_FILE] : []
-  const expectedAll = [...expected, ...providerExec, ...terminalHost, ...cowClone].sort()
+  const processQuery = topodTargetShipsProcessQuery(target) ? [TOPOD_PROCESS_QUERY_SLOT_FILE] : []
+  const expectedAll = [
+    ...expected,
+    ...providerExec,
+    ...terminalHost,
+    ...cowClone,
+    ...processQuery
+  ].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
       `[build-topod] ${target} prebuild ships ${slotFiles.join(', ')}; topod-artifacts.ts expects ${expectedAll.join(', ')}`
@@ -196,6 +210,16 @@ function stagePrebuildSlot(target) {
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)
+  }
+  for (const file of processQuery) {
+    const destination = join(OUT_DIR, ...TOPOD_PROCESS_QUERY_FILENAME.split('/'))
+    mkdirSync(dirname(destination), { recursive: true })
+    copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
+    chmodSync(destination, 0o755)
+    writeFileSync(
+      join(OUT_DIR, ...TOPOD_PROCESS_QUERY_SHA256_FILENAME.split('/')),
+      `${createHash('sha256').update(readFileSync(destination)).digest('hex')}\n`
+    )
   }
 }
 

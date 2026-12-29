@@ -311,5 +311,10 @@ export async function confirmScriptContent(
   }
   return decision === 'trust' && !versionOnly
     ? RUN_ANY
-    : approvedWithHashes(approvedTopoHookContentHashes(postDecisionTrust, repoId, scriptKind))
+    : {
+        ...approvedWithHashes(approvedTopoHookContentHashes(postDecisionTrust, repoId, scriptKind)),
+        ...(canUseRepoWideTrust(postDecisionTrust, trustRepos, repoId)
+          ? { repoWideTrusted: true as const }
+          : {})
+      }
 }

@@ -1217,7 +1217,6 @@
       "clear": "Limpar objetivo",
       "expand": "Mostrar objetivo completo",
       "collapse": "Ocultar objetivo completo",
-      "attachmentsUnsupported": "Remova os anexos antes de definir um objetivo.",
       "pause": "Pausar",
       "resume": "Retomar",
       "checks_many": "{{count}} verificações",
@@ -1260,9 +1259,9 @@
       "filesRestoreFailedAfterRewind": "O chat foi revertido, mas não foi possível restaurar os arquivos do espaço de trabalho. As alterações nos arquivos em disco foram mantidas.",
       "filesRestorePartialAfterRewind": "O chat foi revertido, mas a restauração e o rollback dos arquivos do espaço de trabalho não foram concluídos corretamente. Um backup dos seus arquivos anteriores foi mantido em disco.",
       "folderUnverified": "O Topo não conseguiu verificar para onde esta unidade leva. Nada foi alterado. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Topo.",
-      "folderChanged": "O Topo não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
+      "folderChanged": "O Topo não consegue confirmar se este caminho ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
       "unavailableFolderUnverified": "O Topo não conseguiu verificar para onde esta unidade leva. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Topo.",
-      "unavailableFolderChanged": "O Topo não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito.",
+      "unavailableFolderChanged": "O Topo não consegue confirmar se este caminho ainda leva à pasta onde o snapshot foi feito.",
       "filesPartlyRestored": "O chat foi revertido, mas os arquivos em {{folder}} podem ter sido restaurados apenas parcialmente. Um backup dos seus arquivos anteriores foi mantido em {{backupDir}}."
     },
     "urlRequest": {
@@ -2490,6 +2489,9 @@
       "label": "Diagrama Mermaid"
     },
     "native-chat": {
+      "reasoning": "Raciocínio",
+      "thought": "Pensou",
+      "thoughtForDuration": "Pensou por {{duration}}",
       "botRuns": {
         "today": "Hoje",
         "yesterday": "Ontem",
@@ -4817,6 +4819,7 @@
       "closeFailedPinned": "Desafixe esta aba no computador antes de fechá-la aqui.",
       "chatNameEmpty": "O nome do chat não pode ficar vazio",
       "chatRenameChangedElsewhere": "O chat foi renomeado em outro lugar.",
+      "terminalRenameNotConfirmed": "Confira o nome atual do terminal antes de tentar novamente.",
       "chatRenameNotConfirmed": "Tente novamente."
     },
     "useContentCreateActions": {
@@ -6983,6 +6986,7 @@
     }
   },
   "automations": {
+    "botPaused": "{{bot}} está pausado",
     "mobile": {
       "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. No seu computador, mova-os para o host {{distro}} ou remova-os do Topo. Se {{distro}} usa o WSL 1, converta-a lá primeiro: {{command}}",
       "wslBridgeOfflineDrive": "Projetos de unidades do Windows abertos pelo {{distro}} estão offline. No seu computador, abra-os no caminho da unidade do Windows, ou remova-os do Topo.",
@@ -7691,7 +7695,8 @@
       "needsNewerTopo": "Abrir este link requer uma versão mais recente."
     },
     "activity": {
-      "loading": "Carregando atividade…"
+      "loading": "Carregando atividade…",
+      "waitsOnBackground": "Aguardando a tarefa em segundo plano"
     },
     "settings": {
       "remove": "Remover",
@@ -7710,6 +7715,11 @@
       "deleteTitle": "Excluir {{name}}?",
       "deleteDetail": "A pasta dele continua em {{path}}, com a alma e a memória.",
       "deleteConfirm": "Excluir bot",
+      "useWorkers": "Usar agentes worker",
+      "trackTasks": "Acompanhar tarefas e perguntas",
+      "onlyForBot": "Apenas para {{name}}",
+      "resetToDefault": "Restaurar padrão",
+      "default": "Padrão",
       "staleTitle": "Marcar itens como parados após",
       "staleDetail": "Sem atividade por esse tempo. Itens planejados têm o triplo do tempo.",
       "staleNever": "Nunca",
@@ -8803,6 +8813,7 @@
       "controlBriefIfAddedOnHost": "Qualquer pessoa que você adicionar pode agir como você em {{computer}}.",
       "yourComputer": "seu computador",
       "reachDiscord": "Publicar no Discord como {{name}}",
+      "reachTeams": "Publicar no Microsoft Teams como {{name}}",
       "reachTelegram": "Publicar no Telegram como {{name}}",
       "reachLark": "Publicar no Feishu / Lark como {{name}}",
       "titleManyGroups": "Conceder a {{count}} grupos acesso a {{name}}?",
@@ -9211,6 +9222,15 @@
       "putBack": "{{reason}} {{name}} ficou onde estava.",
       "movedSince": "{{reason}} {{name}} fica onde você o moveu.",
       "leftMoved": "{{reason}} {{name}} agora está em {{bot}}; mova de volta pelo menu dele."
+    },
+    "sendTask": {
+      "menu": "Enviar para um bot…",
+      "title": "Enviar para um bot em um novo chat",
+      "note": "O que o bot deve fazer?",
+      "send": "Enviar",
+      "moreWorkspaceActions": "Mais ações do espaço de trabalho",
+      "notSent": "Não foi possível enviar para {{bot}}. Tente novamente.",
+      "unavailable": "{{bot}} não pode assumir esta tarefa agora. Escolha outro bot."
     },
     "import": {
       "oldBot": "Bot antigo",
@@ -9981,7 +10001,10 @@
         "waitingDetail": "Conclua no Slack. Se um admin precisar aprovar o Topo, volte aqui depois da aprovação.",
         "continue": "Continuar no Slack",
         "adding": "Adicionando {{name}} ao Slack…",
-        "ownApproval": "O Slack exige uma aprovação separada para {{name}}."
+        "ownApproval": "O Slack exige uma aprovação separada para {{name}}.",
+        "first": "Aprove o Topo no Slack para adicionar {{name}}. Você só precisa fazer isso uma vez.",
+        "unopened": "Aprove o Topo no Slack para adicionar {{name}}.",
+        "declined": "O Topo não foi aprovado no Slack."
       },
       "admin": {
         "ask": "Pedir ao admin",

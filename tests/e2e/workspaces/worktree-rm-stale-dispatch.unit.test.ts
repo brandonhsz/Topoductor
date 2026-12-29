@@ -268,14 +268,16 @@ it('refuses parent removal across id/path/branch/name selectors and --force whil
     })
     const handle = (await runtime.parts.queries.listTerminals(`id:${child.id}`, 10)).terminals[0]!
       .handle
-    expect(runtime.getTerminalProcessIncarnation(handle)).toBe('pty-live-child:inc-live-1')
+    expect(runtime.parts.records.getTerminalProcessIncarnation(handle)).toBe(
+      'pty-live-child:inc-live-1'
+    )
     insertWorker(db, {
       dispatchId: 'live-ctx',
       taskId: 'task-live-1',
       state: 'ready',
       worktreeId: child.id,
       handle,
-      processIncarnation: runtime.getTerminalProcessIncarnation(handle) ?? undefined
+      processIncarnation: runtime.parts.records.getTerminalProcessIncarnation(handle) ?? undefined
     })
 
     const expected =

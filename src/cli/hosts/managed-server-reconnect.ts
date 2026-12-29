@@ -20,7 +20,7 @@ export async function reportAfterClosedConnection(
     await sleep(STATUS_RETRY_MS)
     let response: RuntimeRpcSuccess<TopodManagedRuntimeStatus>
     try {
-      response = await client.call<TopodManagedRuntimeStatus>('managedServer.status', selector)
+      response = await client.call('managedServer.status', selector)
     } catch {
       continue
     }

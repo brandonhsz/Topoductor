@@ -20,15 +20,15 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
   const openDb = () => runtime.parts.orchestration.openedDb
   return new BotWorkerNotices({
     db: openDb,
-    bots: () => runtime.bots.list(),
+    bots: () => runtime.parts.bots.records.list(),
     starterBotId: (dispatchId) => {
       const db = openDb()
-      return db ? dispatchStarterBotId(db, dispatchId, runtime.bots.list()) : null
+      return db ? dispatchStarterBotId(db, dispatchId, runtime.parts.bots.records.list()) : null
     },
     itemOf: async (dispatchId) => {
       const db = openDb()
       const uid = db ? dispatchItemUid(db, dispatchId) : null
-      const item = uid ? await runtime.botItems.openedStore()?.get(uid) : null
+      const item = uid ? await runtime.parts.bots.botItems.openedStore()?.get(uid) : null
       return item ? { number: item.number, title: item.title } : null
     },
     readWorkers: async (dispatchIds) => {
@@ -61,7 +61,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
 }
 
 function showNativeBotWorkerNotice(runtime: TopoRuntimeService, notice: BotWorkerNotice): void {
-  const bot = runtime.bots.list().find((candidate) => candidate.id === notice.botId)
+  const bot = runtime.parts.bots.records.list().find((candidate) => candidate.id === notice.botId)
   const settings = runtime.parts.host.requireStore().getSettings().notifications
   if (
     !bot ||

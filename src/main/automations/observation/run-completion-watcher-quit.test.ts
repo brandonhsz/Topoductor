@@ -50,8 +50,8 @@ function startTopo(history: RunHistory) {
   const rows: AgentTurnStatusRow[] = []
   let idle = false
   const host: AutomationRunTerminalHost = {
-    getTerminalHandleForPaneKey: () => 'term-1',
     parts: {
+      records: { getTerminalHandleForPaneKey: () => 'term-1' },
       window: { canOpenRunTerminals: () => graphAvailable },
       queries: {
         readTerminal: async () => ({ tail: idle ? ['DONE', '$ '] : ['working'] })
@@ -111,7 +111,7 @@ function startTopo(history: RunHistory) {
 
 const settle = () => vi.runAllTimersAsync()
 
-describe('AutomationRunCompletionWatcher across a Topo quit', () => {
+describe('AutomationRunCompletionWatcher across an Topo quit', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

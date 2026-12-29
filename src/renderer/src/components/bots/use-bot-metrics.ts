@@ -12,7 +12,7 @@ export function useBotMetrics(bot: BotRef, enabled: boolean): BotMetrics | null 
       return
     }
     let current = true
-    callBotRpc<{ metrics: BotMetrics }>({ hostId }, 'bots.metrics.get', { botId })
+    callBotRpc({ hostId }, 'bots.metrics.get', { botId })
       .then((result) => current && setMetrics(result.metrics))
       // An older host has no metrics: the strip just doesn't show.
       .catch(() => current && setMetrics(null))

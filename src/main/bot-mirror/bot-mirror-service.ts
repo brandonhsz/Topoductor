@@ -52,21 +52,22 @@ export class BotMirrorService {
   constructor(private readonly deps: BotMirrorServiceDeps) {
     const { runtime } = deps
     this.records = new BotMirrorRecords(deps.userDataPath)
-    const bot = (botId: string) => runtime.bots.list().find((entry) => entry.id === botId)
+    const bot = (botId: string) =>
+      runtime.parts.bots.records.list().find((entry) => entry.id === botId)
     const botHome = (entry: Bot) => botHomeFolder(entry)
     this.receiver = new BotMirrorReceiver({
       userDataPath: deps.userDataPath,
       records: this.records,
       machineId: deps.hosts.machineId,
       bots: {
-        list: () => runtime.bots.list(),
-        create: (input) => runtime.bots.create(input),
-        update: (botId, updates) => runtime.bots.update(botId, updates),
-        endFirstRun: (botId) => runtime.bots.endFirstRun(botId)
+        list: () => runtime.parts.bots.records.list(),
+        create: (input) => runtime.parts.bots.records.create(input),
+        update: (botId, updates) => runtime.parts.bots.records.update(botId, updates),
+        endFirstRun: (botId) => runtime.parts.bots.records.endFirstRun(botId)
       },
       botHome,
       heldElsewhere: (botId) => this.setHold(botId, 'elsewhere'),
-      copied: () => runtime.notifyBotsChanged({ kinds: ['bot'] })
+      copied: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
     })
     let codeCache: {
       at: number
@@ -128,7 +129,7 @@ export class BotMirrorService {
           releaseHeldBotMail(runtime, entry)
         }
       },
-      changed: () => runtime.notifyBotsChanged({ kinds: ['bot'] })
+      changed: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
     })
   }
 
@@ -142,7 +143,7 @@ export class BotMirrorService {
 
   private setHold(botId: string, hold: BotTurnHold | null): void {
     setBotTurnHold(botId, hold)
-    this.deps.runtime.notifyBotsChanged({ kinds: ['bot'] })
+    this.deps.runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
   }
 
   private labelOf(machineId: string): string {
@@ -187,7 +188,7 @@ export class BotMirrorService {
     if (existing) {
       return this.setHosts(botId, others, takeoverAfterMs)
     }
-    if (!this.deps.runtime.bots.list().some((entry) => entry.id === botId)) {
+    if (!this.deps.runtime.parts.bots.records.list().some((entry) => entry.id === botId)) {
       throw new Error('bot_not_found')
     }
     const hosts = [self, ...others.filter((id) => id !== self)].map((machineId) => ({
@@ -245,7 +246,7 @@ export class BotMirrorService {
     }
     await this.records.remove(record.mirrorId)
     this.keeper.forget(record)
-    this.deps.runtime.notifyBotsChanged({ kinds: ['bot'] })
+    this.deps.runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
   }
 
   /** The owner moves the bot: from the holder it hands over; from any other host it asks the holder. */

@@ -3,7 +3,11 @@
 // its server of the same name. Sign-ins never travel: each host signs in on its own.
 import { createHash, randomUUID } from 'node:crypto'
 import type { BotToolInput, BotToolServer } from '../../shared/bot-tools'
-import type { McpServer } from '../../shared/mcp-servers/mcp-servers'
+import type {
+  McpReceivedServer,
+  McpSendableServer,
+  McpServerDigest
+} from '../../shared/mcp-servers/mcp-server-sending'
 import { BotFailureError } from '../../shared/bots/core/bot-failure-copy'
 import { resolveBotToolInput, withSavedBotToolHeaders } from '../bots/tools/bot-tool-details'
 import { readBotToolOAuth } from '../bots/tools/bot-tool-credentials'
@@ -19,25 +23,6 @@ import {
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { mcpServerSettingsOf } from './mcp-host-list-launch'
 import { assertNotFromPlugin, pluginMarkOf } from './mcp-plugin-server-mark'
-
-export type McpServerDigest = { id: string; name: string; digest: string }
-
-export type McpSendableServer = {
-  config: BotToolInput
-  agentsOff: string[]
-  sharedProcess: boolean
-  /** Topo signs in to it itself, so each host it goes to signs in again. */
-  signIn: boolean
-  /** Its headers come from a source this host fills per call, so they stay behind. */
-  keysLeftBehind: boolean
-}
-
-export type McpReceivedServer = {
-  server: McpServer
-  replaced: boolean
-  /** This host has no system keyring, so it saved the server without its headers. */
-  keysDropped: boolean
-}
 
 /** The server with its saved header values, and whether a source fills them instead. */
 function withValues(

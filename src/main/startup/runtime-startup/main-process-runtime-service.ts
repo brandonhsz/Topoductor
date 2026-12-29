@@ -260,9 +260,9 @@ export function configureRuntimeServices(
     })
   )
   void startDesktopBrainSync(runtime)
-  runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
+  runtime.parts.host.accounts.setServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslTopodAccountShim(store)
-  runtime.setCommitMessageAgentEnvironmentResolvers({
+  runtime.parts.host.accounts.setCommitMessageAgentEnvironment({
     // Resolve every Codex launch through runtime-home, including default-account hooks/auth.
     prepareForCodexLaunch: async (target) => {
       const { prepareCodexRuntimeHomeForLaunch } =
@@ -287,7 +287,7 @@ async function startDesktopBrainSync(runtime: TopoRuntimeService): Promise<void>
   const { orchestration } = runtime.parts
   startBrainSyncLoop(
     {
-      brain: () => runtime.brain(),
+      brain: () => runtime.parts.bots.brain(),
       listOrchestrationWorkerServers: () => orchestration.listOrchestrationWorkerServers(),
       resolveOrchestrationWorkerServer: (selector) =>
         orchestration.resolveOrchestrationWorkerServer(selector),

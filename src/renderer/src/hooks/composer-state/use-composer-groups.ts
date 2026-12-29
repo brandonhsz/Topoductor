@@ -79,6 +79,7 @@ export function useComposerGroups(options: ComposerStateInput): ComposerGroups {
   )
   const asyncComposerState = useComposerAsyncState({
     composerTargetStore,
+    initialTargetState,
     runtimeTargetSelection,
     sourceContextState
   })
@@ -277,6 +278,7 @@ export function useComposerGroups(options: ComposerStateInput): ComposerGroups {
     workspaceIdentityState,
     asyncComposerState,
     setupAgentStartupPolicy,
+    setupScript,
     sparseCheckout,
     multipleCreateReset,
     quickSubmitPreparation

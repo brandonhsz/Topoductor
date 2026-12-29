@@ -52,7 +52,7 @@ it('holds queued notices while the user types or leaves an unsent draft in an ag
     const message = insertDirectRunMessage(db, run.id, 'Do not split user typing')
 
     // User presses first keystroke `h` before the terminal echoes or the emulator catches up.
-    runtime.terminalRunFacts.recordInput(PTY_ID, 'driving', 'h')
+    runtime.parts.records.terminalRunFacts.recordInput(PTY_ID, 'driving', 'h')
     runtime.parts.mail.deliverPendingMessagesForHandle(TERMINAL_HANDLE)
     expect(runtime.parts.mail.readTerminalMailHold(`run:${run.id}`)).toEqual({ kind: 'draft' })
     expect(pointerCount(write)).toBe(0)
@@ -131,7 +131,7 @@ async function createBannerRuntime(prefix: string, foregroundProcess = 'agy') {
 
 it('does not send Esc to dismiss an announcement banner over a composer draft', async () => {
   vi.useFakeTimers()
-  const { db, runtime, write } = await createBannerRuntime('orca-agy-mail-dismiss-draft-')
+  const { db, runtime, write } = await createBannerRuntime('topo-agy-mail-dismiss-draft-')
   try {
     runtime.parts.ingestion.onPtyData(PTY_ID, announcementScreen(AUTO_MODE_CARD, '> my draft'), 1)
     await runtime.parts.screens.serializeMainTerminalBuffer(PTY_ID)

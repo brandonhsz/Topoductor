@@ -18,7 +18,6 @@ export type FeatureWallWorkflow = {
   meta: string
   lede: string
   primaryTileId: FeatureWallMediaTileId
-  relatedTileIds: readonly FeatureWallMediaTileId[]
   docsUrl: string
 }
 
@@ -29,7 +28,6 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'Isolated work · Context kept together',
     lede: 'Topo splits each task into an isolated workspace so agents can run in parallel.',
     primaryTileId: 'tile-01',
-    relatedTileIds: ['tile-10'],
     docsUrl:
       'https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/model/worktrees.mdx'
   },
@@ -39,7 +37,6 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'GitHub · Linear',
     lede: 'Start work directly from GitHub or Linear.',
     primaryTileId: 'tile-03',
-    relatedTileIds: [],
     docsUrl:
       'https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/review/linear.mdx'
   },
@@ -49,7 +46,6 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'Agents · Usage · Topo CLI',
     lede: 'Run several agents at once, track their progress, and let automation drive Topo when it helps.',
     primaryTileId: 'tile-04',
-    relatedTileIds: ['tile-11', 'tile-09'],
     docsUrl:
       'https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/agents/supported.mdx'
   },
@@ -59,7 +55,6 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'Terminal · Editor · Browser · Files',
     lede: 'Bring your terminal setup into Topo, then split panes to keep servers, tests, logs, and agents running side by side.',
     primaryTileId: 'tile-02',
-    relatedTileIds: ['tile-07', 'tile-05', 'tile-12'],
     docsUrl:
       'https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/terminal.mdx'
   },
@@ -69,7 +64,6 @@ export const FEATURE_WALL_WORKFLOWS: readonly FeatureWallWorkflow[] = [
     meta: 'Diffs · Comments · PRs',
     lede: 'Review what changed, leave focused feedback, and send it back to the agent.',
     primaryTileId: 'tile-08',
-    relatedTileIds: [],
     docsUrl:
       'https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/review/annotate-ai-diff.mdx'
   }

@@ -14,8 +14,8 @@ const BUSY = { satisfied: false }
 
 function observerFor(waitForTerminal: TerminalWait) {
   return createRuntimeAutomationRunTerminalObserver({
-    getTerminalHandleForPaneKey: () => 'handle-1',
     parts: {
+      records: { getTerminalHandleForPaneKey: () => 'handle-1' },
       input: { waitForTerminal },
       queries: { readTerminal: async () => ({ tail: ['screen'] }) },
       window: { canOpenRunTerminals: () => true }

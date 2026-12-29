@@ -1,0 +1,14 @@
+# Shortcut names on the runtime (members of the *CommandSurface types), per file.
+# This is a RATCHET: counts may only go DOWN.
+# Prune after removing names: pnpm check:runtime-shortcut-name-ratchet --prune
+7 src/main/runtime/artifacts/runtime-claude-artifact-operations.ts # fork Claude artifacts surface
+169 src/main/runtime/construction/runtime-edge-command-controller.ts
+40 src/main/runtime/construction/runtime-file-command-surface.ts
+63 src/main/runtime/construction/runtime-review-command-surface.ts
+22 src/main/runtime/construction/runtime-service-command-surface.ts
+29 src/main/runtime/integrations/automations/runtime-automation-command-surface.ts # fork workflow automations surface
+54 src/main/runtime/integrations/git/runtime-git-command-surface.ts
+44 src/main/runtime/integrations/linear/runtime-linear-command-surface.ts
+32 src/main/runtime/integrations/skill/runtime-skill-command-contract.ts
+1 src/main/runtime/orchestration/federation/runtime-federation-operations.ts # fork federation surface
+73 src/main/runtime/repositories/runtime-repository-command-surface.ts

@@ -13,10 +13,12 @@ import {
   slotNeedsWorktreeCowClone
 } from './topod-prebuild-slot-contents.mjs'
 import {
+  TOPOD_PROCESS_QUERY_SLOT_FILE,
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_TERMINAL_HOST_FILENAME,
   TOPOD_TERMINAL_HOST_SLOT_FILE,
-  TOPOD_WORKTREE_COW_CLONE_SLOT_FILE
+  TOPOD_WORKTREE_COW_CLONE_SLOT_FILE,
+  topodTargetShipsProcessQuery
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
 import { runProcessSync } from '@topo/process-host'
@@ -91,6 +93,9 @@ export async function runTopodPrebuildSmoke({ slot, prebuildsDir }) {
       join(prebuildsDir, slot, ...TOPOD_WORKTREE_COW_CLONE_SLOT_FILE.split('/'))
     )
   }
+  if (topodTargetShipsProcessQuery(slot)) {
+    smokeProcessQuery(slot, join(prebuildsDir, slot, ...TOPOD_PROCESS_QUERY_SLOT_FILE.split('/')))
+  }
   console.log(
     `[topod-prebuilds] ${slot} loads and spawns under pinned Node ${NODE_RUNTIME_PIN.version}`
   )
@@ -114,6 +119,16 @@ function smokeWorktreeCowClone(slot, helper) {
   if (result.code !== 2) {
     throw new Error(
       `[topod-prebuilds] ${slot} worktree clone helper did not run (exit ${result.code}${result.timedOut ? ', timed out' : ''})`
+    )
+  }
+}
+
+function smokeProcessQuery(slot, helper) {
+  chmodSync(helper, 0o755)
+  const result = runProcessSync({ program: helper, args: ['--version'], timeoutMs: 10_000 })
+  if (result.code !== 0 || !result.stdout.startsWith('topo-process-query ')) {
+    throw new Error(
+      `[topod-prebuilds] ${slot} process query helper did not run (exit ${result.code}${result.timedOut ? ', timed out' : ''})`
     )
   }
 }

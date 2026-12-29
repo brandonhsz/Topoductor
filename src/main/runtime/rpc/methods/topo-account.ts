@@ -10,6 +10,7 @@ import {
   TopoAccountSignInWaitParams,
   TopoAccountUnsubscribeParams
 } from '#shared/rpc-contract/topo-account-params'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 // Per-process counter: same-millisecond subscriptions must not evict each other's cleanup.
 let subscriptionSeq = 0
@@ -37,7 +38,7 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
-    handler: async () => (await server()).status()
+    handler: async (): Promise<RpcResultByMethod['topoAccount.status']> => (await server()).status()
   }),
   defineMethod({
     name: 'topoAccount.signIn.start',
@@ -46,7 +47,10 @@ export const TOPO_ACCOUNT_METHODS = [
     // A phone signs in the host it names; that needs the same power as running commands there.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountSignInStartParams,
-    handler: async ({ switchAccount, approveInBrowser }, ctx) =>
+    handler: async (
+      { switchAccount, approveInBrowser },
+      ctx
+    ): Promise<RpcResultByMethod['topoAccount.signIn.start']> =>
       (await server()).startSignIn(flowOwner(ctx), switchAccount ? 'switch-account' : 'sign-in', {
         approveInBrowser
       })
@@ -57,7 +61,10 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountSignInWaitParams,
-    handler: async ({ flowId, afterRevision }, ctx) =>
+    handler: async (
+      { flowId, afterRevision },
+      ctx
+    ): Promise<RpcResultByMethod['topoAccount.signIn.wait']> =>
       (await server()).waitSignIn(flowOwner(ctx), flowId, afterRevision, ctx.signal)
   }),
   defineMethod({
@@ -75,7 +82,8 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountSignInFlowParams,
-    handler: async ({ flowId }, ctx) => (await server()).cancelSignIn(flowOwner(ctx), flowId)
+    handler: async ({ flowId }, ctx): Promise<RpcResultByMethod['topoAccount.signIn.cancel']> =>
+      (await server()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
     name: 'topoAccount.selectOrg',
@@ -83,7 +91,8 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountSelectOrgParams,
-    handler: async ({ orgId }) => (await server()).selectOrg(orgId)
+    handler: async ({ orgId }): Promise<RpcResultByMethod['topoAccount.selectOrg']> =>
+      (await server()).selectOrg(orgId)
   }),
   defineMethod({
     name: 'topoAccount.signOut',
@@ -91,7 +100,8 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
-    handler: async () => (await server()).signOut()
+    handler: async (): Promise<RpcResultByMethod['topoAccount.signOut']> =>
+      (await server()).signOut()
   }),
   defineStreamingMethod({
     name: 'topoAccount.subscribe',
@@ -104,7 +114,7 @@ export const TOPO_ACCOUNT_METHODS = [
       await new Promise<void>((resolve) => {
         const unsubscribe = account.onChanged((status) => emit({ type: 'status', status }))
         const subscriptionId = `topo-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
-        runtime.registerSubscriptionCleanup(
+        runtime.parts.events.subscriptions.register(
           subscriptionId,
           () => {
             unsubscribe()
@@ -124,7 +134,7 @@ export const TOPO_ACCOUNT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountUnsubscribeParams,
     handler: async ({ subscriptionId }, { runtime }) => {
-      runtime.cleanupSubscription(subscriptionId)
+      runtime.parts.events.subscriptions.cleanup(subscriptionId)
       return { unsubscribed: true }
     }
   })

@@ -81,7 +81,9 @@ export function TopoCloudSignInButton({
 }
 
 /** "<what> connects through Topo Cloud. Sign in to Topo to continue." */
-export function topoCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'discord'): string {
+export function topoCloudSignInReason(
+  what: 'slack' | 'github' | 'linear' | 'discord' | 'teams'
+): string {
   switch (what) {
     case 'slack':
       return translate(
@@ -102,6 +104,11 @@ export function topoCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'dis
       return translate(
         'bots.cloudSignIn.discord',
         'Discord connects through Topo Cloud. Sign in to Topo to continue.'
+      )
+    case 'teams':
+      return translate(
+        'bots.cloudSignIn.teams',
+        'Microsoft Teams connects through Topo Cloud. Sign in to Topo to continue.'
       )
   }
 }

@@ -53,4 +53,24 @@ describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
       ['orchestration', 'check', '--wait']
     ])
   })
+
+  it('ignores shell comments while keeping subsequent lines and non-comment # tokens', () => {
+    expect(runsTopoOrchestrationWait('topo orchestration check # --wait')).toBe(false)
+    expect(runsTopoOrchestrationWait('# fallback; topo orchestration check --wait')).toBe(false)
+    expect(runsTopoOrchestrationWait('topo orchestration check > # --wait')).toBe(false)
+    expect(
+      runsTopoOrchestrationWait("# Wait for the worker's result\ntopo orchestration check --wait")
+    ).toBe(true)
+    expect(
+      topoCliInvocations(
+        'topo orchestration check # note\r\ntopo browser open https://example.com#section'
+      )
+    ).toEqual([
+      ['orchestration', 'check'],
+      ['browser', 'open', 'https://example.com#section']
+    ])
+    expect(topoCliInvocations('topo type --input "# --wait" --title \'# --wait\' \\#bar')).toEqual([
+      ['type', '--input', '# --wait', '--title', '# --wait', '#bar']
+    ])
+  })
 })

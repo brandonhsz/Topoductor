@@ -2071,10 +2071,13 @@
       "unreachable": "Topo Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
       "retry": "再試行",
       "unlinkTitle": "{{service}} の {{name}} との連携を解除しますか？",
+      "unlinkNoteTeams": "共有されたボットはそこであなただと認識できなくなり、あなた自身のボットは Microsoft に再度サインインするまでそこで応答しなくなります。",
       "unlinkNoteWorkspace": "共有されたボットが、そのワークスペース内で本人を識別できなくなります。",
       "unlinkNote": "共有されたボットが、{{service}} 上で本人を識別できなくなります。",
       "slackOff": "Slack の連携はまだ利用できません。",
-      "unlinkTitleIn": "{{workspace}} の {{name}} との連携を解除しますか？"
+      "unlinkTitleIn": "{{workspace}} の {{name}} との連携を解除しますか？",
+      "linkedOn": "{{date}} に連携",
+      "unlinkTitleService": "{{service}} の連携を解除しますか？"
     },
     "deleteAccount": {
       "groupTitle": "Topo アカウント",
@@ -2413,6 +2416,22 @@
           "lan": "lan",
           "noRoute": "no route to host",
           "terminal": "ターミナル"
+        }
+      },
+      "animationOffload": {
+        "copy": "スピナーやパルスは、フレームごとにウィンドウ全体の処理を走らせることなく動き続けます。Agent の作業中に CPU とバッテリーの消費を抑えます。適用するには再起動してください。",
+        "killSwitched": "既知の問題のため、Topo がすべてのユーザー向けに一時停止しています。",
+        "paused": "グラフィックのクラッシュ後、このバージョンでは一時停止されています。オフにしてから再びオンにすると再試行できます。",
+        "active": "このセッションで有効です。",
+        "restartBanner": "変更を適用するには Topo を再起動してください。",
+        "restartNow": "今すぐ再起動",
+        "title": "ネイティブアニメーション",
+        "description": "スピナーやその他の読み込みアニメーションの CPU とバッテリー消費を抑えます。",
+        "kw": {
+          "spinner": "スピナー",
+          "animation": "アニメーション",
+          "battery": "バッテリー",
+          "cpu": "cpu"
         }
       },
       "unifiedSidebar": {
@@ -4755,6 +4774,7 @@
         "5d2d835467": "並べ替え",
         "5659da12fc": "グループ化",
         "9c57663908": "表示",
+        "viewNoun": "ビュー",
         "af377b13b1": "{{value0}} ビュー",
         "d47248df4d": "Linear ビューモード",
         "f397d513e3": "戻る",
@@ -5016,7 +5036,8 @@
         "gitlabSearchIssues": "GitLab の Issue または #123 を検索",
         "gitlabSearchMrs": "GitLab の MR を検索",
         "blockedBadge": "ブロック中",
-        "blockedByOpenIssues_other": "{{count}} 件のオープンな Issue によりブロック中"
+        "blockedByOpenIssues_other": "{{count}} 件のオープンな Issue によりブロック中",
+        "openAction": "開く"
       },
       "Terminal": {
         "73768427cf": "閉じる",
@@ -17376,8 +17397,7 @@
             "fileCount_other": "{{value0}} 個のファイル",
             "databaseCount_one": "{{value0}} 個のデータベース",
             "databaseCount_other": "{{value0}} 件のデータベース",
-            "scanning": "{{value0}}をスキャン中",
-            "checking": "{{value0}} を確認中",
+            "loadingSessions": "セッションを読み込み中: {{value0}}",
             "agentCheckedCount_other": "{{agent}}: 履歴候補 {{total}} 件中 {{settled}} 件を確認済み",
             "historyRefreshed": "履歴を更新しました",
             "agentCheckedCount_one": "{{agent}}：履歴候補 {{total}} 件中 {{settled}} 件を確認済み"
@@ -18133,9 +18153,6 @@
           "FeatureWallModal": {
             "33dca8bbbe": "Topo のワークフローごとの短いツアー。",
             "3567e147c8": "Topo を知る"
-          },
-          "FeatureWallPreview": {
-            "a666384798": "このワークフローでも"
           },
           "FeatureWallRail": {
             "69ea857689": "完了",
@@ -19552,8 +19569,6 @@
           "912e136cd9": "送信",
           "a743da52ff": "詳細を展開",
           "a41fb5376e": "詳細を折りたたむ",
-          "5ae84475cc": "閉じる",
-          "b06e13fcf7": "Agent を閉じる",
           "0272969e28": "この Agent に送信",
           "justNow": "たった今",
           "timeAgo": "{{duration}}前",
@@ -23039,7 +23054,6 @@
         "paused": "目標が一時停止中",
         "blocked": "目標がブロック中",
         "limited": "目標が制限に到達",
-        "attachmentsUnsupported": "目標を設定する前に添付ファイルを削除してください。",
         "checks_other": "チェック {{count}} 回",
         "last-check": "前回の目標チェック",
         "set": "目標",
@@ -23209,7 +23223,7 @@
         "restoreFilesDescription": "このターン以降の Agent および手動によるファイル編集を元に戻します。",
         "checkingSnapshot": "ファイルスナップショットを確認中…",
         "folderUnverified": "Topo はこのドライブの参照先を確認できませんでした。何も変更されていません。もう一度お試しください。繰り返し発生する場合は、Topo を再起動するか更新してください。",
-        "folderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Topo は確認できません。何も変更されていません。",
+        "folderChanged": "このパスがスナップショットを作成したフォルダーを今も指しているかどうか、Topo は確認できません。何も変更されていません。",
         "checkpointUnavailable": "このメッセージのファイルスナップショットは利用できなくなっています。変更は行われていません。",
         "workspaceBusy": "このワークスペースで別のチャットが実行中です。ファイルを巻き戻すには先に停止するか、ファイル変更を保持してください。",
         "gitIndexLocked": "このワークスペースで Git が使用中です（.git/index.lock がロックされています）。他の Git 操作が完了してから、もう一度お試しください。",
@@ -23219,7 +23233,7 @@
         "unavailableCaptureFailed": "このメッセージのファイルスナップショットを保存できませんでした。",
         "unavailableNoCheckpoint": "このメッセージのファイルスナップショットは保存されていません。",
         "unavailableFolderUnverified": "Topo はこのドライブの参照先を確認できませんでした。もう一度お試しください。繰り返し発生する場合は、Topo を再起動するか更新してください。",
-        "unavailableFolderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Topo は確認できません。",
+        "unavailableFolderChanged": "このパスがスナップショットを作成したフォルダーを今も指しているかどうか、Topo は確認できません。",
         "unavailableExpired": "このメッセージのファイルスナップショットは利用できなくなっています。",
         "filesRestoreFailedAfterRewind": "チャットは巻き戻されましたが、ワークスペースファイルを復元できませんでした。ディスク上のファイル変更は保持されています。",
         "filesPartlyRestored": "チャットは巻き戻されましたが、{{folder}} のファイルは一部しか復元されていない可能性があります。以前のファイルのバックアップは {{backupDir}} に保持されています。",
@@ -23866,7 +23880,8 @@
         "questionNotSent": "{{agent}} に質問が届きませんでした",
         "questionNotSentDetail": "質問はこのチャットに残っています。再試行するには、もう一度 /btw を送信してください。",
         "questionUnconfirmed": "{{agent}} は、サイドチャットに質問が届いたか確認できませんでした",
-        "questionUnconfirmedDetail": "もう一度質問する前に、サイドチャットを確認してください。質問はこのチャットに残っています。"
+        "questionUnconfirmedDetail": "もう一度質問する前に、サイドチャットを確認してください。質問はこのチャットに残っています。",
+        "pendingSwitch": "サイドチャットは {{target}} を使用しています。元に戻すか、先に通常のメッセージを送信して Agent を切り替えてください。"
       },
       "urlRequest": {
         "title": "サインインのリクエスト",
@@ -24788,13 +24803,14 @@
         "equalizeSplitsDescription": "ペインを分割または閉じるときに、行または列のスペースを均等に共有します。",
         "balance": "均等",
         "equalizeSplitsFailed": "ターミナルの分割の均等化をオフにできませんでした。",
-        "equalizeSplitsNotice": "ターミナルの分割がスペースを均等に共有するようになりました。",
+        "equalizeSplitsNotice": "ペインが均等なサイズになりました",
         "turnOff": "オフにする",
         "copyTrimsGutterDescription": "選択した全行に共通する行頭の空白だけを除去します。",
         "copyOnSelectDescription": "ターミナルやチャットで選択したテキストを自動コピーします。",
         "scrollOnUserInputDescription": "入力や貼り付け時に最新の出力へ移動します。",
         "4ed43d5060": "コピー時にインデントを除去",
-        "4c690cdfc3": "入力時に一番下へスクロール"
+        "4c690cdfc3": "入力時に一番下へスクロール",
+        "equalizeSplitsNoticeBody": "分割や閉じる操作で残りも調整されます。"
       },
       "terminal": {
         "clipboard": {
@@ -26049,6 +26065,12 @@
         "addedCount_one": "{{count}} 個のファイルを追加しました",
         "addedCount_other": "{{count}} 個のファイルを追加しました",
         "moreFailures": "…他 {{count}} 件"
+      }
+    },
+    "dashboard": {
+      "agentRow": {
+        "close": "閉じる",
+        "closeAgent": "Agent を閉じる"
       }
     }
   },
@@ -27835,6 +27857,7 @@
       "sortResultsAriaLabel": "結果の並べ替え: {{value0}}",
       "remoteDisabled": "このコンピュータでは検索が無効になっています。そのコンピュータ上でトランスクリプトのインデックス作成を有効にして、セッションを検索します。",
       "titleOnly": "このコンピュータでは全文検索がオフのため、セッションのタイトルのみが照合されます。",
+      "listIncomplete": "セッション一覧を読み込み中のため、結果は不完全な場合があります。",
       "notReady": "検索インデックスはまだ準備ができていません。しばらくしてからもう一度お試しください。",
       "noService": "このコンピュータでは検索を利用できません。 Topo アップデートまたは検索サポートを備えたランタイムが必要な場合があります。",
       "failed": "このコンピュータを検索できませんでした。接続を確認して、再試行してください。",
@@ -28413,7 +28436,6 @@
       "notSignedIn": "{{agent}} の使用量が上限に達しました。切り替えるには他のアカウントで再度サインインしてください。",
       "couldNotCheck": "他の {{agent}} アカウントを確認できなかったため、このチャットは現在のアカウントのままです。",
       "historyCannotMove": "{{agent}} の使用量が上限に達しましたが、このチャットは別のアカウントで続行できません。別のアカウントを使うには新しいチャットを開始してください。",
-      "onwardMoved": "{{from}} はサインアウトしているため、{{to}} に切り替えました。",
       "onwardStopped": "{{from}} はサインアウトしており、他に利用できる {{agent}} アカウントがありません。続行するには {{from}} にサインインしてください。",
       "staysOnProfile": "このチャットは {{from}} のままになります。新しいチャットは {{to}} を使用します。"
     },
@@ -28461,7 +28483,6 @@
       "noWsl": "このホストでは WSL を利用できません。",
       "order": "Claude、Codex、Antigravity のいずれかに保存済みアカウントが 2 つ以上ある場合、ドラッグで優先順位を設定できます。一時停止中のアカウントにも手動で切り替えられます。",
       "pending": "現在のサインインを完了またはキャンセルしてください。",
-      "reapply": "アカウントを再適用",
       "refresh": "Claude と Codex の使用量を更新",
       "restart": "対象のセッションは新しいアカウントで再起動され、進行中の作業は中断されます。",
       "restartAgy": "処理中のセッションは作業を停止して再起動します。保存済みチャットがないセッションでは、新規チャットが開始されます。",
@@ -28644,8 +28665,6 @@
       "title": "Claude Code を Topo のテーマに合わせますか？",
       "description": "このコンピュータ上の Claude Code がターミナルの配色を使用し、Topo の外も含めてテーマの変更に追従するようになります。これは設定で変更できます。",
       "accept": "テーマを合わせる",
-      "accepted": "Claude Code のテーマ同期がオンになりました",
-      "acceptedDescription": "このコンピュータ上の新しい Claude Code セッションは Topo のテーマを使用します。",
       "decline": "いいえ、結構です",
       "failed": "Claude Code のテーマ同期をオンにできませんでした",
       "failedDescription": "設定でオンにしてください。"
@@ -29731,7 +29750,9 @@
       "botItemNext": "次の項目",
       "pageSearch": "このページを検索",
       "editorNavigateBack": "戻る",
-      "editorNavigateForward": "進む"
+      "editorNavigateForward": "進む",
+      "chatIncreaseEffort": "推論レベルを上げる",
+      "chatDecreaseEffort": "推論レベルを下げる"
     },
     "group": {
       "global": "グローバル",
@@ -29766,6 +29787,11 @@
       "title": "Topo をセーフグラフィックモードで再起動しますか？",
       "message": "Topo のグラフィックプロセスが繰り返しクラッシュしています。",
       "detail": "セーフグラフィックモードでは、この Topo バージョンのハードウェアアクセラレーションと WebGL が無効になります。ターミナルや 3D コンテンツの描画が遅くなる場合があります。「このまま実行」を選ぶと、グラフィック設定は変更されません。"
+    },
+    "restartWithoutAnimationOffload": {
+      "restartButton": "再起動",
+      "title": "ネイティブアニメーションをオフにして Topo を再起動しますか？",
+      "detail": "ネイティブアニメーションは実験的な機能で、原因になっている可能性があります。Topo が更新されるか、設定で再びオンにするまで、次回の起動時からオフのままになります。"
     }
   },
   "profileState": {
@@ -30360,6 +30386,9 @@
     "contactBot": "ボット",
     "reasoning": "推論",
     "openInTerminal": "ターミナルで開く",
+    "commandNotRunnable": "コマンドを実行できません",
+    "otherAgents": "その他の Agent",
+    "terminalIgnoresModel": "{{agent}} はターミナルでは独自のモデルを使用します。選択したモデルはチャットに適用されます。",
     "bots": "ボット",
     "models": "モデル",
     "searchBotsAndModels": "ボットとモデルを検索",
@@ -30981,7 +31010,8 @@
       "replaceDetails": "オートメーションの名前、プロンプト、スケジュール、実行漏れの猶予時間が置き換わります。",
       "discardNamed": "「{{name}}」への変更は失われます。",
       "discardDetails": "エディターを閉じると、この下書きは削除されます。"
-    }
+    },
+    "botPaused": "{{bot}} は一時停止中です"
   },
   "codeHost": {
     "errors": {
@@ -31125,44 +31155,6 @@
       "ship": {
         "name": "AI でリリース",
         "description": "AI にコミットと PR の下書きを作成させることができます。"
-      }
-    },
-    "tiles": {
-      "tile01": {
-        "title": "ワークスペースの並列オーケストレーション"
-      },
-      "tile02": {
-        "title": "Ghostty クラスのターミナル"
-      },
-      "tile03": {
-        "title": "GitHub・Linear とネイティブ連携"
-      },
-      "tile04": {
-        "title": "対応する CLI Agent"
-      },
-      "tile05": {
-        "title": "内蔵ブラウザ + デザインモード"
-      },
-      "tile06": {
-        "title": "リモートワークスペース"
-      },
-      "tile07": {
-        "title": "Monaco エディターから Agent へドラッグ"
-      },
-      "tile08": {
-        "title": "インラインレビューを Agent にフィードバック"
-      },
-      "tile09": {
-        "title": "Topo CLI"
-      },
-      "tile10": {
-        "title": "キーボード中心の操作"
-      },
-      "tile11": {
-        "title": "使用量とレート制限を把握"
-      },
-      "tile12": {
-        "title": "PDF、画像、CSV、Markdown"
       }
     }
   },
@@ -31648,7 +31640,8 @@
       "addAnotherServer": "別のサーバーを追加",
       "telegram": "Telegram のグループ、フォーラムトピック、ダイレクトメッセージからボットとチャットできます。",
       "lark": "Feishu または Lark のグループやダイレクトメッセージからボットとチャットできます。",
-      "title": "コネクター"
+      "title": "コネクター",
+      "teams": "Microsoft Teams のチャンネル、スレッド、ダイレクトメッセージからボットとチャットできます。"
     },
     "files": {
       "tab": "ファイル"
@@ -33620,6 +33613,9 @@
       "topo": {
         "only": "{{name}} だけを接続",
         "already": "{{workspace}} の Slack にはすでに Topo があります。Slack で「許可する」を押すと {{name}} が追加されます。",
+        "first": "{{name}} を追加するには、Slack で Topo を承認してください。この操作は一度だけです。",
+        "unopened": "{{name}} を追加するには、Slack で Topo を承認してください。",
+        "declined": "Slack で Topo が承認されませんでした。",
         "waitingDetail": "Slack で完了してください。管理者による Topo の承認が必要な場合は、承認されたらここに戻ってください。",
         "continue": "Slack で続ける",
         "adding": "{{name}} を Slack に追加中…",
@@ -33825,7 +33821,8 @@
       "yourComputer": "自分のコンピュータ",
       "reachDiscord": "{{name}} として Discord に投稿",
       "reachTelegram": "{{name}} として Telegram に投稿",
-      "reachLark": "{{name}} として Feishu / Lark に投稿"
+      "reachLark": "{{name}} として Feishu / Lark に投稿",
+      "reachTeams": "{{name}} として Microsoft Teams に投稿"
     },
     "accessRequest": {
       "toast": "{{person}} が {{name}} へのアクセスをリクエストしました",
@@ -34616,7 +34613,8 @@
       "webhooksHostChat": "Webhook には {{host}} の Topo Cloud へのサインインが必要です。サインインしたら作成します。",
       "eventsHostChat": "{{source}} のイベントには {{host}} の Topo Cloud へのサインインが必要です。サインインしたらこのルールを保存します。",
       "webhooksNotReaching": "Topo Cloud から {{name}} に接続できないため、まだ Webhook を作成できません。",
-      "discord": "Discord は Topo Cloud 経由で接続されます。続行するには Topo にサインインしてください。"
+      "discord": "Discord は Topo Cloud 経由で接続されます。続行するには Topo にサインインしてください。",
+      "teams": "Microsoft Teams は Topo Cloud 経由で接続されます。続行するには Topo にサインインしてください。"
     },
     "tabs": {
       "homeDetail": "ホーム：ボットのメインチャットです。メモリー、オートメーション、他の人からのリクエストはここに届きます。",
@@ -35076,7 +35074,7 @@
       "shareWithTeammates": "チームメイトと共有…",
       "addLabel": "メンバーを追加",
       "done": "完了",
-      "emailNotSent": "メールは未送信です",
+      "emailNotSent": "メールは送信されていません",
       "invite": "{{email}} を招待",
       "inviteActions": "{{name}} の招待操作",
       "invited": "招待済み",
@@ -35727,14 +35725,165 @@
       "onDrive": "Windows ドライブ上のオフラインのプロジェクトからスキルを読み込みませんでした：{{projects}}。各プロジェクトの開き方はサイドバーで確認し、新しいチャットを開始してください。"
     },
     "workIntro": {
-      "title": "ワーカー Agent とタスク追跡をオフにできるようになりました",
-      "body": "ボット自身に作業を任せたり、タスクや質問をチャットにだけ表示したりできます。",
-      "openSettings": "設定を開く",
-      "keep": "このままにする",
-      "exampleRequest": "ログインの不具合を直して",
-      "exampleTask": "原因を特定して修正",
-      "exampleWorker": "ログイン修正",
-      "exampleQuestion": "Node 18 対応を終了しますか？"
+      "eyebrow": "Bots の新機能",
+      "title": "ボットのワーカー Agent をオフにできるようになりました",
+      "body": "ボット自身がコーディングできます。タスクの追跡もオフにできます。",
+      "openSettings": "設定を開く"
+    },
+    "teams": {
+      "setup": {
+        "checking": "Teams を確認しています…",
+        "continue": "Microsoft で続ける",
+        "signedInAt": "{{company}} でサインイン済み",
+        "title": "Microsoft Teams に接続",
+        "close": "閉じる",
+        "retry": "再試行",
+        "details": "詳細",
+        "waiting": "ブラウザで Microsoft へのサインインを完了してください…",
+        "stoppedHelp": "職場のアカウントを使ってください。それでも Microsoft に止められる場合は、管理者にこのメッセージを送ってください。",
+        "nothingNew": "Teams からの新しい情報はまだありません。"
+      },
+      "problem": {
+        "signInNext": "職場のアカウントを使ってください。使っている場合は、管理者が Topo を一部の人に制限している可能性があります。追加してもらってください。",
+        "notTheMaker": "{{company}} では、別の人が {{name}} の設定を始めています。",
+        "notTheMakerUnnamed": "あなたの会社の別の人が {{name}} の設定を始めています。",
+        "notTheMakerNext": "Microsoft では、その人だけが完了できます。その人に頼むか、始めたときのアカウントでサインインしてください。",
+        "anotherAccount": "別のアカウントを使う",
+        "signIn": "Microsoft へのサインインが完了しませんでした。",
+        "blocked": "{{name}} は {{company}} の Teams でブロックまたは削除されました。",
+        "blockedUnnamed": "{{name}} は Teams でブロックまたは削除されました。",
+        "blockedNext": "もう一度許可できるのは Teams の管理者だけです。",
+        "blockedMessage": "Teams 管理センターの「アプリを管理」で、アシスタント {{name}} をもう一度許可してください。",
+        "broken": "{{company}} にある {{name}} の ID がなくなったか、Topo を信頼しなくなりました。",
+        "brokenUnnamed": "Microsoft にある {{name}} の ID がなくなったか、Topo を信頼しなくなりました。",
+        "brokenNext": "誰かが Microsoft Entra で変更しました。直すには {{name}} をもう一度設定してください。",
+        "setUpAgain": "もう一度設定",
+        "failed": "{{name}} の作成中に Microsoft から応答がありませんでした。",
+        "failedNext": "失われたものはありません。もう一度試すと、続きから再開します。失敗が続く場合は、接続を解除して {{name}} をもう一度設定してください。"
+      },
+      "prepare": {
+        "seen": "Teams ではこのように表示されます。",
+        "check": "先に名前と画像を確認してください。後で変更するには、もう一度 Teams の管理者が必要です。"
+      },
+      "done": {
+        "title": "{{name}} が Teams に追加されました",
+        "at": "{{company}}",
+        "tryIt": "参加しているチャンネルで @{{name}} をメンションしてください",
+        "example": "@{{name}} このスレッドを要約して",
+        "direct": "ダイレクトメッセージではメンションは不要です。",
+        "open": "Teams を開く",
+        "finish": "完了"
+      },
+      "admin": {
+        "comeBack": "このウィンドウを閉じて、完了したらここに戻れます。",
+        "message": "管理者へのメッセージ",
+        "copy": "メッセージをコピー"
+      },
+      "consent": {
+        "ask": "{{company}} の Microsoft 管理者が、全員のために Topo を一度許可する必要があります。",
+        "askUnnamed": "あなたの会社の Microsoft 管理者が、全員のために Topo を一度許可する必要があります。",
+        "message": "Topo は AI アシスタントのアプリです。私のアシスタント {{name}} を会社の Teams で使いたいです。\n会社として Topo を一度許可してください: {{link}}\n許可後、Topo は承認用にアシスタントを準備できますが、メッセージは読めません。"
+      },
+      "allowed": {
+        "signIn": "Topo は {{company}} で許可されています。{{name}} を作成するには、もう一度サインインしてください。",
+        "signInUnnamed": "あなたの会社は Topo を許可しています。{{name}} を作成するには、もう一度サインインしてください。"
+      },
+      "making": "Teams で {{name}} を作成しています…",
+      "review": {
+        "waiting": "Teams の管理者を待っています…",
+        "message": "Microsoft Teams 用にアシスタント {{name}} を公開してください: {{link}}\n会社で新しいアプリがブロックされる場合は、ほかの人も使えるようにしてください。\n追加されたチームとチャットのメッセージだけを読みます。"
+      },
+      "upload": {
+        "send": "{{company}} では、個人から直接アプリを受け付けていません。このファイルを Teams の管理者に送ってください。管理者が「アプリを管理」でアップロードします。",
+        "sendUnnamed": "あなたの会社では、個人から直接アプリを受け付けていません。このファイルを Teams の管理者に送ってください。管理者が「アプリを管理」でアップロードします。",
+        "message": "添付のアプリ（アシスタント {{name}}）を、Teams 管理センターの「アプリを管理」でアップロードしてください。\nその後、ほかの人が追加できるように公開してください。\n追加されたチームとチャットのメッセージだけを読みます。"
+      },
+      "published": {
+        "add": "{{name}} が公開されました。チームに追加するか、直接メッセージを送ってください。",
+        "cantAdd": "見つからない、または追加できない場合は、Teams の管理者が {{name}} を使えるようにする必要があります。チームの所有者だけがアプリを追加できる会社もあります。"
+      },
+      "openInTeams": "Teams で開く",
+      "unknown": "Topo は Teams の {{name}} を確認できません。",
+      "file": {
+        "failed": "ファイルを保存できませんでした。もう一度お試しください。",
+        "save": "ファイルを保存"
+      },
+      "errors": {
+        "off": "この Topo アカウントでは Microsoft Teams を利用できません。",
+        "unanswered": "Microsoft から応答がありませんでした。もう一度お試しください。",
+        "rateLimited": "試行回数が多すぎます。1 分ほど待ってから、もう一度お試しください。",
+        "signedOut": "Microsoft Teams に接続するには、Topo Cloud にサインインしてください。",
+        "unreachable": "Topo Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "unknownBot": "Topo Cloud はこのボットを認識していません。1 分後にもう一度お試しください。",
+        "otherHost": "このボットは別のコンピューターのものです。そちらで接続してください。",
+        "ownerSetsUp": "今のところ、Teams で設定できるのはこのボットのオーナーだけです。",
+        "signInBusy": "このボットのオーナーのコンピューターで、別の人がサインインしています。数分後にもう一度お試しください。",
+        "ownerUpdates": "先に、このボットのオーナーが Topo を更新する必要があります。",
+        "signInReplaced": "このオーナーのボットのために別のサインインが始まったため、あなたのサインインは終了しました。数分後にもう一度お試しください。"
+      },
+      "status": {
+        "attention": "対応が必要",
+        "waitingAdmin": "管理者を待っています",
+        "making": "セットアップ中"
+      },
+      "connection": {
+        "stopped": "{{name}} は現在 Teams で応答できません。",
+        "connected": "接続済み",
+        "connectedByYou": "あなたが接続",
+        "waitingAdmin": "{{name}} が Teams で応答するには、会社の管理者による対応が必要です。",
+        "openSetup": "セットアップを開く",
+        "addCompany": "別の会社に追加",
+        "addCompanyShort": "会社を追加"
+      },
+      "whoCanAsk": {
+        "place": "{{name}} のチーム",
+        "noMatchDetail": "追加できるのは、あなたと {{name}} の両方がいるチームの人だけです。それ以外の人には、あなたに問い合わせるよう案内する非公開メッセージが届きます。",
+        "outsiders": "{{company}} のそれ以外の人には、あなたに問い合わせるよう案内する非公開メッセージが届きます。",
+        "outsidersUnnamed": "会社のそれ以外の人には、あなたに問い合わせるよう案内する非公開メッセージが届きます。",
+        "notYet": "Teams で {{name}} に依頼できる人を選ぶには、先にセットアップを完了してください。"
+      },
+      "howToAsk": "参加しているチャネルで <code>@{{name}}</code> をメンションするか、ダイレクトメッセージを送ってください。",
+      "disconnect": {
+        "title": "{{name}} を {{company}} から切断しますか？",
+        "unfinished": "Teams での {{name}} のセットアップを終了します。",
+        "note": "{{name}} はすぐに Teams で応答しなくなります。管理者が削除するまで、会社の Teams アプリの一覧には残ります。",
+        "confirm": "切断",
+        "from": "{{company}} から切断…",
+        "menu": "切断…"
+      },
+      "left": {
+        "title": "{{name}} を切断しました",
+        "from": "{{company}} から",
+        "entries": "もう応答しません。{{company}} の管理者だけが削除できる項目が 2 つ残っています。",
+        "entriesUnnamed": "もう応答しません。会社の管理者だけが削除できる項目が 2 つ残っています。",
+        "message": "アシスタント {{name}} は Microsoft Teams で使われなくなりました。\nTeams 管理センターの「アプリを管理」でアプリを削除し、Microsoft Entra の ID も削除してください: {{link}}"
+      },
+      "itsMe": {
+        "title": "Microsoft アカウントを接続",
+        "why": "ボットが Teams であなたを認識できるように",
+        "which": "「It’s me」を押した会社の Teams で使っているアカウントでサインインしてください。Topo アカウントにリンクされます。",
+        "again": "「It’s me」は 1 回だけ、10 分間有効です。Teams でもう一度押してください。",
+        "goBack": "Teams に戻って、もう一度依頼してください。",
+        "done": "Microsoft アカウントを接続しました"
+      },
+      "update": {
+        "button": "Teams で更新",
+        "old": "Teams にはまだ {{name}} の古い名前または画像が表示されています。",
+        "title": "Teams で {{name}} を更新",
+        "how": "Teams にはまだ古い名前と画像が表示されています。Teams 管理者がこのファイルで更新します。",
+        "message": "Teams 管理センターでアシスタント {{name}} を更新してください。「アプリを管理」で開き、「ファイルのアップロード」を選んで、添付のファイルを指定してください。",
+        "addAgain": "更新後、各チームから {{name}} を削除して、もう一度追加してください。そうしないと、スレッドの以前のメッセージが見えなくなることがあります。"
+      },
+      "unreadable": {
+        "team": "{{name}} は {{team}} の以前のメッセージを読めません。チームの所有者が {{name}} をチームから削除して、もう一度追加すると直ります。",
+        "unnamed": "{{name}} はあるチームの以前のメッセージを読めません。チームの所有者が {{name}} をチームから削除して、もう一度追加すると直ります。"
+      },
+      "owner": {
+        "signIn": "{{name}} が回答できるように、Microsoft に一度サインインしてください。",
+        "hasTo": "{{owner}} さんが Microsoft に一度サインインする必要があります。",
+        "ask": "{{owner}} さんに、Microsoft に一度サインインするよう頼んでください。それまで {{name}} は Teams で回答できません。",
+        "unnamed": "このボットのオーナーが Microsoft に一度サインインする必要があります。それまで {{name}} は Teams で回答できません。"
+      }
     }
   },
   "speechModelUpdate": {

@@ -96,7 +96,7 @@ export function captureGitHubImageUpload(
           signal
         )
       }
-      const result = await call<{ url: string }>(
+      const result = await call<RpcResultByMethod['github.uploadAttachment']>(
         'github.uploadAttachment',
         {
           uploadId,

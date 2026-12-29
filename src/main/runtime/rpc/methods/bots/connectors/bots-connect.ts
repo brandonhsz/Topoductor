@@ -96,7 +96,7 @@ export const BOT_CONNECT_METHODS = [
         throw new InvalidArgumentError('That is not a Topo connect link.')
       }
       if (source === 'teams') {
-        context.runtime.bots.assertEnabled()
+        context.runtime.parts.bots.records.assertEnabled()
         return redeemConnectorFallback(source, teamsRedeem(context), result)
       }
       return withHostCloudClient(context, (client) =>

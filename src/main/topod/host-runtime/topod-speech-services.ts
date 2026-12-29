@@ -14,6 +14,10 @@ export const topodSpeechServiceFactories: SpeechServiceFactories = {
     new ModelManager(customModelsDir, openNodeSpeechDownloadRequest, canReadCloudSpeechCredentials),
   createSttService: (models, gpuEnabled) => {
     const gpu = createSttGpuPolicy(models.getModelsDir(), gpuEnabled)
-    return new SttService(models, () => spawnSttWorkerWithCpuFallback(spawnSttForkedProcess, gpu))
+    return new SttService(
+      models,
+      () => spawnSttWorkerWithCpuFallback(spawnSttForkedProcess, gpu),
+      () => spawnSttForkedProcess({ cpuOnly: false })
+    )
   }
 }

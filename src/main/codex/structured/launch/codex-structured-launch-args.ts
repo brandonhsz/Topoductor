@@ -1,4 +1,8 @@
-import { CODEX_DISABLE_PLUGINS_ARGS } from '../../../codex-cli/codex-read-only-app-server-args'
+import {
+  CODEX_DISABLE_PLUGINS_ARGS,
+  CODEX_FILE_AUTH_STORE_ARGS
+} from '../../../codex-cli/codex-read-only-app-server-args'
+import { isTopoCodexHome } from '../../configuration/homes/codex-home-paths'
 import { codexTopoHooksOffArgs } from './codex-structured-topo-hooks-off'
 import { CODEX_PERMISSION_CONFIG_ROOTS } from '../../../../shared/agent-launch/permissions/agent-permission-args'
 import { parse as parseToml } from 'smol-toml'
@@ -124,6 +128,7 @@ export function codexAppServerArgs(
 ): string[] {
   return [
     ...prefixArgs,
+    ...(isTopoCodexHome(codexHome) ? CODEX_FILE_AUTH_STORE_ARGS : []),
     ...codexTopoHooksOffArgs(codexHome),
     ...userArgs,
     ...(readOnly ? CODEX_DISABLE_PLUGINS_ARGS : []),

@@ -60,7 +60,7 @@ it('reads the device code of a Windows host login from its pipes, not a console 
   const request = await deviceLogin('C:\\homes\\account')
   expect(request.stdio).toEqual(['ignore', 'pipe', 'pipe'])
   expect(request.command).toBe('C:\\Tools\\codex.exe')
-  expect(request.args).toEqual(['login', '--device-auth'])
+  expect(request.args).toEqual(['-c', 'cli_auth_credentials_store=file', 'login', '--device-auth'])
 })
 
 it('asks a WSL account for a device code too', async () => {

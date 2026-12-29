@@ -13,7 +13,7 @@ export function createDesktopTopoAccountService(
   const account = new TopoAccountService({
     openBrowser,
     accountBoundLinks: botAccountSwitchBlocker({
-      bots: () => state.core.runtime?.bots ?? null,
+      bots: () => state.core.runtime?.parts.bots.records ?? null,
       profileId: () => state.activeTopoProfile?.profile.id ?? null
     }),
     hooks: {

@@ -1,16 +1,16 @@
 // Which computers a bot lives on and which one has its turn, read from the bot's own host.
 import {
   BOT_MIRROR_METHODS,
-  type BotMirrorStatus,
   type BotMirrorView
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
-import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
+import { botTarget, type BotRef } from '@/lib/bot-hosts'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { createBotHostPerBotRead } from '@/lib/bot-host-per-bot-read'
 import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 export type BotMirrorRead = { view: BotMirrorView | null; machineId: string | null }
 
-const botMirrorRead = createBotHostPerBotRead<BotMirrorRead, BotMirrorStatus>({
+const botMirrorRead = createBotHostPerBotRead<BotMirrorRead, typeof BOT_MIRROR_METHODS.status>({
   method: BOT_MIRROR_METHODS.status,
   kinds: ['bot'],
   pick: (status) => {
@@ -34,7 +34,7 @@ export async function callBotMirror(
   method: RpcMethodName,
   params: unknown
 ): Promise<void> {
-  await callBotRpc(bot, method, params)
+  await callRuntimeRpc<unknown>(botTarget(bot), method, params)
   await botMirrorRead.read(bot.hostId)
 }
 

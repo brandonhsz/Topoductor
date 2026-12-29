@@ -1,3 +1,4 @@
+import '../environment/remove-live-topo-env.mjs'
 import os from 'node:os'
 import { resolve } from 'node:path'
 import { runProcess, runProcessSync, spawnProcess } from '@topo/process-host'

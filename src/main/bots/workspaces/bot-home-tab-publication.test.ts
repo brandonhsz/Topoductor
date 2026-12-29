@@ -65,7 +65,7 @@ function makeWindowlessHeadlessRig(workspaceSession?: Partial<WorkspaceSessionSt
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless TopoRuntimeService.
   const runtime = new TopoRuntimeService(withInMemorySessions(storeStub) as never)
-  Object.defineProperty(runtime, 'bots', {
+  Object.defineProperty(runtime.parts.bots, 'records', {
     value: {
       assertEnabled: () => {},
       list: () => [bot],

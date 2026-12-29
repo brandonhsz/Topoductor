@@ -180,7 +180,7 @@ export async function startRemoteOwnedWorker(
       topoSessionId: coordinator?.topoSessionId ?? null,
       creatorDispatchId: helperCreator?.id ?? null
     },
-    (sessionId) => botOfSession(runtime.bots, sessionId) !== null
+    (sessionId) => botOfSession(runtime.parts.bots.records, sessionId) !== null
   )
   const baseParams = {
     ...options,

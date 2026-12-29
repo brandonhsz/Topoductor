@@ -45,24 +45,39 @@ export function SlackTopoStep({
   onOnly: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const { screen } = step
+  const waiting = screen === 'waiting'
+  const words = {
+    first: t(
+      'bots.slack.topo.first',
+      'Approve Topo in Slack to add {{name}}. You only do this once.',
+      { name: botName }
+    ),
+    already: t(
+      'bots.slack.topo.already',
+      '{{workspace}} already has Topo in Slack. Press Allow there to add {{name}}.',
+      { workspace: step.teamName ?? step.teamId, name: botName }
+    ),
+    declined: t('bots.slack.topo.declined', 'Topo wasn’t approved in Slack.'),
+    unopened: t('bots.slack.topo.unopened', 'Approve Topo in Slack to add {{name}}.', {
+      name: botName
+    }),
+    waiting: null
+  }[screen]
   return (
     <div className="space-y-4">
-      {step.already ? (
-        <p className="text-sm">
-          {t(
-            'bots.slack.topo.already',
-            '{{workspace}} already has Topo in Slack. Press Allow there to add {{name}}.',
-            { workspace: step.teamName ?? step.teamId, name: botName }
-          )}
+      {words ? (
+        <p role={screen === 'declined' ? 'status' : undefined} className="text-sm">
+          {words}
         </p>
       ) : (
         <div className="space-y-1">
-          {step.link ? null : (
+          {waiting ? (
             <p role="status" className="flex items-center gap-2 text-sm">
               <Loader2 className="size-4 animate-spin" />
               {t('bots.slack.setup.waiting', 'Waiting for Slack…')}
             </p>
-          )}
+          ) : null}
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.topo.waitingDetail',
@@ -72,11 +87,18 @@ export function SlackTopoStep({
         </div>
       )}
       <DialogFooter className="items-center">
-        {step.already && step.teamName ? null : (
+        {screen === 'already' && step.teamName ? null : (
           <SlackConnectOnlyButton botName={botName} disabled={step.busy} onClick={onOnly} />
         )}
-        <Button autoFocus={step.already} disabled={step.busy} onClick={onContinue}>
-          {t('bots.slack.topo.continue', 'Continue in Slack')}
+        <Button
+          variant={waiting ? 'outline' : 'default'}
+          autoFocus={screen === 'already'}
+          disabled={step.busy}
+          onClick={onContinue}
+        >
+          {screen === 'declined'
+            ? t('bots.slack.setup.retry', 'Try again')
+            : t('bots.slack.topo.continue', 'Continue in Slack')}
         </Button>
       </DialogFooter>
     </div>

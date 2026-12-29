@@ -1,3 +1,4 @@
+import '../../test-runtime/environment/remove-live-topo-env.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

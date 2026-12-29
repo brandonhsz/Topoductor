@@ -8,13 +8,13 @@ import {
 } from '../../runtime/workspaces/process-listing/agent-workspace-set'
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
-import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeEvents } from '../../runtime/events/runtime-events-contract'
 import type { WorkspaceLookupsPart } from '../../runtime/workspaces/catalog/workspace-lookups-part'
 import { teammateClientEvent } from './teammate-client-events'
 
 type AgentWorkspaceReads = Pick<WorkspaceLookupsPart, 'readAgentWorkspaceSet'>
-type TrackerRuntime = Pick<TopoRuntimeService, 'onClientEvent'> & {
-  parts: { catalog: AgentWorkspaceReads }
+type TrackerRuntime = {
+  parts: { catalog: AgentWorkspaceReads; events: Pick<RuntimeEvents, 'clientEvents'> }
 }
 
 export const NO_WORKSPACES: AgentWorkspaceSet = {
@@ -92,7 +92,7 @@ export class AgentWorkspaceTracker {
   ) {
     this.reading = this.read()
     // Registered before any stream's own listener, so a stream sees this event's read already pending.
-    this.stopListening = runtime.onClientEvent((event) => {
+    this.stopListening = runtime.parts.events.clientEvents.on((event) => {
       if (movesTheSet(event)) {
         this.reread()
       }

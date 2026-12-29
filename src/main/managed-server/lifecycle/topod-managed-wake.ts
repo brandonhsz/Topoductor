@@ -27,6 +27,7 @@ import {
   topodSlotDir,
   resolveTopodSlotIdentity,
   slotLiveness,
+  type TopodSlotIdentity,
   type TopodSlotOptions
 } from '../activation/topod-recovery-slot'
 
@@ -218,10 +219,30 @@ async function wakeAfterPrior(
       }
       const identity = await resolveTopodSlotIdentity(options, active)
       onStarting()
-      return { outcome: 'started', readiness: await ensureTopodSlotServing(options, identity) }
+      return { outcome: 'started', readiness: await startRepairingOnce(options, identity) }
     },
     (): TopodManagedWake => ({ outcome: 'fenced' })
   )
+}
+
+/** Still under the fence, so no other desktop starts or changes this server meanwhile. */
+async function startRepairingOnce(
+  options: TopodSlotOptions,
+  identity: TopodSlotIdentity
+): Promise<ServeReadiness> {
+  try {
+    return await ensureTopodSlotServing(options, identity)
+  } catch (failure) {
+    const { repairAlteredTopodSlot } = await import('./topod-altered-slot-repair')
+    if (!(await repairAlteredTopodSlot(options, identity, failure))) {
+      throw failure
+    }
+    // The launcher itself may have been the altered file, so its hash is read again.
+    return ensureTopodSlotServing(
+      options,
+      await resolveTopodSlotIdentity(options, identity.version)
+    )
+  }
 }
 
 /** Recover abandoned journals under stale, previous-boot or proven-exited fences; busy runs retain ownership. */

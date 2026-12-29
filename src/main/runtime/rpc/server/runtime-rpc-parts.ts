@@ -118,7 +118,8 @@ export function createRuntimeRpcParts({
     admission,
     sockets,
     serverRelay,
-    cleanupSubscriptions: (connectionId) => runtime.cleanupSubscriptionsForConnection(connectionId)
+    cleanupSubscriptions: (connectionId) =>
+      runtime.parts.events.subscriptions.cleanupForConnection(connectionId)
   })
   const listener: WebSocketListener = new WebSocketListener(
     {

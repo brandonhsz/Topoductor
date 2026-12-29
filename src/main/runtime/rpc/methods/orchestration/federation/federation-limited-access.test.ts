@@ -86,7 +86,7 @@ describe('orchestration federation onto a server paired with limited access', ()
     })
     homeRuntime.parts.crew.setOrchestrationDb(homeDb)
     homeDispatcher = new RpcDispatcher({ runtime: homeRuntime, methods: ORCHESTRATION_METHODS })
-    vi.spyOn(homeRuntime, 'getTerminalPaneKey').mockImplementation((handle) =>
+    vi.spyOn(homeRuntime.parts.records, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_coord' ? 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' : null
     )
     configureFederationWorkerRuntime(workerRuntime)

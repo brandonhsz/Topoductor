@@ -3,7 +3,9 @@
 // to Topo Cloud, not the computer, so the phone finishes it and watches the bot's state for the install.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  onePressAtATime,
   settleSlackSetup,
+  slackTopoOpened,
   slackTopoShown,
   slackTopoStart,
   slackTopoWorkspace,
@@ -18,7 +20,8 @@ import { slackCall, slackSaveGrant, slackSetUpApp } from './bot-slack-operations
 import { slackErrorMessage } from './mobile-slack-copy'
 import {
   slackTeamState,
-  type ConnectorBotSlackState
+  type ConnectorBotSlackState,
+  type ConnectorBotSlackStateResponse
 } from '../../../../src/shared/connector-bot-slack-contract'
 import {
   followInstall,
@@ -38,6 +41,8 @@ type SetUpOptions = {
   /** The waiting step whose Continue was pressed: its fresh link opens at once. */
   topo?: SlackTopoStep
   press?: SlackAdminPress
+  /** The bot's Slack as just read, where that is newer than what shows. */
+  read?: ConnectorBotSlackStateResponse
 }
 
 export function usePhoneSlackSetup(props: {
@@ -67,6 +72,7 @@ export function usePhoneSlackSetup(props: {
 } {
   const { client, botId, slack, hostName, t } = props
   const [step, setStep] = useState<PhoneSlackSetupStep>({ kind: 'checking' })
+  const [press] = useState(onePressAtATime)
   // A page left behind never goes on when a slow answer lands.
   const alive = useRef(true)
   useEffect(() => {
@@ -86,13 +92,13 @@ export function usePhoneSlackSetup(props: {
     if (alive.current && topo.link) {
       setStep({ ...topo, busy: true })
       const opened = await openExternalLink(topo.link.authorizeUrl)
-      show(opened ? { ...topo, link: null } : topo)
+      show(slackTopoOpened(topo, opened))
     }
   }
 
   const setUp = useCallback(
     // `unasked`: Topo goes on by itself, so no page is asked for.
-    async (teamId: string, { only, unasked, topo, press }: SetUpOptions = {}) => {
+    async (teamId: string, { only, unasked, topo, press, read }: SetUpOptions = {}) => {
       // A cancelled setup sends nothing more.
       if (!client || !alive.current) {
         return
@@ -105,6 +111,7 @@ export function usePhoneSlackSetup(props: {
       }
       const viaTopo = { viaTopo: true, adminRequest: press === 'ask' ? 'send' : 'offer' } as const
       const params = { botId, teamId, ...(only ? {} : viaTopo) }
+      const before = read ?? (slack.view.status === 'ready' ? slack.view.slack : null)
       const result = await settleSlackSetup(
         teamId,
         () =>
@@ -112,7 +119,14 @@ export function usePhoneSlackSetup(props: {
             () => slackSetUpApp.request(client, params, { failWhenDisconnected: true }),
             slackSetUpApp.interpret
           ),
-        { current: () => alive.current, onAdding: adding, unasked, press }
+        {
+          before,
+          topo,
+          current: () => alive.current,
+          onAdding: adding,
+          unasked,
+          press
+        }
       )
       if (result === null) {
         return
@@ -178,7 +192,7 @@ export function usePhoneSlackSetup(props: {
     }
     const topo = props.teamId ? slackTopoStart(view.slack, props.teamId) : null
     if (topo?.kind === 'adding') {
-      return void setUp(topo.teamId, { unasked: true })
+      return void setUp(topo.teamId, { unasked: true, read: view.slack })
     }
     if (topo) {
       return show(topo)
@@ -260,11 +274,11 @@ export function usePhoneSlackSetup(props: {
       return
     }
     // A link works once and Slack doesn't say how it went, so a second press gets a fresh one.
-    if (step.link && step.link.expiresAt > Date.now()) {
-      void showOpened(step)
-    } else {
-      void setUp(step.teamId, { topo: step })
-    }
+    void press(() =>
+      step.link && step.link.expiresAt > Date.now()
+        ? showOpened(step)
+        : setUp(step.teamId, { topo: step })
+    )
   }
 
   // Watches for the install while Slack's page is open: every 3 s for 10 minutes, and on return to the app.
@@ -323,8 +337,8 @@ export function usePhoneSlackSetup(props: {
   return {
     step: shown,
     retry: () => void start(),
-    setUp: (teamId, press) => void setUp(teamId, { press }),
-    connectOnly: (teamId) => void setUp(teamId, { only: true }),
+    setUp: (teamId, admin) => void press(() => setUp(teamId, { press: admin })),
+    connectOnly: (teamId) => void press(() => setUp(teamId, { only: true })),
     continueInSlack,
     pasteToken: () => show({ kind: 'token', reconnect: false, error: null }),
     submitToken: (token) => void submitToken(token),

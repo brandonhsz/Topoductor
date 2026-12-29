@@ -141,9 +141,13 @@ describe('bot item close guard', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handlers only access these runtime fields.
     const context = {
       runtime: {
-        botItems,
-        parts: { orchestration: { getOrchestrationDb: () => db } },
-        bots: { list: () => [{ id: BOT.botId, name: 'Builder' }] },
+        parts: {
+          bots: {
+            botItems,
+            records: { list: () => [{ id: BOT.botId, name: 'Builder' }] }
+          },
+          orchestration: { getOrchestrationDb: () => db }
+        },
         showAutomation: (id: string) => {
           const found = automations.find((a) => a.id === id)
           if (!found) {
@@ -438,20 +442,22 @@ describe('bot item close guard', () => {
       return origPrepare(sql)
     })
     try {
-      const guardViews = await h.context.runtime.botItems.join.readCloseGuardLinkViews(rawLinks)
+      const guardViews =
+        await h.context.runtime.parts.bots.botItems.join.readCloseGuardLinkViews(rawLinks)
       expect(guardViews[0]).toMatchObject({ kind: 'dispatch', report: null })
       expect(selectSql.length).toBeGreaterThan(0)
       expect(selectSql.every((sql) => sql.includes('NULL AS result'))).toBe(true)
       // Flush deferred promotion (`setImmediate(keep)` -> `setImmediate(keepLater)`), then verify warm guard skips task queries.
       await new Promise<void>((resolve) => setImmediate(() => setImmediate(resolve)))
       selectSql.length = 0
-      const warmViews = await h.context.runtime.botItems.join.readCloseGuardLinkViews(rawLinks)
+      const warmViews =
+        await h.context.runtime.parts.bots.botItems.join.readCloseGuardLinkViews(rawLinks)
       expect(warmViews[0]).toMatchObject({ kind: 'dispatch', state: 'stopped', report: null })
       expect(selectSql).toHaveLength(0)
     } finally {
       spy.mockRestore()
     }
-    const fullViews = await h.context.runtime.botItems.views([item])
+    const fullViews = await h.context.runtime.parts.bots.botItems.views([item])
     expect(fullViews[0]?.links[0]).toMatchObject({
       kind: 'dispatch',
       report: { subject: 'Done' }
@@ -559,11 +565,12 @@ describe('bot item close guard', () => {
       Array.from({ length: 10 }, (_, i) => ({ kind: 'automation' as const, ref: `auto_${i}` }))
     )
     const rawLinks = store.links(item.uid)
-    const views = await h.context.runtime.botItems.join.readCloseGuardLinkViews(rawLinks)
+    const views = await h.context.runtime.parts.bots.botItems.join.readCloseGuardLinkViews(rawLinks)
     expect(h.listAutomations).toHaveBeenCalledTimes(1)
     expect(views.filter((v) => v.kind === 'automation' && v.active)).toHaveLength(1)
     automations[0]!.enabled = false
-    const updated = await h.context.runtime.botItems.join.readCloseGuardLinkViews(rawLinks)
+    const updated =
+      await h.context.runtime.parts.bots.botItems.join.readCloseGuardLinkViews(rawLinks)
     expect(h.listAutomations).toHaveBeenCalledTimes(2)
     expect(updated.filter((v) => v.kind === 'automation' && v.active)).toHaveLength(0)
   })
@@ -594,7 +601,7 @@ describe('bot item close guard', () => {
     }
     const h = createHarness()
     const item = h.addItem('Remote workers', refs)
-    const views = await h.context.runtime.botItems.join.readCloseGuardLinkViews(
+    const views = await h.context.runtime.parts.bots.botItems.join.readCloseGuardLinkViews(
       store.links(item.uid)
     )
     expect(views[0]).toMatchObject({ kind: 'dispatch', state: 'working', host: 'Build Box' })

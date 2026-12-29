@@ -21,7 +21,7 @@ export function MobileHomeMorePane(props: {
   onOpenSection: (section: HomeMoreSectionId) => void
   onCloseSection: () => void
   onOpenAccounts: (hostId: string) => void
-  onOpenAutomations: (hostId: string) => void
+  onOpenAutomations: (hostId: string, automationId?: string, runId?: string) => void
   onAutomationsHostChange: (hostId: string | null) => void
   onOpenTasks: (hostId: string) => void
   onOpenSettings: () => void
@@ -51,7 +51,7 @@ export function MobileHomeMorePane(props: {
         {...hosts}
         active={props.active}
         bottomInset={props.automationsBottomInset}
-        onOpenAutomations={props.onOpenAutomations}
+        onOpenAutomation={props.onOpenAutomations}
         onHostChange={props.onAutomationsHostChange}
       />
     ) : props.section === 'brain' ? (

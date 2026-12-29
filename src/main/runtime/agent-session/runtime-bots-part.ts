@@ -79,7 +79,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
   larkHostLifecycle: Omit<InstalledLarkHost, 'stop'> | null = null
   imessageHost: IMessageHost | null = null
 
-  readonly bots: BotController
+  readonly records: BotController
   readonly botVersions: ReturnType<typeof createRuntimeBotVersions>
   readonly botWorkerNotices: ReturnType<typeof runtimeBotWorkerNotices>
   private readonly brainStores = new RuntimeBrainStores((path) => this.work.db.brain(path))
@@ -113,7 +113,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     const { host, orchestration, catalog, commands } = deps
     const botSessions = () => this.botSessionHooks
     this.servedTopoProfileId = host.inputs.servedTopoProfileId
-    this.bots = createBotRecords(deps, {
+    this.records = createBotRecords(deps, {
       written: (catalogChanged) => {
         this.botChatTreeIndex?.botCatalogChanged()
         this.announcements.written(catalogChanged)
@@ -124,7 +124,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     })
     this.botVersions = createRuntimeBotVersions(deps)
     this.botWorkerNotices = runtimeBotWorkerNotices(host.service)
-    this.announcements = new BotAnnouncements(deps, this.bots, () =>
+    this.announcements = new BotAnnouncements(deps, this.records, () =>
       this.botItems.needsYouCounts(Date.now())
     )
     this.botChangeNotices = this.announcements.notices
@@ -141,7 +141,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
       }
     )
     this.pairedBotRosters = pairedBotRosterCache(orchestration)
-    this.work = new BotWorkStores(deps, this.bots, botSessions, this.notifyBotsChanged)
+    this.work = new BotWorkStores(deps, this.records, botSessions, this.notifyBotsChanged)
     this.botWork = this.work.botWork
     this.botItems = this.work.botItems
     this.botItemDispatchHolds = this.work.dispatchHolds
@@ -149,7 +149,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     watchBotSettingsChangeSources((botId) =>
       this.notifyBotsChanged({ kinds: ['settings'], ...(botId ? { botIds: [botId] } : {}) })
     )
-    this.workspaces = new BotWorkspaces(deps, this.bots, () => this.botChatTreeIndex)
+    this.workspaces = new BotWorkspaces(deps, this.records, () => this.botChatTreeIndex)
     this.botGroupHomeIds = this.workspaces.groupHomeIds
     this.connectorCloud = new ConnectorCloudLink(() => commands().automation)
     this.questions = new AgentQuestionChecks(deps)
@@ -205,7 +205,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     return forgetDeletedBot(
       this.deps,
       {
-        bots: this.bots,
+        bots: this.records,
         shares: this.shareServices,
         lookAround: this.lookAround,
         unsettledSessions: this.unsettledBotSessions,
@@ -376,6 +376,8 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
   }
 
   /** Before the scheduler binds, no run can race a removal. */
-  inAutomationLane: WaitCancelRuntime['inAutomationLane'] = (_automationId, operation) =>
-    operation()
+  inAutomationLane: WaitCancelRuntime['parts']['bots']['inAutomationLane'] = (
+    _automationId,
+    operation
+  ) => operation()
 }
