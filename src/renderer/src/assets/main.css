@@ -5,7 +5,6 @@
 @import './terminal.css';
 @import './text-shimmer.css';
 @import './topo-shell-depth.css';
-@import './animation-offload.css';
 @import '../../../shared/styles/scrollbar-sleek.css';
 
 @font-face {
