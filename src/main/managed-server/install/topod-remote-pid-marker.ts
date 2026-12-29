@@ -16,10 +16,16 @@ import {
   posixProcessArgsShellFunction
 } from './topod-remote-host-support'
 import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-identity'
-import { posixEndedPidNamespaceShellFunction } from './topod-ended-pid-namespace-shell'
+import {
+  posixEndedPidNamespaceShellFunction,
+  posixReclaimEndedHolderShellFunction
+} from './topod-ended-pid-namespace-shell'
 import { openPosixLockDescriptor } from './posix-lock-descriptor'
 import { posixLaunchMutexOwnerGoneFunction } from './topod-launch-mutex-owner'
-import { runOwnerProbeCommand } from './topod-loopback-owner-gone-script'
+import {
+  TOPOD_LAUNCH_BLOCKED_FOLDER_KEY,
+  runOwnerProbeCommand
+} from './topod-loopback-owner-gone-script'
 import { TOPOD_PROBE_ANSWERS, posixRelaunchProbeVerdictCases } from './topod-relaunch-probe-verdict'
 
 // A slot's PID marker can be empty or garbled after a crash; these shell pieces write it safely and judge it fail-closed (#51014).
@@ -228,6 +234,7 @@ export function posixSlotLaunchGuardCommands(args: {
       `${args.host.os === 'darwin' ? '' : '[ -n "$topod_pm" ] && '}{ [ -z "$topod_need_reboot_check" ] || [ "$topod_need_reboot_check" = "$topod_pm_file" ]; } && head -c ${TOPOD_READINESS_MAX_BYTES} "$topod_rfile" 2>/dev/null | grep -q '"boundEndpoint"[[:space:]]*:[[:space:]]*"ws://' && topod_path_is_local "$topod_sd" && topod_path_is_local "$topod_ud" && topod_sdev=$(stat ${devFlag} "$topod_sd" 2>/dev/null) && topod_udev=$(stat ${devFlag} "$topod_ud" 2>/dev/null) && [ -n "$topod_sdev" ] && [ "$topod_sdev" = "$topod_udev" ]; };`,
     // Require kernel reboot or verified same-PID-namespace identity before treating topod.lock as dead on Linux.
     ...posixEndedPidNamespaceShellFunction(args.host),
+    ...posixReclaimEndedHolderShellFunction(args.host),
     `topod_inst_lock_dead() { ` +
       'topod_lk_mid=$(topod_jstr machineIdentity "$topod_inst_lock"); ' +
       '{ [ -z "$topod_lk_mid" ] || { [ -n "$topod_lmid" ] && [ "$topod_lk_mid" = "$topod_lmid" ]; }; } || return 1; ' +
@@ -237,7 +244,7 @@ export function posixSlotLaunchGuardCommands(args: {
         args.host.os === 'darwin'
           ? 'topod_lk_pid=$(sed -n \'s/.*"pid"[[:space:]]*:[[:space:]]*\\([1-9][0-9]*\\).*/\\1/p\' "$topod_inst_lock" 2>/dev/null | head -n 1); case "$topod_lk_pid" in "" | 0* | *[!0-9]* | ??????????*) return 1 ;; esac; topod_pid_state "$topod_lk_pid"; [ $? -eq 1 ]; };'
           : 'topod_lk_bid=$(topod_jstr bootId "$topod_inst_lock"); topod_cur_bid=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); [ -n "$topod_lk_bid" ] && [ -n "$topod_cur_bid" ] && [ "$topod_lk_bid" != "$topod_cur_bid" ] && return 0; ' +
-            'topod_lk_pns=$(topod_jstr linuxPidNs "$topod_inst_lock"); if [ -n "$topod_lk_pns" ]; then [ -n "$topod_pns" ] || return 1; if [ "$topod_lk_pns" != "$topod_pns" ]; then [ -n "$topod_lk_bid" ] && [ "$topod_lk_bid" = "$topod_cur_bid" ] && [ -n "$topod_lk_mid" ] && [ -n "$topod_lmid" ] && topod_pns_ended "$topod_lk_pns"; return $?; fi; else topod_lk_host=$(topod_jstr host "$topod_inst_lock"); { [ -z "$topod_lk_host" ] || [ "$topod_lk_host" = "$topod_lnode" ]; } || return 1; case "$topod_lkm" in [0-9]*) [ "$(($(date +%s) - topod_lkm))" -ge 300 ] || return 1 ;; *) return 1 ;; esac; fi; ' +
+            'topod_lk_pns=$(topod_jstr linuxPidNs "$topod_inst_lock"); if [ -n "$topod_lk_pns" ]; then [ -n "$topod_pns" ] || return 1; if [ "$topod_lk_pns" != "$topod_pns" ]; then [ -n "$topod_lk_bid" ] && [ "$topod_lk_bid" = "$topod_cur_bid" ] || return 1; topod_lk_reclaimed && return 0; [ -n "$topod_lk_mid" ] && [ -n "$topod_lmid" ] && topod_pns_ended "$topod_lk_pns"; return $?; fi; else topod_lk_host=$(topod_jstr host "$topod_inst_lock"); { [ -z "$topod_lk_host" ] || [ "$topod_lk_host" = "$topod_lnode" ]; } || return 1; case "$topod_lkm" in [0-9]*) [ "$(($(date +%s) - topod_lkm))" -ge 300 ] || return 1 ;; *) return 1 ;; esac; fi; ' +
             'topod_lk_pid=$(sed -n \'s/.*"pid"[[:space:]]*:[[:space:]]*\\([1-9][0-9]*\\).*/\\1/p\' "$topod_inst_lock" 2>/dev/null | head -n 1); case "$topod_lk_pid" in "" | 0* | *[!0-9]* | ??????????*) return 1 ;; esac; ' +
             'topod_lk_st=$(topod_jstr linuxStartTicks "$topod_inst_lock"); case "$topod_lk_st" in *[!0-9]*) topod_lk_st= ;; esac; topod_pid_state "$topod_lk_pid"; topod_lks=$?; [ "$topod_lks" -eq 1 ] && return 0; [ "$topod_lks" -eq 0 ] && [ -n "$topod_lk_st" ] && { topod_lk_cs=$(topod_pstart "$topod_lk_pid" 2>/dev/null); [ -n "$topod_lk_cs" ] && [ "$topod_lk_cs" != "$topod_lk_st" ]; }; };'
       }`,
@@ -252,7 +259,7 @@ export function posixSlotLaunchGuardCommands(args: {
     // Single universal POSIX mutex (mkdir + host/boot/PID-scoped owner file + start-time identity + rmdir; no unmatched globs for zsh NOMATCH).
     'topod_lock_claim() { topod_oc=$(ls -1 "$1" 2>/dev/null | grep -c "^owner\\."); [ "${topod_oc:-0}" -eq 1 ] && [ -e "$1/$topod_ofile" ]; }; ' +
       'topod_pstart() { if topod_ps=$(cat "/proc/$1/stat" 2>/dev/null); then printf "%s\\n" "${topod_ps##*") "}" | { read -r _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ topod_p20 _ && printf "%s" "$topod_p20"; }; else TZ=UTC LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null; fi; }; ' +
-      `topod_guard_abort() { printf "%s\\n%s=%s\\n" ${TOPOD_LAUNCH_BLOCKED_MARKER} ${TOPOD_LAUNCH_BLOCKED_REASON_KEY} "$1"; exit 1; }; ${posixLaunchMutexOwnerGoneFunction(args.host, fileMtimeExpr)} topod_owner_here() { [ -n "$topod_lboot" ] && { [ "$1" = "$topod_lboot" ] || { [ -n "$topod_pns" ] && [ "\${1%:*}" = "\${topod_lboot%:*}" ] && [ "\${1#*/}" = "$topod_pns" ]; }; }; }; topod_fin_boot() { [ -n "$topod_lboot" ] && [ "$topod_flk" = flock ] || return 0; topod_pbt="$topod_pid-boot.tmp.$$"; printf "%s\\n%s\\n" "$topod_lboot" "$topod_lmid" > "$topod_pbt" 2>/dev/null && command mv -f "$topod_pbt" "$topod_pid-boot" 2>/dev/null || { rm -f "$topod_pbt" 2>/dev/null; return 1; }; }; ` +
+      `topod_guard_abort() { case "$1" in F:* | U:*) [ -e "$topod_inst_lock" ] && [ -z "$(find "$topod_inst_lock" -mmin +5 2>/dev/null)" ] || printf "%s=%s\\n" ${TOPOD_LAUNCH_BLOCKED_FOLDER_KEY} "$topod_ud" ${TOPOD_LAUNCH_BLOCKED_FOLDER_KEY} "$topod_sd" ;; esac; printf "%s\\n%s=%s\\n" ${TOPOD_LAUNCH_BLOCKED_MARKER} ${TOPOD_LAUNCH_BLOCKED_REASON_KEY} "$1"; exit 1; }; ${posixLaunchMutexOwnerGoneFunction(args.host, fileMtimeExpr)} topod_owner_here() { [ -n "$topod_lboot" ] && { [ "$1" = "$topod_lboot" ] || { [ -n "$topod_pns" ] && [ "\${1%:*}" = "\${topod_lboot%:*}" ] && [ "\${1#*/}" = "$topod_pns" ]; }; }; }; topod_fin_boot() { [ -n "$topod_lboot" ] && [ "$topod_flk" = flock ] || return 0; topod_pbt="$topod_pid-boot.tmp.$$"; printf "%s\\n%s\\n" "$topod_lboot" "$topod_lmid" > "$topod_pbt" 2>/dev/null && command mv -f "$topod_pbt" "$topod_pid-boot" 2>/dev/null || { rm -f "$topod_pbt" 2>/dev/null; return 1; }; }; ` +
       'topod_wstep() { sleep 0.05 2>/dev/null || sleep 1; }; ' +
       `${posixLaunchBootIdentityAssignment(args.host)} ${bootTimeAssignment} ${machineIdAssignment} ${localPathCheckFn} ` +
       'topod_lnode=$(uname -n 2>/dev/null || :); topod_lid=${topod_lmid:-$topod_lnode}; topod_self_start=$(topod_pstart "$$" 2>/dev/null || :); ' +

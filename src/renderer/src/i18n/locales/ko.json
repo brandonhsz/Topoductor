@@ -24097,7 +24097,12 @@
         "workflowsRegion": "워크플로",
         "tasksRegion": "백그라운드 작업",
         "doneCount": "{{count}}개 완료",
-        "workflowAgentCount": "에이전트 {{done}}/{{total}}"
+        "workflowAgentCount": "에이전트 {{done}}/{{total}}",
+        "commandUnavailable": "명령을 표시할 수 없음",
+        "copyFailed": "복사하지 못함",
+        "loadingCommand": "명령 불러오는 중",
+        "output": "출력",
+        "preview": "미리보기"
       },
       "webhookSetup": {
         "heading": "웹훅 설정",
@@ -25129,7 +25134,8 @@
         "localOnlyNotice": "호환성 설정은 이 컴퓨터에만 적용됩니다. {{host}}은(는) 자체 설정을 유지합니다."
       },
       "repositoryHooks": {
-        "availableEnvVars": "사용 가능한 환경 변수"
+        "availableEnvVars": "사용 가능한 환경 변수",
+        "saveFailed": "{{name}}의 훅 설정이 저장되지 않았을 수 있습니다. 설정을 확인한 후 다시 시도하세요."
       },
       "RepositoryHooksSection": {
         "approveTopoYaml": "승인",
@@ -29393,7 +29399,10 @@
       "deadline": "{{deadline}}까지 다시 시작하세요. Topo는 다시 시작하기 전에 세션을 저장합니다.",
       "download": "다운로드 페이지 열기"
     },
-    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요."
+    "remoteUpdateBusy": "이 서버는 이미 업데이트 중입니다. 끝난 뒤 다시 확인하세요.",
+    "ready": {
+      "cliBusy": "로컬 에이전트 CLI 업데이트가 끝나기를 기다리는 중"
+    }
   },
   "onboarding": {
     "language": {
@@ -36724,7 +36733,15 @@
     "running": "실행 중",
     "fewer": "간략히 표시",
     "showMore": "더 보기",
-    "moreInHistory": "세션 기록에 {{count}}개 더 있음"
+    "moreInHistory": "세션 기록에 {{count}}개 더 있음",
+    "deleteMenu": "스레드 삭제",
+    "deleteCountMenu": "스레드 {{count}}개 삭제",
+    "deleteCount": "스레드 {{count}}개 삭제",
+    "deleteCountTitle": "스레드 {{count}}개를 삭제할까요?",
+    "deleteWorkspace": "모든 탭을 닫고 실행 중인 작업을 중지하며 보내지 않은 메시지를 삭제합니다. 저장된 세션은 유지됩니다.",
+    "filesKept": "여기에서 만든 파일은 유지됩니다.",
+    "showFiles": "파일 보기",
+    "filesStayOnHost": "{{hosts}}의 파일은 유지됩니다."
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL 배포판 '{{distro}}'이(가) 실행 중이 아닙니다.",
@@ -36975,6 +36992,52 @@
     "openBrowser": "브라우저 열기",
     "newFile": "새 파일",
     "alwaysStartNew": "항상 새 워크스페이스에서 시작할까요?",
-    "alwaysStartLast": "항상 마지막 워크스페이스에서 시작할까요?"
+    "alwaysStartLast": "항상 마지막 워크스페이스에서 시작할까요?",
+    "moreProjects": "+{{count}}개 더",
+    "recentPlaces": "최근",
+    "hostUpdate": {
+      "updateAndSend": "업데이트하고 보내기",
+      "updateAndStart": "업데이트하고 시작",
+      "retry": "업데이트 다시 시도",
+      "gettingReady": "준비 중",
+      "restarting": "다시 시작하는 중",
+      "updating": "업데이트 중",
+      "updatingProgress": "업데이트 중 {{percent}}%",
+      "stepDownload": "{{host}}에서 {{url}} 열기",
+      "stepInstall": "이전 버전 위에 Topo 설치",
+      "stepOpen": "Topo 다시 열기",
+      "hostRestarting": "{{host}}의 Topo를 다시 시작하는 중",
+      "hostUpdating": "{{host}}의 Topo를 업데이트하는 중",
+      "checking": "{{host}}의 업데이트를 확인하는 중…",
+      "checkFailed": "{{host}}의 업데이트를 확인하지 못했습니다",
+      "failed": "{{host}}의 Topo를 업데이트하지 못했습니다",
+      "chat": "{{host}}의 터미널에서 열립니다",
+      "tooOld": "{{host}}의 Topo 버전이 너무 오래되었습니다",
+      "dontSend": "보내지 않기",
+      "sendsAfter": "{{host}}이(가) 다시 연결되면 보냅니다. 이 화면을 열어 두세요",
+      "review": "업데이트…",
+      "firstDisconnects_other": "{{host}}의 터미널 {{count}}개의 연결이 끊길 수 있습니다",
+      "first": "{{host}}의 Topo를 먼저 업데이트합니다",
+      "updateForChat": "업데이트하고 채팅 사용",
+      "update": "업데이트",
+      "byHand": "직접 업데이트",
+      "details": "세부 정보",
+      "showSteps": "단계 보기",
+      "title": "{{host}}의 Topo 업데이트",
+      "disconnects_other": "업데이트하는 동안 Topo가 다시 시작되어 열린 터미널 {{count}}개의 연결이 잠시 끊길 수 있습니다.",
+      "updateAnyway": "그래도 업데이트",
+      "copyFailed": "단계를 복사하지 못했습니다.",
+      "copied": "복사됨",
+      "copySteps": "단계 복사",
+      "notSent": "{{host}}의 Topo를 업데이트했지만 작업은 전송되지 않았습니다. 작업 아래의 선택 항목을 확인한 후 보내세요."
+    }
+  },
+  "tabMove": {
+    "busy": "이 탭은 아직 시작 중입니다. 잠시 후 다시 시도하세요.",
+    "stays": "이 탭은 해당 워크스페이스에 속해 있어 옮길 수 없습니다.",
+    "unsaved": "다른 창으로 옮기기 전에 이 파일을 저장하세요.",
+    "alreadyOpen": "이 파일은 해당 워크스페이스에 이미 열려 있습니다.",
+    "failed": "탭을 해당 워크스페이스로 옮기지 못했습니다.",
+    "otherHost": "탭은 같은 호스트의 워크스페이스 간에만 옮길 수 있습니다."
   }
 }

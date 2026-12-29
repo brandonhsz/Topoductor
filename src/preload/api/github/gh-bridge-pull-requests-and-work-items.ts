@@ -180,6 +180,7 @@ export const ghPullRequestsAndWorkItemsApi = {
     limit?: number
     query?: string
     page?: number
+    skipExhausted?: boolean
     noCache?: boolean
     wakeWslDistro?: boolean
   }): Promise<ListWorkItemsResult<Omit<GitHubWorkItem, 'repoId'>>> =>

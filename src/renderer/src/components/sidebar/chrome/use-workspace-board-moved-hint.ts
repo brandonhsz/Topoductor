@@ -2,6 +2,7 @@ import React from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTopoWindowForegroundFocused } from '@/attention/use-topo-window-foreground-focused'
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
+import { useUnifiedIntroShowing } from '../unified-intro/launcher-intro'
 
 export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY = 'topo.workspaceBoardMovedHintSeen.v1'
 export const WORKSPACE_BOARD_MOVED_HINT_DURATION_MS = 12000
@@ -33,7 +34,7 @@ function writeHintSeen(): void {
 
 export type WorkspaceBoardMovedHint = {
   showing: boolean
-  /** False while a rail page (e.g. Tasks) hides the workspace list and its board button. */
+  /** False while a rail page (e.g. Tasks) hides the workspace list and its board button, or another intro is up. */
   listVisible: boolean
   /** Showing or still fading out: the board's own hover label must stay unmounted. */
   labelSuppressed: boolean
@@ -51,10 +52,13 @@ export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   const boardUsedBeforeLaunch = useAppStoreKey('workspaceBoardUsedBeforeLaunch')
   const windowFocused = useTopoWindowForegroundFocused(phase === 'idle')
-  const listVisible = !useAppStoreFields(
-    ['settings', 'activeView', 'appRailIntroStage'],
-    selectRailPageHidesWorkspaceList
-  )
+  const introShowing = useUnifiedIntroShowing()
+  // The Unified sidebar intro goes first; two one-time bubbles at once read as one.
+  const listVisible =
+    !useAppStoreFields(
+      ['settings', 'activeView', 'appRailIntroStage'],
+      selectRailPageHidesWorkspaceList
+    ) && !introShowing
 
   React.useEffect(() => {
     phaseRef.current = phase

@@ -2,7 +2,7 @@ import {
   CODEX_DISABLE_PLUGINS_ARGS,
   CODEX_FILE_AUTH_STORE_ARGS
 } from '../../../codex-cli/codex-read-only-app-server-args'
-import { isTopoCodexHome } from '../../configuration/homes/codex-home-paths'
+import { isTopoCodexHome } from '../../configuration/homes/codex-home-path-resolution'
 import { codexTopoHooksOffArgs } from './codex-structured-topo-hooks-off'
 import { CODEX_PERMISSION_CONFIG_ROOTS } from '../../../../shared/agent-launch/permissions/agent-permission-args'
 import { parse as parseToml } from 'smol-toml'
@@ -124,11 +124,13 @@ export function codexAppServerArgs(
   prefixArgs: readonly string[],
   codexHome: string,
   userArgs: readonly string[],
-  readOnly: boolean
+  readOnly: boolean,
+  /** Known from the selection: an account home behind a symlink has another path. */
+  onManagedAccount: boolean
 ): string[] {
   return [
     ...prefixArgs,
-    ...(isTopoCodexHome(codexHome) ? CODEX_FILE_AUTH_STORE_ARGS : []),
+    ...(onManagedAccount || isTopoCodexHome(codexHome) ? CODEX_FILE_AUTH_STORE_ARGS : []),
     ...codexTopoHooksOffArgs(codexHome),
     ...userArgs,
     ...(readOnly ? CODEX_DISABLE_PLUGINS_ARGS : []),

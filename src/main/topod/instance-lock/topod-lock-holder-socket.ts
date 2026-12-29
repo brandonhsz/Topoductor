@@ -1,9 +1,15 @@
 // A same-boot holder in another PID namespace (a container) is invisible in /proc, but shares this kernel.
-import { lstat, statfs } from 'node:fs/promises'
+import { lstat, readFile, readlink, statfs } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import type { TopodLockRecord } from './topod-instance-lock-record'
+import { TOPOD_LOCK_FILE_NAME } from './topod-instance-lock'
+import { parseTopodInstanceLockRecord, type TopodLockRecord } from './topod-instance-lock-record'
+import { readBoundedLockFileAsync } from './topod-instance-lock-reclaim'
+import {
+  isSameBootForeignLinuxPidNamespace,
+  type TopodPeerMachine
+} from './topod-lock-holder-locality'
 import { filesystemTypeIsLocalDisk } from './topod-data-root-locality'
-import type { TopodEndpointProbe } from './topod-endpoint-probe'
+import { probeTopodEndpoint, type TopodEndpointProbe } from './topod-endpoint-probe'
 import { readRuntimeMetadataAsync } from '../../runtime/rpc/server/runtime-metadata'
 import { RUNTIME_SOCKET_NAME_REGEX } from '../../runtime/rpc/server/runtime-rpc-socket-metadata'
 
@@ -47,4 +53,30 @@ export async function topodLockHolderSocketIsDead(
   } catch {
     return false
   }
+}
+
+/** Null off Linux, where no lock names a PID namespace. */
+async function ownPidNamespace(): Promise<TopodPeerMachine | null> {
+  try {
+    const bootId = (await readFile('/proc/sys/kernel/random/boot_id', 'utf8')).trim()
+    return { bootId, linuxPidNs: (await readlink('/proc/self/ns/pid')).replace(/^pid:/u, '') }
+  } catch {
+    return null
+  }
+}
+
+/** Nonce of a lock a killed container left on this boot, for a start to reclaim; null when unproven. */
+export async function endedContainerLockNonce(
+  dataRoot: string,
+  ownNamespace = ownPidNamespace
+): Promise<string | null> {
+  const contents = await readBoundedLockFileAsync(join(dataRoot, TOPOD_LOCK_FILE_NAME))
+  const holder = parseTopodInstanceLockRecord(contents ?? '')
+  const self = holder?.linuxPidNs ? await ownNamespace() : null
+  return holder &&
+    self?.linuxPidNs &&
+    isSameBootForeignLinuxPidNamespace(holder, self) &&
+    (await topodLockHolderSocketIsDead(dataRoot, holder, probeTopodEndpoint))
+    ? holder.nonce
+    : null
 }

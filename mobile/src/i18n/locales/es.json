@@ -2285,18 +2285,12 @@
       "blankTerminal": "Terminal en blanco"
     },
     "newWorktreeFormSheet": {
-      "agent": "Agente",
-      "connectTarget": "Conectar destino",
-      "options": "Opciones",
       "startFrom": "Iniciar desde",
       "loadingProjects": "Cargando proyectos…",
-      "newWorkspace": "Nuevo espacio de trabajo",
-      "create": "Crear",
       "connectTargetFirst": "Conecta primero el destino",
       "noProjectsFound": "No se encontraron proyectos",
       "note": "Nota",
       "notePlaceholder": "Escribe una nota",
-      "workspaceName": "Nombre del espacio de trabajo",
       "noProjectsYet": "Aún no hay proyectos",
       "branchChoiceNeedsNewerTopo": "Elegir una rama requiere una versión más reciente."
     },
@@ -2306,17 +2300,11 @@
       "agentDetectionPending": "Comprobando los agentes instalados…"
     },
     "newWorktreeModalDrawers": {
-      "agent": "Agente",
-      "project": "Proyecto",
       "runOn": "Ejecutar en",
       "addProject": "Añadir proyecto…"
     },
     "newWorktreeProjectTargetFields": {
-      "project": "Proyecto",
-      "runOn": "Ejecutar en",
-      "selectProject": "Selecciona un proyecto",
-      "selectRunTarget": "Elige dónde ejecutar",
-      "where": "Dónde"
+      "selectProject": "Selecciona un proyecto"
     },
     "prSidebar": {
       "loading": "Cargando pull request…",
@@ -2393,7 +2381,7 @@
       "branchName": "Nombre de rama",
       "derivedFromName": "Derivado del nombre",
       "name": "Nombre",
-      "workspaceName": "Nombre del espacio de trabajo"
+      "automaticName": "Automático"
     },
     "smartWorkspaceSourceDrawer": {
       "connectRepository": "Conecta el repositorio para buscar fuentes.",
@@ -2408,8 +2396,6 @@
     },
     "smartWorkspaceSourceField": {
       "openSelectedSource": "Abrir la fuente seleccionada",
-      "searchPlaceholder": "Escribe un nombre o busca una fuente",
-      "optionalLabel": "Opcional",
       "clearSelectedSource": "Borrar fuente seleccionada"
     },
     "smartWorkspaceSourceRow": {
@@ -3370,7 +3356,7 @@
       "sameNetworkOnly": "Solo se conecta en la misma red Wi-Fi o por Tailscale. Para conectarte desde cualquier lugar, inicia sesión en Topo en tu equipo y vuelve a emparejar."
     },
     "bottomBar": {
-      "newWorkspace": "Nuevo espacio de trabajo"
+      "new": "Nuevo"
     },
     "sections": {
       "tasks": "Tareas"
@@ -3785,7 +3771,7 @@
       "activeFilters_one": "Opciones de espacio de trabajo ({{count}} filtro activo)",
       "activeFilters_other": "Opciones de espacio de trabajo ({{count}} filtros activos)",
       "search": "Buscar",
-      "newWorkspace": "Nuevo espacio de trabajo"
+      "new": "Nuevo"
     },
     "identity": {
       "hostNotFound": "Host no encontrado"
@@ -3834,7 +3820,7 @@
   },
   "newWorkspace": {
     "hostPicker": {
-      "newWorkspaceOn": "Crear espacio de trabajo en"
+      "startOn": "Iniciar en"
     },
     "loadingDrawer": {
       "downloadProgress": "Descargando… {{progress}}",
@@ -3850,7 +3836,55 @@
     "groupProjects_other": "Grupo · {{count}} proyectos",
     "groupSetupSkipped": "La configuración no se ejecutó porque la de este grupo aún no está aprobada en ese equipo.",
     "groupProjects_many": "Grupo · {{count}} proyectos",
-    "groupCreateUnconfirmed": "El equipo no indicó qué espacio de trabajo creó. Revisa tus espacios de trabajo antes de crear otro."
+    "groupCreateUnconfirmed": "El equipo no indicó qué espacio de trabajo creó. Revisa tus espacios de trabajo antes de crear otro.",
+    "launcher": {
+      "draftLoadFailed": "No se pudo cargar tu borrador",
+      "taskUnconfirmed": "Topo no pudo confirmar el envío de la tarea. Revise el espacio de trabajo antes de volver a enviarla.",
+      "draftSaveFailed": "No se pudieron guardar los cambios del borrador. Revise el espacio de trabajo antes de volver a enviar.",
+      "draftKept": "Vuelva a abrir «Nuevo espacio de trabajo» para encontrar su borrador.",
+      "promptNeedsUpdate": "Actualice Topo en ese equipo para enviar una tarea al iniciar.",
+      "taskNotSent": "La tarea no se envió. Vuelva a abrir «Nuevo espacio de trabajo» para encontrar su borrador.",
+      "newWorkspace": "Nuevo espacio de trabajo",
+      "messageBot": "Escribe a {{name}}",
+      "terminalTakesNoTask": "Abre una terminal en blanco",
+      "prompt": "Describe una tarea",
+      "promptOrBot": "Describe una tarea o usa @ para un bot",
+      "allProjects": "Todos los proyectos",
+      "placeGone": "Elige un espacio de trabajo",
+      "noteTag": "Nota: {{note}}",
+      "placeGoneNotice": "Ese espacio de trabajo ya no existe. Elige dónde empezar.",
+      "searchProjects": "Buscar proyectos",
+      "searchWorkspaces": "Buscar espacios de trabajo",
+      "projectLabel": "Proyecto: {{name}}",
+      "runsOn": "Se ejecuta en {{name}}",
+      "startIn": "Empezar en: {{name}}",
+      "detailsChanged": "Ajustes del espacio de trabajo, modificados",
+      "details": "Ajustes del espacio de trabajo",
+      "removeTag": "Quitar {{name}}",
+      "add": "Añadir archivos, issues y más",
+      "gitlab": "Issues y MRs de GitLab",
+      "branches": "Ramas",
+      "attachmentHostChanged": "Estos archivos están en otro equipo. Vuelve al anterior o quítalos y vuelve a adjuntarlos.",
+      "agent": "Agente y modelo: {{name}}",
+      "setupAsk": "¿Ejecutar el script de configuración?",
+      "setupRun": "Ejecutar",
+      "setupSkip": "Omitir",
+      "defaultBranch": "Rama predeterminada",
+      "bot": "Bot",
+      "searchModelsAndBots": "Buscar modelos y bots",
+      "searchModels": "Buscar modelos",
+      "bots": "Bots",
+      "defaultModel": "Modelo predeterminado",
+      "noAgent": "Sin agente",
+      "noMatches": "No hay resultados para «{{query}}»",
+      "mainCheckout": "Checkout principal",
+      "projectFolder": "Carpeta del proyecto",
+      "messageABot": "Escribir a un bot",
+      "threadNeedsNewerTopo": "Iniciar un agente en un espacio de trabajo existente requiere una versión más reciente.",
+      "botGone": "Ese bot ya no está disponible. Elige quién debe hacerlo.",
+      "mayHaveOpened": "Es posible que se haya abierto. Revisa ese espacio de trabajo antes de volver a intentarlo.",
+      "start": "Iniciar"
+    }
   },
   "notifications": {
     "desktopChannel": {
