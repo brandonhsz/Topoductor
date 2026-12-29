@@ -73,7 +73,7 @@ describe('parseGitHubOwnerRepo', () => {
     const direct = 'ssh+git://git@github.com:443/stablyai/orca.git'
     const aliased = 'ssh+git://git@github-work:2222/stablyai/orca.git'
 
-    expect(parseGitHubOwnerRepo(direct)).toEqual({ owner: 'stablyai', repo: 'topo' })
+    expect(parseGitHubOwnerRepo(direct)).toEqual({ owner: 'stablyai', repo: 'orca' })
     expect(remoteUrlUsesSshTransport(aliased)).toBe(true)
     expect(rawSshTransportHost(aliased)).toBe('github-work')
     expect(gitHubSshConfigHostAlias(aliased)).toBe('github-work')
@@ -93,7 +93,7 @@ describe('parseGitHubOwnerRepo', () => {
     const aliased = 'git@[GitHub-Work:2222]:stablyai/orca.git'
 
     for (const remote of [direct, bracketedUser, userless]) {
-      expect(parseGitHubOwnerRepo(remote), remote).toEqual({ owner: 'stablyai', repo: 'topo' })
+      expect(parseGitHubOwnerRepo(remote), remote).toEqual({ owner: 'stablyai', repo: 'orca' })
       expect(remoteUrlUsesSshTransport(remote), remote).toBe(true)
       expect(sshUrlPort(remote), remote).toBe(443)
       expect(normalizeGitRemoteUrl(remote), remote).toBe('ssh.github.com/stablyai/orca')
