@@ -20,9 +20,13 @@ const flow = createHarnessExampleFlow(0)
 const context: RpcContext = {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: harness.start only reads openAgentSessionRecordStore from the runtime.
   runtime: {
-    openAgentSessionRecordStore: async () => ({
-      getConversation: () => ({ location: { workspaceId: 'repo::/work/ticket' } })
-    })
+    parts: {
+      host: {
+        openAgentSessionRecordStore: async () => ({
+          getConversation: () => ({ location: { workspaceId: 'repo::/work/ticket' } })
+        })
+      }
+    }
   } as unknown as RpcContext['runtime'],
   caller: { kind: 'local-cli' }
 }

@@ -11,22 +11,26 @@ const REPO_SCOPE = 'repo:github.com/avena/panel'
 
 const runtimeStub = {
   brain: () => inProcessBrain(() => brain.store!),
-  openAgentSessionRecordStore: async () => ({
-    getConversation: (id: string) =>
-      id === 'chat-panel' ? { location: { workspaceId: 'repo-1::/work/panel' } } : null
-  }),
-  requireStore: () => ({
-    getRepos: () => [
-      {
-        id: 'repo-1',
-        gitRemoteIdentity: {
-          canonicalKey: 'github.com/avena/panel',
-          remoteName: 'origin',
-          remoteUrl: 'git@github.com:avena/panel.git'
-        }
-      }
-    ]
-  })
+  parts: {
+    host: {
+      openAgentSessionRecordStore: async () => ({
+        getConversation: (id: string) =>
+          id === 'chat-panel' ? { location: { workspaceId: 'repo-1::/work/panel' } } : null
+      }),
+      requireStore: () => ({
+        getRepos: () => [
+          {
+            id: 'repo-1',
+            gitRemoteIdentity: {
+              canonicalKey: 'github.com/avena/panel',
+              remoteName: 'origin',
+              remoteUrl: 'git@github.com:avena/panel.git'
+            }
+          }
+        ]
+      })
+    }
+  }
 }
 
 const context: RpcContext = {
