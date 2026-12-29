@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+import type { RuntimeAutomationCommands } from '../../../integrations/automations/runtime-automation-commands'
 import { defineMethod } from '../../core'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import {
@@ -115,7 +116,11 @@ async function withChatSessions(
 
 async function countTerminals(
   params: z.infer<typeof TopodTerminalCensusParamsSchema>,
-  runtime: Pick<TopoRuntimeService, 'releaseFinishedAutomationRunTerminals'>
+  runtime: {
+    parts: {
+      commands: { automations: Pick<RuntimeAutomationCommands, 'releaseFinishedRunTerminals'> }
+    }
+  }
 ): Promise<TopodTerminalCensus> {
   // Import lazily: daemon modules install xterm's global window and must not contaminate every dispatcher process.
   const { collectTopodTerminalCensus } =
@@ -124,7 +129,7 @@ async function countTerminals(
     return collectTopodTerminalCensus(params.activatedAt)
   }
   const before = await collectTopodTerminalCensus(params.activatedAt)
-  const released = await runtime.releaseFinishedAutomationRunTerminals()
+  const released = await runtime.parts.commands.automations.releaseFinishedRunTerminals()
   return settledCensus(
     () => collectTopodTerminalCensus(params.activatedAt),
     before.liveSessions === null ? null : before.liveSessions - released

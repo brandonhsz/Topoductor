@@ -55,6 +55,7 @@ import {
   PAIRING_REVOKE_DEVICE_METHOD,
   PairingRevokeDeviceParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/pairing-device-admin-contract'
+import { MEMBER_OWN } from '../../callers/rpc-method-callers'
 import { DEVICE_APPROVAL_METHODS } from './device-approval-methods'
 
 export const PAIRING_METHODS = [
@@ -108,7 +109,7 @@ export const PAIRING_METHODS = [
     name: 'pairing.getEndpoints',
     permission: 'pairing-admin',
     share: SHARE_SELF,
-    callers: { phone: 'paired-desktop', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'paired-desktop', teammate: MEMBER_OWN },
     params: PairingGetEndpointsParamsSchema,
     handler: async (params, ctx) => {
       if (!ctx.pairing) {
@@ -134,7 +135,7 @@ export const PAIRING_METHODS = [
     name: 'pairing.provisionRelay',
     permission: 'pairing-admin',
     share: SHARE_SELF,
-    callers: { phone: 'paired-desktop', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'paired-desktop', teammate: MEMBER_OWN },
     params: PairingProvisionRelayParamsSchema,
     handler: async (params, ctx) => {
       if (!ctx.pairing) {
@@ -147,7 +148,7 @@ export const PAIRING_METHODS = [
     name: REGISTER_DEVICE_KEY_METHOD,
     permission: 'device-self',
     share: 'not-shared',
-    callers: { phone: 'paired-desktop', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'paired-desktop', teammate: MEMBER_OWN },
     params: RegisterDeviceKeyParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.deviceSelf) {
@@ -160,7 +161,7 @@ export const PAIRING_METHODS = [
     name: DECLARE_TOPO_ACCOUNT_METHOD,
     permission: 'device-self',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: MEMBER_OWN },
     params: DeclareTopoAccountParamsSchema,
     handler: (params, ctx) => {
       ctx.deviceSelf?.declareTopoAccount(params.account, params.clientInstanceId)
@@ -184,7 +185,7 @@ export const PAIRING_METHODS = [
     name: RENEW_PHONE_PASS_METHOD,
     permission: 'device-self',
     share: SHARE_SELF,
-    callers: { phone: 'paired-desktop', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'paired-desktop', teammate: MEMBER_OWN },
     params: RenewPhonePassParamsSchema,
     handler: async ({ phonePass }, ctx) => {
       if (!ctx.renewPhonePass) {

@@ -44,7 +44,7 @@ function workRunSlot(
 ): NativeChatMessageSlot {
   const head = members[0]!
   // A turn's bar sits on its first row and its rollup on its last, so the run takes each from there.
-  const { turnDiff, openedPullRequests, claudeArtifacts } = members.at(-1)!
+  const { turnDiff, openedPullRequests, claudeArtifacts, endsBlock } = members.at(-1)!
   return {
     ...head,
     workRun: members.map((member) => member.message),
@@ -52,6 +52,7 @@ function workRunSlot(
     turnDiff,
     openedPullRequests,
     claudeArtifacts,
+    endsBlock,
     estimatedHeight: estimateNativeChatRowHeight(
       members.every(({ message }) => isNativeChatThought(message))
         ? nativeChatRowContentMetrics(head.message, typography)

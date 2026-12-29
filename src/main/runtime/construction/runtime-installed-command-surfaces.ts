@@ -1,4 +1,3 @@
-import type { RuntimeAutomationSurfaces } from '../integrations/automations/runtime-automation-command-surface'
 import type { RuntimeClaudeArtifactSurface } from '../artifacts/runtime-claude-artifact-operations'
 import type { RuntimeLinkedThreadOriginSurface } from '../orchestration/federation/runtime-federation-operations'
 import type { RuntimeEdgeCommandSurface } from './runtime-edge-command-controller'
@@ -11,8 +10,7 @@ import type { RuntimeServiceCommandSurface } from './runtime-service-command-sur
 import type { RuntimeSkillCommandSurface } from '../integrations/skill/runtime-skill-command-contract'
 
 /** The commands that the service offers from its parts' controllers, or loads on first use (Linear). */
-export type RuntimeInstalledCommandSurfaces = RuntimeAutomationSurfaces &
-  RuntimeClaudeArtifactSurface &
+export type RuntimeInstalledCommandSurfaces = RuntimeClaudeArtifactSurface &
   RuntimeLinkedThreadOriginSurface &
   RuntimeEdgeCommandSurface &
   RuntimeLinearCommandSurface &

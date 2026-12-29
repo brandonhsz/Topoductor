@@ -11,23 +11,17 @@ import {
   addProjectViewFills
 } from '../../project-admission/AddProjectView'
 import { TASK_SECONDARY_DRAWER_Z_INDEX } from '../task-list/mobile-tasks-options'
+import type { ProjectRowOwner } from './project-row-sheet-model'
 import type { MobileTasksAddProject } from './use-mobile-tasks-add-project'
 
 // "Repository not in Topo" for a GitHub Project item: clone it or pick its folder, as views of this one drawer.
 export function renderMobileTasksProjectMissingRepoDrawer(
   model: ConnectionPresentationModel,
+  projectRow: Pick<ProjectRowOwner, 'projectRepoNotInTopo' | 'setProjectRepoNotInTopo'>,
   addProject: MobileTasksAddProject
 ) {
-  const {
-    colors,
-    styles,
-    t,
-    copiedLinkKey,
-    copyTextToClipboard,
-    projectRepoNotInTopo,
-    setProjectRepoNotInTopo,
-    taskUiReady
-  } = model
+  const { colors, styles, t, copiedLinkKey, copyTextToClipboard, taskUiReady } = model
+  const { projectRepoNotInTopo, setProjectRepoNotInTopo } = projectRow
   // Only an item whose repository is known can be cloned or matched to a folder; older hosts can't add one.
   const addHere = projectRepoNotInTopo?.row ? addProject.hostLabel : null
   const adding = addProject.flow.page !== null

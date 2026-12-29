@@ -17,7 +17,6 @@
 1 src/renderer/src/runtime/skills/configuration/runtime-skills-client.ts # an older host omits the owner of a skill source
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
-4 src/renderer/src/store/slices/agent-inventory/runtime-detected-agents.ts # fork preflight agents reply is string[], not TuiAgent[]
 1 src/renderer/src/web/preload-api/github/web-github-api.ts # fork code that predates this ratchet
 2 src/renderer/src/web/preload-api/host-capabilities/web-host-capability-api.ts # fork preflight agents reply is string[], not TuiAgent[]
 1 src/renderer/src/web/preload-api/preferences/web-desktop-mirror.ts # fork code that predates this ratchet

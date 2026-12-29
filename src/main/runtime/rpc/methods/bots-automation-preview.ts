@@ -25,8 +25,8 @@ export const BOT_AUTOMATION_PREVIEW_METHODS = [
         throw new InvalidArgumentError('bot_not_found')
       }
       const home = folderWorkspaceKey(bot.folderWorkspaceId)
-      const automation = runtime
-        .listAutomationsForScope()
+      const automation = runtime.parts.commands.automations
+        .listForScope()
         .automations.find((entry) => entry.id === params.automationId && entry.workspaceId === home)
       if (!automation) {
         throw new InvalidArgumentError('automation_not_found')

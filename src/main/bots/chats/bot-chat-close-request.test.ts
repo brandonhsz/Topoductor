@@ -148,12 +148,9 @@ describe('topo bot chats close', () => {
             await beforeTabGoes.run?.()
             return { hostList: true }
           }
-        }
-      },
-      teammateOfTerminalHandle: (handle: string) =>
-        handle === 'mate-terminal' ? { botId: 'bot-2100', accountId: 'acct-mate' } : null,
-      listAutomations: () => automations,
-      listAutomationRuns: () => []
+        },
+        commands: { automations: { list: () => automations, listRuns: () => [] } }
+      }
     })
     /** Runs the command from `from` (else the owner's own terminal): each chat's status or reason. */
     const close = async (chatIds: string[], from?: TopoSessionId, terminalHandle?: string) => {

@@ -13,7 +13,7 @@ export function createRuntimeBotVersions({
   return createBotVersions(createBotVersionsStore(), {
     fs: localBotHomeFilesystem,
     automations: () => host.store?.listAutomations?.() ?? [],
-    updateAutomation: (id, updates) => commands().automations.updateAutomation(id, updates)
+    updateAutomation: (id, updates) => commands().automations.update(id, updates)
   })
 }
 
