@@ -109,7 +109,7 @@ export function createPierreDiffsShikiStubPlugin(): Plugin {
       }
     },
     load: {
-      filter: { id: /topo-pierre-diffs-/ },
+      filter: { id: /orca-pierre-diffs-/ },
       handler(id) {
         return STUB_MODULES[id] ?? null
       }
