@@ -10,8 +10,8 @@ const brain: { store: BrainStore | null } = { store: null }
 const REPO_SCOPE = 'repo:github.com/avena/panel'
 
 const runtimeStub = {
-  brain: () => inProcessBrain(() => brain.store!),
   parts: {
+    bots: { brain: () => inProcessBrain(() => brain.store!) },
     host: {
       openAgentSessionRecordStore: async () => ({
         getConversation: (id: string) =>

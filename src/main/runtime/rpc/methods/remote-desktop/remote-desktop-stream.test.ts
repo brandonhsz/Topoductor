@@ -24,22 +24,28 @@ class FakeSocket extends EventEmitter {
 function fakeRuntime() {
   const cleanups = new Map<string, { run: () => void; connectionId?: string }>()
   return {
-    registerSubscriptionCleanup: (id: string, run: () => void, connectionId?: string) => {
-      cleanups.set(id, { run, connectionId })
-    },
-    cleanupSubscription: (id: string) => {
-      const entry = cleanups.get(id)
-      cleanups.delete(id)
-      entry?.run()
-    },
-    cleanupSubscriptionIfOwnedByConnection: (id: string, connectionId?: string) => {
-      const entry = cleanups.get(id)
-      if (!entry || entry.connectionId !== connectionId) {
-        return false
+    parts: {
+      events: {
+        subscriptions: {
+          register: (id: string, run: () => void, connectionId?: string) => {
+            cleanups.set(id, { run, connectionId })
+          },
+          cleanup: (id: string) => {
+            const entry = cleanups.get(id)
+            cleanups.delete(id)
+            entry?.run()
+          },
+          cleanupIfOwnedByConnection: (id: string, connectionId?: string) => {
+            const entry = cleanups.get(id)
+            if (!entry || entry.connectionId !== connectionId) {
+              return false
+            }
+            cleanups.delete(id)
+            entry.run()
+            return true
+          }
+        }
       }
-      cleanups.delete(id)
-      entry.run()
-      return true
     }
   }
 }
