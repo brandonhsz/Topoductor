@@ -60,8 +60,7 @@ export function createComputerUsePermissionsApi(): NonNullable<
   Partial<PreloadApi>['computerUsePermissions']
 > {
   return {
-    getStatus: () =>
-      callRuntimeResult('computer.permissionsStatus', {}, 15_000),
+    getStatus: () => callRuntimeResult('computer.permissionsStatus', {}, 15_000),
     openSetup: (args) =>
       callRuntimeResult('computer.permissions', args ?? {}, 15_000).catch((error: unknown) => {
         // Only a host without this method falls back; real failures (e.g. a cancelled Open) must surface.

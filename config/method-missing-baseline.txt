@@ -12,19 +12,20 @@
 1 mobile/src/host-screen/workspace-actions/workspace-delete-loss.ts
 1 mobile/src/new-workspace/creation/setup-hook-trust.ts
 2 mobile/src/pairing/pairing-relay-rpc-unavailable.ts
+1 mobile/src/remote-desktop/remote-desktop-session-controller.ts # fork code that predates this ratchet
 1 mobile/src/session/agent-launch/agent-launch-request.ts
 1 mobile/src/session/native-chat/composer/attachments/use-mobile-native-chat-file-search.ts
 1 mobile/src/session/native-chat/input/prompts/use-mobile-worker-approvals.ts
 1 mobile/src/session/native-chat/input/tasks/use-mobile-worker-dock.ts
-1 mobile/src/settings/run-notification-display-test.ts
+1 mobile/src/settings/notification-display-test.tsx # fork code that predates this ratchet
 1 mobile/src/source-control/changes/mobile-git-status.ts
 1 mobile/src/source-control/review/pull-request/mobile-gitlab-mr-rpc.ts
 1 mobile/src/transport/rpc/mobile-method-unavailable.ts
 1 mobile/src/transport/rpc/rpc-acceptance-policies.ts
-1 mobile/src/transport/web-bundle/mobile-web-bundle-pack-fetch.ts
 2 src/main/ai-vault/runtime-hosts/runtime-session-scanner.ts
 1 src/main/bots/team-share/bot-share-chats.ts
 2 src/main/bots/team-share/teammate-call-admission.ts
+1 src/main/brain/brain-sync-loop.ts # fork code that predates this ratchet
 1 src/main/browser/client-hosts/file-transfers/browser-client-download-relay.ts
 1 src/main/browser/document-preview/doc-preview-file-reader.ts
 1 src/main/browser/document-preview/doc-preview-ranged-read.ts
@@ -32,7 +33,6 @@
 1 src/main/ipc/browser/desktop-browser-bridge-unrouted-sync.ts
 1 src/main/managed-server/migration/catalog/topod-migration-request.ts
 1 src/main/media/remote-file-preview-reader.ts
-1 src/main/topod/browser-providers/electron/electron-sidecar-default-profile.ts
 1 src/main/runtime/environments/managed-topod/managed-host-agent-hook-status.ts
 1 src/main/runtime/mobile-desktop-relay/mobile-relay-server-catalog-cache.ts
 1 src/main/runtime/mobile-desktop-relay/relay-antigravity-repo-override.ts
@@ -45,6 +45,7 @@
 1 src/main/runtime/rpc/methods/preflight/installed-agents.ts
 1 src/main/runtime/workspace-layout/remote-server-upstream-session.ts
 1 src/main/runtime/workspaces/sleep/remote-workspace-terminal-sleep.ts
+1 src/main/topod/browser-providers/electron/electron-sidecar-default-profile.ts
 1 src/main/window/clipboard/clipboard-runtime-image-upload.ts
 1 src/main/wsl/host-lifecycle/wsl-host-client-declaration.ts
 1 src/preload/api/ai-vault/ai-vault-bridge.ts
@@ -67,6 +68,8 @@
 1 src/renderer/src/components/settings/bots/use-paired-server-agent-access.ts
 1 src/renderer/src/components/settings/mcp-servers/McpServerSignInDialog.tsx
 1 src/renderer/src/components/settings/navigation/use-settings-repo-hooks-inspection.ts
+1 src/renderer/src/components/settings/runtime-environments/connections-map/use-paired-environment-reports.ts # fork code that predates this ratchet
+1 src/renderer/src/components/settings/runtime-environments/pairing/use-cloud-web-sessions.ts # fork code that predates this ratchet
 1 src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-host-activity.ts
 1 src/renderer/src/components/settings/workspace-cleanup/use-workspace-cleanup-rule-previews.ts
 1 src/renderer/src/components/sidebar/project-admission/create/runtime-create-project-parent.ts
@@ -131,6 +134,7 @@
 1 src/renderer/src/store/slices/workspace-cleanup/workspace-cleanup-host-scan.ts
 1 src/renderer/src/store/slices/worktrees/listing/runtime-worktree-rpc-errors.ts
 1 src/renderer/src/web/preload-api/clipboard/web-clipboard-api.ts
+1 src/renderer/src/web/preload-api/host-capabilities/web-host-capability-api.ts # fork code that predates this ratchet
 1 src/renderer/src/web/preload-api/jira/web-jira-api.ts
 1 src/renderer/src/web/preload-api/workspaces/web-runtime-worktree-catalog.ts
 1 src/renderer/src/web/preload-api/workspaces/web-workspace-cleanup-api.ts

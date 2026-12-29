@@ -173,7 +173,9 @@ describe('assertAdoptionWritersExited active worker guard', () => {
 
   it('refuses closing an active remote worker attachment and ignores a stale incarnation after respawn', async () => {
     const active = setupRuntimeWithWorkerPty(WORKER_INCARNATION)
-    const activeIncarnation = active.runtime.parts.records.getTerminalProcessIncarnation(active.handle)
+    const activeIncarnation = active.runtime.parts.records.getTerminalProcessIncarnation(
+      active.handle
+    )
     if (!activeIncarnation) {
       throw new Error('expected process incarnation for active worker handle')
     }
