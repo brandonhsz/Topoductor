@@ -138,15 +138,15 @@ describe('reuseSavedCloneTarget', () => {
   it('allows a missing SSH clone to be recreated at the default HTTPS endpoint only', async () => {
     const project = saved(join(tmpdir(), 'topo-saved-clone-target-absent'), {
       gitRemoteIdentity: {
-        canonicalKey: 'ssh.github.com/stablyai/orca',
+        canonicalKey: 'ssh.github.com/brandonhsz/Topoductor',
         remoteName: 'origin',
-        remoteUrl: 'ssh://git@ssh.github.com:443/stablyai/orca.git'
+        remoteUrl: 'ssh://git@ssh.github.com:443/brandonhsz/Topoductor.git'
       }
     })
     await expect(decide(project, url)).resolves.toBeNull()
-    await expect(decide(project, 'https://github.com:8443/stablyai/orca.git')).rejects.toThrow(
-      'recorded as a different repository'
-    )
+    await expect(
+      decide(project, 'https://github.com:8443/brandonhsz/Topoductor.git')
+    ).rejects.toThrow('recorded as a different repository')
   })
 
   it('keeps missing IPv6 clone settings when the saved key predates bracketed host parsing', async () => {
