@@ -223,7 +223,9 @@ export function remoteAttachmentLeaseIsCurrent(
     db.remoteAuthority.isRemoteAttachmentProcessCurrent({
       dispatchId: attachment.dispatch_id,
       paneKey: runtime.parts.records.getTerminalPaneKey(resource.terminal_handle),
-      processIncarnation: runtime.parts.records.getTerminalProcessIncarnation(resource.terminal_handle)
+      processIncarnation: runtime.parts.records.getTerminalProcessIncarnation(
+        resource.terminal_handle
+      )
     }) &&
     !db.terminalTransfers.workerTerminalResourceHasIdentityConflict(resource.id)
   )

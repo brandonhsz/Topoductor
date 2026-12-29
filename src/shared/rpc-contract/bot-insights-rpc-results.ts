@@ -1,4 +1,8 @@
-import type { BotMirrorComputer, BotMirrorStatus, BotMirrorView } from '../bot-mirror/bot-mirror-contract'
+import type {
+  BotMirrorComputer,
+  BotMirrorStatus,
+  BotMirrorView
+} from '../bot-mirror/bot-mirror-contract'
 import type { BotMetrics } from '../bots/bot-metrics'
 import type { BotUsageView } from '../bots/bot-usage'
 import type { BotVersionView } from '../bots/bot-versions'

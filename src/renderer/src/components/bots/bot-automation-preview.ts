@@ -8,11 +8,10 @@ import { botErrorMessage } from './core/bot-presentation'
 
 export async function startBotAutomationPreview(bot: Bot, automationId: string): Promise<void> {
   try {
-    const { sessionId } = await callBotRpc(
-      { hostId: bot.hostId },
-      'bots.automations.preview',
-      { botId: bot.id, automationId }
-    )
+    const { sessionId } = await callBotRpc({ hostId: bot.hostId }, 'bots.automations.preview', {
+      botId: bot.id,
+      automationId
+    })
     toast.message(
       translate(
         'bots.automations.previewStarted',

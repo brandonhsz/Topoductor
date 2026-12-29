@@ -52,7 +52,8 @@ export class BotMirrorService {
   constructor(private readonly deps: BotMirrorServiceDeps) {
     const { runtime } = deps
     this.records = new BotMirrorRecords(deps.userDataPath)
-    const bot = (botId: string) => runtime.parts.bots.records.list().find((entry) => entry.id === botId)
+    const bot = (botId: string) =>
+      runtime.parts.bots.records.list().find((entry) => entry.id === botId)
     const botHome = (entry: Bot) => botHomeFolder(entry)
     this.receiver = new BotMirrorReceiver({
       userDataPath: deps.userDataPath,
