@@ -42,7 +42,7 @@ export type RuntimeServerListProps = {
   activeRuntimeEnvironmentId: string | null | undefined
   remoteServerUpdates: Map<string, RemoteServerUpdateEntry>
   remoteServerUpdatesRunning: boolean
-  connectingId: string | null
+  connectingIds: ReadonlySet<string>
   switchingValue: string | null
   disconnectingId: string | null
   removingId: string | null
@@ -75,7 +75,8 @@ export function RuntimeServerListRow({
   detailsByEnvironmentId,
   activeRuntimeEnvironmentId,
   remoteServerUpdates,
-  connectingId,
+  remoteServerUpdatesRunning,
+  connectingIds,
   switchingValue,
   disconnectingId,
   removingId,
@@ -92,10 +93,12 @@ export function RuntimeServerListRow({
     details: detailsByEnvironmentId[environment.id],
     isActive: activeRuntimeEnvironmentId === environment.id,
     remoteUpdate: remoteServerUpdates.get(environment.id),
-    connecting: connectingId === environment.id,
+    remoteServerUpdatesRunning,
+    connecting: connectingIds.has(environment.id),
     switching: switchingValue === environment.id,
     disconnecting: disconnectingId === environment.id,
     removing: removingId === environment.id,
+    isBusy: shared.isBusy || connectingIds.has(environment.id),
     sshAccessApi: api ?? null,
     sshTargets: targets,
     onRefreshSshTargets: () => void reload().catch(() => {})

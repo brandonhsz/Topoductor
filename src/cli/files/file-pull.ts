@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { link, open, rename, rm, stat } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'
-import type { RuntimeFileReadChunkResult } from '../../shared/file-content/runtime-file-read'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
@@ -53,7 +52,7 @@ async function copyRemoteFile(
     let stamp: string | undefined
     for (;;) {
       const page = (
-        await client.call<RuntimeFileReadChunkResult>('files.readChunk', {
+        await client.call('files.readChunk', {
           ...source,
           offset,
           length: PULL_CHUNK_BYTES

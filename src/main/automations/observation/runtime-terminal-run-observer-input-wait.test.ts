@@ -17,9 +17,9 @@ function observerFor(waitForTerminal: TerminalWait) {
     getTerminalHandleForPaneKey: () => 'handle-1',
     parts: {
       input: { waitForTerminal },
-      queries: { readTerminal: async () => ({ tail: ['screen'] }) }
-    },
-    canOpenRunTerminals: () => true
+      queries: { readTerminal: async () => ({ tail: ['screen'] }) },
+      window: { canOpenRunTerminals: () => true }
+    }
   })
 }
 

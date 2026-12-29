@@ -3,6 +3,7 @@ import {
   agentProjectPlace,
   type ComputerProjectCatalog
 } from '../worktree/project-sections/computer-project-place'
+import { foldSearchText } from '../../../src/shared/locale-lowercase-index'
 import { toComposedSearchQuery } from '../../../src/shared/quick-open/quick-open-path-search'
 import { agentListEntryMatches } from './agent-list-row-text'
 import {
@@ -118,6 +119,25 @@ const STATUS_SECTIONS: readonly AgentStatusGroup[] = [
   'idle'
 ]
 
+// Workers are in tree order. A hidden parent must not leave its children under the previous sibling.
+function filterWorkers(row: AgentListRow, shown: (worker: AgentListRow) => boolean): AgentListRow {
+  if (!row.workers.length) {
+    return row
+  }
+  const visibleDepth = [0]
+  const workers: AgentListRow[] = []
+  for (const worker of row.workers) {
+    const parentDepth = visibleDepth[worker.depth - 1] ?? 0
+    const keep = shown(worker)
+    const depth = keep ? parentDepth + 1 : parentDepth
+    visibleDepth[worker.depth] = depth
+    if (keep) {
+      workers.push(depth === worker.depth ? worker : { ...worker, depth })
+    }
+  }
+  return { ...row, workers }
+}
+
 export function buildAgentList(
   input: AgentListInput,
   options: Readonly<{
@@ -134,8 +154,9 @@ export function buildAgentList(
     .map((host) => hostAgents(input, host.id))
   // With no desktop read this session, an empty list says nothing about running agents.
   const anyLive = hosts.some((host) => host.live)
-  const nameDesktop = input.hosts.length > 1 && options.hostFilter === null
-  const query = toComposedSearchQuery(options.query.trim())
+  // Paired isn't enough: with one computer's agents listed, its name on every row says nothing.
+  const nameDesktop = hosts.filter((host) => host.roots.length > 0).length > 1
+  const query = toComposedSearchQuery(foldSearchText(options.query.trim()))
 
   // Unread is the desktop's verdict, or a relayed host's own. Rows with neither stay: hiding them
   // would claim they were read. A coordinator stays for its unread worker.
@@ -170,7 +191,11 @@ export function buildAgentList(
     }
     // A worker that needs the user can't hide inside a folded coordinator.
     const surfaced = host.roots.flatMap((root) => root.workers.filter(rowNeedsYou).map(asTopLevel))
-    return [...host.roots, ...surfaced].filter(shown)
+    const rows = [...host.roots, ...surfaced]
+    if (!view.unreadOnly) {
+      return rows
+    }
+    return rows.filter(shown).map((row) => filterWorkers(row, shown))
   }
 
   const section = (

@@ -22,8 +22,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import {
   AGENT_SESSION_DELETE_RUNTIME_CAPABILITY,
-  topoChatDeleteRefusalText,
-  type TopoChatDeleteResult
+  topoChatDeleteRefusalText
 } from '../../../../../shared/agent-session/chat-deletion/topo-chat-delete'
 
 export type TopoChatDeleteTarget = {
@@ -130,7 +129,7 @@ export function useDeleteTopoChat(): (target: TopoChatDeleteTarget) => Promise<b
         }
       }
       try {
-        const result = await callStructuredAgentSession<TopoChatDeleteResult>(
+        const result = await callStructuredAgentSession(
           callTarget,
           'agentSession.delete',
           { sessionId: target.sessionId },

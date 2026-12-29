@@ -26,10 +26,7 @@ import {
   type PluginPanelsFetchStatus
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
-import {
-  selectRightSidebarOwnerWorktreeId,
-  selectWorktreeCreationSurfaceShown
-} from '@/lib/workspace/creation/worktree-creation-surface'
+import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import {
   ACTIVE_CHECKS_STATUS_INPUT_KEYS,
   getActiveChecksStatus
@@ -66,10 +63,11 @@ const OWNER_FIELDS = [
   'activeView',
   'activePendingCreationId',
   'pendingWorktreeCreations',
+  'startPages',
   'activeWorktreeId'
 ] as const
 const selectOwnerWorktreeId = (s: Pick<AppState, (typeof OWNER_FIELDS)[number]>): string | null =>
-  selectWorktreeCreationSurfaceShown(s) ? null : s.activeWorktreeId
+  selectPendingCreationShown(s) ? null : s.activeWorktreeId
 
 /** The bot whose page the right sidebar shows; null while the sidebar is closed. */
 export function useRightSidebarActivityBot(rightSidebarOpen: boolean): Bot | null {
@@ -93,19 +91,9 @@ export function useRightSidebarActivityItems({
   const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
   const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
   const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
-  const creatingWorktree = useAppStoreFields(
-    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations'],
-    selectWorktreeCreationSurfaceShown
-  )
-  const activeWorktreeId = useAppStoreFields(
-    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations', 'activeWorktreeId'],
-    (state) =>
-      rightSidebarOpen
-        ? selectRightSidebarOwnerWorktreeId(
-            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: selectRightSidebarOwnerWorktreeId only reads the fields listed above.
-            state as AppState
-          )
-        : null
+  const creatingWorktree = useAppStoreFields(OWNER_FIELDS, selectPendingCreationShown)
+  const activeWorktreeId = useAppStoreFields(OWNER_FIELDS, (state) =>
+    rightSidebarOpen ? selectOwnerWorktreeId(state) : null
   )
   // Hide Git-only tabs for folder workspaces.
   const activeWorktree = useAppStore((s) =>

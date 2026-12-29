@@ -37,14 +37,16 @@ function fakeRuntime(): LimitedAccessRuntime {
           return { creatorProvenance: WORKSPACES[selector] }
         }
       },
-      queries: { showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }) }
-    },
-    openAgentSessionRecordStore: async () => ({
-      getRecord: (sessionId) =>
-        sessionId.startsWith('session-')
-          ? { location: { workspaceId: sessionId.slice('session-'.length) } }
-          : null
-    })
+      queries: { showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }) },
+      host: {
+        openAgentSessionRecordStore: async () => ({
+          getRecord: (sessionId) =>
+            sessionId.startsWith('session-')
+              ? { location: { workspaceId: sessionId.slice('session-'.length) } }
+              : null
+        })
+      }
+    }
   }
 }
 
@@ -181,7 +183,7 @@ describe('dispatch under limited access', () => {
   })
 
   it('offers a limited link no remote-owned workers, so its home attaches through federation', () => {
-    const status = new TopoRuntimeService().getStatus()
+    const status = new TopoRuntimeService().parts.host.getStatus()
     expect(status.capabilities).toContain(ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY)
     expect(statusForCallerScope(status, FULL_SCOPE)).toBe(status)
     expect(statusForCallerScope(status, LIMITED_SCOPE).capabilities).not.toContain(

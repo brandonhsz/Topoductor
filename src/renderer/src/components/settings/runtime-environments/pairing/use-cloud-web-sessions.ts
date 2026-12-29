@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type {
-  WebSessionLink,
-  WebSessionListing
-} from '../../../../../../shared/rpc-contract/client-ui/web-session-params'
+import type { WebSessionListing } from '../../../../../../shared/rpc-contract/client-ui/web-session-params'
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
@@ -61,12 +58,10 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
 
   const refresh = useCallback(async (): Promise<void> => {
     try {
-      const listing = await callRuntimeRpc<WebSessionListing>(
-        target,
-        'settings.webSessionList',
-        undefined,
-        { timeoutMs: LIST_TIMEOUT_MS, background: true }
-      )
+      const listing = await callRuntimeRpc(target, 'settings.webSessionList', undefined, {
+        timeoutMs: LIST_TIMEOUT_MS,
+        background: true
+      })
       if (!mounted.current) {
         return
       }
@@ -109,7 +104,7 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
     async (ttlMinutes: number, privateFolderName?: string): Promise<void> => {
       setStarting(true)
       const result = await settle(
-        callRuntimeRpc<WebSessionLink>(
+        callRuntimeRpc(
           target,
           'settings.webSessionStart',
           { ttlMinutes, ...(privateFolderName ? { privateFolderName } : {}) },
@@ -158,7 +153,7 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
       }
       setBusySessionId(sessionId)
       const result = await settle(
-        callRuntimeRpc<WebSessionLink>(
+        callRuntimeRpc(
           target,
           'settings.webSessionLink',
           { sessionId },

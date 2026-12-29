@@ -86,8 +86,10 @@ function fixture(overrides: Partial<AutomationRun> = {}) {
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: observation reaches only these two runtime boundaries.
   const runtime = {
-    ensureStructuredAgentSessionHost: vi.fn(),
-    openAgentSessionRecordStore: async () => records
+    parts: {
+      chatHost: { ensureStructuredAgentSessionHost: vi.fn() },
+      host: { openAgentSessionRecordStore: async () => records }
+    }
   } as unknown as TopoRuntimeService
   const submission: AgentJournalSubmission = {
     clientMessageId: messageId,

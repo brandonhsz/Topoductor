@@ -298,7 +298,7 @@ export function runtimeBotRunResults(runtime: TopoRuntimeService): BotRunResults
           homeOf: (bot, target) => automationHome(runtime, bot, target),
           postAsBot: (bot, body) => runtime.getConnectorCloud()?.postAsBot(bot.id, body) ?? null,
           cloudSignedOut: () => topoCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-          signInServer: () => topoSignInServer(runtime),
+          signInServer: () => topoSignInServer(runtime.parts.host),
           noteToRun: async (sessionId, noteId, text) =>
             writeStructuredAgentSessionTopoNote(
               await requireStructuredHost(runtime),

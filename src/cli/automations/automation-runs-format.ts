@@ -9,7 +9,7 @@ import { formatAutomationRunSteps, formatAutomationRunWait } from './automation-
 export const columnField = (value: string): string =>
   terminalSafeLine(value).replaceAll(/\s+/g, ' ').trim()
 
-export function formatAutomationRuns(result: { runs: AutomationRun[] }): string {
+export function formatAutomationRuns(result: { runs: readonly AutomationRun[] }): string {
   if (result.runs.length === 0) {
     return 'No automation runs found.'
   }
@@ -22,7 +22,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
 }
 
 export function formatAutomationRunsPage(
-  result: { runs: AutomationRun[]; nextCursor: string | null },
+  result: { runs: readonly AutomationRun[]; nextCursor: string | null },
   active: { automationId?: string; limit?: number } = {}
 ): string {
   const runs = formatAutomationRuns(result)

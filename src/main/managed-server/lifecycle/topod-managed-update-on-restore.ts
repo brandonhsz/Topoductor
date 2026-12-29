@@ -9,6 +9,7 @@ import {
   scheduleManagedServerFenceRecheck
 } from '../../ssh/host-server/managed-server-fence-recheck'
 import type { TopodManagedServing } from './topod-managed-serving'
+import { trackManagedTopodStart } from './topod-managed-start-tracking'
 
 export type ManagedTopodRestoreUpdateDeps = ManagedServerUpdateDeps & {
   target: (environmentId: string) => SshTarget | null
@@ -82,6 +83,7 @@ export function redeployStoppedManagedTopod(
       redeploying.delete(environmentId)
     )
     redeploying.set(environmentId, attempt)
+    trackManagedTopodStart(environmentId, attempt)
   }
   return attempt
 }

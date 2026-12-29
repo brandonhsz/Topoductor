@@ -7,7 +7,7 @@ const resumes = new WeakMap<RuntimeKey, PromiseWithResolvers<void>>()
 export function pendingWindowOwnershipResume(
   runtime: TopoRuntimeService
 ): Promise<void> | undefined {
-  if (!runtime.windowOwnership?.isFrozenForQuit()) {
+  if (!runtime.parts.window.windowOwnership?.isFrozenForQuit()) {
     return undefined
   }
   let resume = resumes.get(runtime)

@@ -93,10 +93,14 @@ const repoA: HarnessFlowScope = { kind: 'repo', repoId: 'repo-a' }
 const callerA = { worktreeId: 'repo-a::/work/a' }
 
 const runtimeStub = {
-  openAgentSessionRecordStore: async () => ({
-    getConversation: (id: string) =>
-      id === 'session-b' ? { location: { workspaceId: 'repo-b::/work/b' } } : null
-  })
+  parts: {
+    host: {
+      openAgentSessionRecordStore: async () => ({
+        getConversation: (id: string) =>
+          id === 'session-b' ? { location: { workspaceId: 'repo-b::/work/b' } } : null
+      })
+    }
+  }
 }
 
 const context: RpcContext = {

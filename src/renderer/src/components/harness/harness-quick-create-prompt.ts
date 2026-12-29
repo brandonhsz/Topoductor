@@ -7,7 +7,8 @@ type LinkedWorkItem = Parameters<typeof resolveQuickCreationPrompt>[0]['linkedWo
 export function prepareQuickHarnessPrompt(
   agent: unknown,
   prepared: { submitLinkedWorkItem: LinkedWorkItem; trimmedNote: string },
-  workspaceName: string
+  workspaceName: string,
+  agentPrompt = ''
 ) {
   const linkedWorkItem = agent === null ? null : prepared.submitLinkedWorkItem
   // A Harness flow replaces the linked-item draft: its kickoff carries the source and is sent at once.
@@ -16,7 +17,8 @@ export function prepareQuickHarnessPrompt(
       ? null
       : prepareHarnessCreation(getHarnessComposerChoice(), linkedWorkItem, workspaceName)
   const note = prepared.trimmedNote
+  const typedPrompt = agent === null ? '' : agentPrompt
   const promptFor = (structuredLaunch: boolean) =>
-    resolveQuickCreationPrompt({ harness, structuredLaunch, linkedWorkItem, note })
-  return { harness, promptFor }
+    resolveQuickCreationPrompt({ harness, structuredLaunch, linkedWorkItem, note, typedPrompt })
+  return { harness, promptFor, typedPrompt }
 }

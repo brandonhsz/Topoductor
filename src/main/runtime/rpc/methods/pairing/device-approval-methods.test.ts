@@ -12,8 +12,7 @@ describe('device approval RPC methods', () => {
   ): Promise<Record<string, unknown>> {
     return new Promise((resolve) => {
       const runtime = {
-        getRuntimeId: () => 'test-runtime',
-        parts: { browser: noClientBrowserPages }
+        parts: { browser: noClientBrowserPages, host: { getRuntimeId: () => 'test-runtime' } }
       }
       const dispatcher = new RpcDispatcher({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Pairing handlers use the supplied contexts; the envelope reads only getRuntimeId and browser routing.

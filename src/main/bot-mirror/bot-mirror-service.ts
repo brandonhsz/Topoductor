@@ -163,7 +163,12 @@ export class BotMirrorService {
         `bot_mirror_host_unlinked: ${this.labelOf(machineId)} is not linked to this one yet.`
       )
     }
-    return this.deps.runtime.callOrchestrationWorkerServer(environmentId, method, params, timeoutMs)
+    return this.deps.runtime.parts.orchestration.callOrchestrationWorkerServer(
+      environmentId,
+      method,
+      params,
+      timeoutMs
+    )
   }
 
   private noticeContext(): BotTurnNoticeContext {

@@ -1,6 +1,7 @@
 import type { WebSocket } from 'ws'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
 import type { TopoRuntimeService } from '../../topo-runtime'
+import type { RuntimeHostPart } from '../../construction/runtime-host-part'
 import type { RuntimeWorkspacesPart } from '../../workspaces/runtime-workspaces-part'
 import type { RpcRequest } from '../core'
 import type { RpcDispatcher } from '../dispatcher'
@@ -36,7 +37,9 @@ type WebSocketRequestsHost = {
   pairedDeviceContexts: Pick<PairedDeviceContexts, 'contextFor'>
   deviceApprovals: Pick<DeviceApprovals, 'admitCaller'>
   dispatcher: Pick<RpcDispatcher, 'ensureMethodLoaded'>
-  runtime: Pick<TopoRuntimeService, 'bots' | 'getClientDefaultScopeHost'>
+  runtime: Pick<TopoRuntimeService, 'bots'> & {
+    parts: { host: Pick<RuntimeHostPart, 'getClientDefaultScopeHost'> }
+  }
   workspaces: Pick<RuntimeWorkspacesPart, 'ownsRecipeWorkspaceRemoval'>
   buildError: BuildRpcError
 }
@@ -191,7 +194,7 @@ export class WebSocketRequests {
       if (isUntaggedTrackerCall(request) && authenticatedSocket && !device.parentDeviceId) {
         request = await withDefaultScopeServer(
           request,
-          this.host.runtime,
+          this.host.runtime.parts.host,
           this.host.serverRelay.hostCatalog
         )
       }

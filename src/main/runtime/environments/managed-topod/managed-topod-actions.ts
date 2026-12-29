@@ -149,12 +149,21 @@ export async function reclaimManagedTopodStaleLock(
   selector: string,
   request: TopodManagedStaleLockReclaimRequest
 ): Promise<TopodManagedStaleLockReclaimResult> {
-  const result = await runManagedTopodStaleLockReclaim(options.getUserDataPath(), selector, request)
-  // Reconnect also replaces stale-lock feedback when no process had started.
-  if (result.status === 'reclaimed') {
-    await reconnectRestartedManagedTopod(options, result.environmentId)
+  const reclaim = async (): Promise<TopodManagedStaleLockReclaimResult> => {
+    const result = await runManagedTopodStaleLockReclaim(
+      options.getUserDataPath(),
+      selector,
+      request
+    )
+    // Reconnect also replaces stale-lock feedback when no process had started.
+    if (result.status === 'reclaimed') {
+      await reconnectRestartedManagedTopod(options, result.environmentId)
+    }
+    return result
   }
-  return result
+  return request.yes
+    ? asExplicitServerAction(options.getUserDataPath(), selector, reclaim)
+    : reclaim()
 }
 
 async function reconnectRestartedManagedTopod(
@@ -171,7 +180,7 @@ async function reconnectRestartedManagedTopod(
   }
 }
 
-/** A user's Update, Rollback, Recover or Restart is a Connect: it re-arms automatic starts and lifts a Disconnect. */
+/** A user's Update, Rollback, Recover, Restart or confirmed stale-lock reclaim is a Connect: it re-arms automatic starts and lifts a Disconnect. */
 async function asExplicitServerAction<T>(
   userDataPath: string,
   selector: string,

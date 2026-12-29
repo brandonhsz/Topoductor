@@ -9,7 +9,8 @@ import {
 import { randomUUID } from 'node:crypto'
 import type {
   Automation,
-  AutomationCreateInput
+  AutomationCreateInput,
+  SentAutomation
 } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import type { PersistedState } from '../../../shared/topo-profiles/persisted-state-types'
@@ -141,7 +142,7 @@ export function createAutomation(
     inputWaitTimeoutMinutes: input.inputWaitTimeoutMinutes,
     createdAt: now,
     updatedAt: now
-  }
+  } satisfies SentAutomation
   applyAutomationSetupTrust(automation, input)
   assertAutomationExtraAgentArgs(automation)
   applyAutomationWorkflowSteps(automation, input.steps)

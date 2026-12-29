@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 import { focusManager, QueryClientProvider } from '@tanstack/react-query'
-import { createTopoQueryClient } from './topo-query-client'
+import { createTopoQueryClient, registerActiveNativeQueryClient } from './topo-query-client'
 import { noteAppForegrounded } from './host-read-intent'
 
 // React Native has no visibilitychange, so foreground revalidation follows AppState.
@@ -20,5 +20,6 @@ function followAppState(setFocused: (focused?: boolean) => void): () => void {
 export function TopoQueryProvider({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createTopoQueryClient)
   useEffect(() => focusManager.setEventListener(followAppState), [])
+  useEffect(() => registerActiveNativeQueryClient(queryClient), [queryClient])
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }

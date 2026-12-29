@@ -13,7 +13,8 @@ import {
   type AutomationRun,
   type AutomationRunStarter,
   type AutomationRunTrigger,
-  type ReadonlyAutomationRun
+  type ReadonlyAutomationRun,
+  type SentAutomationRun
 } from '../../../shared/automations/history/automation-run'
 import { automationRunProgressFields, withoutInputWait } from './automation-run-progress-fields'
 import { automationRunWorkflowSeed } from './automation-workflow-definition'
@@ -183,7 +184,7 @@ export function createAutomationRun(
         }
       : {}),
     ...(startedBy ? { startedBy } : {})
-  }
+  } satisfies SentAutomationRun
   const prev = operations.state.automationRuns
   const next = pruneAutomationRuns([...(prev ?? []), run])
   operations.state.automationRuns = next

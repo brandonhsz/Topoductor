@@ -6629,7 +6629,8 @@
       "closeIssueTitle": "Issue schließen",
       "closeIssueConfirm": "Issue #{{number}} schließen?",
       "reopenIssueTitle": "Issue wieder öffnen",
-      "reopenIssueConfirm": "Issue #{{number}} wieder öffnen?"
+      "reopenIssueConfirm": "Issue #{{number}} wieder öffnen?",
+      "detailsNotLoaded": "Details sind noch nicht geladen."
     },
     "repositories": {
       "count_one": "{{count}} Repository",
@@ -8470,7 +8471,9 @@
         "later": "Später heute",
         "monday": "Montag",
         "week": "In einer Woche",
-        "inHours": "In {{count}} Stunden"
+        "inHours": "In {{count}} Stunden",
+        "inHours_one": "In {{count}} Stunde",
+        "inHours_other": "In {{count}} Stunden"
       },
       "readFailedTitle": "Einträge konnten nicht geladen werden",
       "readFailedClosedPage": "Weitere geschlossene Elemente konnten nicht gelesen werden.",
@@ -8820,7 +8823,7 @@
       "failed": "Einrichtung konnte nicht abgeschlossen werden",
       "tryAgain": "Erneut versuchen",
       "reading": "Dein Bot lernt deine Arbeitsumgebung kennen…",
-      "read": "Dein Bot lernt deine Arbeitsumgebung kennen",
+      "read": "Arbeitsumgebung",
       "namesMore": "{{names}} und {{count}} weitere",
       "projectsReading": "Projekte: Ich sehe mir an, was du in Topo hast…",
       "projectsDone": "Deine Projekte angesehen",
@@ -9167,6 +9170,7 @@
       "kindGithub": "GitHub-Thread",
       "kindAutomation": "Automatisierungslauf",
       "kindSide": "Nebenchat",
+      "personHome": "Home von {{name}}",
       "replyingState": "Antwortet",
       "showMoreWorkers_one": "{{count}} weiteren Worker anzeigen",
       "showMoreWorkers_other": "{{count}} weitere Worker anzeigen",
@@ -9244,7 +9248,7 @@
       "toolNameTakenByCodexStdio": "Codex hat bereits ein Tool namens {{name}}. Benenne das Tool {{name}} dieses Bots um.",
       "toolNotUpdated": "Das Tool wurde nicht aktualisiert.",
       "toolSignInAddressIncomplete": "Füge die vollständige Adresse der Seite ein, auf der du gelandet bist.",
-      "toolSignInAddressWrong": "Das ist nicht die Adresse, auf der diese Anmeldung endet. Beginne die Anmeldung noch einmal, melde dich an und füge dann die Adresse der Seite ein, auf der du gelandet bist.",
+      "toolSignInAddressWrong": "Diese Adresse passt nicht zu dieser Anmeldung. Füge die letzte Adresse ein, die dein Browser nach der Anmeldung angezeigt hat, oder starte die Anmeldung erneut.",
       "toolSignInEnded": "Die Anmeldung war bereits beendet oder abgelaufen. Beginne die Anmeldung noch einmal.",
       "toolNotFound": "Dieser Bot hat kein Tool namens {{name}}.",
       "toolNeedsNoSignIn": "{{name}} verwendet seine gespeicherten Werte und braucht keine Anmeldung.",

@@ -9,7 +9,7 @@ export async function sessionWorkspace(
     return null
   }
   try {
-    const store = await runtime.openAgentSessionRecordStore()
+    const store = await runtime.parts.host.openAgentSessionRecordStore()
     return store.getConversation(sessionId)?.location.workspaceId ?? null
   } catch {
     return null

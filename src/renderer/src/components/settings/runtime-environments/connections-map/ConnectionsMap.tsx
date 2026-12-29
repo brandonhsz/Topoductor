@@ -66,7 +66,7 @@ export function ConnectionsMap({
           accessRevoked: row.accessRevoked,
           compatibilityBlocked: row.compatibilityBlocked,
           probeFailed: row.probeFailed,
-          connecting: listProps.connectingId === environment.id,
+          connecting: listProps.connectingIds.has(environment.id),
           disconnecting: listProps.disconnectingId === environment.id,
           remoteUpdate: listProps.remoteServerUpdates.get(environment.id)
         },
@@ -77,7 +77,7 @@ export function ConnectionsMap({
   }, [
     environments,
     rowStates,
-    listProps.connectingId,
+    listProps.connectingIds,
     listProps.disconnectingId,
     listProps.remoteServerUpdates,
     t

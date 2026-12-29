@@ -18,6 +18,7 @@ import {
 import { managedTopodSlot } from './topod-managed-runtime-context'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
 import type { PortForwardEntry } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
@@ -69,6 +70,18 @@ async function wakeStoppedManagedTopodForTunnel(input: TopodTunnelPortInput): Pr
   if (wake.outcome === 'crash-loop') {
     throw new TopodCrashLoopError(wake.detail)
   }
+}
+
+const REDIAL_PORT_READ_TIMEOUT_MS = 5_000
+
+/** Bounded, so a half-dead SSH link can't hold the redial; null dials the tunnel as it is. */
+export function readPublishedPortBeforeRedial(
+  targeting: TopodManagedTunnelTargeting,
+  input: TopodTunnelPortInput
+): Promise<number | null> {
+  const signal = AbortSignal.timeout(REDIAL_PORT_READ_TIMEOUT_MS)
+  const read = targeting.readPublishedPort?.({ ...input, signal }) ?? Promise.resolve(null)
+  return withTimeout(read, REDIAL_PORT_READ_TIMEOUT_MS, null)
 }
 
 /** Tests may trust persisted ports without an identity round trip. */

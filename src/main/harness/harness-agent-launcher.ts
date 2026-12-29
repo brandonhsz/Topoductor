@@ -61,8 +61,8 @@ async function sendToExistingChat(
   request: HarnessAgentLaunchRequest
 ): Promise<string | null> {
   try {
-    const store = await runtime.openAgentSessionRecordStore()
-    await runtime.ensureStructuredAgentSessionHost()
+    const store = await runtime.parts.host.openAgentSessionRecordStore()
+    await runtime.parts.chatHost.ensureStructuredAgentSessionHost()
     const host = getStructuredAgentSessionHost()
     const conversation = store.getConversation(sessionId)
     if (!host || !conversation || conversation.provider !== request.agent) {

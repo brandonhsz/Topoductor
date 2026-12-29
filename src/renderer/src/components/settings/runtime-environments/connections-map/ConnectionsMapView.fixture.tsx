@@ -130,7 +130,7 @@ function MapHarness({
             activeRuntimeEnvironmentId="studio"
             remoteServerUpdates={new Map()}
             remoteServerUpdatesRunning={false}
-            connectingId={null}
+            connectingIds={new Set<string>()}
             switchingValue={null}
             disconnectingId={null}
             removingId={null}

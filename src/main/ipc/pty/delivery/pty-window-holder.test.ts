@@ -385,7 +385,8 @@ describe('PTY per-window holder, delivery, input, and view-state invariants', ()
             consumed: false,
             start: null
           }))
-        }
+        },
+        window: { windowOwnership: undefined }
       }
     } as unknown as TopoRuntimeService
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: attachPaneView only reads runtime, ptyWindowHolders, and getLocalPtyStartupPromise before holder rejection.

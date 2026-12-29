@@ -3,6 +3,7 @@ import { OptionsParams } from '../../../../../../shared/rpc-contract/structured-
 import { deleteTopoChat } from '../../../../../native-chat/chat-deletion/topo-chat-delete'
 import { ownerOnly } from '../../bots/access/caller-gates'
 import { requireStructuredCapability } from '../creation/structured-agent-session-gate'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 export const STRUCTURED_AGENT_SESSION_DELETE_METHOD = defineLayoutWriteMethod({
   // Deletes the chat for good on this host: its records, journal and tabs; the agent's transcript stays.
@@ -12,7 +13,7 @@ export const STRUCTURED_AGENT_SESSION_DELETE_METHOD = defineLayoutWriteMethod({
   // Delete chat in an agent's Chats; phones gate on agent-session.delete.phone.v1.
   callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   params: OptionsParams,
-  handler: async (params, ctx) => {
+  handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.delete']> => {
     requireStructuredCapability(ctx)
     ownerOnly(ctx, 'Only the owner deletes chats, in Topo.')
     return deleteTopoChat(ctx.runtime, params.sessionId)

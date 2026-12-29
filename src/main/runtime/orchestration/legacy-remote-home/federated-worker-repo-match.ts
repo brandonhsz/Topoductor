@@ -64,7 +64,7 @@ export async function withCallerRepoOnServer(
   if (params.repo || !params.on || !createsWorktree) {
     return params
   }
-  const server = await runtime.resolveOrchestrationWorkerServer(params.on)
+  const server = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(params.on)
   const callerWorktreeId = await resolveDispatchCallerWorktreeId(
     runtime,
     params.from,
@@ -78,7 +78,7 @@ export async function withCallerRepoOnServer(
     },
     serverName: server.name,
     listServerRepos: () =>
-      runtime.callOrchestrationWorkerServer(
+      runtime.parts.orchestration.callOrchestrationWorkerServer(
         server.environmentId,
         'repo.list',
         {},

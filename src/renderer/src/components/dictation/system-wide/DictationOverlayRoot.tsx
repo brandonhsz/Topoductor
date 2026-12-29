@@ -5,7 +5,7 @@ import type {
   SystemDictationOverlayHost,
   SystemDictationOverlayState
 } from '#shared/speech/dictation/system-dictation-types'
-import { DictationGrapes } from '../DictationGrapes'
+import { DictationWaveform } from '../DictationWaveform'
 import { useDictationPillDrag } from './use-dictation-pill-drag'
 
 declare global {
@@ -60,7 +60,7 @@ export function DictationOverlayPill({
       {recording ? (
         <span className="size-2 shrink-0 animate-pulse rounded-full bg-destructive motion-reduce:animate-none" />
       ) : null}
-      <DictationGrapes level={level} active={recording} />
+      <DictationWaveform level={level} active={recording} />
       {recording ? (
         <Button
           type="button"

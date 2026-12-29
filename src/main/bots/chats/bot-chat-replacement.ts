@@ -7,6 +7,7 @@ import { restoreGoogleSetupCard } from '../../google/google-setup-chat-cards'
 import { googleSetupRuns } from '../../google/google-setup-runs'
 import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { sameBotHome, type BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
+import type { RuntimeHostPart } from '../../runtime/construction/runtime-host-part'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { closeStructuredAgentSessionChild } from '../../runtime/agent-session/lifecycle/structured-agent-session-close'
 import {
@@ -52,9 +53,7 @@ export async function handOverReplacedBotChatRuns(
   const replacedIds = isTopoSessionId(replacedSessionId)
     ? [...new Set([canonicalTopoSessionId(replacedSessionId), replacedSessionId])]
     : []
-  const preHandoverDb = runtime.getExistingOrchestrationDb
-    ? runtime.getExistingOrchestrationDb()
-    : runtime.getOrchestrationDb()
+  const preHandoverDb = runtime.parts.orchestration.getExistingOrchestrationDb()
   const candidateRunIds = preHandoverDb
     ? [
         ...new Set(
@@ -76,9 +75,7 @@ export async function handOverReplacedBotChatRuns(
     ...(carried ? { readRequests: carried.read } : {})
   })
   if (handedOver && candidateRunIds.length > 0 && isTopoSessionId(nextSessionId)) {
-    const db = runtime.getExistingOrchestrationDb
-      ? runtime.getExistingOrchestrationDb()
-      : runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getExistingOrchestrationDb()
     if (db) {
       const resolveRoot = createCanonicalTopoSessionResolver(readAgentSessionRecordStore())
       const next = resolveRoot(nextSessionId)
@@ -102,7 +99,7 @@ export async function handOverReplacedBotChatRuns(
           }
           return matched.length > 0
         })
-      if (heldMailboxes.length > 0 && runtime.structuredSessionMail) {
+      if (heldMailboxes.length > 0) {
         const nextTaker = mailTakerKey(sessionMailTaker(nextSessionId))
         const replacedTakers = [
           ...new Set([
@@ -112,7 +109,7 @@ export async function handOverReplacedBotChatRuns(
           ])
         ].filter((taker) => taker !== nextTaker)
         try {
-          await runtime.structuredSessionMail.settleMoved(heldMailboxes)
+          await runtime.parts.mail.structuredSessionMail.settleMoved(heldMailboxes)
         } catch (error) {
           console.warn("[bots] could not settle the replaced Home Chat's Run cards", error)
         }
@@ -125,7 +122,7 @@ export async function handOverReplacedBotChatRuns(
       for (const runId of movedRunIds) {
         const mailbox = `run:${runId}`
         if (db.inbox.getUndeliveredUnreadMessages(mailbox, ['question'], { limit: 1 }).length > 0) {
-          runtime.notifyMessageArrived?.(mailbox, 'question')
+          runtime.parts.mail.notifyMessageArrived(mailbox, 'question')
         }
       }
     }
@@ -134,7 +131,7 @@ export async function handOverReplacedBotChatRuns(
     deliverCarriedRequests(runtime, carried, notified)
   }
   // After a handover no Run is bound here; if handover returned early, retire as before.
-  retireChatRuns(runtime, replacedSessionId)
+  retireChatRuns(runtime.parts.orchestration, replacedSessionId)
   if (homeOf) {
     try {
       const runs = googleSetupRuns()
@@ -167,15 +164,16 @@ export async function dropReplacedChatMail(
 }
 
 export function isBotSessionThreadLinked(
-  runtime: Partial<Pick<TopoRuntimeService, 'getExternalConversationSeam' | 'requireStore'>>,
+  runtime: Partial<Pick<TopoRuntimeService, 'getExternalConversationSeam'>> & {
+    parts: { host: Pick<RuntimeHostPart, 'requireStore'> }
+  },
   sessionId: string
 ): boolean {
   if (runtime.getExternalConversationSeam?.()?.linkForSession(sessionId)) {
     return true
   }
   try {
-    const store = runtime.requireStore?.()
-    return Boolean(store && findLinkForSession(store, sessionId))
+    return Boolean(findLinkForSession(runtime.parts.host.requireStore(), sessionId))
   } catch {
     return false
   }

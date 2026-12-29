@@ -1,3 +1,4 @@
+import { TransientToast } from '../components/feedback/TransientToast'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -103,7 +104,7 @@ export function MobileHomeScreen() {
     tabBarHeight + (tab === 'workspaces' ? agentsBarHeight : tab === 'bots' ? botsBarHeight : 0)
   // The pill floats over whatever screen is on top, so only a focused Home asks it to clear Home's bars.
   useMobileDictationClearance(focused && !atStart ? bottomCovered : 0)
-  const agentActions = useAgentListRowActions(bottomCovered, sortedHosts, applyAgentActivity)
+  const agentActions = useAgentListRowActions(sortedHosts, applyAgentActivity)
 
   const selectTab = useCallback((next: HomeTabId) => {
     setTab(next)
@@ -368,6 +369,7 @@ export function MobileHomeScreen() {
           </HomeTabBarUnderKeyboard>
         </View>
         {agentActions.sheet}
+        <TransientToast message={agentActions.message} bottomInset={bottomCovered} />
         <HomeNewBotSheet
           visible={newBotOpen}
           bots={bots}

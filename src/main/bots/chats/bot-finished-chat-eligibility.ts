@@ -21,6 +21,7 @@ import {
   closeStructuredAgentSessionChild,
   isHeldInChatTab
 } from '../../runtime/agent-session/lifecycle/structured-agent-session-close'
+import type { RuntimeHostPart } from '../../runtime/construction/runtime-host-part'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { canonicalTopoSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
 import {
@@ -123,16 +124,18 @@ type OrphanCandidateRecord = Pick<
   | 'lastTurn'
 >
 
-function readRuntimeStore(runtime: Partial<Pick<TopoRuntimeService, 'requireStore'>>) {
+function readRuntimeStore(host: Pick<RuntimeHostPart, 'requireStore'>) {
   try {
-    return runtime.requireStore?.()
+    return host.requireStore()
   } catch {
     return undefined
   }
 }
 
 function isDeletedBotOrphanChat(
-  runtime: Partial<Pick<TopoRuntimeService, 'requireStore' | 'lookAround'>>,
+  runtime: Partial<Pick<TopoRuntimeService, 'lookAround'>> & {
+    parts: { host: Pick<RuntimeHostPart, 'requireStore'> }
+  },
   liveBotWorkspaceIds: ReadonlySet<string>,
   record: OrphanCandidateRecord,
   botsRoot?: string | null
@@ -149,7 +152,7 @@ function isDeletedBotOrphanChat(
   ) {
     return false
   }
-  const store = readRuntimeStore(runtime)
+  const store = readRuntimeStore(runtime.parts.host)
   if (
     !store ||
     store.getFolderWorkspace(parsed.folderWorkspaceId) !== undefined ||

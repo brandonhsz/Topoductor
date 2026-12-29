@@ -180,16 +180,11 @@ export async function readPairedHostTopoHookTrust(
       pairing.assertCurrent()
     }
     const startWriteSeq = pairedTrustAdmittedWriteSeqByEnv.get(envId) ?? 0
-    const response = await callRuntimeRpc<{ ui?: { trustedTopoHooks?: unknown } }>(
-      pairing.target,
-      'ui.get',
-      undefined,
-      {
-        timeoutMs: 15_000,
-        ...(options.signal ? { signal: options.signal } : {}),
-        ...(options.background ? { background: true } : {})
-      }
-    )
+    const response = await callRuntimeRpc(pairing.target, 'ui.get', undefined, {
+      timeoutMs: 15_000,
+      ...(options.signal ? { signal: options.signal } : {}),
+      ...(options.background ? { background: true } : {})
+    })
     pairing.assertCurrent()
     // Re-read after any write admitted while this read was in flight so revocations are never masked.
     if ((pairedTrustAdmittedWriteSeqByEnv.get(envId) ?? 0) !== startWriteSeq) {
@@ -227,12 +222,9 @@ export function mutatePairedHostTopoHookTrust(
   const next = prior.then(async () => {
     pairing.assertCurrent()
     try {
-      const saved = await callRuntimeRpc<{ ui?: { trustedTopoHooks?: unknown } }>(
-        pairing.target,
-        'ui.mutateTopoHookTrust',
-        mutation,
-        { timeoutMs: 15_000 }
-      )
+      const saved = await callRuntimeRpc(pairing.target, 'ui.mutateTopoHookTrust', mutation, {
+        timeoutMs: 15_000
+      })
       return recordWrittenPairedTrust(
         envId,
         sanitizeTrustedTopoHooks(saved?.ui?.trustedTopoHooks),
@@ -243,19 +235,16 @@ export function mutatePairedHostTopoHookTrust(
         throw error
       }
       // Older paired servers lack `ui.mutateTopoHookTrust`; fall back to a serialized read-modify-write.
-      const response = await callRuntimeRpc<{ ui?: { trustedTopoHooks?: unknown } }>(
-        pairing.target,
-        'ui.get',
-        undefined,
-        { timeoutMs: 15_000 }
-      )
+      const response = await callRuntimeRpc(pairing.target, 'ui.get', undefined, {
+        timeoutMs: 15_000
+      })
       pairing.assertCurrent()
       const current = sanitizeTrustedTopoHooks(response?.ui?.trustedTopoHooks)
       const updated = applyTopoHookTrustMutation(current, mutation)
       if (updated === current) {
         return recordWrittenPairedTrust(envId, current, pairing)
       }
-      const saved = await callRuntimeRpc<{ ui?: { trustedTopoHooks?: unknown } }>(
+      const saved = await callRuntimeRpc(
         pairing.target,
         'ui.set',
         { trustedTopoHooks: updated },

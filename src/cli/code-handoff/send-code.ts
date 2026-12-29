@@ -1,8 +1,8 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import {
   CODE_HANDOFF_RUNTIME_CAPABILITY,
   type CodeHandoffReceived
 } from '../../shared/code-handoff/code-handoff-contract'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   readServerRepos,
   selectMatchingServerRepo
@@ -33,7 +33,7 @@ function asClientError(error: unknown): never {
 }
 
 async function assertServerReceivesCode(server: RuntimeClient, name: string): Promise<void> {
-  const { capabilities } = (await server.call<RuntimeStatus>('status.get')).result
+  const { capabilities } = (await server.call('status.get')).result
   if (!capabilities?.includes(CODE_HANDOFF_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
@@ -59,7 +59,9 @@ async function resolveServerRepo(
   const caller = await local.call('repo.show', {
     repo: `id:${shown.result.worktree.repoId}`
   })
-  const repos = readServerRepos((await server.call<unknown>('repo.list')).result)
+  const repos = readServerRepos(
+    (await server.call<RpcResultByMethod['repo.list']>('repo.list')).result
+  )
   const selected = selectMatchingServerRepo(caller.result.repo, repos)
   if ('repo' in selected) {
     return `id:${selected.repo.id}`

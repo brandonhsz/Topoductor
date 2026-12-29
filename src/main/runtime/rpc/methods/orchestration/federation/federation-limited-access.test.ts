@@ -53,8 +53,8 @@ describe('orchestration federation onto a server paired with limited access', ()
             id: 'status',
             ok: true,
             // As status.get answers this link: without what limited access refuses.
-            result: statusForCallerScope(workerRuntime.getStatus(), LIMITED),
-            _meta: { runtimeId: workerRuntime.getRuntimeId() }
+            result: statusForCallerScope(workerRuntime.parts.host.getStatus(), LIMITED),
+            _meta: { runtimeId: workerRuntime.parts.host.getRuntimeId() }
           }
         }
         const response = await workerDispatcher.dispatch(
@@ -93,7 +93,7 @@ describe('orchestration federation onto a server paired with limited access', ()
   })
 
   afterEach(() => {
-    homeRuntime.stopOrchestrationFederationRelay()
+    homeRuntime.parts.orchestration.stopOrchestrationFederationRelay()
     for (const db of databases.splice(0)) {
       db.close()
     }

@@ -171,6 +171,11 @@ const FILES_REPAIR_SQL =
     'recent_chats_title_files_version',
     `sessions.title LIKE '[Topo: your other chats active%' OR sessions.title LIKE '[Topo: Worker status%'`
   ) +
+  // Bot chats titled with the live-work list Topo sends alone when no other chat is recent.
+  sessionFilesRepairSql(
+    'live_work_title_files_version',
+    `sessions.title LIKE '[Topo: your live work now%'`
+  ) +
   // Claude titles opening with editor context, and Codex titles holding a `!` command's record.
   sessionFilesRepairSql(
     'injected_block_title_files_version',

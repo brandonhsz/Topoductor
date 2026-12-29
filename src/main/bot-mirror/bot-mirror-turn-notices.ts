@@ -28,7 +28,7 @@ function notify(runtime: TopoRuntimeService, bot: Bot, id: string, title: string
       worktreeId: folderWorkspaceKey(bot.folderWorkspaceId),
       botId: bot.id
     },
-    runtime.requireStore().getSettings().notifications
+    runtime.parts.host.requireStore().getSettings().notifications
   )
 }
 
