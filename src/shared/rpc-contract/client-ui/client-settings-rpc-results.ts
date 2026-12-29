@@ -15,6 +15,7 @@ import type {
   WorkspaceCleanupRulesInput
 } from '../../workspace-cleanup/workspace-cleanup-policy'
 import type { MayLack } from '../older-host-reply'
+import type { WebSessionLink, WebSessionListing } from './web-session-params'
 
 /** Settings the host works out from their own saved value alone. */
 export type ClientReadableSettingKey =
@@ -122,4 +123,8 @@ export type ClientSettingsRpcResults = {
   'settings.update': { settings: HostSettingsReply; botsBlockedByTeam?: boolean }
   'settings.updatePRBotAuthorOverride': { settings: HostSettingsReply }
   'settings.updateTerminalQuickCommands': { terminalQuickCommands: TerminalQuickCommand[] }
+  'settings.webSessionStart': WebSessionLink
+  'settings.webSessionLink': WebSessionLink
+  'settings.webSessionStop': { ok: true }
+  'settings.webSessionList': WebSessionListing
 }

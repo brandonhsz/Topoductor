@@ -23201,10 +23201,7 @@
         "agentSwitchFailed": "Ajan değiştirilemediği için bu sohbet {{agent}} ile devam ediyor.",
         "permissionCheckUnavailable": "{{agent}} araç izinlerini kontrol edemedi. Bazı işlemler çalıştırılmadı. Bu sohbette devam edebilirsiniz.",
         "sessionReplacedForMcpServers": "Kaydedilen konuşmadaki MCP sunucusu ayarları güncelliğini yitirmiş olabileceği için bu sohbet önceki mesajlarla birlikte yeni bir konuşmada devam ediyor.",
-        "antigravityAuthUnreachable": "Antigravity, oturumunuzu doğrulamak için Google'a ulaşamadı.",
-        "sessionSignInChanged": "Oturum açma ayarı değiştiği için bu sohbet yeni bir Antigravity görüşmesinde devam ediyor.",
-        "sessionModels": "Antigravity’deki mevcut modeller önceki görüşmeyle eşleşmediği için bu sohbet yeni bir görüşmede devam ediyor.",
-        "sessionUnreadable": "Topo bu Antigravity görüşmesine ait kaydı okuyamadığı için sohbet yeni bir görüşmede devam ediyor."
+        "antigravityAuthUnreachable": "Antigravity, oturumunuzu doğrulamak için Google'a ulaşamadı."
       },
       "writeNotice": {
         "notDoneReadHistory": "Bu sohbetin geçmişi yüklenemedi.",
@@ -24056,8 +24053,7 @@
         "unavailableExpired": "Bu mesajın dosya anlık görüntüsü artık kullanılamıyor.",
         "filesRestoreFailedAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyaları geri yüklenemedi. Diskteki dosya değişiklikleri korundu.",
         "filesPartlyRestored": "Sohbet geri alındı, ancak {{folder}} içindeki dosyalar yalnızca kısmen geri yüklenmiş olabilir. Önceki dosyalarınızın bir yedeği {{backupDir}} konumunda tutuldu.",
-        "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu.",
-        "filesKeptAfterRewind": "Topo, bu mesajdan önce var olup olmadıklarını belirleyemediği için bazı dosyalar korundu."
+        "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu."
       },
       "drop": {
         "messageTitle": "Bu mesaja eklemek için bırakın",
@@ -32703,8 +32699,7 @@
       "continue": "Devam et",
       "webhooksChat": "Webhook oluşturmak için Topo Cloud oturumu gerekir. Oturum açtığınızda oluşturacağım.",
       "eventsChat": "{{source}} olayları için Topo Cloud oturumu gerekir. Oturum açtığınızda bu kuralı kaydedeceğim.",
-      "discord": "Discord, Topo Cloud üzerinden bağlanır. Devam etmek için Topo'da oturum açın.",
-      "teams": "Microsoft Teams, Topo Cloud üzerinden bağlanır. Devam etmek için Topo'da oturum açın."
+      "discord": "Discord, Topo Cloud üzerinden bağlanır. Devam etmek için Topo'da oturum açın."
     },
     "errors": {
       "unsavedDrafts": "Klasöründe kaydedilmemiş düzenleyici değişiklikleri var. Bunları kaydedin veya kapatın, ardından silmeyi tekrar deneyin.",
@@ -35345,41 +35340,6 @@
     "offlineSkills": {
       "inWsl": "Çevrimdışı WSL projelerinden beceriler yüklenmedi: {{projects}}. Bunları kullanmak için beceri klasörlerini {{bot}} botunun ayarlarındaki kendi becerilerine kopyalayın.",
       "onDrive": "Windows sürücüsündeki çevrimdışı projelerden beceriler yüklenmedi: {{projects}}. Her projenin nasıl açılacağını kenar çubuğunda görün, ardından yeni bir sohbet başlatın."
-    },
-    "teams": {
-      "setup": {
-        "checking": "Teams kontrol ediliyor…",
-        "continue": "Microsoft ile devam et",
-        "signedInAt": "oturum açılan yer: {{company}}",
-        "title": "Microsoft Teams’i bağla",
-        "close": "Kapat",
-        "retry": "Yeniden deneyin",
-        "details": "Ayrıntılar",
-        "waiting": "Microsoft oturumunu açma işlemini tarayıcınızda tamamlayın…",
-        "nothingNew": "Teams’ten henüz yeni bir şey yok."
-      },
-      "problem": {
-        "signInNext": "İş hesabınızı kullanın. Kullandıysanız yöneticiniz Topo’yı belirli kişilerle sınırlamış olabilir: sizi eklemesini isteyin.",
-        "notTheMaker": "{{company}} içinde {{name}} kurulumunu başka biri başlattı.",
-        "notTheMakerUnnamed": "Şirketinizde {{name}} kurulumunu başka biri başlattı.",
-        "notTheMakerNext": "Microsoft yalnızca o kişinin bitirmesine izin veriyor. Ondan isteyin veya başladığınız hesapla oturum açın.",
-        "anotherAccount": "Başka hesap kullan",
-        "signIn": "Microsoft oturumu açma işlemi tamamlanmadı."
-      },
-      "prepare": {
-        "seen": "İnsanlar onu Teams’te böyle görür.",
-        "check": "Önce adı ve resmi kontrol edin. Sonradan değiştirmek için yine Teams yöneticiniz gerekir."
-      },
-      "unknown": "Topo, {{name}} asistanını Teams’te kontrol edemiyor.",
-      "errors": {
-        "off": "Microsoft Teams bu Topo hesabı için kullanılamıyor.",
-        "unanswered": "Microsoft yanıt vermedi. Yeniden deneyin.",
-        "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
-        "signedOut": "Microsoft Teams’ı bağlamak için Topo Cloud’da oturum açın.",
-        "unreachable": "Topo Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "unknownBot": "Topo Cloud bu asistanı tanımıyor. Bir dakika sonra yeniden deneyin.",
-        "otherHost": "Bu asistan başka bir bilgisayara ait. Bağlantıyı orada kurun."
-      }
     }
   },
   "plugins": {

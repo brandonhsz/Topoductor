@@ -1861,9 +1861,6 @@
       "showMoreWorkers_one": "Show {{count}} more worker",
       "showMoreWorkers_other": "Show {{count}} more workers"
     },
-    "cloudSignIn": {
-      "teams": "Microsoft Teams connects through Topo Cloud. Sign in to Topo to continue."
-    },
     "connectors": {
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
@@ -2031,7 +2028,7 @@
         "moveCount_other": "Move {{count}} items to"
       },
       "snooze": {
-        "inHours_one": "In {{count}} hour",
+        "inHours_one": "In {{count}} hours",
         "inHours_other": "In {{count}} hours",
         "later": "Later today",
         "monday": "Monday",
@@ -2131,41 +2128,6 @@
           "ask": "<mention/> summarize this thread"
         }
       }
-    },
-    "teams": {
-      "errors": {
-        "off": "Microsoft Teams isn’t available for this Topo account.",
-        "otherHost": "This assistant belongs to another computer. Connect it there.",
-        "rateLimited": "Too many tries. Wait a minute, then try again.",
-        "signedOut": "Sign in to Topo Cloud to connect Microsoft Teams.",
-        "unanswered": "Microsoft didn’t answer. Try again.",
-        "unknownBot": "Topo Cloud doesn’t know this assistant. Try again in a minute.",
-        "unreachable": "Topo Cloud could not be reached. Check your connection and try again."
-      },
-      "prepare": {
-        "check": "Check the name and picture first. Changing them later needs your Teams admin again.",
-        "seen": "This is how people see it in Teams."
-      },
-      "problem": {
-        "anotherAccount": "Use another account",
-        "notTheMaker": "Someone else began setting {{name}} up at {{company}}.",
-        "notTheMakerNext": "Microsoft lets only that person finish. Ask them, or sign in with the account you began with.",
-        "notTheMakerUnnamed": "Someone else at your company began setting {{name}} up.",
-        "signIn": "The Microsoft sign-in didn’t finish.",
-        "signInNext": "Use your work account. If you did, your admin may have limited Topo to certain people: ask them to add you."
-      },
-      "setup": {
-        "checking": "Checking Teams…",
-        "close": "Close",
-        "continue": "Continue with Microsoft",
-        "details": "Details",
-        "nothingNew": "Nothing new from Teams yet.",
-        "retry": "Try again",
-        "signedInAt": "signed in at {{company}}",
-        "title": "Connect Microsoft Teams",
-        "waiting": "Finish signing in to Microsoft in your browser…"
-      },
-      "unknown": "Topo can’t check {{name}} in Teams."
     },
     "tools": {
       "input": {
@@ -2848,12 +2810,9 @@
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
         "sendToTryAgain": "Send your message to try again.",
         "sessionBackendChanged": "This chat continues in a new Antigravity conversation.",
-        "sessionModels": "Antigravity's available models didn't match this chat's previous conversation, so it continues in a new one.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
         "sessionReplacedForMcpServers": "This chat's saved conversation may have an outdated MCP server setup, so it continues in a new conversation with its earlier messages.",
         "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages.",
-        "sessionSignInChanged": "The sign-in setting changed, so this chat continues in a new Antigravity conversation.",
-        "sessionUnreadable": "Topo couldn't read its saved record of this Antigravity conversation, so this chat continues in a new one.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
         "signInThenSend": "Sign in, then send your message again.",
@@ -2989,9 +2948,6 @@
         "resolved": "Resolved",
         "resolver": "Answered on {{device}}",
         "unavailable": "Selected answer unavailable"
-      },
-      "rewind": {
-        "filesKeptAfterRewind": "Some files were kept because Topo couldn't tell whether they were there before this message."
       },
       "sessionOptionErrors": {
         "afterStartOnly": "This option is only available after the session starts.",
@@ -3635,8 +3591,7 @@
   },
   "languages": {
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
-    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on.",
-    "topoOfficial": "Topo official"
+    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
   },
   "localBuild": {
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",

@@ -22990,10 +22990,7 @@
         "agentSwitchFailed": "Impossible de changer d’agent ; ce chat reste donc sur {{agent}}.",
         "permissionCheckUnavailable": "{{agent}} n’a pas pu vérifier les autorisations d’outils. Certaines actions n’ont pas été exécutées. Vous pouvez continuer dans ce chat.",
         "sessionReplacedForMcpServers": "Comme la configuration des serveurs MCP de la conversation enregistrée est peut-être obsolète, ce chat se poursuit dans une nouvelle conversation avec les messages précédents.",
-        "antigravityAuthUnreachable": "Antigravity n’a pas pu joindre Google pour vérifier votre connexion.",
-        "sessionSignInChanged": "Le paramètre de connexion a changé. Ce chat se poursuit donc dans une nouvelle conversation Antigravity.",
-        "sessionModels": "Les modèles disponibles dans Antigravity ne correspondaient pas à la conversation précédente de ce chat. Il se poursuit donc dans une nouvelle conversation.",
-        "sessionUnreadable": "Topo n’a pas pu lire les données enregistrées pour cette conversation Antigravity. Ce chat se poursuit donc dans une nouvelle conversation."
+        "antigravityAuthUnreachable": "Antigravity n’a pas pu joindre Google pour vérifier votre connexion."
       },
       "writeNotice": {
         "notDoneReadHistory": "L'historique de ce chat n'a pas pu être chargé.",
@@ -24110,8 +24107,7 @@
         "unavailableExpired": "L’instantané des fichiers de ce message n’est plus disponible.",
         "filesRestoreFailedAfterRewind": "Le chat a été ramené en arrière, mais les fichiers de l’espace de travail n’ont pas pu être restaurés. Les modifications sur le disque ont été conservées.",
         "filesPartlyRestored": "Le chat a été ramené en arrière, mais les fichiers de {{folder}} n’ont peut-être été restaurés que partiellement. Une sauvegarde de vos fichiers précédents a été conservée dans {{backupDir}}.",
-        "filesRestorePartialAfterRewind": "Le chat a été ramené en arrière, mais la restauration et l’annulation des fichiers de l’espace de travail ne se sont pas terminées proprement. Une sauvegarde de vos fichiers précédents a été conservée sur le disque.",
-        "filesKeptAfterRewind": "Certains fichiers ont été conservés, car Topo n’a pas pu déterminer s’ils existaient avant ce message."
+        "filesRestorePartialAfterRewind": "Le chat a été ramené en arrière, mais la restauration et l’annulation des fichiers de l’espace de travail ne se sont pas terminées proprement. Une sauvegarde de vos fichiers précédents a été conservée sur le disque."
       },
       "visualUnavailable": "Visualisation indisponible",
       "visualImageNotFound": "Image introuvable",
@@ -34572,8 +34568,7 @@
       "webhooksHostChat": "Les webhooks nécessitent que {{host}} soit connecté à Topo Cloud. Je le créerai une fois que ce sera le cas.",
       "eventsHostChat": "Les événements {{source}} nécessitent que {{host}} soit connecté à Topo Cloud. J’enregistrerai cette règle une fois que ce sera le cas.",
       "webhooksNotReaching": "Topo Cloud ne parvient pas à joindre {{name}}, ce qui empêche pour l’instant la création de webhooks.",
-      "discord": "La connexion à Discord passe par Topo Cloud. Connectez-vous à Topo pour continuer.",
-      "teams": "La connexion à Microsoft Teams passe par Topo Cloud. Connectez-vous à Topo pour continuer."
+      "discord": "La connexion à Discord passe par Topo Cloud. Connectez-vous à Topo pour continuer."
     },
     "settingsView": {
       "project": "Projet",
@@ -36297,41 +36292,6 @@
     "offlineSkills": {
       "inWsl": "Skills non chargées depuis des projets WSL hors ligne : {{projects}}. Pour les utiliser, copiez leurs dossiers de skills dans les skills propres à {{bot}} dans ses paramètres.",
       "onDrive": "Skills non chargées depuis des projets hors ligne sur un lecteur Windows : {{projects}}. Consultez chaque projet dans la barre latérale pour savoir comment l’ouvrir, puis démarrez un nouveau chat."
-    },
-    "teams": {
-      "setup": {
-        "checking": "Vérification de Teams…",
-        "continue": "Continuer avec Microsoft",
-        "signedInAt": "connecté chez {{company}}",
-        "title": "Connecter Microsoft Teams",
-        "close": "Fermer",
-        "retry": "Réessayer",
-        "details": "Détails",
-        "waiting": "Terminez la connexion à Microsoft dans votre navigateur…",
-        "nothingNew": "Rien de nouveau du côté de Teams pour l’instant."
-      },
-      "problem": {
-        "signInNext": "Utilisez votre compte professionnel. Si c’est déjà le cas, votre administrateur a peut-être limité Topo à certaines personnes : demandez-lui de vous ajouter.",
-        "notTheMaker": "Quelqu’un d’autre a commencé à configurer {{name}} chez {{company}}.",
-        "notTheMakerUnnamed": "Quelqu’un d’autre dans votre entreprise a commencé à configurer {{name}}.",
-        "notTheMakerNext": "Microsoft ne laisse que cette personne terminer. Demandez-lui, ou connectez-vous avec le compte utilisé au départ.",
-        "anotherAccount": "Utiliser un autre compte",
-        "signIn": "La connexion à Microsoft n’a pas abouti."
-      },
-      "prepare": {
-        "seen": "Voici comment les autres le voient dans Teams.",
-        "check": "Vérifiez d’abord le nom et l’image. Les modifier plus tard nécessite à nouveau votre administrateur Teams."
-      },
-      "unknown": "Topo ne peut pas vérifier {{name}} dans Teams.",
-      "errors": {
-        "off": "Microsoft Teams n’est pas disponible pour ce compte Topo.",
-        "unanswered": "Microsoft n’a pas répondu. Réessayez.",
-        "rateLimited": "Trop de tentatives. Attendez une minute, puis réessayez.",
-        "signedOut": "Connectez-vous à Topo Cloud pour connecter Microsoft Teams.",
-        "unreachable": "Impossible de joindre Topo Cloud. Vérifiez votre connexion et réessayez.",
-        "unknownBot": "Topo Cloud ne connaît pas cet assistant. Réessayez dans une minute.",
-        "otherHost": "Cet assistant appartient à un autre ordinateur. Connectez-le depuis celui-ci."
-      }
     }
   },
   "plugins": {
