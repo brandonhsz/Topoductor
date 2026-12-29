@@ -371,7 +371,7 @@ export function NativeChatMarkdown({
           fadeFrom={shown.fadeFrom}
           renderMermaid={!streaming}
           renderDrawnMermaidSource={renderNativeChatFindDrawnSource}
-          unknownHtmlAsText
+          htmlAsText="unpaired"
           singleTildeStrikethrough={false}
           data-word-fade={wordFadeArmed ? '' : undefined}
           data-block-fade={wordFadeArmed && streaming ? '' : undefined}

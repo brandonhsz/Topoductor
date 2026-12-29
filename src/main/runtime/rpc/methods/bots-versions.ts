@@ -15,7 +15,7 @@ export const BOT_VERSION_METHODS = [
     params: BotChat,
     handler: async (params, context) => {
       const { runtime } = context
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       const { bot } = namedOrCallerBot(params, context)
       const versions = await runtime.botVersions.list(bot)
       const titles = new Map(
@@ -35,7 +35,7 @@ export const BOT_VERSION_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotMemoryUndo,
     handler: async (params, context) => {
-      context.runtime.bots.assertEnabled()
+      context.runtime.parts.bots.records.assertEnabled()
       const { bot } = namedOrCallerBot(params, context)
       try {
         return await context.runtime.botVersions.restore(bot, params.id, writeBotToolServers)

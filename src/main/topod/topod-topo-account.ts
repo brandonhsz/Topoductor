@@ -34,7 +34,7 @@ export async function installTopodConnectorHost(
 /** topod's Topo account: signed in only through a client that relays the code, never a browser here. */
 export function installTopodTopoAccount(
   runtime: {
-    bots: Pick<BotController, 'list'>
+    parts: { bots: { records: Pick<BotController, 'list'> } }
     serveTopoProfile: (profileId: string) => void
     getConnectorCloud: () => Pick<
       ConnectorCloud,
@@ -56,7 +56,7 @@ export function installTopodTopoAccount(
       )
     },
     accountBoundLinks: botAccountSwitchBlocker({
-      bots: () => runtime.bots,
+      bots: () => runtime.parts.bots.records,
       profileId: () => profileId
     }),
     // A sign-out or switch on this server stops its relay and connector at once, as on the desktop.

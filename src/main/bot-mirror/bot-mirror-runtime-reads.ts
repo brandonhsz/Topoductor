@@ -37,7 +37,7 @@ export function botSessionIds(runtime: TopoRuntimeService, bot: Bot): string[] {
   if (!store) {
     return []
   }
-  const bots = runtime.bots.list()
+  const bots = runtime.parts.bots.records.list()
   return store
     .listRecords()
     .filter((record) => botOfHomeWorkspace(bots, record.location.workspaceId)?.id === bot.id)

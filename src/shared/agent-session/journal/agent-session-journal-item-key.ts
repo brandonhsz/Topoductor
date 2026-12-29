@@ -77,6 +77,9 @@ function fnv1a32(value: string, seed: number): number {
 }
 
 function encodePart(value: string | number): string {
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+    return String(value)
+  }
   const raw = String(value)
   const bounded = boundJournalKeyComponent(raw)
   const encoded = encodeURIComponent(bounded)
@@ -87,7 +90,7 @@ function encodePart(value: string | number): string {
 }
 
 function isBoundedComponentRepresentation(value: string): boolean {
-  return BOUNDED_COMPONENT_PATTERN.test(value)
+  return value.includes('~topo-oversized~') && BOUNDED_COMPONENT_PATTERN.test(value)
 }
 
 /** Codex resume renumbers item IDs: key by thread, turn and within-turn ordinal. Forks retain turn IDs, so keep thread identity; Claude forks copy UUIDs, so include session identity. Never key by text. */
@@ -98,32 +101,20 @@ export function agentJournalItemKey(identity: AgentJournalItemIdentity): string 
     return parsedKey
   }
   if (identity.provider === 'codex') {
-    return [
-      'codex',
-      encodePart(identity.threadId),
-      encodePart(identity.turnId),
-      encodePart(identity.ordinal)
-    ].join(KEY_DELIMITER)
+    return `codex:${encodePart(identity.threadId)}:${encodePart(identity.turnId)}:${encodePart(identity.ordinal)}`
   }
   if (identity.provider === 'claude' || identity.provider === 'zcode') {
-    return [identity.provider, encodePart(identity.sessionId), encodePart(identity.uuid)].join(
-      KEY_DELIMITER
-    )
+    return `${identity.provider}:${encodePart(identity.sessionId)}:${encodePart(identity.uuid)}`
   }
   if (identity.provider === 'topo') {
-    return ['topo', encodePart(identity.clientMessageId)].join(KEY_DELIMITER)
+    return `topo:${encodePart(identity.clientMessageId)}`
   }
-  return [
-    'legacy',
-    encodePart(identity.agent),
-    encodePart(identity.sessionId),
-    encodePart(identity.recordId)
-  ].join(KEY_DELIMITER)
+  return `legacy:${encodePart(identity.agent)}:${encodePart(identity.sessionId)}:${encodePart(identity.recordId)}`
 }
 
 /** Key for the pre-dispatch submission placeholder, before any provider echo. */
 export function agentJournalSubmissionKey(clientMessageId: string): string {
-  return agentJournalItemKey({ provider: 'topo', clientMessageId })
+  return `topo:${encodePart(clientMessageId)}`
 }
 
 /** Recover identity from a client-held key for revision upserts such as approval answers. Percent-encode components; tag raw values imitating bounded components in the encoded domain. */

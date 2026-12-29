@@ -183,7 +183,7 @@ export async function prepareWorkerStart(
     const { orchestration } = runtime.parts
     await assertBotWorkerRoom(
       {
-        bots: runtime.bots,
+        bots: runtime.parts.bots.records,
         botWork: runtime.botWork,
         listOrchestrationWorkerServers: () => orchestration.listOrchestrationWorkerServers(),
         resolveOrchestrationWorkerServer: (selector) =>

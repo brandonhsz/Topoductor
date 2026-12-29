@@ -39,7 +39,7 @@ export function startRuntimeSubscriptions(parts: RuntimeParts): void {
   followAgentChanges(parts)
   publishHostChanges(parts)
   connectWindowOwnership(parts, () => BotHosts.localBotGroupsForOwnership(parts.host.service))
-  parts.window.windowOwnership.setBotHomeTabGuard(createBotHomeTabGuard(() => parts.bots.bots))
+  parts.window.windowOwnership.setBotHomeTabGuard(createBotHomeTabGuard(() => parts.bots.records))
   parts.records.terminalIdentity.handleTouches.listenPty((ptyId) =>
     parts.layout.workspaceLayoutStream.markRemoteHandlesDirty(ptyId ?? undefined)
   )

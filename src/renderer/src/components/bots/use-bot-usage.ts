@@ -12,7 +12,7 @@ export function useBotUsage(bot: BotRef, enabled = true): BotUsageView | null {
       return
     }
     let current = true
-    callBotRpc<{ usage: BotUsageView }>({ hostId }, 'bots.usage.get', { botId })
+    callBotRpc({ hostId }, 'bots.usage.get', { botId })
       .then((result) => {
         if (current) {
           setUsage(result.usage)

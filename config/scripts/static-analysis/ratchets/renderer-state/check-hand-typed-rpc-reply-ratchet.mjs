@@ -16,6 +16,7 @@ const CLI_ROOT = 'src/cli'
 const CLI_DOMAINS = new Set([
   'accounts',
   'agentSession',
+  'agentTeams',
   'artifacts',
   'automation',
   'bots',
@@ -28,23 +29,34 @@ const CLI_DOMAINS = new Set([
   'google',
   'jira',
   'linear',
+  'managedServer',
+  'mcpServers',
+  'topoAccount',
   'orchestration',
   'pairing',
   'plugins',
   'project',
   'projectGroup',
   'projectHostSetup',
+  'reference',
   'repo',
   'settings',
+  'skills',
+  'speech',
   'ssh',
   'status',
   'terminal',
+  'terminalDaemon',
+  'webhooks',
+  'window',
   'workspaceCleanup',
   'worktree'
 ])
 const CLI_UNMAPPED_METHODS = new Set([
   // Its `result` is a loose object, so a row could not name the fields the CLI reads.
   'connector.act',
+  // An older host omits the owner of a skill source.
+  'skills.discover',
   // Its row type requires fields that hosts before v1.4.96 omit.
   'worktree.ps'
 ])

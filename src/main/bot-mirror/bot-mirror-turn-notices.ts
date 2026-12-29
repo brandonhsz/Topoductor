@@ -33,7 +33,7 @@ function notify(runtime: TopoRuntimeService, bot: Bot, id: string, title: string
 }
 
 const botOf = (runtime: TopoRuntimeService, record: BotMirrorRecord) =>
-  runtime.bots.list().find((entry) => entry.id === record.botId)
+  runtime.parts.bots.records.list().find((entry) => entry.id === record.botId)
 
 export async function startTakeover(
   ctx: BotTurnNoticeContext,

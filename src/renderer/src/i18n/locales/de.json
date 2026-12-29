@@ -3555,6 +3555,22 @@
           "projects": "Projekte",
           "archive": "archivieren"
         }
+      },
+      "animationOffload": {
+        "copy": "Ladekreise und pulsierende Anzeigen bewegen sich weiter, ohne für jedes Bild das ganze Fenster aufzuwecken. Das spart CPU und Akku, während Agenten arbeiten. Zum Anwenden neu starten.",
+        "killSwitched": "Von Topo für alle Benutzer pausiert, weil ein bekanntes Problem vorliegt.",
+        "paused": "Für diese Version nach Grafikabstürzen pausiert. Zum erneuten Versuch deaktivieren und wieder aktivieren.",
+        "active": "In dieser Sitzung aktiv.",
+        "restartBanner": "Starte Topo neu, um die Änderung anzuwenden.",
+        "restartNow": "Jetzt neu starten",
+        "title": "Native Animationen",
+        "description": "Verbraucht weniger CPU und Akku für Ladekreise und andere Ladeanimationen.",
+        "kw": {
+          "spinner": "Ladekreis",
+          "animation": "Animation",
+          "battery": "Akku",
+          "cpu": "CPU"
+        }
       }
     },
     "recoverServer": {
@@ -6161,7 +6177,8 @@
         "gitlabSearchMrs": "GitLab-Merge-Requests suchen",
         "blockedBadge": "Blockiert",
         "blockedByOpenIssues_one": "Blockiert durch {{count}} offenes Issue",
-        "blockedByOpenIssues_other": "Blockiert durch {{count}} offene Issues"
+        "blockedByOpenIssues_other": "Blockiert durch {{count}} offene Issues",
+        "openAction": "Öffnen"
       },
       "Terminal": {
         "73768427cf": "Schließen",
@@ -23195,7 +23212,7 @@
         "commandRefused": "Dieser Befehl wurde nicht ausgeführt.",
         "commandRefusedTryAgain": "Dieser Befehl wurde nicht ausgeführt. Erneut versuchen.",
         "contextFull": "Der Kontext ist voll.",
-        "contextFullNotFreed": "Der Kontext ist voll, und die Komprimierung konnte nicht genug Platz schaffen. Starten Sie einen neuen Chat oder kürzen Sie große Anweisungsdateien wie CLAUDE.md.",
+        "contextFullNotFreed": "Der Kontext ist voll, und die Komprimierung konnte nicht genug Platz schaffen. Starte einen neuen Chat oder kürze große Anweisungsdateien wie CLAUDE.md.",
         "compactionFailed": "Die Komprimierung ist fehlgeschlagen.",
         "compactionFailedQuoted": "Die Komprimierung ist fehlgeschlagen: {{detail}}.",
         "compactionTooFewMessages": "Die Komprimierung ist fehlgeschlagen: Es gibt zu wenige frühere Nachrichten zum Komprimieren.",
@@ -25904,13 +25921,14 @@
         "equalizeSplitsDescription": "Platz in einer Zeile oder Spalte beim Teilen oder Schließen eines Bereichs gleichmäßig verteilen.",
         "balance": "ausgleichen",
         "equalizeSplitsFailed": "Die gleichmäßige Verteilung der Terminal-Teilungen konnte nicht deaktiviert werden.",
-        "equalizeSplitsNotice": "Der Platz wird jetzt gleichmäßig auf geteilte Terminals verteilt.",
+        "equalizeSplitsNotice": "Bereiche sind jetzt gleich groß",
         "turnOff": "Deaktivieren",
         "copyTrimsGutterDescription": "Nur führende Leerzeichen entfernen, die alle ausgewählten Zeilen gemeinsam haben.",
         "copyOnSelectDescription": "Ausgewählten Text in Terminals und Chats automatisch kopieren.",
         "scrollOnUserInputDescription": "Beim Tippen oder Einfügen zur neuesten Ausgabe springen.",
         "4ed43d5060": "Einrückung beim Kopieren entfernen",
-        "4c690cdfc3": "Bei Eingabe nach unten scrollen"
+        "4c690cdfc3": "Bei Eingabe nach unten scrollen",
+        "equalizeSplitsNoticeBody": "Auch nach dem Teilen oder Schließen."
       },
       "terminal": {
         "clipboard": {
@@ -28725,7 +28743,6 @@
       "noWsl": "WSL ist auf diesem Host nicht verfügbar.",
       "order": "Ziehen, um die Priorität festzulegen, wenn Claude, Codex oder Antigravity zwei oder mehr gespeicherte Konten hat. Du kannst weiterhin manuell zu pausierten Konten wechseln.",
       "pending": "Schließe die aktuelle Anmeldung zuerst ab oder brich sie ab.",
-      "reapply": "Konto erneut anwenden",
       "refresh": "Claude- und Codex-Nutzung aktualisieren",
       "restart": "Berechtigte Sitzungen werden mit dem neuen Konto neu gestartet, wobei laufende Arbeiten unterbrochen werden.",
       "restartAgy": "Aktive Sitzungen beenden ihre Arbeit und starten neu. Sitzungen ohne gespeicherten Chat starten einen neuen.",
@@ -30268,6 +30285,11 @@
       "title": "Topo im sicheren Grafikmodus neu starten?",
       "message": "Der Grafikprozess von Topo ist wiederholt abgestürzt.",
       "detail": "Der sichere Grafikmodus deaktiviert die Hardwarebeschleunigung und WebGL für diese Topo-Version. Terminals und 3D-Inhalte werden möglicherweise langsamer dargestellt. „Weiterlaufen lassen“ lässt die Grafikeinstellungen unverändert."
+    },
+    "restartWithoutAnimationOffload": {
+      "restartButton": "Neu starten",
+      "title": "Topo ohne native Animationen neu starten?",
+      "detail": "Native Animationen sind experimentell und könnten die Ursache sein. Sie bleiben ab dem nächsten Start deaktiviert, bis Topo aktualisiert wird oder du sie in den Einstellungen wieder einschaltest."
     }
   },
   "localBuild": {
@@ -30936,7 +30958,8 @@
       "replaceDetails": "Name, Prompt, Zeitplan und Nachholfrist der Automatisierung werden ersetzt.",
       "discardNamed": "Änderungen an „{{name}}“ gehen verloren.",
       "discardDetails": "Beim Schließen des Editors wird dieser Entwurf gelöscht."
-    }
+    },
+    "botPaused": "{{bot}} ist pausiert"
   },
   "codeHost": {
     "errors": {
@@ -31441,7 +31464,8 @@
       "addAnotherServer": "Weiteren Server hinzufügen",
       "telegram": "Chatte mit dem Bot in Telegram-Gruppen, Foren-Themen und Direktnachrichten.",
       "lark": "Chatte mit dem Bot in Feishu- oder Lark-Gruppen und Direktnachrichten.",
-      "title": "Konnektoren"
+      "title": "Konnektoren",
+      "teams": "Chatte mit dem Assistenten in Microsoft Teams-Kanälen, -Threads und Direktnachrichten."
     },
     "files": {
       "tab": "Dateien"
@@ -33524,7 +33548,8 @@
       "yourComputer": "deinem Computer",
       "reachDiscord": "Als {{name}} in Discord posten",
       "reachTelegram": "Als {{name}} in Telegram posten",
-      "reachLark": "Als {{name}} in Feishu / Lark posten"
+      "reachLark": "Als {{name}} in Feishu / Lark posten",
+      "reachTeams": "Als {{name}} in Microsoft Teams posten"
     },
     "accessRequest": {
       "toast": "{{person}} hat um Zugriff auf {{name}} gebeten",
@@ -34420,7 +34445,8 @@
       "webhooksHostChat": "Für Webhooks muss {{host}} bei Topo Cloud angemeldet sein. Ich erstelle den Webhook, sobald das der Fall ist.",
       "eventsHostChat": "Für {{source}}-Ereignisse muss {{host}} bei Topo Cloud angemeldet sein. Ich speichere diese Regel, sobald das der Fall ist.",
       "webhooksNotReaching": "Topo Cloud erreicht {{name}} nicht. Deshalb lassen sich noch keine Webhooks erstellen.",
-      "discord": "Discord wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren."
+      "discord": "Discord wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren.",
+      "teams": "Microsoft Teams wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren."
     },
     "tabs": {
       "homeDetail": "Home: der Hauptchat des Bots. Hier findest du sein Gedächtnis, seine Automatisierungen und die Anfragen anderer.",
@@ -35522,6 +35548,131 @@
       "exampleTask": "Ursache finden und beheben",
       "exampleWorker": "Login-Problem beheben",
       "exampleQuestion": "Node 18 entfernen?"
+    },
+    "teams": {
+      "setup": {
+        "checking": "Teams wird geprüft…",
+        "continue": "Weiter mit Microsoft",
+        "signedInAt": "angemeldet bei {{company}}",
+        "title": "Microsoft Teams verbinden",
+        "close": "Schließen",
+        "retry": "Erneut versuchen",
+        "details": "Details",
+        "waiting": "Schließe die Anmeldung bei Microsoft in deinem Browser ab…",
+        "stoppedHelp": "Nutze dein Arbeitskonto. Falls Microsoft dich trotzdem aufhält, schick deinem Admin diese Nachricht.",
+        "nothingNew": "Noch nichts Neues von Teams."
+      },
+      "problem": {
+        "signInNext": "Verwende dein Geschäftskonto. Falls du das getan hast, hat dein Admin Topo vielleicht auf bestimmte Personen beschränkt: Bitte darum, hinzugefügt zu werden.",
+        "notTheMaker": "Jemand anderes hat bei {{company}} begonnen, {{name}} einzurichten.",
+        "notTheMakerUnnamed": "Jemand anderes in deiner Firma hat begonnen, {{name}} einzurichten.",
+        "notTheMakerNext": "Microsoft lässt nur diese Person weitermachen. Frag sie, oder melde dich mit dem Konto an, mit dem du begonnen hast.",
+        "anotherAccount": "Anderes Konto verwenden",
+        "signIn": "Die Anmeldung bei Microsoft wurde nicht abgeschlossen.",
+        "blocked": "{{name}} wurde bei {{company}} in Teams blockiert oder entfernt.",
+        "blockedUnnamed": "{{name}} wurde in Teams blockiert oder entfernt.",
+        "blockedNext": "Nur dein Teams-Admin kann das wieder zulassen.",
+        "blockedMessage": "Bitte lass den Assistenten {{name}} im Teams Admin Center unter „Apps verwalten“ wieder zu.",
+        "broken": "Die Identität von {{name}} bei {{company}} ist weg oder vertraut Topo nicht mehr.",
+        "brokenUnnamed": "Die Identität von {{name}} bei Microsoft ist weg oder vertraut Topo nicht mehr.",
+        "brokenNext": "Jemand hat sie in Microsoft Entra geändert. Richte {{name}} neu ein, um das zu beheben.",
+        "setUpAgain": "Neu einrichten",
+        "failed": "Microsoft hat nicht geantwortet, während {{name}} erstellt wurde.",
+        "failedNext": "Es ist nichts verloren. Versuche es erneut, um dort weiterzumachen. Wenn es weiter fehlschlägt, trenne die Verbindung und richte {{name}} neu ein."
+      },
+      "prepare": {
+        "seen": "So sehen ihn andere in Teams.",
+        "check": "Prüfe zuerst Name und Bild. Spätere Änderungen brauchen wieder deinen Teams-Admin."
+      },
+      "done": {
+        "title": "{{name}} ist in Teams",
+        "at": "bei {{company}}",
+        "tryIt": "Erwähne @{{name}} in einem Kanal, in dem er ist",
+        "example": "@{{name}} fass diesen Thread zusammen",
+        "direct": "In einer Direktnachricht musst du ihn nicht erwähnen.",
+        "open": "Teams öffnen",
+        "finish": "Fertig"
+      },
+      "admin": {
+        "comeBack": "Du kannst dieses Fenster schließen und danach hierher zurückkommen.",
+        "message": "Nachricht für deinen Admin",
+        "copy": "Nachricht kopieren"
+      },
+      "consent": {
+        "ask": "Ein Microsoft-Admin bei {{company}} muss Topo einmal für alle dort zulassen.",
+        "askUnnamed": "Ein Microsoft-Admin deiner Firma muss Topo einmal für alle dort zulassen.",
+        "message": "Topo ist eine App für KI-Assistenten. Ich hätte meinen, {{name}}, gern in unserem Teams.\nBitte lass Topo einmal für unsere Firma zu: {{link}}\nTopo kann dann Assistenten zur Genehmigung einreichen, aber keine Nachrichten lesen."
+      },
+      "allowed": {
+        "signIn": "Topo ist bei {{company}} zugelassen. Melde dich noch einmal an, um {{name}} zu erstellen.",
+        "signInUnnamed": "Deine Firma lässt Topo zu. Melde dich noch einmal an, um {{name}} zu erstellen."
+      },
+      "making": "{{name}} wird in Teams erstellt…",
+      "review": {
+        "waiting": "Warten auf deinen Teams-Admin…",
+        "message": "Bitte veröffentliche den Assistenten {{name}} für Microsoft Teams: {{link}}\nFalls unsere Firma neue Apps blockiert, stelle ihn bitte auch für andere bereit.\nEr liest Nachrichten nur in Teams und Chats, denen er hinzugefügt wurde."
+      },
+      "upload": {
+        "send": "{{company}} nimmt keine Apps direkt von Personen an. Schick diese Datei deinem Teams-Admin, der sie unter „Apps verwalten“ hochlädt.",
+        "sendUnnamed": "Deine Firma nimmt keine Apps direkt von Personen an. Schick diese Datei deinem Teams-Admin, der sie unter „Apps verwalten“ hochlädt.",
+        "message": "Bitte lade die angehängte App, den Assistenten {{name}}, im Teams Admin Center unter „Apps verwalten“ hoch.\nVeröffentliche sie dann, damit andere sie hinzufügen können.\nEr liest Nachrichten nur in Teams und Chats, denen er hinzugefügt wurde."
+      },
+      "published": {
+        "add": "{{name}} ist veröffentlicht. Füge ihn einem Team hinzu oder schreib ihm direkt.",
+        "cantAdd": "Du findest ihn nicht oder kannst ihn nicht hinzufügen? Dein Teams-Admin muss {{name}} für andere bereitstellen, und in manchen Firmen dürfen nur Teambesitzer Apps hinzufügen."
+      },
+      "openInTeams": "In Teams öffnen",
+      "unknown": "Topo kann {{name}} in Teams nicht prüfen.",
+      "file": {
+        "failed": "Die Datei konnte nicht gespeichert werden. Versuche es erneut.",
+        "save": "Datei speichern"
+      },
+      "errors": {
+        "off": "Microsoft Teams ist für dieses Topo-Konto nicht verfügbar.",
+        "unanswered": "Microsoft hat nicht geantwortet. Versuche es erneut.",
+        "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
+        "signedOut": "Melde dich bei Topo Cloud an, um Microsoft Teams zu verbinden.",
+        "unreachable": "Topo Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "unknownBot": "Topo Cloud kennt diesen Assistenten nicht. Versuche es in einer Minute noch einmal.",
+        "otherHost": "Dieser Assistent gehört zu einem anderen Computer. Verbinde ihn dort."
+      },
+      "status": {
+        "attention": "Braucht Aufmerksamkeit",
+        "waitingAdmin": "Wartet auf Admin",
+        "making": "Wird eingerichtet"
+      },
+      "connection": {
+        "stopped": "{{name}} kann gerade nicht in Teams antworten.",
+        "connected": "verbunden",
+        "connectedByYou": "von dir verbunden",
+        "waitingAdmin": "Ein Admin der Firma muss handeln, bevor {{name}} in Teams antworten kann.",
+        "openSetup": "Einrichtung öffnen",
+        "addCompany": "Zu einer weiteren Firma hinzufügen",
+        "addCompanyShort": "Firma hinzufügen"
+      },
+      "whoCanAsk": {
+        "place": "den Teams von {{name}}",
+        "noMatchDetail": "Nur Personen aus einem Team, in dem du mit {{name}} bist, können hinzugefügt werden. Alle anderen erhalten eine private Nachricht mit dem Hinweis, dich um Zugriff zu bitten.",
+        "outsiders": "Alle anderen bei {{company}} erhalten eine private Nachricht mit dem Hinweis, dich um Zugriff zu bitten.",
+        "outsidersUnnamed": "Alle anderen in deiner Firma erhalten eine private Nachricht mit dem Hinweis, dich um Zugriff zu bitten.",
+        "notYet": "Schließe zuerst die Einrichtung ab, um auszuwählen, wer {{name}} in Teams fragen kann."
+      },
+      "howToAsk": "Erwähne <code>@{{name}}</code> in einem Kanal, in dem er ist, oder schick ihm eine Direktnachricht.",
+      "disconnect": {
+        "title": "{{name}} von {{company}} trennen?",
+        "unfinished": "Damit endet die Einrichtung von {{name}} in Teams.",
+        "note": "{{name}} antwortet sofort nicht mehr in Teams. Er bleibt in der Liste der Teams-Apps deiner Firma, bis ein Admin ihn dort entfernt.",
+        "confirm": "Trennen",
+        "from": "Von {{company}} trennen…",
+        "menu": "Trennen…"
+      },
+      "left": {
+        "title": "{{name}} ist getrennt",
+        "from": "von {{company}}",
+        "entries": "Er antwortet nicht mehr. Zwei Einträge sind übrig, die nur ein Admin von {{company}} löschen kann.",
+        "entriesUnnamed": "Er antwortet nicht mehr. Zwei Einträge sind übrig, die nur ein Admin deiner Firma löschen kann.",
+        "message": "Der Assistent {{name}} wird in Microsoft Teams nicht mehr verwendet.\nBitte lösche ihn im Teams Admin Center unter „Apps verwalten“ und seine Identität in Microsoft Entra: {{link}}"
+      }
     }
   },
   "plugins": {

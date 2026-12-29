@@ -203,7 +203,9 @@ export async function activateBackendRuntime(
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createTopodPairedEnvironmentOptions } =
     await import('../topod/host-runtime/topod-paired-environment-options')
-  const pairedEnvironments = createTopodPairedEnvironmentOptions()
+  const pairedEnvironments = createTopodPairedEnvironmentOptions(
+    host.desktopProfile ? null : { userDataPath: runtimeUserDataPath, store: profileStore }
+  )
   // A headless host runs its connectors and automations from startup.
   await (await import('../runtime/construction/bot-subsystems-slot')).loadBotSubsystems()
   const getAdditionalCodexHomePaths = (): readonly string[] =>
@@ -297,7 +299,12 @@ export async function activateBackendRuntime(
   registerCleanup(hooks)
   await publishTopodRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
 
-  const connector = await installTopodConnectorHost(runtime, profileStore, registerCleanup)
+  const connector = await installTopodConnectorHost(
+    runtime,
+    profileStore,
+    pairedEnvironments.sharedHosts,
+    registerCleanup
+  )
 
   const bindHost = resolveTopodBindHost(host.options.bind)
   const rpc = createTopodRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)

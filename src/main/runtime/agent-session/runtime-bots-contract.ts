@@ -41,7 +41,7 @@ import type { PaneAgents } from './status/pane-agents-contract'
 /** The bots, their chats, and the hooks other parts call for them. */
 export type RuntimeBots = {
   readonly imessageHost: IMessageHost | null
-  readonly bots: BotController
+  readonly records: BotController
   readonly botSessions: BotSessionHooks
   /** Each bot's looks and Up next, on this host. */
   readonly lookAround: BotLookAroundStore
@@ -143,7 +143,6 @@ export const RUNTIME_BOTS_API = [
   'botVersions',
   'brain',
   'botWork',
-  'bots',
   'connectorGitHubInstallations',
   'getConnectorCloud',
   'getExternalConversationSeam',

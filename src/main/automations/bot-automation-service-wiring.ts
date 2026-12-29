@@ -54,7 +54,7 @@ export function botAutomationServiceOptions(runtime: TopoRuntimeService) {
               release: (conversation) =>
                 runtime.getExternalConversationSeam()?.goneChats.release(conversation)
             },
-            (bot) => runtime.bots.workChoices(bot)
+            (bot) => runtime.parts.bots.records.workChoices(bot)
           )
           return loadedDispatcher
         })

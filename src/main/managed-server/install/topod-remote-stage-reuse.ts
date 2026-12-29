@@ -33,6 +33,8 @@ export type InstallTopodBundleOptions = {
   localTopodDir: string
   /** Sends the slot packed instead of uploading the files of `localTopodDir`. */
   packed?: PackedSlotSource
+  /** Replaces the files of a slot already marked complete. The caller proves that its server is stopped. */
+  replaceInstalled?: boolean
   target: NodeRuntimeTarget
   /** Lazily acquire verified runtime bytes only if the host needs them. */
   nodeRuntimeArchive: () => Promise<string>

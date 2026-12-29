@@ -15,7 +15,7 @@ export function BotVersionsSection({ bot }: { bot: Bot }): React.JSX.Element {
   const [rows, setRows] = useState<BotVersionView[] | null>(null)
   const load = useCallback(
     () =>
-      callBotRpc<{ rows: BotVersionView[] }>({ hostId }, 'bots.versions.list', { botId }).then(
+      callBotRpc({ hostId }, 'bots.versions.list', { botId }).then(
         (result) => result.rows
       ),
     [botId, hostId]
@@ -33,7 +33,7 @@ export function BotVersionsSection({ bot }: { bot: Bot }): React.JSX.Element {
 
   const restore = async (row: BotVersionView): Promise<void> => {
     try {
-      const { missing } = await callBotRpc<{ missing: number }>(
+      const { missing } = await callBotRpc(
         { hostId },
         'bots.versions.restore',
         { botId, id: row.id }

@@ -166,7 +166,8 @@ export function MobileHomeScreen() {
 
   const openTasks = useCallback((hostId: string) => openMobileTasks(hostId), [openMobileTasks])
   const openAutomations = useCallback(
-    (hostId: string) => openMobileAutomations(hostId),
+    (hostId: string, automation?: string, run?: string) =>
+      openMobileAutomations(hostId, automation ? { automation, run } : undefined),
     [openMobileAutomations]
   )
 

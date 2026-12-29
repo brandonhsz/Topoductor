@@ -69,7 +69,7 @@ export function buildWslCodexLoginArgs(
     `export CODEX_HOME=${quotePosixShell(linuxHomePath)}`,
     // Avoid a second tab when Topo opens the link.
     ...(options.topoOpensSignInLink ? ['export BROWSER=true'] : []),
-    `exec "$resolved" login${options.deviceAuth ? ' --device-auth' : ''}`
+    `exec "$resolved" -c cli_auth_credentials_store=file login${options.deviceAuth ? ' --device-auth' : ''}`
   ].join('\n')
   return buildWslCodexShellArgs(distro, command)
 }

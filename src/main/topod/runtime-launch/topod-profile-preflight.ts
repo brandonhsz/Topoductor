@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { preflightProfileStateRuntime } from '../../persistence/profile-state/startup/profile-state-runtime-preflight'
 import {
+  TOPOD_ARTIFACT_IDENTITY_MESSAGE,
+  TOPOD_ARTIFACTS_ALTERED_MESSAGE,
   TOPOD_RECORD_STARTUP_QUALIFICATION_ENV,
   TOPOD_STARTUP_PREFLIGHT_FLAG,
   TOPOD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -128,9 +130,7 @@ async function runStartupPreflightChild(directory: string, identity: string): Pr
       identity
     )
   } catch (cause) {
-    throw new TopodBundledRuntimeError('The bundled runtime returned invalid readiness identity', {
-      cause
-    })
+    throw new TopodBundledRuntimeError(TOPOD_ARTIFACT_IDENTITY_MESSAGE, { cause })
   }
 }
 
@@ -157,7 +157,7 @@ export async function runTopodProfilePreflight(
     try {
       artifactVersion = await readTopodArtifactIdentity(directory)
     } catch (cause) {
-      throw new TopodBundledRuntimeError('The bundled Topo artifacts are incomplete or altered', {
+      throw new TopodBundledRuntimeError(TOPOD_ARTIFACTS_ALTERED_MESSAGE, {
         cause
       })
     }

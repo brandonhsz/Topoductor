@@ -19,8 +19,8 @@ export const BOT_AUTOMATION_PREVIEW_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotAutomationPreviewStart,
     handler: async (params, { runtime }) => {
-      runtime.bots.assertEnabled()
-      const bot = runtime.bots.list().find((entry) => entry.id === params.botId)
+      runtime.parts.bots.records.assertEnabled()
+      const bot = runtime.parts.bots.records.list().find((entry) => entry.id === params.botId)
       if (!bot) {
         throw new InvalidArgumentError('bot_not_found')
       }

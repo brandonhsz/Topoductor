@@ -16,8 +16,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { callBotRpc } from '@/lib/bot-hosts'
 import {
   BOT_MIRROR_DEFAULT_TAKEOVER_MS,
-  BOT_MIRROR_METHODS,
-  type BotMirrorStatus
+  BOT_MIRROR_METHODS
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
 import type { Bot } from '../../../../../shared/bot-types'
 import { useAccountDevices } from '../../settings/runtime-environments/pairing/account-devices-section'
@@ -37,7 +36,7 @@ function useBotHostMachineId({ hostId }: Bot): string | null | undefined {
   const [machineId, setMachineId] = useState<string | null | undefined>(undefined)
   useEffect(() => {
     let live = true
-    callBotRpc<BotMirrorStatus>({ hostId }, BOT_MIRROR_METHODS.status)
+    callBotRpc({ hostId }, BOT_MIRROR_METHODS.status)
       .then((status) => live && setMachineId(status.machineId))
       .catch(() => live && setMachineId(null))
     return () => {

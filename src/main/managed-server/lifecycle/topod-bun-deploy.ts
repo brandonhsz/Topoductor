@@ -23,6 +23,7 @@ import {
   type TopodDeployResult
 } from '../install/topod-remote-deploy'
 import { installTopodBundle } from '../install/topod-remote-install'
+import type { InstallTopodBundleOptions } from '../install/topod-remote-stage-reuse'
 import { preflightInstalledTopod } from '../install/topod-remote-preflight'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
@@ -37,7 +38,8 @@ type TopodSlotInstallInput = Pick<
   DeployInput,
   'conn' | 'host' | 'remoteHome' | 'target' | 'localTopodDir'
 > &
-  Partial<DeployInput>
+  Partial<DeployInput> &
+  Pick<InstallTopodBundleOptions, 'replaceInstalled'>
 
 /** The result, with the bundle the host was left on or offered last. */
 type RuntimeDeploy = { result: TopodDeployResult; localTopodDir: string }

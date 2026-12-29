@@ -1,6 +1,5 @@
 // `topo bot create`: makes a bot on the Topo the command reaches (--environment picks a server).
 // `--offer`, from a bot's chat, only shows the owner a card proposing one: a bot never creates a bot.
-import * as z from 'zod'
 import {
   readInjectedAgentSessionId,
   readInjectedBotToken
@@ -32,13 +31,33 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
-import { callBots, formatBot } from './bot'
+import { formatBot } from './bot'
+import { callBots } from './bot-client'
 import { handedWorkspacesOf } from './bot-create-workspaces'
 
 const BOT_CANT_CREATE =
   'A bot can’t create a bot. Propose one with --offer; your owner creates it from the card.'
 
-const OfferHostStatus = z.object({ capabilities: z.array(z.string()).optional() })
+function parseHostStatusCapabilities(raw: unknown): readonly string[] | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return null
+  }
+  if (!('capabilities' in raw) || raw.capabilities === undefined) {
+    return []
+  }
+  if (!Array.isArray(raw.capabilities)) {
+    return null
+  }
+  const result: string[] = []
+  for (let i = 0; i < raw.capabilities.length; i += 1) {
+    const entry: unknown = raw.capabilities[i]
+    if (typeof entry !== 'string') {
+      return null
+    }
+    result.push(entry)
+  }
+  return result
+}
 
 function agentFlag(value: string | undefined): BotAgent | undefined {
   if (value !== undefined && !isBotAgent(value)) {
@@ -54,8 +73,8 @@ function createOffer(client: RuntimeClient, params: RpcSendParams<'bots.createOf
   return client.call('bots.createOffer', params, {
     requestSelection: {
       paramsForStatus: (raw) => {
-        const status = OfferHostStatus.safeParse(raw)
-        if (!status.success) {
+        const capabilities = parseHostStatusCapabilities(raw)
+        if (capabilities === null) {
           throw new RuntimeClientError(
             'invalid_runtime_response',
             'The Topo host returned an invalid status response.'
@@ -63,7 +82,7 @@ function createOffer(client: RuntimeClient, params: RpcSendParams<'bots.createOf
         }
         if (
           params.on !== undefined &&
-          !status.data.capabilities?.includes(BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY)
+          !capabilities.includes(BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY)
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
@@ -72,7 +91,7 @@ function createOffer(client: RuntimeClient, params: RpcSendParams<'bots.createOf
         }
         if (
           params.launch !== undefined &&
-          !status.data.capabilities?.includes(BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY)
+          !capabilities.includes(BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY)
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
@@ -81,7 +100,7 @@ function createOffer(client: RuntimeClient, params: RpcSendParams<'bots.createOf
         }
         if (
           params.agent !== undefined &&
-          !status.data.capabilities?.includes(BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY)
+          !capabilities.includes(BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY)
         ) {
           throw new RuntimeClientError(
             'incompatible_runtime',
@@ -164,8 +183,6 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
   printResult(result, json, (value) => value.message)
 }
 
-const CreateHostStatus = z.object({ capabilities: z.array(z.string()).optional() })
-
 /** The bot itself, on the Topo this command reaches; never from a bot's chat or run. */
 async function create({ flags, client, json }: Parameters<CommandHandler>[0]): Promise<void> {
   const botToken = readInjectedBotToken()
@@ -185,14 +202,13 @@ async function create({ flags, client, json }: Parameters<CommandHandler>[0]): P
   const result = await client.call<RpcResultByMethod['bots.create']>('bots.create', undefined, {
     requestSelection: {
       paramsForStatus: (raw) => {
-        const status = CreateHostStatus.safeParse(raw)
-        if (!status.success) {
+        const capabilities = parseHostStatusCapabilities(raw)
+        if (capabilities === null) {
           throw new RuntimeClientError(
             'invalid_runtime_response',
             'The Topo host returned an invalid status response.'
           )
         }
-        const capabilities = status.data.capabilities ?? []
         if (!capabilities.includes(BOTS_CLI_CREATE_RUNTIME_CAPABILITY)) {
           throw new RuntimeClientError(
             'incompatible_runtime',

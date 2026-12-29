@@ -257,7 +257,7 @@ export const LAYOUT_APPLY_METHODS = [
         command.kind === 'aiVault' &&
         runtime.parts.tabs.sessionTitles.windowNamesTabsOf(command.workspace)
       ) {
-        return { ok: true, result: {} }
+        return { ok: true as const, result: {} }
       }
       const hidesGraph = !readsGitGraph(clientCapabilities)
       const hidesPr = pairedDeviceId != null

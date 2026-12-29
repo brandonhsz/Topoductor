@@ -23,9 +23,9 @@ const deletingRuntime = () =>
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: deleteTopoChat reads only these runtime members; it finds no orchestration db.
   ({
     reconcileStructuredQuestionAttention: () => {},
-    bots: { list: () => [] },
     // Only the host's list holds the chat here.
     parts: {
+      bots: { records: { list: () => [] } },
       orchestration: { getExistingOrchestrationDb: () => null },
       chatHost: { ensureStructuredAgentSessionHost: async () => {} },
       chats: { chatTabPeople: () => [] },

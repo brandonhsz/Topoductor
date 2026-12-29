@@ -73,12 +73,9 @@ export function refreshBotHostTopoAccount(
   // A read sent before the host came back answers for a host that may have changed: dropped.
   const generation = botHostGeneration(hostId)
   const current = (): boolean => botHostGeneration(hostId) === generation
-  const reading = callRuntimeRpc<TopoAccountServerStatus>(
-    botHostTarget(hostId),
-    'topoAccount.status',
-    undefined,
-    { admissionSignal: signal }
-  )
+  const reading = callRuntimeRpc(botHostTarget(hostId), 'topoAccount.status', undefined, {
+    admissionSignal: signal
+  })
     .then(
       (status) => {
         if (current()) {
@@ -241,11 +238,10 @@ export async function startBotHostSignIn(hostId: ExecutionHostId, _bot?: BotRef)
   setSignIn(hostId, { phase: 'starting' })
   let flow: TopoAccountSignInStatus
   try {
-    flow = await callRuntimeRpc<TopoAccountSignInStatus>(
-      botHostTarget(hostId),
-      'topoAccount.signIn.start',
-      { approveInBrowser: true, switchAccount }
-    )
+    flow = await callRuntimeRpc(botHostTarget(hostId), 'topoAccount.signIn.start', {
+      approveInBrowser: true,
+      switchAccount
+    })
   } catch (error) {
     if (entry.startAttempt === attempt) {
       setSignIn(hostId, { phase: 'failed', error: errorMessage(error) })

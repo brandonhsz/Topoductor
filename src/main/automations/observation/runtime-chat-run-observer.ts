@@ -51,7 +51,7 @@ export async function observeChatPromptReply(
     await ownerNoticeDatabaseLoading(
       inputWait.notice.run,
       inputWait.notice.automation,
-      runtime.bots?.list() ?? []
+      runtime.parts.bots.records.list()
     )
   }
   return new Promise((resolve, reject) => {
@@ -69,7 +69,7 @@ export async function observeChatPromptReply(
           run: inputWait.notice.run,
           sessionId,
           automation: inputWait.notice.automation,
-          bots: runtime.bots?.list() ?? [],
+          bots: runtime.parts.bots.records.list(),
           host,
           deps: runtimeNoticeDeps(runtime),
           getTurnItemId: () => turnItemId,
