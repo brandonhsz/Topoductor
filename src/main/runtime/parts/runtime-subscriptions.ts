@@ -33,7 +33,7 @@ export function startRuntimeSubscriptions(parts: RuntimeParts): void {
     parts.recovery.terminalWorkerRestartResume.recheckHeldPanes()
   )
   parts.commands.automation.botChat = (bot, id) => botChatTakingMail(parts.host.service, bot, id)
-  setBrainLaunchAccess(() => parts.host.service.brain())
+  setBrainLaunchAccess(() => parts.host.service.parts.bots.brain())
   parts.commands.automation.localTriggerRefs = (bot, on, saved) =>
     withLocalTriggerRefs(parts.host.service, bot, on, saved)
   followAgentChanges(parts)
@@ -99,7 +99,7 @@ function publishHostChanges({ host, catalog, events, commands, bots }: RuntimePa
   // Every listed bot carries these, and a computer without bots still tells its other windows.
   onSettingsChanged?.((updates) => {
     if (updates.botCodeWork ?? updates.botQuestions ?? updates.botWorkIntro) {
-      service.notifyConnectorStatusChanged()
+      service.parts.bots.notifyConnectorStatusChanged()
     }
   })
   watchManualAccountSwitches(service, store)

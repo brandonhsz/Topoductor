@@ -1063,7 +1063,6 @@
       "clear": "Hedefi temizle",
       "expand": "Hedefin tamamını göster",
       "collapse": "Hedefin tamamını gizle",
-      "attachmentsUnsupported": "Hedef belirlemeden önce ekleri kaldırın.",
       "pause": "Duraklat",
       "resume": "Devam et",
       "checks_one": "{{count}} denetim",
@@ -1105,9 +1104,9 @@
       "filesRestoreFailedAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyaları geri yüklenemedi. Diskteki dosya değişiklikleri korundu.",
       "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu.",
       "folderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
-      "folderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
+      "folderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
       "unavailableFolderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
-      "unavailableFolderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor.",
+      "unavailableFolderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor.",
       "filesPartlyRestored": "Sohbet geri alındı, ancak {{folder}} içindeki dosyalar yalnızca kısmen geri yüklenmiş olabilir. Önceki dosyalarınızın yedeği {{backupDir}} konumunda tutuldu."
     },
     "fork": {
@@ -7611,7 +7610,10 @@
         "waitingDetail": "Kurulumu Slack’te tamamlayın. Topo’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
         "continue": "Slack’te devam et",
         "adding": "{{name}} Slack’e ekleniyor…",
-        "ownApproval": "Slack, {{name}} için ayrı onay istiyor."
+        "ownApproval": "Slack, {{name}} için ayrı onay istiyor.",
+        "first": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın. Bunu yalnızca bir kez yaparsınız.",
+        "unopened": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın.",
+        "declined": "Topo Slack’te onaylanmadı."
       },
       "admin": {
         "ask": "Yöneticinize sorun",
@@ -9901,7 +9903,8 @@
       "yesterdayAt": "dün, {{time}}"
     },
     "activity": {
-      "loading": "Etkinlikler yükleniyor…"
+      "loading": "Etkinlikler yükleniyor…",
+      "waitsOnBackground": "Arka plan görevinin tamamlanmasını bekliyor"
     },
     "sheet": {
       "automations": "Otomasyonlar",

@@ -17,7 +17,7 @@ export const BOT_VERSION_METHODS = [
       const { runtime } = context
       runtime.parts.bots.records.assertEnabled()
       const { bot } = namedOrCallerBot(params, context)
-      const versions = await runtime.botVersions.list(bot)
+      const versions = await runtime.parts.bots.botVersions.list(bot)
       const titles = new Map(
         (await readBotChats(runtime, bot, null, true)).map((chat) => [chat.id, chat.title])
       )
@@ -38,7 +38,11 @@ export const BOT_VERSION_METHODS = [
       context.runtime.parts.bots.records.assertEnabled()
       const { bot } = namedOrCallerBot(params, context)
       try {
-        return await context.runtime.botVersions.restore(bot, params.id, writeBotToolServers)
+        return await context.runtime.parts.bots.botVersions.restore(
+          bot,
+          params.id,
+          writeBotToolServers
+        )
       } catch (error) {
         throw new InvalidArgumentError(error instanceof Error ? error.message : String(error))
       }

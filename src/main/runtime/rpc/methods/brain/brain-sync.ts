@@ -30,7 +30,7 @@ export const BRAIN_SYNC_METHODS = [
     params: BrainSyncPullParams,
     handler: (params, { runtime, caller }): Promise<BrainSyncBatch> => {
       requireOwnerTopo(caller)
-      return runtime.brain().syncPull(params.vector, params.limit)
+      return runtime.parts.bots.brain().syncPull(params.vector, params.limit)
     }
   }),
   defineMethod({
@@ -41,7 +41,7 @@ export const BRAIN_SYNC_METHODS = [
     params: BrainSyncPushParams,
     handler: (params, { runtime, caller }): Promise<BrainIngestResult> => {
       requireOwnerTopo(caller)
-      return runtime.brain().syncPush(params.ops)
+      return runtime.parts.bots.brain().syncPush(params.ops)
     }
   }),
   defineMethod({
@@ -51,7 +51,7 @@ export const BRAIN_SYNC_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: (params, { runtime }): Promise<BrainPage> =>
-      runtime.brain().restore(params.pageId, 'person')
+      runtime.parts.bots.brain().restore(params.pageId, 'person')
   }),
   defineMethod({
     name: 'brain.searchMisses',
@@ -60,6 +60,6 @@ export const BRAIN_SYNC_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainSearchMissesParams,
     handler: (params, { runtime }): Promise<BrainSearchMiss[]> =>
-      runtime.brain().searchMisses(params.limit)
+      runtime.parts.bots.brain().searchMisses(params.limit)
   })
 ]

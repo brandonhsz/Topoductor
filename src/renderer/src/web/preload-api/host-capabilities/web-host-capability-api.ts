@@ -1,6 +1,5 @@
 import type { RefreshAgentsResult } from '../../../../../preload/api/preflight/preflight-api'
 import type { PreloadApi } from '../../../../../preload/api-types'
-import type { ComputerUsePermissionStatusResult } from '../../../../../shared/computer/computer-use-permissions-types'
 import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
 import { SKILL_DELETE_CAPABILITY } from '../../../../../shared/skills/capabilities/skill-install-capability'
 import { callRuntimeResult, getRemoteRuntimeStatus } from '../../runtime/client/web-runtime-calls'
@@ -62,11 +61,7 @@ export function createComputerUsePermissionsApi(): NonNullable<
 > {
   return {
     getStatus: () =>
-      callRuntimeResult<ComputerUsePermissionStatusResult>(
-        'computer.permissionsStatus',
-        {},
-        15_000
-      ),
+      callRuntimeResult('computer.permissionsStatus', {}, 15_000),
     openSetup: (args) =>
       callRuntimeResult('computer.permissions', args ?? {}, 15_000).catch((error: unknown) => {
         // Only a host without this method falls back; real failures (e.g. a cancelled Open) must surface.

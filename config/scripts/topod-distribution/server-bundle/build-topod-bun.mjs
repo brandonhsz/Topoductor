@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Compile a standalone Bun `topod` binary backed by Rust `topo-terminal-host` and `topo-sidecar`
 // so remote hosts need zero Node.js runtime or N-API (`node-pty` / `@parcel/watcher`) compatibility.
+import '../../test-runtime/environment/remove-live-topo-env.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {

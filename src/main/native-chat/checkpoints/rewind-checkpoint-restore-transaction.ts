@@ -74,12 +74,14 @@ export async function executeRewindCheckpointRestore(input: {
   target.cwd = workspace.cwd
   const backupRoot = await resolveSameDeviceBackupRoot({ ...row, cwd: target.cwd })
   let backup: RawWorkspaceBackup | null = null
+  let keptFilesOfUnknownAge = false
   try {
     backup = await RawWorkspaceBackup.create(backupRoot, input.operationId)
     const restored = await restoreGitCheckpoint(target, row.checkpointRef, {
       backup,
       assertFolderHolds,
-      capturedAtMs: row.workspaceClockMs ?? undefined
+      capturedAtMs: row.workspaceClockMs ?? null,
+      onKeptFilesOfUnknownAge: () => (keptFilesOfUnknownAge = true)
     })
     if (!restored) {
       throw new Error('checkpoint ref became unavailable during restore')
@@ -87,7 +89,7 @@ export async function executeRewindCheckpointRestore(input: {
     // The backup is the only copy of anything the last writes replaced in another folder.
     await assertFolderHolds()
     await backup.cleanup()
-    return { ok: true }
+    return { ok: true, ...(keptFilesOfUnknownAge ? { keptFilesOfUnknownAge } : {}) }
   } catch (error) {
     const reason: AgentSessionRewindReason = isGitIndexLockedError(error)
       ? 'git-index-locked'
@@ -104,10 +106,16 @@ export async function executeRewindCheckpointRestore(input: {
       if (outcome.failed === 0) {
         await backup.cleanup()
       } else {
-        partlyRestored = {
-          folder: rewindCheckpointPathOffLetter(row.cwd, row.cwd, folderTarget),
-          backupDir: rewindCheckpointPathOffLetter(backup.backupDir, row.cwd, folderTarget)
-        }
+        const showPath = (hostPath: string) =>
+          rewindCheckpointPathOffLetter(hostPath, row.cwd, folderTarget)
+        partlyRestored = { folder: showPath(row.cwd), backupDir: showPath(backup.backupDir) }
+        await backup.writeFileList(showPath).catch((listError: unknown) =>
+          logger.warn('could not list the files in the kept backup', {
+            scope: 'rewind-checkpoint-rollback',
+            sessionId: input.sessionId,
+            error: listError
+          })
+        )
         // Keep the raw backup directory on disk as the only copy of the user's pre-rewind files.
         logger.warn('failed to roll back workspace after rewind failure; raw backup kept', {
           scope: 'rewind-checkpoint-rollback',

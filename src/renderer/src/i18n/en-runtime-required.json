@@ -1400,7 +1400,6 @@
       "dropFailureReason": {
         "changed": "The file changed while it was uploading. Try again.",
         "disconnected": "The host is disconnected.",
-        "hostUnreachable": "The connection to the host changed or dropped. Try again.",
         "noSpace": "The host is out of disk space.",
         "tooLarge": "Too large to upload to this host."
       },
@@ -1860,9 +1859,6 @@
       "moreRuns_other": "{{count}} more runs",
       "showMoreWorkers_one": "Show {{count}} more worker",
       "showMoreWorkers_other": "Show {{count}} more workers"
-    },
-    "cloudSignIn": {
-      "teams": "Microsoft Teams connects through Topo Cloud. Sign in to Topo to continue."
     },
     "connectors": {
       "needYou_one": "{{count}} needs you",

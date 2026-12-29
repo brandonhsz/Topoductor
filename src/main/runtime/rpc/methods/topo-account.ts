@@ -82,7 +82,8 @@ export const TOPO_ACCOUNT_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountSignInFlowParams,
-    handler: async ({ flowId }, ctx) => (await server()).cancelSignIn(flowOwner(ctx), flowId)
+    handler: async ({ flowId }, ctx): Promise<RpcResultByMethod['topoAccount.signIn.cancel']> =>
+      (await server()).cancelSignIn(flowOwner(ctx), flowId)
   }),
   defineMethod({
     name: 'topoAccount.selectOrg',

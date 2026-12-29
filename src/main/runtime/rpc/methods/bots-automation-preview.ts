@@ -33,7 +33,7 @@ export const BOT_AUTOMATION_PREVIEW_METHODS = [
       }
       const sessionId = randomUUID()
       // Recorded before the session exists, so its launch already knows it only reads.
-      runtime.lookAround.update(bot.id, (state) => ({
+      runtime.parts.bots.lookAround.update(bot.id, (state) => ({
         state: withAutomationPreview(state, {
           sessionId,
           automationId: automation.id,

@@ -27,7 +27,7 @@ import { generateBrainLibrarianDraft } from '../text-generation/requests/brain-l
 const LIBRARIAN_FOLDER = 'topo-brain-librarian'
 
 export type BrainLibrarianRuntime = {
-  brain(): BrainRemote
+  parts: { bots: { brain(): BrainRemote } }
   listAiVaultSessions(args?: AiVaultListArgs): Promise<{ sessions: AiVaultSession[] }>
   getCommitMessageAgentEnvironmentResolvers(): CommitMessageAgentEnvironmentResolvers | undefined
 }
@@ -47,7 +47,7 @@ export async function runBrainLibrarian(
   settings: Parameters<typeof resolveCommitMessageSettings>[0],
   now = Date.now()
 ): Promise<BrainLibrarianOutcome> {
-  const brain = runtime.brain()
+  const brain = runtime.parts.bots.brain()
   const lastRun = await brain.librarianLastRun()
   if (!librarianDue(lastRun, now)) {
     return { status: 'not-due' }

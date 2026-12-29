@@ -1,5 +1,7 @@
 # callRuntimeRpc<Reply>, callRememberedRuntimeWrite<Reply>, callAuthority<Reply> and CLI client.call<Reply> or callOrchestrationMutation<Reply> calls into a domain whose replies are in RpcResultByMethod, per file.
 # Counts may only go DOWN. Prune: pnpm check:ratchets hand-typed-rpc-reply --prune
+2 src/cli/accounts/github-sign-in.ts # fork code that predates this ratchet
+2 src/cli/agents/installed-agents.ts # fork preflight agents reply is string[], not TuiAgent[]
 5 src/cli/automations/automation-queue.ts # fork code that predates this ratchet
 1 src/renderer/src/components/artifacts/use-claude-artifact-catalog.ts # fork code that predates this ratchet
 1 src/renderer/src/components/artifacts/use-claude-artifact-deletion.ts # fork code that predates this ratchet
@@ -9,8 +11,14 @@
 2 src/renderer/src/components/claude-artifact-panel/use-claude-artifact-reads.ts # fork code that predates this ratchet
 1 src/renderer/src/components/native-chat/composer/pickers/use-native-chat-skills.ts # an older host omits the owner of a skill source
 1 src/renderer/src/components/native-chat/tools/claude-artifacts/register-pasted-claude-artifact.ts # fork code that predates this ratchet
+1 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/creation/pane-launch.ts # fork lacks the terminal.ensureAgentSession reply in the map
+1 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/remote-runtime-pty-transport.ts # fork lacks the terminal.recoverPane reply in the map
 2 src/renderer/src/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client.ts # builds the method name from an action, whose params differ
 1 src/renderer/src/runtime/skills/configuration/runtime-skills-client.ts # an older host omits the owner of a skill source
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
 4 src/renderer/src/store/slices/agent-inventory/runtime-detected-agents.ts # fork preflight agents reply is string[], not TuiAgent[]
+1 src/renderer/src/web/preload-api/github/web-github-api.ts # fork code that predates this ratchet
+2 src/renderer/src/web/preload-api/host-capabilities/web-host-capability-api.ts # fork preflight agents reply is string[], not TuiAgent[]
+1 src/renderer/src/web/preload-api/preferences/web-desktop-mirror.ts # fork code that predates this ratchet
+1 src/renderer/src/web/preload-api/workspaces/web-worktrees-api.ts # fork lacks the worktree sleep reply in the map

@@ -3202,7 +3202,10 @@
       "unlinkNoteWorkspace": "Sizinle paylaşılan botlar, o çalışma alanında sizin olduğunuzu anlayamaz.",
       "unlinkNote": "Sizinle paylaşılan botlar, {{service}} üzerinde sizin olduğunuzu anlayamaz.",
       "slackOff": "Slack bağlantısı henüz kullanılamıyor.",
-      "unlinkTitleIn": "{{workspace}} içindeki {{name}} bağlantısı kesilsin mi?"
+      "unlinkTitleIn": "{{workspace}} içindeki {{name}} bağlantısı kesilsin mi?",
+      "unlinkNoteTeams": "Sizinle paylaşılan botlar orada siz olduğunuzu bilmez, kendi botlarınız da Microsoft’ta yeniden oturum açana kadar orada yanıt vermez.",
+      "linkedOn": "{{date}} tarihinde bağlandı",
+      "unlinkTitleService": "{{service}} bağlantısı kesilsin mi?"
     },
     "deleteAccount": {
       "groupTitle": "Topo hesabı",
@@ -3552,6 +3555,22 @@
           "workspaces": "çalışma alanları",
           "projects": "projeler",
           "archive": "arşiv"
+        }
+      },
+      "animationOffload": {
+        "copy": "Yükleme göstergeleri ve yanıp sönen göstergeler her kare için tüm pencereyi uyandırmadan hareket etmeye devam eder. Ajanlar çalışırken bu daha az CPU ve pil kullanır. Uygulamak için yeniden başlatın.",
+        "killSwitched": "Bilinen bir sorun nedeniyle Topo tarafından tüm kullanıcılar için duraklatıldı.",
+        "paused": "Grafik çökmelerinden sonra bu sürüm için duraklatıldı. Yeniden denemek için kapatıp tekrar açın.",
+        "active": "Bu oturumda etkin.",
+        "restartBanner": "Değişikliği uygulamak için Topo'yı yeniden başlatın.",
+        "restartNow": "Şimdi yeniden başlat",
+        "title": "Yerel animasyonlar",
+        "description": "Yükleme göstergeleri ve diğer yükleme animasyonları için daha az CPU ve pil kullanır.",
+        "kw": {
+          "spinner": "yükleme göstergesi",
+          "animation": "animasyon",
+          "battery": "pil",
+          "cpu": "cpu"
         }
       }
     },
@@ -5895,7 +5914,7 @@
         "a26a48252e": "Görüntülenecek özellikler",
         "5d2d835467": "Sıralama",
         "5659da12fc": "Gruplama",
-        "9c57663908": "Görünüm",
+        "9c57663908": "Görüntüle",
         "af377b13b1": "{{value0}} görünümü",
         "d47248df4d": "Linear görünüm modu",
         "f397d513e3": "Geri",
@@ -6160,7 +6179,8 @@
         "blockedBadge": "Engellendi",
         "blockedByOpenIssues_one": "{{count}} açık sorun tarafından engelleniyor",
         "blockedByOpenIssues_other": "{{count}} açık sorun tarafından engelleniyor",
-        "openAction": "Aç"
+        "openAction": "Aç",
+        "viewNoun": "Görünüm"
       },
       "Terminal": {
         "73768427cf": "Kapat",
@@ -18458,11 +18478,10 @@
             "fileCount_other": "{{value0}} dosya",
             "databaseCount_one": "{{value0}} veritabanı",
             "databaseCount_other": "{{value0}} veritabanı",
-            "scanning": "{{value0}} taranıyor",
-            "checking": "{{value0}} kontrol ediliyor",
             "agentCheckedCount_other": "{{agent}}: {{total}} olası geçmiş kaydından {{settled}} tanesi kontrol edildi",
             "agentCheckedCount_one": "{{agent}}: {{total}} olası geçmiş kaydından {{settled}} tanesi kontrol edildi",
-            "historyRefreshed": "Geçmiş yenilendi"
+            "historyRefreshed": "Geçmiş yenilendi",
+            "loadingSessions": "Oturumlar yükleniyor: {{value0}}"
           },
           "run": {
             "source": {
@@ -19215,9 +19234,6 @@
           "FeatureWallModal": {
             "33dca8bbbe": "Topo'nın iş akışlarını tek tek gösteren kısa bir tur.",
             "3567e147c8": "Topo'yı tanıyın"
-          },
-          "FeatureWallPreview": {
-            "a666384798": "Bu iş akışında ayrıca"
           },
           "FeatureWallRail": {
             "69ea857689": "Tamamlandı",
@@ -20619,8 +20635,6 @@
           "912e136cd9": "Gönder",
           "a743da52ff": "Ayrıntıları genişlet",
           "a41fb5376e": "Ayrıntıları daralt",
-          "5ae84475cc": "Kapat",
-          "b06e13fcf7": "Ajanı kapat",
           "0272969e28": "Bu ajana gönder",
           "justNow": "az önce",
           "timeAgo": "{{duration}} önce",
@@ -24046,7 +24060,7 @@
         "restoreFilesDescription": "Bu turdan bu yana hem ajan tarafından hem de elle yapılan dosya düzenlemelerini geri alır.",
         "checkingSnapshot": "Dosya anlık görüntüsü kontrol ediliyor…",
         "folderUnverified": "Topo bu sürücünün nereye yönlendirdiğini kontrol edemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin. Bu durum sürüyorsa Topo'yı yeniden başlatın veya güncelleyin.",
-        "folderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre yönlendirdiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
+        "folderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre yönlendirdiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
         "checkpointUnavailable": "Bu mesajın dosya anlık görüntüsü artık kullanılamıyor. Hiçbir şey değiştirilmedi.",
         "workspaceBusy": "Bu çalışma alanında başka bir sohbet etkin. Dosyaları geri almak için önce onu durdurun veya dosya değişikliklerini koruyun.",
         "gitIndexLocked": "Bu çalışma alanında Git meşgul (.git/index.lock kilitli). Diğer Git işleminin bitmesini bekleyip yeniden deneyin.",
@@ -24056,7 +24070,7 @@
         "unavailableCaptureFailed": "Bu mesajın dosya anlık görüntüsü kaydedilemedi.",
         "unavailableNoCheckpoint": "Bu mesaj için dosya anlık görüntüsü kaydedilmedi.",
         "unavailableFolderUnverified": "Topo bu sürücünün nereye yönlendirdiğini kontrol edemedi. Yeniden deneyin. Bu durum sürüyorsa Topo'yı yeniden başlatın veya güncelleyin.",
-        "unavailableFolderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre yönlendirdiğini doğrulayamıyor.",
+        "unavailableFolderChanged": "Topo bu yolun hâlâ anlık görüntünün alındığı klasöre yönlendirdiğini doğrulayamıyor.",
         "unavailableExpired": "Bu mesajın dosya anlık görüntüsü artık kullanılamıyor.",
         "filesRestoreFailedAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyaları geri yüklenemedi. Diskteki dosya değişiklikleri korundu.",
         "filesPartlyRestored": "Sohbet geri alındı, ancak {{folder}} içindeki dosyalar yalnızca kısmen geri yüklenmiş olabilir. Önceki dosyalarınızın bir yedeği {{backupDir}} konumunda tutuldu.",
@@ -24138,7 +24152,6 @@
         "paused": "Hedef duraklatıldı",
         "blocked": "Hedef engellendi",
         "limited": "Hedef sınırına ulaşıldı",
-        "attachmentsUnsupported": "Hedef belirlemeden önce ekleri kaldırın.",
         "checks_one": "{{count}} kontrol",
         "checks_other": "{{count}} kontrol",
         "last-check": "Son hedef kontrolü"
@@ -27116,6 +27129,12 @@
         "addedCount_other": "{{count}} dosya eklendi",
         "moreFailures": "…ve {{count}} tane daha"
       }
+    },
+    "dashboard": {
+      "agentRow": {
+        "close": "Kapat",
+        "closeAgent": "Ajanı kapat"
+      }
     }
   },
   "dashboardPopout": {
@@ -27880,7 +27899,8 @@
       },
       "consentTranscriptIndex": "Arama, oturum ayrıntılarında ve mesaj önizlemelerinde eşleşme arar. Konuşmaların tamamında aramak için tam metin aramasını açın (yerel dökümleri sansürlemeden dizinler). Eşleştirilmiş cihazlar da bunlarda arama yapabilir.",
       "noMatchesToShow": "Gösterilecek eşleşen oturum yok.",
-      "titleMatchesOnly": "Tam metin eşleşmesi yok. Başlığı veya ayrıntıları eşleşen oturumlar gösteriliyor."
+      "titleMatchesOnly": "Tam metin eşleşmesi yok. Başlığı veya ayrıntıları eşleşen oturumlar gösteriliyor.",
+      "listIncomplete": "Oturum listesi yükleniyor; sonuçlar eksik olabilir."
     }
   },
   "sessionHistory": {
@@ -29808,6 +29828,11 @@
       "title": "Topo güvenli grafik modunda yeniden başlatılsın mı?",
       "message": "Topo'nın grafik işlemi art arda çöktü.",
       "detail": "Güvenli grafik modu, Topo'nın bu sürümünde donanım hızlandırmayı ve WebGL'yi devre dışı bırakır. Terminaller ve 3B içerik daha yavaş görüntülenebilir. Çalışmaya devam et seçeneği grafik ayarlarını değiştirmez."
+    },
+    "restartWithoutAnimationOffload": {
+      "restartButton": "Yeniden başlat",
+      "title": "Topo yerel animasyonlar olmadan yeniden başlatılsın mı?",
+      "detail": "Yerel animasyonlar deneyseldir ve sorunun nedeni olabilir. Topo güncellenene veya siz Ayarlar bölümünden yeniden açana kadar bir sonraki başlatmadan itibaren kapalı kalırlar."
     }
   },
   "localBuild": {
@@ -30918,44 +30943,6 @@
         "name": "Yapay zekâyla yayınla",
         "description": "Yapay zekânın sizin için commit ve PR taslakları hazırlamasını sağlayın."
       }
-    },
-    "tiles": {
-      "tile01": {
-        "title": "Paralel çalışma alanı orkestrasyonu"
-      },
-      "tile02": {
-        "title": "Ghostty düzeyinde terminal"
-      },
-      "tile03": {
-        "title": "GitHub ve Linear, yerleşik entegrasyon"
-      },
-      "tile04": {
-        "title": "Desteklenen CLI ajanları"
-      },
-      "tile05": {
-        "title": "Yerleşik tarayıcı + Tasarım Modu"
-      },
-      "tile06": {
-        "title": "Uzak çalışma alanları"
-      },
-      "tile07": {
-        "title": "Monaco düzenleyici, ajana sürükle"
-      },
-      "tile08": {
-        "title": "Satır içi inceleme, ajana geri iletim"
-      },
-      "tile09": {
-        "title": "Topo CLI"
-      },
-      "tile10": {
-        "title": "Klavye odaklı"
-      },
-      "tile11": {
-        "title": "Kullanım ve hız sınırı takibi"
-      },
-      "tile12": {
-        "title": "PDF'ler, görseller, CSV, Markdown"
-      }
     }
   },
   "setupScriptPrompt": {
@@ -31263,7 +31250,7 @@
       "telegram": "Telegram gruplarından, forum konularından ve doğrudan mesajlardan botla sohbet edin.",
       "lark": "Feishu veya Lark gruplarından ve doğrudan mesajlardan botla sohbet edin.",
       "title": "Bağlayıcılar",
-      "teams": "Microsoft Teams kanallarında, yazışmalarında ve doğrudan mesajlarda asistanla sohbet edin."
+      "teams": "Microsoft Teams kanallarında, yazışmalarında ve doğrudan mesajlarda botla sohbet edin."
     },
     "files": {
       "tab": "Dosyalar"
@@ -33961,7 +33948,10 @@
         "waitingDetail": "Kurulumu Slack’te tamamlayın. Topo’yı bir yöneticinin onaylaması gerekiyorsa onaydan sonra buraya dönün.",
         "continue": "Slack’te devam et",
         "adding": "{{name}} Slack’e ekleniyor…",
-        "ownApproval": "Slack, {{name}} için ayrı onay istiyor."
+        "ownApproval": "Slack, {{name}} için ayrı onay istiyor.",
+        "first": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın. Bunu yalnızca bir kez yaparsınız.",
+        "unopened": "{{name}} botunu eklemek için Slack’te Topo’yı onaylayın.",
+        "declined": "Topo Slack’te onaylanmadı."
       },
       "admin": {
         "ask": "Yöneticinize sorun",
@@ -34702,7 +34692,7 @@
       "shareWithTeammates": "Ekip arkadaşlarıyla paylaş…",
       "addLabel": "Kişi ekle",
       "done": "Bitti",
-      "emailNotSent": "E-posta henüz gönderilmedi",
+      "emailNotSent": "E-posta gönderilmedi",
       "invite": "{{email}} kişisini davet et",
       "inviteActions": "{{name}} için davet işlemleri",
       "invited": "Davet edildi",
@@ -35354,14 +35344,10 @@
       "onDrive": "Windows sürücüsündeki çevrimdışı projelerden beceriler yüklenmedi: {{projects}}. Her projenin nasıl açılacağını kenar çubuğunda görün, ardından yeni bir sohbet başlatın."
     },
     "workIntro": {
-      "title": "İşçi ajanlar ve görev takibi artık isteğe bağlı",
-      "body": "Botlarınız işi kendileri de yapabilir ve görevlerle soruları yalnızca sohbette tutabilir.",
+      "title": "Botların işçi ajanları artık isteğe bağlı",
+      "body": "Botlarınız kod işini kendileri yapabilir. Görev takibi de isteğe bağlı.",
       "openSettings": "Ayarları aç",
-      "keep": "Olduğu gibi bırak",
-      "exampleRequest": "Giriş hatasını düzelt",
-      "exampleTask": "Nedeni bul ve düzelt",
-      "exampleWorker": "Giriş düzeltmesi",
-      "exampleQuestion": "Node 18 kaldırılsın mı?"
+      "eyebrow": "Botlar’da yeni"
     },
     "teams": {
       "setup": {
@@ -35447,8 +35433,12 @@
         "rateLimited": "Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
         "signedOut": "Microsoft Teams’ı bağlamak için Topo Cloud’da oturum açın.",
         "unreachable": "Topo Cloud’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
-        "unknownBot": "Topo Cloud bu asistanı tanımıyor. Bir dakika sonra yeniden deneyin.",
-        "otherHost": "Bu asistan başka bir bilgisayara ait. Bağlantıyı orada kurun."
+        "unknownBot": "Topo Cloud bu botu tanımıyor. Bir dakika sonra yeniden deneyin.",
+        "otherHost": "Bu bot başka bir bilgisayara ait. Bağlantıyı orada kurun.",
+        "ownerSetsUp": "Şimdilik bu botu Teams’te yalnızca sahibi kurabilir.",
+        "signInBusy": "Şu anda bu botun sahibinin bilgisayarında başka biri oturum açıyor. Birkaç dakika sonra yeniden deneyin.",
+        "ownerUpdates": "Önce bu botun sahibi Topo’yı güncellemeli.",
+        "signInReplaced": "Bu sahibin bir botu için başka bir oturum açma başladığından sizinki sona erdi. Birkaç dakika sonra yeniden deneyin."
       },
       "status": {
         "attention": "İlgilenilmesi gerekiyor",
@@ -35486,6 +35476,32 @@
         "entries": "Artık yanıt vermiyor. Yalnızca bir {{company}} yöneticisinin silebileceği iki kayıt kaldı.",
         "entriesUnnamed": "Artık yanıt vermiyor. Yalnızca şirketinizin bir yöneticisinin silebileceği iki kayıt kaldı.",
         "message": "{{name}} asistanı artık Microsoft Teams’te kullanılmıyor.\nLütfen Teams yönetim merkezinde Uygulamaları yönet altından ve Microsoft Entra’daki kimliğini silin: {{link}}"
+      },
+      "itsMe": {
+        "title": "Microsoft hesabınızı bağlayın",
+        "why": "botlarınız sizi Teams’te tanısın diye",
+        "which": "“It’s me” düğmesine bastığınız şirkette Teams’te kullandığınız hesapla oturum açın. Hesap, Topo hesabınıza bağlanır.",
+        "again": "Her “It’s me” bir kez ve on dakika geçerlidir. Teams’te yeniden basın.",
+        "goBack": "Teams’e dönüp yeniden sorun.",
+        "done": "Microsoft hesabınız bağlandı"
+      },
+      "update": {
+        "button": "Teams’te güncelle",
+        "old": "Teams hâlâ {{name}} için eski adı veya resmi gösteriyor.",
+        "title": "{{name}} asistanını Teams’te güncelle",
+        "how": "Teams hâlâ eski adı ve resmi gösteriyor. Teams yöneticiniz bunları bu dosyayla günceller.",
+        "message": "Lütfen {{name}} asistanını Teams yönetim merkezinde güncelleyin: Uygulamaları yönet altında açın, Dosya yükle’yi seçin ve ekteki dosyayı belirtin.",
+        "addAgain": "Güncellemeden sonra {{name}} asistanını her ekipten kaldırıp yeniden ekleyin. Aksi halde yazışmalardaki önceki iletileri göremeyebilir."
+      },
+      "unreadable": {
+        "team": "{{name}}, {{team}} ekibindeki önceki iletileri okuyamıyor. Bir ekip sahibi bunu düzeltebilir: {{name}} asistanını ekipten kaldırıp yeniden eklemek yeterli.",
+        "unnamed": "{{name}}, bir ekipteki önceki iletileri okuyamıyor. Bir ekip sahibi bunu düzeltebilir: {{name}} asistanını ekipten kaldırıp yeniden eklemek yeterli."
+      },
+      "owner": {
+        "signIn": "{{name}} yanıt verebilsin diye Microsoft’ta bir kez oturum açın.",
+        "hasTo": "{{owner}} Microsoft’ta bir kez oturum açmalı.",
+        "ask": "{{owner}} adlı kişiden Microsoft’ta bir kez oturum açmasını isteyin. O zamana kadar {{name}} Teams’te yanıt veremez.",
+        "unnamed": "Bu botun sahibi Microsoft’ta bir kez oturum açmalı. O zamana kadar {{name}} Teams’te yanıt veremez."
       }
     }
   },
@@ -35620,7 +35636,10 @@
     "bots": "Botlar",
     "models": "Modeller",
     "searchBotsAndModels": "Bot ve model ara",
-    "countMore": "{{count}} tane daha"
+    "countMore": "{{count}} tane daha",
+    "commandNotRunnable": "Komut çalıştırılamıyor",
+    "otherAgents": "Diğer ajanlar",
+    "terminalIgnoresModel": "{{agent}} terminalde kendi modelini kullanır. Seçiminiz sohbetler için geçerlidir."
   },
   "remoteHostBrowserControl": {
     "title": "{{host}} bir tarayıcı sekmesini kontrol ediyor",

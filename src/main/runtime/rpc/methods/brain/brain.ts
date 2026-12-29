@@ -47,7 +47,7 @@ export const BRAIN_METHODS = [
     params: BrainSearchParams,
     handler: async (params, { runtime }): Promise<BrainSearchHit[]> => {
       const { scopes } = await scopesOf(runtime, params)
-      return runtime.brain().search(params.query, scopes, params.limit)
+      return runtime.parts.bots.brain().search(params.query, scopes, params.limit)
     }
   }),
   defineMethod({
@@ -58,7 +58,7 @@ export const BRAIN_METHODS = [
     params: BrainReadParams,
     handler: async (params, { runtime }): Promise<BrainPage> => {
       const { scopes } = await scopesOf(runtime, params)
-      const page = await runtime.brain().read(params.page, scopes)
+      const page = await runtime.parts.bots.brain().read(params.page, scopes)
       if (!page) {
         throw new BrainError('brain_page_not_found', params.page)
       }
@@ -72,7 +72,7 @@ export const BRAIN_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: BrainListParams,
     handler: async (params, { runtime }): Promise<BrainPageSummary[]> =>
-      runtime.brain().list((await scopesOf(runtime, params)).scopes)
+      runtime.parts.bots.brain().list((await scopesOf(runtime, params)).scopes)
   }),
   defineMethod({
     name: 'brain.index',
@@ -81,7 +81,7 @@ export const BRAIN_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: BrainIndexParams,
     handler: async (params, { runtime }): Promise<BrainIndex> =>
-      runtime.brain().index((await scopesOf(runtime, params)).scopes)
+      runtime.parts.bots.brain().index((await scopesOf(runtime, params)).scopes)
   }),
   defineMethod({
     name: 'brain.propose',
@@ -91,7 +91,7 @@ export const BRAIN_METHODS = [
     params: BrainProposeParams,
     handler: async (params, { runtime }): Promise<BrainProposal> => {
       const { scopes, writeScope } = await scopesOf(runtime, params)
-      const store = runtime.brain()
+      const store = runtime.parts.bots.brain()
       const page = params.pageId ? await store.getPage(params.pageId) : null
       if (params.pageId && (!page || !scopes.includes(page.scope))) {
         throw new BrainError('brain_page_not_found', params.pageId)
@@ -123,7 +123,7 @@ export const BRAIN_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPagesParams,
-    handler: (_params, { runtime }): Promise<BrainPage[]> => runtime.brain().pages()
+    handler: (_params, { runtime }): Promise<BrainPage[]> => runtime.parts.bots.brain().pages()
   }),
   defineMethod({
     name: 'brain.inbox.list',
@@ -131,7 +131,7 @@ export const BRAIN_METHODS = [
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainInboxListParams,
-    handler: (_params, { runtime }): Promise<BrainProposal[]> => runtime.brain().inbox()
+    handler: (_params, { runtime }): Promise<BrainProposal[]> => runtime.parts.bots.brain().inbox()
   }),
   defineMethod({
     name: 'brain.inbox.decide',
@@ -140,7 +140,7 @@ export const BRAIN_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainInboxDecideParams,
     handler: (params, { runtime }): Promise<BrainPage | null> =>
-      runtime.brain().decide(params.proposalId, params.decision)
+      runtime.parts.bots.brain().decide(params.proposalId, params.decision)
   }),
   defineMethod({
     name: 'brain.verify',
@@ -149,7 +149,7 @@ export const BRAIN_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: (params, { runtime }): Promise<BrainPage> =>
-      runtime.brain().verify(params.pageId, 'person')
+      runtime.parts.bots.brain().verify(params.pageId, 'person')
   }),
   defineMethod({
     name: 'brain.forget',
@@ -158,7 +158,7 @@ export const BRAIN_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: async (params, { runtime }): Promise<{ forgotten: string }> => {
-      await runtime.brain().forget(params.pageId, 'person')
+      await runtime.parts.bots.brain().forget(params.pageId, 'person')
       return { forgotten: params.pageId }
     }
   }),

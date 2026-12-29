@@ -287,7 +287,7 @@ async function startDesktopBrainSync(runtime: TopoRuntimeService): Promise<void>
   const { orchestration } = runtime.parts
   startBrainSyncLoop(
     {
-      brain: () => runtime.brain(),
+      brain: () => runtime.parts.bots.brain(),
       listOrchestrationWorkerServers: () => orchestration.listOrchestrationWorkerServers(),
       resolveOrchestrationWorkerServer: (selector) =>
         orchestration.resolveOrchestrationWorkerServer(selector),

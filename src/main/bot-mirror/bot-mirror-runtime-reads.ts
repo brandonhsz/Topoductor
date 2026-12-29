@@ -83,7 +83,7 @@ export async function readOpenItems(
   runtime: TopoRuntimeService,
   bot: Bot
 ): Promise<BotMirrorItem[]> {
-  const store = await runtime.botItems.existingStore(false)
+  const store = await runtime.parts.bots.botItems.existingStore(false)
   if (!store) {
     return []
   }

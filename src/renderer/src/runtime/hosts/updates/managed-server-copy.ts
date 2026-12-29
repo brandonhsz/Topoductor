@@ -172,6 +172,8 @@ const UNVERIFIABLE_CODES = new Set([
   'topod_update_terminal_census_unavailable',
   'topod_update_daemon_protocol_unverifiable',
   'topod_incumbent_identity_unverifiable',
+  'topod_managed_stop_readiness_unverifiable',
+  'topod_managed_stop_instance_unverifiable',
   'topod_candidate_preflight_unanswered',
   'topod_rollback_active_identity_unverifiable',
   'topod_rollback_census_unavailable',

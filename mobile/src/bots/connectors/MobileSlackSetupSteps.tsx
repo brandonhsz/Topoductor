@@ -142,38 +142,49 @@ export function SlackTopoStep(props: {
   const t = useMobileTranslation()
   const { step, botName: name } = props
   const disabled = !props.online || step.busy === true
-  const opened = !step.already && step.link === null
+  const { screen } = step
+  const waiting = screen === 'waiting'
+  const words = {
+    first: t(
+      'bots.slack.topo.first',
+      'Approve Topo in Slack to add {{name}}. You only do this once.',
+      { name }
+    ),
+    already: t(
+      'bots.slack.topo.already',
+      '{{workspace}} already has Topo in Slack. Press Allow there to add {{name}}.',
+      { workspace: step.teamName ?? step.teamId, name }
+    ),
+    declined: t('bots.slack.topo.declined', 'Topo wasn’t approved in Slack.'),
+    unopened: t('bots.slack.topo.unopened', 'Approve Topo in Slack to add {{name}}.', { name }),
+    waiting: t(
+      'bots.slack.topo.waitingDetail',
+      'Finish in Slack. If an admin has to approve Topo, come back here once they do.'
+    )
+  }[screen]
   return (
     <>
-      <SettingsSection
-        first
-        footer={
-          step.already
-            ? t(
-                'bots.slack.topo.already',
-                '{{workspace}} already has Topo in Slack. Press Allow there to add {{name}}.',
-                { workspace: step.teamName ?? step.teamId, name }
-              )
-            : t(
-                'bots.slack.topo.waitingDetail',
-                'Finish in Slack. If an admin has to approve Topo, come back here once they do.'
-              )
-        }
-      >
+      <SettingsSection first footer={words}>
         <ListRow
-          leading={<ArrowUpRight size={18} color={colors.accent} />}
-          accent
-          title={t('bots.slack.topo.continue', 'Continue in Slack')}
-          subtitle={opened ? t('bots.slack.setup.waiting', 'Waiting for Slack…') : undefined}
+          leading={
+            <ArrowUpRight size={18} color={waiting ? colors.textSecondary : colors.accent} />
+          }
+          accent={!waiting}
+          title={
+            screen === 'declined'
+              ? t('bots.slack.setup.retry', 'Try again')
+              : t('bots.slack.topo.continue', 'Continue in Slack')
+          }
+          subtitle={waiting ? t('bots.slack.setup.waiting', 'Waiting for Slack…') : undefined}
           accessory={
-            opened ? <ActivityIndicator size="small" color={colors.textSecondary} /> : undefined
+            waiting ? <ActivityIndicator size="small" color={colors.textSecondary} /> : undefined
           }
           accessibilityRole="link"
           disabled={disabled}
           onPress={props.onContinue}
         />
       </SettingsSection>
-      {step.already && step.teamName ? null : (
+      {screen === 'already' && step.teamName ? null : (
         <SlackConnectOnly botName={name} disabled={disabled} onPress={props.onOnly} />
       )}
     </>

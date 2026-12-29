@@ -28,7 +28,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
     itemOf: async (dispatchId) => {
       const db = openDb()
       const uid = db ? dispatchItemUid(db, dispatchId) : null
-      const item = uid ? await runtime.botItems.openedStore()?.get(uid) : null
+      const item = uid ? await runtime.parts.bots.botItems.openedStore()?.get(uid) : null
       return item ? { number: item.number, title: item.title } : null
     },
     readWorkers: async (dispatchIds) => {

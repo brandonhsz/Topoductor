@@ -121,7 +121,7 @@ async function git(cwd: string, args: string[]): Promise<string> {
 }
 
 async function createRepo(): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), 'orca-rewind-cleanup-'))
+  const dir = await mkdtemp(path.join(tmpdir(), 'topo-rewind-cleanup-'))
   cleanupDirs.push(dir)
   await git(dir, ['init', '-b', 'main'])
   await writeFile(path.join(dir, 'tracked.txt'), 'v1\n', 'utf8')
@@ -179,13 +179,13 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
       () => now
     )
 
-    const ref = turnCheckpointRef('sess-lock', 'orca:send:1')
+    const ref = turnCheckpointRef('sess-lock', 'topo:send:1')
     await git(repo, ['update-ref', ref, 'HEAD'])
     await storage.write({
       kind: 'upsert',
       row: {
         sessionId: 'sess-lock',
-        itemId: 'orca:send:1',
+        itemId: 'topo:send:1',
         checkpointRef: ref,
         cwd: repo,
         wslDistro: null,
@@ -222,7 +222,7 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     'retains cleanup debt when stat on cwd fails with EACCES instead of treating it as absent',
     async () => {
-      const parent = await mkdtemp(path.join(tmpdir(), 'orca-eacces-parent-'))
+      const parent = await mkdtemp(path.join(tmpdir(), 'topo-eacces-parent-'))
       cleanupDirs.push(parent)
       const folder = path.join(parent, 'child')
       await mkdir(folder)
@@ -236,8 +236,8 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
         kind: 'upsert',
         row: {
           sessionId: 'sess-eacces',
-          itemId: 'orca:send:1',
-          checkpointRef: turnCheckpointRef('sess-eacces', 'orca:send:1'),
+          itemId: 'topo:send:1',
+          checkpointRef: turnCheckpointRef('sess-eacces', 'topo:send:1'),
           cwd: folder,
           wslDistro: null,
           gitCommonDir: null,
@@ -276,7 +276,7 @@ describe('RewindCheckpoint cleanup admission tier, absence classification, and n
       wslDistro: string | null = cwd ? distro : null
     ) {
       const sessionId = `sess-${distro}`
-      const itemId = 'orca:send:1'
+      const itemId = 'topo:send:1'
       await storage.write({
         kind: 'upsert',
         row: {

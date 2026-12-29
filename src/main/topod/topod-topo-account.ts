@@ -34,12 +34,16 @@ export async function installTopodConnectorHost(
 /** topod's Topo account: signed in only through a client that relays the code, never a browser here. */
 export function installTopodTopoAccount(
   runtime: {
-    parts: { bots: { records: Pick<BotController, 'list'> } }
-    serveTopoProfile: (profileId: string) => void
-    getConnectorCloud: () => Pick<
-      ConnectorCloud,
-      'accountChanged' | 'signOutStarted' | 'signOutFinished' | 'signedIn'
-    > | null
+    parts: {
+      bots: {
+        records: Pick<BotController, 'list'>
+        serveTopoProfile: (profileId: string) => void
+        getConnectorCloud: () => Pick<
+          ConnectorCloud,
+          'accountChanged' | 'signOutStarted' | 'signOutFinished' | 'signedIn'
+        > | null
+      }
+    }
   },
   relay: Pick<TopodRelay, 'accountChanged' | 'signOutStarted'>,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
@@ -47,7 +51,7 @@ export function installTopodTopoAccount(
   profileId = topodServedProfileId()
 ): void {
   if (profileId) {
-    runtime.serveTopoProfile(profileId)
+    runtime.parts.bots.serveTopoProfile(profileId)
   }
   const account = new TopoAccountService({
     openBrowser: async () => {
@@ -63,14 +67,14 @@ export function installTopodTopoAccount(
     hooks: {
       onAuthMutation: () => {
         relay.accountChanged()
-        runtime.getConnectorCloud()?.accountChanged()
+        runtime.parts.bots.getConnectorCloud()?.accountChanged()
       },
-      onSignedIn: () => runtime.getConnectorCloud()?.signedIn(),
+      onSignedIn: () => runtime.parts.bots.getConnectorCloud()?.signedIn(),
       onBeforeSignOut: () => {
         relay.signOutStarted()
-        runtime.getConnectorCloud()?.signOutStarted()
+        runtime.parts.bots.getConnectorCloud()?.signOutStarted()
       },
-      onAfterSignOut: () => runtime.getConnectorCloud()?.signOutFinished()
+      onAfterSignOut: () => runtime.parts.bots.getConnectorCloud()?.signOutFinished()
     }
   })
   const server = new TopoServerSignIn({ account })

@@ -121,7 +121,7 @@ export function hintReplier(
         identity: orchestrationCallerIdentity(runtime, {
           handle: message.to_handle,
           session: undefined,
-          paneKey: runtime.getTerminalPaneKey(message.to_handle)
+          paneKey: runtime.parts.records.getTerminalPaneKey(message.to_handle)
         }),
         sessionId: null
       }
@@ -141,7 +141,7 @@ export function resolveCheckedReplyRecipient(
   const identity = orchestrationCallerIdentity(runtime, {
     handle: replying.from ?? original.to_handle,
     session: replying.caller,
-    paneKey: replying.from ? runtime.getTerminalPaneKey(replying.from) : null
+    paneKey: replying.from ? runtime.parts.records.getTerminalPaneKey(replying.from) : null
   })
   const followUp = refusedReplyFollowUp(runtime, db, original, {
     identity,

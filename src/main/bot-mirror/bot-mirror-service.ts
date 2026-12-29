@@ -67,7 +67,7 @@ export class BotMirrorService {
       },
       botHome,
       heldElsewhere: (botId) => this.setHold(botId, 'elsewhere'),
-      copied: () => runtime.notifyBotsChanged({ kinds: ['bot'] })
+      copied: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
     })
     let codeCache: {
       at: number
@@ -129,7 +129,7 @@ export class BotMirrorService {
           releaseHeldBotMail(runtime, entry)
         }
       },
-      changed: () => runtime.notifyBotsChanged({ kinds: ['bot'] })
+      changed: () => runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
     })
   }
 
@@ -143,7 +143,7 @@ export class BotMirrorService {
 
   private setHold(botId: string, hold: BotTurnHold | null): void {
     setBotTurnHold(botId, hold)
-    this.deps.runtime.notifyBotsChanged({ kinds: ['bot'] })
+    this.deps.runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
   }
 
   private labelOf(machineId: string): string {
@@ -246,7 +246,7 @@ export class BotMirrorService {
     }
     await this.records.remove(record.mirrorId)
     this.keeper.forget(record)
-    this.deps.runtime.notifyBotsChanged({ kinds: ['bot'] })
+    this.deps.runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
   }
 
   /** The owner moves the bot: from the holder it hands over; from any other host it asks the holder. */

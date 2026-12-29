@@ -80,10 +80,12 @@ export function configureFederationWorkerRuntime(
     status: 'running',
     exitCode: null
   })
-  vi.spyOn(runtime, 'getTerminalPaneKey').mockReturnValue(
+  vi.spyOn(runtime.parts.records, 'getTerminalPaneKey').mockReturnValue(
     'tab_worker:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   )
-  vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockReturnValue('windows_runtime:pty:1')
+  vi.spyOn(runtime.parts.records, 'getTerminalProcessIncarnation').mockReturnValue(
+    'windows_runtime:pty:1'
+  )
   vi.spyOn(runtime.parts.input, 'sendTerminalAgentPrompt').mockResolvedValue({
     handle,
     accepted: true,
