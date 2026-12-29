@@ -425,7 +425,6 @@ terminal-limit-availability.ts bindTerminalLimitAvailability
 terminal-limit-availability.ts watchLimitSignIn
 terminal-limit-availability.ts watchLimitUsage
 terminal-limit-eligibility.ts limitScope
-terminal-pane-manager-options-test-context.ts createPaneManagerOptionsTestContext
 terminal-pane-visibility-test-harness.ts cleanupGlobalEffectsTestWindow
 terminal-pane-visibility-test-harness.ts createLivePaneManagerRegistry
 terminal-pane-visibility-test-harness.ts installGlobalEffectsTestWindow
