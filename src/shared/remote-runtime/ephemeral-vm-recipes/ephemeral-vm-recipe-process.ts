@@ -1,4 +1,5 @@
 import { quoteCmdDoubleQuoted, quotePosixShell } from '../../shell/launch/shell-argument-quoting'
+import { overlayEnvironmentKeepingNames } from '../../shell/launch/environment-overlay'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { StringDecoder } from 'node:string_decoder'
 import { endSubprocessStdin } from '../../process-streams/subprocess-stdin-write'
@@ -261,8 +262,7 @@ function buildRecipeEnv(
 ): NodeJS.ProcessEnv {
   return {
     // Why: without passEnv recipes keep inheriting everything; provider CLIs and git auth rely on it.
-    ...buildRecipeInheritedEnv(process.env, passEnv),
-    ...env,
+    ...overlayEnvironmentKeepingNames(buildRecipeInheritedEnv(process.env, passEnv), env),
     TOPO_VM_MODE: mode,
     TOPO_VM_INSTANCE_ID: context.instanceId ?? '',
     TOPO_RECIPE_ID: context.recipeId,

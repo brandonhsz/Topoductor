@@ -64,7 +64,8 @@
       "unreachableDetail": "Verifique sua conexão com a internet.",
       "tryAgain": "Tentar novamente",
       "companyRule": "Não é possível abrir {{name}}",
-      "companyRuleDetail": "Sua empresa não permite abri-lo em um celular."
+      "companyRuleDetail": "Sua empresa não permite abri-lo em um celular.",
+      "updateNeeded": "Alguns computadores precisam de uma atualização do Topo para aparecer aqui."
     }
   },
   "accounts": {
@@ -6351,7 +6352,6 @@
       "viewNumber": "Visualização #{{number}}",
       "viewOrder": "Ordem da visualização"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_many": "{{count}} comentários",
       "comments_one": "{{count}} comentário",
@@ -6385,13 +6385,11 @@
       "repositoryNotInTopo": "Repositório não está no Topo",
       "notInTopo": "Não está no Topo"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "Descrição",
       "noDescription": "Sem descrição.",
       "title": "Título"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "Todos os repositórios",
       "upstreamSource": "Upstream · {{slug}}",

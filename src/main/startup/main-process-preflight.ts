@@ -20,6 +20,7 @@ import {
 } from './configure-process'
 import { enableWaylandGlobalShortcuts } from './linux-display/wayland-global-shortcuts'
 import * as serveUpdateHandoff from '../updater/serve-update-handoff'
+import { exitIfMacUpdateRestartInProgress } from '../updater/mac-install/update-reopen-guard'
 import {
   installUncaughtExceptionQuitGuard,
   installUnhandledRejectionLogging
@@ -119,6 +120,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   const isDev = !app.isPackaged
   // Resolve Windows appData before recovery/instance-lock steps can read userData.
   ensureWindowsAppDataPath(app)
+  if (exitIfMacUpdateRestartInProgress()) {
+    return false
+  }
   if (runProfileStateRecoveryPreflight()) {
     return false
   }

@@ -281,7 +281,7 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
         // Desktop update parks do not count against the crash brake.
         continue
       }
-      if (topod === 'stop') {
+      if (topod === 'stop' || topod === 'failed') {
         return 0
       }
       if (topod !== 'none') {

@@ -37,6 +37,17 @@ export function serveOptionArgs(args: ServeTopoAppArgs, prefix: '--' | '--serve-
   ]
 }
 
+/** Replacement args for cutover candidates and later foreground generations without conflicting pairing flags. */
+export function foregroundReplacementServeArgs(args: ServeTopoAppArgs): ServeTopoAppArgs {
+  return {
+    ...args,
+    force: false,
+    noPairing: true,
+    mobilePairing: false,
+    grantDesktopControl: false
+  }
+}
+
 /** `bindHost` exists for tests, which must not listen on every interface. */
 export function topodServeArgs(
   args: ServeTopoAppArgs,

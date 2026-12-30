@@ -64,7 +64,8 @@
       "unreachableDetail": "Prüfe deine Internetverbindung.",
       "tryAgain": "Erneut versuchen",
       "companyRule": "{{name}} lässt sich nicht öffnen",
-      "companyRuleDetail": "Deine Firma erlaubt nicht, ihn von einem Telefon aus zu öffnen."
+      "companyRuleDetail": "Deine Firma erlaubt nicht, ihn von einem Telefon aus zu öffnen.",
+      "updateNeeded": "Einige Computer brauchen ein Topo-Update, um hier zu erscheinen."
     }
   },
   "accounts": {
@@ -6317,7 +6318,6 @@
       "viewNumber": "Ansicht #{{number}}",
       "viewOrder": "Reihenfolge der Ansicht"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "{{count}} Kommentar",
       "comments_other": "{{count}} Kommentare",
@@ -6350,13 +6350,11 @@
       "repositoryNotInTopo": "Repository nicht in Topo",
       "notInTopo": "Nicht in Topo"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "Beschreibung",
       "noDescription": "Keine Beschreibung.",
       "title": "Titel"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "Alle Repositorys",
       "upstreamSource": "Upstream · {{slug}}",

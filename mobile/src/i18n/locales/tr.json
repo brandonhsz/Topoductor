@@ -6132,7 +6132,6 @@
       "viewNumber": "Görünüm #{{number}}",
       "viewOrder": "Görünüm sırası"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "{{count}} yorum",
       "comments_other": "{{count}} yorum",
@@ -6165,13 +6164,11 @@
       "repositoryNotInTopo": "Repository Topo'da değil",
       "notInTopo": "Topo'da değil"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "Açıklama",
       "noDescription": "Açıklama yok.",
       "title": "Başlık"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "Tüm repository'ler",
       "upstreamSource": "Upstream · {{slug}}",
@@ -10573,7 +10570,8 @@
       "unreachableDetail": "İnternet bağlantınızı kontrol edin.",
       "tryAgain": "Tekrar dene",
       "companyRule": "{{name}} açılamıyor",
-      "companyRuleDetail": "Şirketiniz telefondan açılmasına izin vermiyor."
+      "companyRuleDetail": "Şirketiniz telefondan açılmasına izin vermiyor.",
+      "updateNeeded": "Bazı bilgisayarların burada görünmesi için Topo’nın güncellenmesi gerekiyor."
     }
   },
   "github": {

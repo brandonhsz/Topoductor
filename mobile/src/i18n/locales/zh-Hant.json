@@ -6285,7 +6285,6 @@
       "viewNumber": "檢視 #{{number}}",
       "viewOrder": "檢視順序"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "{{count}} 則留言",
       "comments_other": "{{count}} 則留言",
@@ -6318,13 +6317,11 @@
       "cloneTo": "複製到 {{host}}",
       "chooseItsFolder": "選擇其資料夾…"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "描述",
       "noDescription": "沒有描述。",
       "title": "標題"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "所有存放庫",
       "upstreamSource": "上游 · {{slug}}",
@@ -10650,7 +10647,8 @@
       "unreachableDetail": "請檢查網路連線。",
       "tryAgain": "再試一次",
       "companyRule": "無法開啟 {{name}}",
-      "companyRuleDetail": "你的公司不允許從手機開啟它。"
+      "companyRuleDetail": "你的公司不允許從手機開啟它。",
+      "updateNeeded": "部分電腦需要更新 Topo 才會顯示在這裡。"
     }
   },
   "github": {

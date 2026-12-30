@@ -4,7 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import {
+  foregroundReplacementServeArgs,
+  topodServeArgs
+} from '#shared/remote-runtime/serve-supervisor/topod-serve-argv'
 import { topodPendingActivationPath } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { UPDATER_FAILURE_COPY } from '#shared/updater/updater-failure-copy'
+import { parseArgs } from '../serve-startup/topod-command-arguments'
 import type { LiveDaemonGeneration } from '../../daemon/launch/daemon-generation-liveness'
 import {
   TerminalUpdateAdmission,
@@ -225,6 +231,40 @@ describe('version pins', () => {
       server.updater.install('runtime', { expectedVersion: '1.4.302' })
     ).resolves.toMatchObject({ accepted: true, targetVersion: '1.4.302' })
   })
+
+  it.each(['not-published', 'asset-missing'] as const)(
+    'reports releaseNotReady instead of not-available when a newer tag is %s',
+    async (reason) => {
+      const server = await makeServer({
+        resolveRelease: async () => ({ available: false, reason })
+      })
+
+      server.updater.check('runtime', CHECK_PIN)
+      await vi.waitFor(() => expect(server.state()).not.toBe('checking'))
+
+      expect(server.updater.getSnapshot('runtime').status).toEqual({
+        state: 'error',
+        messageCode: 'releaseNotReady',
+        message: UPDATER_FAILURE_COPY.releaseNotReady,
+        retryable: true,
+        userInitiated: true
+      })
+    }
+  )
+
+  it('still reports not-available when an unavailable tag is not newer than the running server', async () => {
+    const server = await makeServer({
+      resolveRelease: async () => ({ available: false, reason: 'not-published' })
+    })
+
+    server.updater.check('runtime', { targetTag: 'v1.4.300' })
+    await vi.waitFor(() => expect(server.state()).not.toBe('checking'))
+
+    expect(server.updater.getSnapshot('runtime').status).toEqual({
+      state: 'not-available',
+      userInitiated: true
+    })
+  })
 })
 
 describe('checking again after a download', () => {
@@ -319,4 +359,42 @@ describe('operation ownership', () => {
       expect(() => server.updater.download('runtime')).toThrow(/stopping/)
     }
   )
+})
+
+describe('foreground cutover replacement args', () => {
+  it('parses replacement argv cleanly in topod parseArgs when initial serve used --mobile-pairing or --grant-desktop-control', () => {
+    const mobileInitial = {
+      mobilePairing: true,
+      bind: '100.64.0.1',
+      port: '6769',
+      force: true
+    }
+    const desktopControlInitial = {
+      grantDesktopControl: true,
+      allowPublic: true,
+      force: true
+    }
+
+    expect(parseArgs(topodServeArgs(mobileInitial))).toMatchObject({
+      bind: '100.64.0.1',
+      port: 6769,
+      mobilePairing: true
+    })
+    expect(parseArgs(topodServeArgs(desktopControlInitial))).toMatchObject({
+      grantDesktopControl: true,
+      allowPublic: true
+    })
+
+    expect(parseArgs(topodServeArgs(foregroundReplacementServeArgs(mobileInitial)))).toMatchObject({
+      bind: '100.64.0.1',
+      port: 6769,
+      noPairing: true
+    })
+    expect(
+      parseArgs(topodServeArgs(foregroundReplacementServeArgs(desktopControlInitial)))
+    ).toMatchObject({
+      noPairing: true,
+      allowPublic: true
+    })
+  })
 })

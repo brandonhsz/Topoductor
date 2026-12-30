@@ -64,7 +64,8 @@
       "unreachableDetail": "인터넷 연결을 확인하세요.",
       "tryAgain": "다시 시도",
       "companyRule": "{{name}}을(를) 열 수 없습니다",
-      "companyRuleDetail": "회사에서 휴대폰으로 여는 것을 허용하지 않습니다."
+      "companyRuleDetail": "회사에서 휴대폰으로 여는 것을 허용하지 않습니다.",
+      "updateNeeded": "일부 컴퓨터는 Topo를 업데이트해야 여기에 표시됩니다."
     }
   },
   "accounts": {
@@ -6292,7 +6293,6 @@
       "viewNumber": "보기 #{{number}}",
       "viewOrder": "보기 순서"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "댓글 {{count}}개",
       "comments_other": "댓글 {{count}}개",
@@ -6325,13 +6325,11 @@
       "repositoryNotInTopo": "Topo에 없는 저장소",
       "notInTopo": "Topo에 없음"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "설명",
       "noDescription": "설명이 없습니다.",
       "title": "제목"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "모든 저장소",
       "upstreamSource": "업스트림 · {{slug}}",

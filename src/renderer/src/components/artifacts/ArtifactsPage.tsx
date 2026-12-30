@@ -70,6 +70,7 @@ export default function ArtifactsPage(): React.JSX.Element {
     nextCursor,
     loadArtifacts,
     loadMoreArtifacts,
+    retryLoad,
     removeArtifact,
     setError
   } = useArtifactPagination(authStatus, refreshAuth)
@@ -150,11 +151,7 @@ export default function ArtifactsPage(): React.JSX.Element {
           : topoCount + claudeCount
         : claudeCount || null
   const errorNotice = error ? (
-    <ArtifactsPageErrorBanner
-      error={error}
-      loading={loading}
-      onRetry={() => void loadArtifacts()}
-    />
+    <ArtifactsPageErrorBanner error={error} loading={loading} onRetry={() => void retryLoad()} />
   ) : null
 
   return (

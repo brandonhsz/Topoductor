@@ -6227,7 +6227,6 @@
       "viewNumber": "视图 #{{number}}",
       "viewOrder": "视图顺序"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "{{count}} 条评论",
       "comments_other": "{{count}} 条评论",
@@ -6260,13 +6259,11 @@
       "repositoryNotInTopo": "仓库不在 Topo 中",
       "notInTopo": "不在 Topo 中"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "描述",
       "noDescription": "没有描述",
       "title": "标题"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "所有仓库",
       "upstreamSource": "上游 · {{slug}}",
@@ -6435,7 +6432,8 @@
       "loadLinearContextFailed": "加载 Linear 上下文失败",
       "loadMoreGitHubTasksFailed": "加载更多 GitHub 任务失败",
       "loadTasksFailed": "加载任务失败",
-      "updateIssueSourceFailed": "更新议题源失败"
+      "updateIssueSourceFailed": "更新议题源失败",
+      "selectLinearTeam": "请先选择一个 Linear 团队。"
     },
     "projectBoard": {
       "addProjectFailed": "添加项目失败。",
@@ -9521,7 +9519,8 @@
     },
     "settingsView": {
       "sharing": "分享",
-      "sharingOn": "已开启"
+      "sharingOn": "已开启",
+      "effort": "推理强度"
     },
     "settingsPage": {
       "off": "关闭",
@@ -10572,7 +10571,8 @@
       "unreachableDetail": "请检查网络连接。",
       "tryAgain": "重试",
       "companyRule": "无法打开 {{name}}",
-      "companyRuleDetail": "你的公司不允许从手机打开它。"
+      "companyRuleDetail": "你的公司不允许从手机打开它。",
+      "updateNeeded": "部分电脑需要更新 Topo 才会显示在这里。"
     }
   },
   "github": {

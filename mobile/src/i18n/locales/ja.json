@@ -64,7 +64,8 @@
       "unreachableDetail": "インターネット接続を確認してください。",
       "tryAgain": "もう一度試す",
       "companyRule": "{{name}}を開けません",
-      "companyRuleDetail": "会社の設定により、スマートフォンから開くことはできません。"
+      "companyRuleDetail": "会社の設定により、スマートフォンから開くことはできません。",
+      "updateNeeded": "ここに表示するには、Topoのアップデートが必要なコンピュータがあります。"
     }
   },
   "accounts": {
@@ -6292,7 +6293,6 @@
       "viewNumber": "ビュー #{{number}}",
       "viewOrder": "ビューの並び順"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_one": "{{count}} 件のコメント",
       "comments_other": "{{count}} 件のコメント",
@@ -6325,13 +6325,11 @@
       "repositoryNotInTopo": "このリポジトリは Topo に登録されていません",
       "notInTopo": "Topo にありません"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "説明",
       "noDescription": "説明はありません。",
       "title": "タイトル"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "すべてのリポジトリ",
       "upstreamSource": "upstream · {{slug}}",
