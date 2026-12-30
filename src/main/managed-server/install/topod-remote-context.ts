@@ -37,7 +37,8 @@ import { detectRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platf
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import {
   clearSshHostPlatformWindowsShellEvidence,
-  rememberSshHostPlatform
+  rememberSshHostPlatform,
+  sshHostPlatformProbeTicket
 } from '../../ssh/remote-host/ssh-host-platform-memo'
 
 const earlyHosts = new WeakMap<object, RemoteHostPlatform>()
@@ -91,6 +92,7 @@ export async function resolveTopodRemoteContext<Target extends TopodHostTarget =
     ) => Promise<TopodActivationRecord>
   } = {}
 ): Promise<TopodRemoteContext<Target>> {
+  const platformTicket = sshHostPlatformProbeTicket(target.id)
   if (!detectedHost && !isWslTopodHostTarget(target)) {
     clearSshHostPlatformWindowsShellEvidence(target.id)
   }
@@ -134,7 +136,7 @@ export async function resolveTopodRemoteContext<Target extends TopodHostTarget =
         })
   }).catch(tagFailure)
   if (!isWslTopodHostTarget(target)) {
-    rememberSshHostPlatform(target.id, host, serverTarget)
+    rememberSshHostPlatform(target.id, host, serverTarget, platformTicket)
   }
   if (isWindowsRemoteHost(host)) {
     // Prepare pinned Node before even reading activation state on Windows.

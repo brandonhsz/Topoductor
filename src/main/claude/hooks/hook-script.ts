@@ -110,7 +110,14 @@ export function getManagedScript(
       : []),
     ...buildPosixClaudeBackgroundJobGuardLines(),
     ...buildPosixHookMetadataCacheLines(),
-    ...(source === 'claude' ? buildHookProcessCapture({ reuseOnToolEvents: decides }) : []),
+    ...(source === 'claude'
+      ? buildHookProcessCapture({
+          reuseOnToolEvents: decides,
+          // npm and pnpm installs name the macOS binary claude.exe.
+          agentExecutableGlob:
+            'claude|*/claude|claude.exe|*/claude.exe|claude-darwin-*|*/claude-darwin-*|*/claude/versions/[0-9]*'
+        })
+      : []),
     // Surviving PTYs need fresh endpoint coordinates; suppress errors and survive outer set -e.
     'if [ -n "$TOPO_AGENT_HOOK_ENDPOINT" ] && [ -r "$TOPO_AGENT_HOOK_ENDPOINT" ]; then',
     '  unset TOPO_AGENT_HOOK_TRANSPORT',

@@ -202,6 +202,7 @@ export const AutomationUpdateFields = lazyZodSchema(() =>
       rrule: AutomationSchedule.optional(),
       dtstart: requiredNumber('Missing trigger start time').optional(),
       enabled: OptionalBoolean,
+      keepDueRun: OptionalBoolean,
       missedRunGraceMinutes: OptionalPositiveInt,
       inputWaitTimeoutMinutes: OptionalPositiveInt,
       // Null clears the limit; omitted keeps it.

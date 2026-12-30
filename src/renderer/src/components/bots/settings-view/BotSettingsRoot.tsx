@@ -24,7 +24,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAccessRequests } from '@/lib/bot-access-requests'
 import { useBotPermissionRowValue } from '../../settings/bots/BotGeneralSettings'
 import { unlistedModelLabel } from '../../../../../shared/agent-session/options/model-catalog/model-id-label'
-import { botMembersFrom, tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
+import { botMembersFrom, botPluginAccounts, tidyUpSupported, type Bot } from '#shared/bot-types'
 import {
   botLookAround,
   lookAroundSupported
@@ -75,10 +75,12 @@ function useAccessValues(bot: Bot): { connectors: string; whoCanAsk: string } {
   ).length
   const people = ACCOUNT_CONNECTORS.filter((connector) => connector.id !== 'google').reduce(
     (sum, connector) => sum + botMembersFrom(bot.members, connector.id).length,
-    0
+    botMembersFrom(bot.members, 'plugin').length
   )
   return {
-    connectors: countValue(state.catalog.filter(state.added).length),
+    connectors: countValue(
+      state.catalog.filter(state.added).length + botPluginAccounts(bot).length
+    ),
     whoCanAsk: whoCanAskValue(people, requests)
   }
 }

@@ -1226,6 +1226,11 @@ module.exports = {
       {
         from: 'native/linux-launcher-badge/launcher-badge.py',
         to: 'linux-launcher-badge/launcher-badge.py'
+      },
+      {
+        from: 'resources/linux/packaging',
+        to: 'linux/packaging',
+        filter: ['topo-archive-keyring.asc', 'topo-archive-keyring.gpg']
       }
     ],
     // Keep local artifacts aligned with the release pipeline.
@@ -1239,6 +1244,8 @@ module.exports = {
   deb: {
     packageName: 'topo-ide',
     artifactName: 'topo-ide_${version}_${arch}.${ext}',
+    // Pin xz so packages built on newer Ubuntu hosts stay compatible with Debian 12 dpkg.
+    compression: 'xz',
     // Headless Chromium still needs display service; topo serve starts packaged Xvfb when available (ensure-virtual-display.ts).
     depends: [
       ...debElectronRuntimeDependencies,
@@ -1259,6 +1266,7 @@ module.exports = {
   rpm: {
     packageName: 'topo-ide',
     artifactName: 'topo-ide-${version}.${arch}.${ext}',
+    compression: 'xz',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [
