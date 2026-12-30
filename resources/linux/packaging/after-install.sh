@@ -150,7 +150,7 @@ has_existing_apt_source() {
   for src_file in "${source_parts}"*.list "${source_parts}"*.sources "$sources_list"; do
     [ -f "$src_file" ] || continue
     # Match active and commented declarations or shared keyring references so installs never override an admin's setup.
-    if grep -Eiq '(^|[[:space:]:=#])https?://downloads\.topo\.dev/apt(/|[[:space:]]|$)' "$src_file" 2>/dev/null ||
+    if grep -Eiq '(^|[[:space:]:=#])https?://downloads\.orca\.dev/apt(/|[[:space:]]|$)' "$src_file" 2>/dev/null ||
       grep -Fq "$keyring" "$src_file" 2>/dev/null; then
       return 0
     fi
@@ -164,7 +164,7 @@ has_existing_rpm_repo() {
   for repo_file in /etc/yum.repos.d/*.repo /etc/zypp/repos.d/*.repo; do
     [ -f "$repo_file" ] || continue
     # Match active and commented declarations or shared keyring references across both RPM repo dirs.
-    if grep -Eiq '(^|[[:space:]=,#;])https?://downloads\.topo\.dev/rpm(/|[[:space:]]|$)' "$repo_file" 2>/dev/null ||
+    if grep -Eiq '(^|[[:space:]=,#;])https?://downloads\.orca\.dev/rpm(/|[[:space:]]|$)' "$repo_file" 2>/dev/null ||
       grep -Fq "$keyring" "$repo_file" 2>/dev/null; then
       return 0
     fi
