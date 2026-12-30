@@ -9,7 +9,7 @@ import { isRuntimeEnvironmentManuallyDisconnected } from '../connectivity/runtim
 import { handleSharedControlRefusal } from '../pairing/runtime-environment-pairing-refusal-registry'
 import { traceSharedControlSocketClose } from '../status/runtime-environment-control-socket-close-trace'
 import { prepareRecipeVmServerSleepCheck } from '../../../ephemeral-vm/recipe-vm-asleep'
-import { isWslTopodEnvironmentId } from '../../../wsl/topod/wsl-topod-environment-id'
+import { isWslTopodEnvironmentId } from '#shared/remote-runtime/wsl-hosts/wsl-host-environment-id'
 import {
   isWslHostIdleStopped,
   noteWslHostIdleStop

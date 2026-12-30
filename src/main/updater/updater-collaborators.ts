@@ -158,7 +158,8 @@ export function createUpdaterCollaborators() {
     handoff,
     preparation,
     installs,
-    unsignedMac
+    unsignedMac,
+    recheck: (options) => checks.checkFromMenu(options)
   })
 
   return {

@@ -36,7 +36,6 @@ export type SharedRuntimeConstructionOptions = {
   agentHookServer: AgentHookServer
   /** Callers that buffer hook status before construction pass the same instance here. */
   observedPaneIdentities?: AgentStatusObservedPaneIdentities
-  attestAgentHookCompatibilityAuthority?: boolean
   legacyStructuredSessionTabIds?: readonly string[]
   servedTopoProfileId?: string
   skillTransactionRecovery?: Promise<unknown>
@@ -90,12 +89,6 @@ export function buildSharedRuntimeConstructionDeps(options: SharedRuntimeConstru
     getDesktopWindowStatus: desktopHost?.getDesktopWindowStatus ?? (() => 'blocked'),
     ...(options.servedTopoProfileId !== undefined
       ? { servedTopoProfileId: options.servedTopoProfileId }
-      : {}),
-    ...(options.attestAgentHookCompatibilityAuthority
-      ? {
-          attestAgentHookCompatibilityAuthority: (candidate) =>
-            agentHookServer.attestCompatibilityAuthority(candidate)
-        }
       : {}),
     ...(ptyHost?.canRecoverPersistentLocalPtys
       ? { canRecoverPersistentLocalPtys: ptyHost.canRecoverPersistentLocalPtys }

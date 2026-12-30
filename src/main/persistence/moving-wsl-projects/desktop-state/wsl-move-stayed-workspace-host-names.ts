@@ -7,7 +7,7 @@ import { worktreeDisplayName } from '../../../workspaces/catalog/worktree-metada
 import type { TopodMigrationPathRewriter } from '../../migrating-topod-catalog/path-rewrite/topod-migration-path-rewrite'
 import { createUncToLinuxPathRewriter } from '../manifest-scope/wsl-move-path-rewriter'
 
-const DRIVE_LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+const DRIVE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
 export function stayedPathRewriter({
   manifest,

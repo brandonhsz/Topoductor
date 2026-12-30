@@ -1,4 +1,5 @@
 import { HomeBottomNotices } from './HomeBottomNotices'
+import { useLaunchHomeTab } from './tabs/use-launch-home-tab'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -110,6 +111,7 @@ export function MobileHomeScreen() {
     setTab(next)
     setVisitedTabs((visited) => (visited.has(next) ? visited : new Set([...visited, next])))
   }, [])
+  useLaunchHomeTab(tab, selectTab)
 
   // Android Back leaves a More section for its list, then another tab for Activity, before it leaves the app.
   useFocusEffect(

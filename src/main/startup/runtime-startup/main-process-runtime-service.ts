@@ -84,7 +84,6 @@ export function initializeMainProcessRuntime(
       getProfileUserDataPath()
     ),
     agentHookServer,
-    attestAgentHookCompatibilityAuthority: true,
     servedTopoProfileId: deps.servedTopoProfileId,
     skillTransactionRecovery: core.skillTransactionRecovery,
     // Paired/local settings writes must reconcile the scanner child through the same path.

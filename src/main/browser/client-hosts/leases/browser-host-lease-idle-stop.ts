@@ -7,7 +7,7 @@ import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
 } from '#shared/remote-runtime/topod-lifecycle/topod-idle-stop-signal'
-import { isWslTopodEnvironmentId } from '../../../wsl/topod/wsl-topod-environment-id'
+import { isWslTopodEnvironmentId } from '#shared/remote-runtime/wsl-hosts/wsl-host-environment-id'
 import { isWslHostIdleStopped } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 
 /** Open alone, the lease doesn't keep a WSL host awake; its command results and file requests

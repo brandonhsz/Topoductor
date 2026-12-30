@@ -74,6 +74,8 @@ export type HostBotsRead =
       connectorStatus?: ConnectorCloudStatus
       /** Its Topo Cloud answers an event in that event's thread, for an automation's results. */
       threadReplies?: boolean
+      /** Whether its Topo account has Microsoft Teams, where the host knows. */
+      teams?: boolean
     }
   | { kind: 'no-capability' }
   | { kind: 'unreadable' }

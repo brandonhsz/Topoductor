@@ -278,6 +278,9 @@ public static class TopoDesktopWin32 {
     public static extern short VkKeyScan(char character);
 
     [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int index);
+
+    [DllImport("user32.dll")]
     public static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
     [DllImport("user32.dll")]
@@ -2659,15 +2662,24 @@ function Get-OrcaElementScreenPoint($Element) {
     $null
 }
 
-function Send-TopoMouseClick([int]$ScreenX, [int]$ScreenY, [string]$Button, [int]$Count, [string]$Modifiers) {
-    [void][TopoDesktopWin32]::SetCursorPos($ScreenX, $ScreenY)
+# Returns the down and up events that reach the app as the requested button.
+function Get-TopoMouseButtonEvents([string]$Button) {
     $buttonName = if ([string]::IsNullOrWhiteSpace($Button)) { "left" } else { $Button.ToLowerInvariant() }
+    # Why: Windows also swaps injected buttons when SM_SWAPBUTTON (23) is set, and that can change while -Serve runs.
+    if ([TopoDesktopWin32]::GetSystemMetrics(23) -ne 0) {
+        if ($buttonName -eq "left") { $buttonName = "right" } elseif ($buttonName -eq "right") { $buttonName = "left" }
+    }
     switch ($buttonName) {
-        "left" { $down = $MouseEvents.LeftDown; $up = $MouseEvents.LeftUp }
-        "right" { $down = $MouseEvents.RightDown; $up = $MouseEvents.RightUp }
-        "middle" { $down = $MouseEvents.MiddleDown; $up = $MouseEvents.MiddleUp }
+        "left" { $MouseEvents.LeftDown, $MouseEvents.LeftUp }
+        "right" { $MouseEvents.RightDown, $MouseEvents.RightUp }
+        "middle" { $MouseEvents.MiddleDown, $MouseEvents.MiddleUp }
         default { throw "unsupported mouse button: $Button" }
     }
+}
+
+function Send-TopoMouseClick([int]$ScreenX, [int]$ScreenY, [string]$Button, [int]$Count, [string]$Modifiers) {
+    [void][TopoDesktopWin32]::SetCursorPos($ScreenX, $ScreenY)
+    $down, $up = Get-TopoMouseButtonEvents $Button
 
     $modifierKeys = @(Get-TopoClickModifierVirtualKeys $Modifiers)
     $clickCount = Get-TopoPositiveInteger $Count "click_count"
@@ -2696,8 +2708,9 @@ function Send-TopoDrag($From, $To) {
     $startY = [int]$From.y
     $endX = [int]$To.x
     $endY = [int]$To.y
+    $down, $up = Get-TopoMouseButtonEvents "left"
     [void][TopoDesktopWin32]::SetCursorPos($startX, $startY)
-    [TopoDesktopWin32]::mouse_event($MouseEvents.LeftDown, 0, 0, 0, [UIntPtr]::Zero)
+    [TopoDesktopWin32]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
     # Apps that sample input once per frame must see the press before the pointer moves.
     Start-Sleep -Milliseconds 50
     for ($step = 1; $step -le 12; $step++) {
@@ -2706,7 +2719,7 @@ function Send-TopoDrag($From, $To) {
         [void][TopoDesktopWin32]::SetCursorPos($x, $y)
         Start-Sleep -Milliseconds 20
     }
-    [TopoDesktopWin32]::mouse_event($MouseEvents.LeftUp, 0, 0, 0, [UIntPtr]::Zero)
+    [TopoDesktopWin32]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
 }
 
 function Send-TopoText([IntPtr]$WindowHandle, [string]$Text) {
