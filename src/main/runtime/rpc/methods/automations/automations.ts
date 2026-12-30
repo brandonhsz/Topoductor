@@ -25,7 +25,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
 import { deleteAutomationRecordingCancelledWait } from '../../../../bots/automations/bot-wait-cancel'
 import { LOOK_AROUND_REFUSAL } from '../../../../bots/bot-look-around-policy'
-import { automationForClient } from '../../automation-rules-for-client'
+import { automationForClient, rulesFromClient } from '../../automation-rules-for-client'
 import {
   assertBotGroupRoomAutomationCaller,
   targetInCallerChat,
@@ -194,6 +194,7 @@ export const AUTOMATION_METHODS = [
         params.id,
         {
           ...params.updates,
+          on: rulesFromClient(current, params.updates, context),
           ...(await resultPlaceAskers(
             context,
             caller,

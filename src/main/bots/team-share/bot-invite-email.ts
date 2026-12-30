@@ -1,5 +1,6 @@
 // The invite email for someone a bot was just shared with, sent by Topo Cloud's sign-in service as
 // this host's signed-in account (the bot's owner). Only the email: the share stands either way.
+import type { TopoCloudSession } from '../../topo-profiles/cloud-session/profile-cloud-session-store'
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import * as z from 'zod'
 import { TopoCloudRequestError } from '../../topo-profiles/cloud-auth/profile-cloud-client'
@@ -19,7 +20,7 @@ export type BotInviteEmail = {
 
 /** A call as the host's signed-in account, with its access token and the sign-in service's address. */
 export type BotInviteCloudCall = <T>(
-  operation: (accessToken: string, apiBaseUrl: string) => Promise<T>
+  operation: (accessToken: string, apiBaseUrl: string, session: TopoCloudSession) => Promise<T>
 ) => Promise<{ status: 'ok'; value: T } | { status: 'reconnect-required' }>
 
 /** One invite request; a rejected access token throws so the session refreshes and retries once. */

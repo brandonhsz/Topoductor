@@ -36,6 +36,8 @@ export type TopoCloudSession = {
   identity?: TopoCloudSessionIdentity
   /** The last refresh's wake token, kept so a launch can dial before the next refresh. */
   wakeToken?: TopoCloudWakeToken
+  /** This computer's key as the sign-in service was last told it. */
+  computerKey?: string
 }
 
 export type TopoCloudSessionIdentity = { userId: string; cloudProfileId: string }

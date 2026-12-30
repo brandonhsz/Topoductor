@@ -23,7 +23,7 @@ export type AutomationRunTerminalObserver = {
   /** Only an accepted failure may notify the owner. */
   onBlocked?: (run: AutomationRun, blockedReason: string, error: string) => void
   /** Null also covers terminals that have not reattached yet. */
-  resolveRunTerminal: (run: AutomationRun) => string | null
+  resolveRunTerminal: (run: AutomationRun, resuming?: boolean) => string | null
   observeCompletion: (
     handle: string,
     options: AutomationRunObservationOptions
@@ -71,36 +71,55 @@ type MarkWatchedDispatchResult = (
 
 export class AutomationRunCompletionWatcher {
   private readonly observer: AutomationRunTerminalObserver
-  private readonly readRun: (automationId: string, runId: string) => AutomationRun | null
+  private readonly getRunsSnapshot: () => readonly AutomationRun[]
+  private readonly activeBySnapshot = new WeakMap<
+    readonly AutomationRun[],
+    Map<string, AutomationRun>
+  >()
   private readonly markDispatchResult: MarkWatchedDispatchResult
   private readonly readAutomation: ((automationId: string) => Automation | null) | undefined
   private readonly watching = new Map<string, AbortController>()
   private readonly isHostQuitting: () => boolean
+  private readonly pendingQuitResume?: () => Promise<void> | undefined
   private readonly reconciler: RetainedRunReconciler
   private disposed = false
 
   constructor(opts: {
     observer: AutomationRunTerminalObserver
-    readRun: (automationId: string, runId: string) => AutomationRun | null
+    getRunsSnapshot: () => readonly AutomationRun[]
     markDispatchResult: MarkWatchedDispatchResult
     /** True once a quit or update restart is under way, before will-quit disposes us. */
     isHostQuitting?: () => boolean
     /** Supplies the per-automation input wait timeout and the name notices show. */
     readAutomation?: (automationId: string) => Automation | null
+    pendingQuitResume?: () => Promise<void> | undefined
   }) {
     this.observer = opts.observer
-    this.readRun = opts.readRun
+    this.getRunsSnapshot = opts.getRunsSnapshot
     this.markDispatchResult = opts.markDispatchResult
     this.isHostQuitting = opts.isHostQuitting ?? (() => false)
     this.readAutomation = opts.readAutomation
+    this.pendingQuitResume = opts.pendingQuitResume
     this.reconciler = new RetainedRunReconciler({
       attach: (run) => this.attachRetainedRun(run),
-      stillRetained: (run) => {
-        const current = this.readRun(run.automationId, run.id)
-        return Boolean(current && !isFinalAutomationRunStatus(current.status))
-      },
+      activeRuns: () => this.activeRuns(),
       strand: (run) => this.strand(run)
     })
+  }
+
+  private activeRuns(): ReadonlyMap<string, AutomationRun> {
+    const runs = this.getRunsSnapshot()
+    let active = this.activeBySnapshot.get(runs)
+    if (!active) {
+      active = new Map()
+      for (const run of runs) {
+        if (!isFinalAutomationRunStatus(run.status)) {
+          active.set(run.id, run)
+        }
+      }
+      this.activeBySnapshot.set(runs, active)
+    }
+    return active
   }
 
   private strand(run: AutomationRun): void {
@@ -166,17 +185,37 @@ export class AutomationRunCompletionWatcher {
     try {
       observation = await this.observer.observeCompletion(handle, {
         signal: controller.signal,
-        run: this.readRun(run.automationId, run.id) ?? run,
+        run: this.activeRuns().get(run.id) ?? run,
         onWaitingForInput,
         inputWaitTimeoutMs: automationInputWaitTimeoutMs(
           this.readAutomation?.(run.automationId)?.inputWaitTimeoutMinutes
         )
       })
     } catch (error) {
-      // Electron emits the last window's 'closed', then window-all-closed -> before-quit in the same task; yield so that quit lands, then leave the run to startup.
+      // Last-window close can start a quit later in this same task.
       await yieldToEventLoop()
-      if (controller.signal.aborted || this.isHostQuitting()) {
+      let resumed = false
+      while (!controller.signal.aborted && this.isHostQuitting()) {
+        const resume = this.pendingQuitResume?.()
+        if (!resume) {
+          return
+        }
+        await resume
+        resumed = true
+      }
+      if (controller.signal.aborted) {
         return
+      }
+      if (resumed) {
+        const current = this.activeRuns().get(run.id)
+        if (!current) {
+          return
+        }
+        const nextHandle = this.observer.resolveRunTerminal(current, true)
+        if (nextHandle) {
+          this.startWatch(current, nextHandle)
+          return
+        }
       }
       observation = { status: 'dispatch_failed', error: describeObservationError(error) }
     }
@@ -186,7 +225,10 @@ export class AutomationRunCompletionWatcher {
       this.watching.delete(run.id)
     }
     try {
-      await this.finalize(run, observation)
+      const current = this.activeRuns().get(run.id)
+      if (current) {
+        await this.finalize(current, observation)
+      }
     } catch (error) {
       console.error('[automations] failed to persist watched run completion:', error)
     }
@@ -196,7 +238,7 @@ export class AutomationRunCompletionWatcher {
     run: AutomationRun,
     request: AutomationRunInputRequest | null
   ): Promise<void> {
-    const current = this.readRun(run.automationId, run.id)
+    const current = this.activeRuns().get(run.id)
     if (!current || isFinalAutomationRunStatus(current.status)) {
       return
     }
@@ -213,7 +255,7 @@ export class AutomationRunCompletionWatcher {
     // A restart re-reports the same wait; keep its start so the timeout still counts from it.
     const waitingForInput = { ...request, since: previous?.since ?? request.since }
     await this.markDispatchResult({ runId: run.id, status: 'waiting_for_input', waitingForInput })
-    const updated = this.readRun(run.automationId, run.id)
+    const updated = this.activeRuns().get(run.id)
     if (!previous && updated?.status === 'waiting_for_input') {
       this.observer.onRunWaitingForInput?.(updated, this.readAutomation?.(run.automationId) ?? null)
     }
@@ -256,16 +298,11 @@ export class AutomationRunCompletionWatcher {
   }
 
   private async finalize(
-    run: AutomationRun,
+    current: AutomationRun,
     observation: AutomationRunCompletionObservation
   ): Promise<void> {
-    // Preserve a final result already recorded.
-    const current = this.readRun(run.automationId, run.id)
-    if (!current || isFinalAutomationRunStatus(current.status)) {
-      return
-    }
     const result: AutomationDispatchResult = {
-      runId: run.id,
+      runId: current.id,
       status: observation.status,
       workspaceId: current.workspaceId,
       sessionKind: current.sessionKind,

@@ -24,6 +24,7 @@ export type AutomationServiceOptions = {
   chatDispatcher?: Launch.AutomationLauncher
   terminalObserver?: AutomationRunTerminalObserver
   isHostQuitting?: () => boolean
+  pendingQuitResume?: () => Promise<void> | undefined
   onAutomationsChanged?: PublishAutomationsChanged
   runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
   /** Harness flows on this host; they count toward an automation's parallel-run limit. */
