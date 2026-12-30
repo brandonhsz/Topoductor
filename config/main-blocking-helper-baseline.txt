@@ -1616,7 +1616,6 @@
 13 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts # one-shot CLI reclaim tool: +1 for the ended-PID-namespace verdict a normal WSL host start would reach
 1 src/main/topod/instance-lock/topod-wsl-holder-release.ts
 5 src/main/topod/launcher.cjs # runs once before a server exists: the old service command's process checks its slot and hands off
-10 src/main/topod/main.ts # +1 one-shot: `--topod-native-preflight` prints one report and exits; the same node-pty check ran before behind a dynamic import this ratchet could not see
 1 src/main/topod/migration/topod-migration-destination-capabilities.ts
 3 src/main/topod/migration/topod-migration-wsl-destination.ts
 2 src/main/topod/native-runtime/node-pty-prebuilt-slot.ts

@@ -9,6 +9,7 @@ export type GroupHookCheckResult = {
   hasHooks: boolean
   hooks: TopoHooks | null
   mayNeedUpdate: boolean
+  unreadable?: true
   unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'
   hookSettings?: RepoHookSettings
   setupRunPolicy: SetupRunPolicy

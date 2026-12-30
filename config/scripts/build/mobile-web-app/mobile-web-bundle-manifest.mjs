@@ -147,6 +147,8 @@ async function compressWithBrotli(written) {
 export async function writeMobileWebBundleTree({
   outDir,
   written,
+  // The app's own screens ({ written, routes }): listed apart, as released phones refuse a longer `assets`.
+  app,
   // Host-only JSON outside `assets` and buildId, served one at a time over RPC.
   catalogs = [],
   desktopVersion,
@@ -157,29 +159,32 @@ export async function writeMobileWebBundleTree({
   brotli = false,
   env = process.env
 }) {
-  const brotliCopies = brotli ? await compressWithBrotli(written) : new Map()
-  const sortedAssets = written
-    .map(({ path, sha256, byteLength, contentType, kind }) => {
-      const copy = brotliCopies.get(path)
-      return {
-        path,
-        sha256,
-        byteLength,
-        contentType,
-        ...(copy === undefined ? {} : { brotliByteLength: copy.byteLength }),
-        ...(kind === undefined ? {} : { kind })
-      }
-    })
-    .sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0))
+  const files = [...written, ...(app?.written ?? [])]
+  const brotliCopies = brotli ? await compressWithBrotli(files) : new Map()
+  const listed = (list) =>
+    list
+      .map(({ path, sha256, byteLength, contentType, kind }) => {
+        const copy = brotliCopies.get(path)
+        return {
+          path,
+          sha256,
+          byteLength,
+          contentType,
+          ...(copy === undefined ? {} : { brotliByteLength: copy.byteLength }),
+          ...(kind === undefined ? {} : { kind })
+        }
+      })
+      .sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0))
+  // Identical chunks share one content-hash name and one file on disk.
+  const unique = (list) => list.filter((asset, index) => list[index - 1]?.path !== asset.path)
+  const assets = unique(listed(written))
+  const all = listed(files)
   // Names are shortened content hashes; two different files on one name would drop one.
-  for (const [index, asset] of sortedAssets.entries()) {
-    const next = sortedAssets[index + 1]
-    if (next?.path === asset.path && next.sha256 !== asset.sha256) {
+  for (const [index, asset] of all.entries()) {
+    if (all[index + 1]?.path === asset.path && all[index + 1].sha256 !== asset.sha256) {
       throw new Error(`[mobile-web-bundle-manifest] two different assets are named ${asset.path}`)
     }
   }
-  // Identical chunks share one content-hash name and one file on disk.
-  const assets = sortedAssets.filter((asset, index) => sortedAssets[index - 1]?.path !== asset.path)
   const manifest = {
     schemaVersion: MOBILE_WEB_BUNDLE_SCHEMA_VERSION,
     buildId: computeMobileWebBundleBuildId(assets),
@@ -191,6 +196,9 @@ export async function writeMobileWebBundleTree({
     totalBytes: assets.reduce((total, asset) => total + asset.byteLength, 0),
     assets,
     routes,
+    ...(app === undefined
+      ? {}
+      : { app: { assets: unique(listed(app.written)), routes: app.routes } }),
     ...(catalogs.length === 0
       ? {}
       : {
@@ -210,7 +218,7 @@ export async function writeMobileWebBundleTree({
   if (catalogs.length > 0) {
     await mkdir(join(outDir, 'catalogs'), { recursive: true })
   }
-  for (const file of [...written, ...catalogs]) {
+  for (const file of [...files, ...catalogs]) {
     // Ship only the .br copy for compressed assets (keep entrypoint raw for direct HTML checks).
     if (file.path !== MOBILE_WEB_BUNDLE_ENTRYPOINT && brotliCopies.has(file.path)) {
       continue

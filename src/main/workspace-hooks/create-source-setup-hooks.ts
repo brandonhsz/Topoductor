@@ -1,6 +1,6 @@
 import type { Repo } from '#shared/repository/repo-types'
 import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
-import { parseTopoYaml } from '#shared/workspace-setup/topo-yaml'
+import { parseTopoYamlFile } from '#shared/workspace-setup/topo-yaml'
 import { scopeHooksToRepoKind } from '#shared/folder-workspaces/folder-workspace-hooks'
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import { resolveWorktreeAddBaseRef } from '#shared/worktree/base-refs/base-ref'
@@ -22,6 +22,9 @@ import {
 // Leaves the 15 s hooks-check RPC room to fall back to the checkout read.
 const CREATE_SOURCE_READ_DEADLINE_MS = 8_000
 
+/** `unreadable`: the file is there but can't be parsed, which null hooks alone don't tell. */
+export type CreateSourceHooks = { hooks: TopoHooks | null; unreadable?: true }
+
 class DeadlinePassed extends Error {}
 
 /**
@@ -33,7 +36,7 @@ export async function readCreateSourceSetupHooks(args: {
   source: SetupHooksCreateSource
   runtime: RemoteTrackingBaseProbes
   gitOptions: LocalGitExecOptions
-}): Promise<{ hooks: TopoHooks | null } | undefined> {
+}): Promise<CreateSourceHooks | undefined> {
   if (isFolderRepo(args.repo)) {
     return undefined
   }
@@ -130,7 +133,7 @@ async function readTopoYamlAtRef(
   repo: Repo,
   ref: string,
   gitOptions: LocalGitExecOptions
-): Promise<{ hooks: TopoHooks | null } | undefined> {
+): Promise<CreateSourceHooks | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
     ['ls-tree', '--end-of-options', ref, '--', 'topo.yaml'],
     {
@@ -154,5 +157,8 @@ async function readTopoYamlAtRef(
     cwd: repo.path,
     ...gitOptions
   })
-  return { hooks: scopeHooksToRepoKind(repo, parseTopoYaml(stdout)) }
+  const hooks = parseTopoYamlFile(stdout)
+  return hooks === undefined
+    ? { hooks: null, unreadable: true }
+    : { hooks: scopeHooksToRepoKind(repo, hooks) }
 }

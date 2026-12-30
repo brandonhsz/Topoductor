@@ -5,6 +5,7 @@ import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { assertRuntimeCompatible } from '../connection/remote-runtime-compat-gate'
 import { RuntimeClientError } from '../connection/types'
 import {
   deviceApprovalRefusalMessage,
@@ -90,6 +91,7 @@ function probedHost(
   if (typeof result.runtimeId !== 'string' || result.runtimeId.length === 0) {
     return null
   }
+  assertRuntimeCompatible(result, 'the server')
   return {
     offer,
     capabilities: result.capabilities,

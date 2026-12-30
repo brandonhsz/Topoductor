@@ -25,7 +25,7 @@ import {
   usePluginPanelsStore,
   type PluginPanelsFetchStatus
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
-import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { selectPendingCreationShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import {
   ACTIVE_CHECKS_STATUS_INPUT_KEYS,
@@ -87,10 +87,10 @@ export function useRightSidebarActivityItems({
 }): RightSidebarActivityItems {
   const t = useTranslate()
   const languageRevision = useUiLanguageRevision()
-  const explorerShortcut = useShortcutLabel('sidebar.explorer.toggle')
-  const sourceControlShortcut = useShortcutLabel('sidebar.sourceControl.toggle')
-  const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
-  const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
+  const explorerShortcut = useOptionalShortcutLabel('sidebar.explorer.toggle') ?? ''
+  const sourceControlShortcut = useOptionalShortcutLabel('sidebar.sourceControl.toggle') ?? ''
+  const checksShortcut = useOptionalShortcutLabel('sidebar.checks.toggle') ?? ''
+  const portsShortcut = useOptionalShortcutLabel('sidebar.ports.toggle') ?? ''
   const creatingWorktree = useAppStoreFields(OWNER_FIELDS, selectPendingCreationShown)
   const activeWorktreeId = useAppStoreFields(OWNER_FIELDS, (state) =>
     rightSidebarOpen ? selectOwnerWorktreeId(state) : null

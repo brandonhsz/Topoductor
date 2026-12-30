@@ -17,7 +17,7 @@ vi.mock('../cli/packaged-assets/bundled-cli-launcher-path', () => ({
   getBundledLauncherPath: () => 'C:\\Topo\\resources\\bin\\topo.exe'
 }))
 
-import { prepareWindowsAdministratorRestart } from './windows-administrator-restart'
+import { prepareWindowsAdministratorRestart } from '../startup/quit/windows-administrator-restart'
 import { getWindowsAdministratorStatus } from './windows-administrator-status'
 
 /** The launcher ignores an option it does not know, so a mismatch fails silently at run time. */

@@ -4,7 +4,7 @@ import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-a
 import { readNodeFileWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import { scopeHooksToRepoKind } from '../../shared/folder-workspaces/folder-workspace-hooks'
 import { TOPO_YAML_TOP_LEVEL_KEYS } from '../../shared/workspace-setup/topo-yaml-top-level-keys'
-import { parseTopoYaml } from '../../shared/workspace-setup/topo-yaml'
+import { parseTopoYamlFile } from '../../shared/workspace-setup/topo-yaml'
 import { MAX_TOPO_YAML_BYTES } from '../../shared/workspace-setup/topo-yaml-file-limit'
 import type { WorkspaceHookOwner } from '../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { blockedWslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
@@ -74,13 +74,20 @@ async function readWorkspaceHookConfig(repo: Pick<WorkspaceHookOwner, 'path' | '
         () => true,
         () => false
       ))
-    return { hasHooks, hooks: null, mayNeedUpdate: false }
+    return {
+      hasHooks,
+      hooks: null,
+      mayNeedUpdate: false,
+      ...(hasHooks ? { unreadable: true as const } : {})
+    }
   }
 
-  const hooks = scopeHooksToRepoKind(repo, parseTopoYaml(content))
+  const parsed = parseTopoYamlFile(content)
+  const hooks = scopeHooksToRepoKind(repo, parsed ?? null)
   return {
     hasHooks: true,
     hooks,
-    mayNeedUpdate: !hooks && hasUnrecognizedTopoYamlKeys(content)
+    mayNeedUpdate: !hooks && hasUnrecognizedTopoYamlKeys(content),
+    ...(parsed === undefined ? { unreadable: true as const } : {})
   }
 }

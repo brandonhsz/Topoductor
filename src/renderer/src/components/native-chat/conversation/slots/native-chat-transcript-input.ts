@@ -16,6 +16,7 @@ import type {
 import type { NativeChatSideChatForkOffer } from '../../messages/actions/native-chat-side-chat-fork-point'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 
+import type { NativeChatMcpAppRef } from '#shared/native-chat/mcp-apps/native-chat-mcp-app'
 import type { OrchestrationSessionWorker } from '../../../../../../shared/orchestration-session-workers'
 import type { NativeChatMarkdownImageSources } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image-answers'
 
@@ -73,6 +74,8 @@ export type NativeChatTranscriptSlotsInput = {
   /** Ask messages whose live items no longer wait on that ask, so they fold with updates. */
   resolvedAskMessageIds?: ReadonlySet<string>
   timedRows?: readonly { key: string; at: number }[]
+  /** Whether an MCP App is on screen, so its call stays out of the turn's fold. */
+  showsMcpApp?: (app: NativeChatMcpAppRef) => boolean
 }
 
 export function parentQueueSendsNext(subagentId: string | null, queueSendsNext?: boolean): boolean {
@@ -82,7 +85,7 @@ export function parentQueueSendsNext(subagentId: string | null, queueSendsNext?:
 /** What `useNativeChatTranscriptSlots` reads. */
 export type NativeChatTranscriptSlotsHookInput = Omit<
   NativeChatTranscriptSlotsInput & Parameters<typeof useNativeChatLiveStep>[1],
-  'liveThoughtIds' | 'workers' | 'usageLimitNoticeDraws' | 'heldUp'
+  'liveThoughtIds' | 'workers' | 'usageLimitNoticeDraws' | 'heldUp' | 'showsMcpApp'
 > & {
   /** `messages` as of their last change other than a streaming reply's text, row for row. */
   structureMessages?: readonly NativeChatMessage[]

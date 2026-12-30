@@ -17,7 +17,7 @@
 - `TOPO plugin disable <plugin-key> [--json]`: Disable a plugin
 - `TOPO plugin system on [--json]`: Turn plugins on for the Topo host
 - `TOPO plugin system off [--json]`: Turn plugins off for the Topo host
-- `TOPO plugin restart <plugin-key> [--json]`: Stop a plugin's worker so its next command or event starts it fresh
+- `TOPO plugin restart <plugin-key> [--json]`: Stop a plugin's worker so it starts fresh
 - `TOPO plugin dev watch <dir> [--check] [--shot <out-dir> [--shot-panel <id>]] [--approve <fingerprint>] [--json]`: Load a plugin folder, then stream its logs and reloads until Ctrl-C
 - `TOPO plugin dev load <dir> [--approve <fingerprint>] [--json]`: Load a plugin folder into Topo as a development plugin
 - `TOPO plugin dev reload [<dir>] [--approve <fingerprint>] [--json]`: Reload development plugins now, or one folder and re-check its approval

@@ -156,7 +156,9 @@ export class WslCliInstaller {
         ? `${ready.commandPath} exists but is not managed by Topo.`
         : bridgeConflict
           ? `${ready.bridgePath} exists but is not managed by Topo.`
-          : `${ready.commandPath} points to a different Topo launcher.`
+          : currentTarget === ready.launcherPath
+            ? `${ready.commandPath} needs an update to work with this version of Topo.`
+            : `${ready.commandPath} points to a different Topo launcher.`
     })
   }
 

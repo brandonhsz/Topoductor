@@ -18,6 +18,8 @@ export type HookCheckResult = {
   hasHooks: boolean
   hooks: TopoHooks | null
   mayNeedUpdate: boolean
+  /** `topo.yaml` is there but broken or unreadable; older hosts omit it. */
+  unreadable?: true
   /** A background check refused because the repo's WSL distro is stopped or didn't answer. */
   unavailable?: 'wsl-distro-stopped' | 'wsl-distro-unverifiable'
 }
