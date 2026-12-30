@@ -54,11 +54,11 @@ export {
 export { topodSnapshotFailureReason } from './host-state/topod-state-snapshot-space'
 export { createLocalTopodHostTransport } from './install/topod-local-host-transport'
 export { readRemoteTopodBuildHash } from './install/topod-remote-build-hash'
-export { gcOldTopodVersions } from './install/topod-remote-gc'
+export { gcOldTopodVersions } from './install/cleanup/topod-remote-gc'
 export { topodRemoteBaseDir } from './install/topod-remote-windows-node'
 export { acquireProfileStateMaintenance } from '../persistence/profile-state/access/profile-state-access'
 export { TOPOD_INSTALL_MODEL, remoteInstallVersionDirRegex } from './install/remote-install-model'
-export { gcRemoteNodeRuntimeStore } from './install/remote-node-runtime-store-gc'
+export { gcRemoteNodeRuntimeStore } from './install/cleanup/remote-node-runtime-store-gc'
 export {
   computeRemoteInstallDir,
   isRemoteInstallComplete

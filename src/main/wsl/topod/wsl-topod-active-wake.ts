@@ -1,7 +1,7 @@
 import { TopodActiveReadinessError } from '../../managed-server/activation/topod-active-readiness'
 import type { TopodSlotOptions } from '../../managed-server/activation/topod-recovery-slot'
 import { wakeAlreadyActiveTopod } from '../../managed-server/lifecycle/topod-already-active-wake'
-import { WslDistroNotRunningError } from './wsl-topod-connection-errors'
+import { WslDistroNotRunningError } from './connection/wsl-topod-connection-errors'
 import type { WslTopodDeployOptions } from './wsl-topod-launch-contract'
 
 /** Probes a slot this connect did not start itself, starting it first if it stopped. */

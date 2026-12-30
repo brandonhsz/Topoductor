@@ -17,12 +17,12 @@ import { listWslHostDistros } from './wsl-host-distro-list'
 import { resolveWslDistroName } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
 import { readWslDistroTopodPublicKey } from './wsl-host-ssh-topod-conflict'
-import { WslTopodConnectionManager } from '../topod/wsl-topod-connection'
+import { WslTopodConnectionManager } from '../topod/connection/wsl-topod-connection'
 import { connectWslHostLiveness } from './wsl-host-liveness-connect'
 import type {
   WslTopodConnection,
   WslTopodConnectionDependencies
-} from '../topod/wsl-topod-connection-types'
+} from '../topod/connection/wsl-topod-connection-types'
 import { defaultWslTopodEnvironmentId, deployAndLaunchWslTopod } from '../topod/wsl-topod-deploy'
 import { followWslServerSelection } from '../topod/wsl-topod-bun-preparation'
 import { createWslTopodHostTransport } from '../topod/wsl-topod-host-transport'
@@ -33,11 +33,11 @@ import {
   wslHostRuntimeStopSteps,
   type WslHostRuntimeAccess
 } from './wsl-host-server-stop'
-import { createWslTopodLivenessSupervisor } from '../topod/wsl-topod-liveness-wiring'
-import type { WslTopodLivenessSupervisor } from '../topod/wsl-topod-liveness-supervisor'
-import { confirmsRunning } from '../topod/wsl-topod-liveness-evidence'
-import { requireConfirmedRunning } from '../topod/wsl-topod-connection-errors'
-import { whileBackgroundFenced } from '../topod/wsl-topod-connect-stop-fence'
+import { createWslTopodLivenessSupervisor } from '../topod/liveness/wsl-topod-liveness-wiring'
+import type { WslTopodLivenessSupervisor } from '../topod/liveness/wsl-topod-liveness-supervisor'
+import { confirmsRunning } from '../topod/liveness/wsl-topod-liveness-evidence'
+import { requireConfirmedRunning } from '../topod/connection/wsl-topod-connection-errors'
+import { whileBackgroundFenced } from '../topod/connection/wsl-topod-connect-stop-fence'
 import { gateTransportOnBackgroundStops } from '../topod/wsl-topod-background-stop-fences'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { noteWslHostFailure } from './wsl-host-failure-note'

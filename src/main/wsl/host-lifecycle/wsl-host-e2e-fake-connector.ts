@@ -6,11 +6,11 @@ import type { WslHostConnector } from './wsl-host-connector-contract'
 import type {
   WslTopodConnection,
   WslTopodConnectionDependencies
-} from '../topod/wsl-topod-connection-types'
+} from '../topod/connection/wsl-topod-connection-types'
 import type {
   WslTopodConnectIntent,
   WslTopodConnectionStatus
-} from '../topod/wsl-topod-connection-status'
+} from '../topod/connection/wsl-topod-connection-status'
 import { defaultWslTopodEnvironmentId } from '../topod/wsl-topod-environment-id'
 import {
   stopWslHostServer,

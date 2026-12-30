@@ -1,5 +1,5 @@
 // Fall back to the exec bridge when sshd refuses forwarding or standalone forward login fails.
-import { TopodStdioBridgePortForwardProvider } from './topod-stdio-bridge-provider'
+import { TopodStdioBridgePortForwardProvider } from './stdio-bridge/topod-stdio-bridge-provider'
 import { rememberTopodTunnelTransport } from './topod-tunnel-transport-memo'
 import { TopodStdioBridgeUnavailableError } from '../../topod/diagnostics/topod-host-unavailable'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'

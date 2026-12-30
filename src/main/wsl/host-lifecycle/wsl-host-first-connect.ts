@@ -8,9 +8,9 @@ import {
   WslDistroStoppedInSetUpError,
   WslDistroUnverifiableConnectError,
   WslTopodLaunchDeferredError
-} from '../topod/wsl-topod-connection-errors'
+} from '../topod/connection/wsl-topod-connection-errors'
 import { noteWslHostSetupError } from './wsl-host-setup-failures'
-import type { WslTopodConnectIntent } from '../topod/wsl-topod-connection-status'
+import type { WslTopodConnectIntent } from '../topod/connection/wsl-topod-connection-status'
 import {
   offersSetAsideLeftovers,
   WslSetAsideRefusedError
@@ -26,7 +26,7 @@ import { nodeDownloadBlockedMirror } from '../../managed-server/install/node-dow
 import { sshFailureChain } from '../../managed-server/install/topod-remote-context'
 import { RemoteInstallOutOfSpaceError } from '../../managed-server/install/remote-install-out-of-space'
 import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/topod-remote-node-runtime-report'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 
 type WslHostAddRefusal = Extract<WslHostAddResult, { ok: false }>
 const NODE_DOWNLOAD_REFUSAL = {

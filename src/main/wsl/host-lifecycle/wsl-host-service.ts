@@ -25,7 +25,7 @@ import {
   toWslHostStatus
 } from './wsl-host-connection-record'
 import { sameWslDistro, wslHostRunRefusal } from './wsl-host-add-admission'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import { WslHostAdds } from './wsl-host-adds'
 import type { WslHostAddRequest } from './wsl-host-registration'
 import { connectWslHostForUser, mayRunAsPairedWslAccount } from './wsl-host-user-connect'
@@ -40,7 +40,7 @@ import {
   noteWslHostSetUp,
   noteWslHostSetupError
 } from './wsl-host-setup-failures'
-import type { WslTopodConnectionStatus } from '../topod/wsl-topod-connection-status'
+import type { WslTopodConnectionStatus } from '../topod/connection/wsl-topod-connection-status'
 
 export class WslHostService {
   private connector: WslHostConnector | null = null

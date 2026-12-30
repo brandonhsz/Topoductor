@@ -339,7 +339,7 @@ it('never rewrites a settled Telegram card on double tap, two people, or after T
   })
   await vi.waitFor(() => expect(h.edits('Edit summary')).toHaveLength(1))
   await h.tap('Edit summary')
-  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow in Topo'])
+  expect(h.edits('Edit summary')).toEqual(['Edit\n\nEdit summary\n\n✓ Allow · Answered in Topo'])
 })
 
 const TOO_OLD = {

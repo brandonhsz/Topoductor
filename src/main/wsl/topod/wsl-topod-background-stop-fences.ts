@@ -17,7 +17,7 @@ import { confirmWslDistroRunsPastDeath } from './wsl-topod-background-death-chec
 import {
   WslDistroConfirmedStoppedError,
   WslDistroUnverifiableConnectError
-} from './wsl-topod-connection-errors'
+} from './connection/wsl-topod-connection-errors'
 import { guardTransportCommands } from './wsl-topod-transport-guard'
 import { trackWslChannelAskedEnd } from '../execution/wsl-channel-asked-end'
 import {

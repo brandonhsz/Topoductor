@@ -10,21 +10,24 @@ import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/
 import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { isWslHostRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { WslHostStatus } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslTopodConnectionStatus } from '../topod/wsl-topod-connection-status'
+import type { WslTopodConnectionStatus } from '../topod/connection/wsl-topod-connection-status'
 import { readConfirmedRunningWslDistros } from '../discovery/wsl-background-distro-gate'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { launchDeferrals, type LaunchDeferral } from './wsl-host-launch-retry'
 import { sameWslDistro } from './wsl-host-add-admission'
 import { isWslHostIdleStopped } from './wsl-host-idle-stop'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import {
   topodLaunchBlockClearsItself,
   topodLaunchBlockedCause
 } from '../../managed-server/activation/topod-launch-blocked'
-import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/topod-managed-auto-update'
-import { isNoBootRefusal, WslTopodNotInstalledError } from '../topod/wsl-topod-connection-errors'
-import { isFinalWslTopodFailure } from '../topod/wsl-topod-liveness-recovery'
+import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/updates/topod-managed-auto-update'
+import {
+  isNoBootRefusal,
+  WslTopodNotInstalledError
+} from '../topod/connection/wsl-topod-connection-errors'
+import { isFinalWslTopodFailure } from '../topod/liveness/wsl-topod-liveness-recovery'
 
 export type WslHostLaunchPort = {
   deps: WslHostServiceDependencies

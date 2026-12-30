@@ -13,9 +13,9 @@ import type {
   WslHostAddProgress,
   WslHostStatus
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
-import type { WslTopodConnectionStatus } from '../topod/wsl-topod-connection-status'
-import type { WslLivenessUnverifiableReason } from '../topod/wsl-topod-liveness-verdict'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
+import type { WslTopodConnectionStatus } from '../topod/connection/wsl-topod-connection-status'
+import type { WslLivenessUnverifiableReason } from '../topod/liveness/wsl-topod-liveness-verdict'
 import { pinWslHostLinuxUsers } from '../topod/wsl-topod-host-user'
 
 /** Saves an explicit re-pair or a moved bridge; true when the pairing changed. */

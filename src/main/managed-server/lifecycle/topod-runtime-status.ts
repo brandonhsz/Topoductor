@@ -6,14 +6,14 @@ import {
   requireManagedTopodEnvironment,
   resolveLinkedTopodContext
 } from './topod-managed-runtime-context'
-import { currentManagedTopodUpdateDeferral } from './topod-managed-update-deferrals'
+import { currentManagedTopodUpdateDeferral } from './updates/topod-managed-update-deferrals'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { bundledManagedTopodVersion } from './topod-managed-auto-update'
+import { bundledManagedTopodVersion } from './updates/topod-managed-auto-update'
 import { installedFormOfTopod } from './topod-bun-deploy'
-import { availableManagedTopodUpdate } from './topod-managed-update-decision'
+import { availableManagedTopodUpdate } from './updates/topod-managed-update-decision'
 
 /** Read host records without repairing them. */
 export async function getManagedTopodRuntimeStatus(

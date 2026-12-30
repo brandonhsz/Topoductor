@@ -1,6 +1,5 @@
 import { useRef, useCallback, useState } from 'react'
 import type { RouteAndItemStateModel } from '../screen-state/use-mobile-tasks-route-and-item-state'
-import { useTaskCommentDraft } from '../item-detail/task-draft-rows'
 import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
 import type { LinearState } from '../mobile-tasks-provider-detail-types'
 import type { RuntimeTaskSettings } from '../mobile-tasks-view-state-types'
@@ -15,9 +14,6 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
   const [linearStates, setLinearStates] = useState<LinearState[]>([])
   const [linearStatesLoading, setLinearStatesLoading] = useState(false)
   const [linearStatesError, setLinearStatesError] = useState('')
-  const [linearCommentDraft, setLinearCommentDraft] = useTaskCommentDraft(
-    model.actionItem?.provider === 'linear' ? model.actionItem : null
-  )
   const [taskStateHydrated, setTaskStateHydrated] = useState(false)
   const [runtimeTaskSettings, setRuntimeTaskSettings] = useState<RuntimeTaskSettings>({})
   const [trustedTopoHooks, setTrustedTopoHooks] = useState<PersistedTrustedTopoHooks>({})
@@ -34,8 +30,6 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setLinearStatesLoading,
     linearStatesError,
     setLinearStatesError,
-    linearCommentDraft,
-    setLinearCommentDraft,
     taskStateHydrated,
     setTaskStateHydrated,
     runtimeTaskSettings,

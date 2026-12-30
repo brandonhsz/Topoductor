@@ -24,7 +24,7 @@ import {
 } from '../../persistence/moving-wsl-projects/cutover-recovery/wsl-move-undo-host-automations'
 import { readWslMoveNewHostWhenReady } from './wsl-move-new-host-ready'
 import { readWslDistroRunningState } from '../../wsl/discovery/wsl-background-distro-gate'
-import { isNoBootRefusal } from '../../wsl/topod/wsl-topod-connection-errors'
+import { isNoBootRefusal } from '../../wsl/topod/connection/wsl-topod-connection-errors'
 import { getWslHostService } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import { defaultWslTopodEnvironmentId } from '../../wsl/topod/wsl-topod-environment-id'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'

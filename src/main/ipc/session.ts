@@ -3,7 +3,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { runtimeEnvIdOf } from '../runtime/workspace-layout/remote-server-overlay-drafts'
 import { registerBrowserHistoryEdits } from './browser-history-edits'
-import { createWindowSessionFencer } from '../runtime/window-ownership/window-view-session-fencer'
+import { createWindowSessionFencer } from '../runtime/window-ownership/window-view/window-view-session-fencer'
 import { runWithDraftWriteWindow } from '../runtime/terminal/surface/window-layout-editor-drafts'
 import {
   LOCAL_EXECUTION_HOST_ID,

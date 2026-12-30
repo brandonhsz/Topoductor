@@ -118,7 +118,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Topo's shared code adds ~2 KB on top of upstream's 1032 KiB.
   'codex-project-trust-worker-entry': 1036 * 1024,
   'codex-history-disk-usage-worker-entry': 1024 * 1024,
-  'codex-rollout-history-references-worker-entry': 1024 * 1024,
+  // Upstream's 1024 KiB plus Topo's shared worker code.
+  'codex-rollout-history-references-worker-entry': 1030 * 1024,
   'computer-sidecar': 1024 * 1024,
   'github-cache-writer-worker-entry': 1024 * 1024,
   'parcel-watcher-process-entry': 1024 * 1024,
@@ -126,8 +127,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  // Topo's shared code puts it ~0.5 KiB over upstream's 512 KiB.
-  'warp-theme-parser-worker': 516 * 1024
+  // Topo's shared code puts it ~5 KiB over upstream's 512 KiB.
+  'warp-theme-parser-worker': 524 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<

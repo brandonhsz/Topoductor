@@ -169,7 +169,7 @@ function decodeStoredTopoCloudSessionWith<
         : undefined
     if (!secrets.isEncryptionAvailable(format)) {
       return {
-        status: 'decrypt-failed',
+        status: format ? 'unreadable' : 'decrypt-failed',
         persistence: 'none',
         error: translate(
           'topoProfiles.session.errors.osEncryptionUnavailable',

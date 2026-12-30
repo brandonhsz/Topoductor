@@ -15,7 +15,7 @@ import {
   TOPOD_STOP_REQUEST_FILENAME,
   TOPOD_STOP_REQUESTS_CAPABILITY
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
-import { TOPOD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/topod-stdio-bridge-script'
+import { TOPOD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/stdio-bridge/topod-stdio-bridge-script'
 import {
   TOPOD_WINDOWS_FENCE_PRELUDE,
   TOPOD_WINDOWS_HOST_FENCE_OPS

@@ -10,6 +10,7 @@ import type { TopoCloudSessionExchangeResponse } from './profile-cloud-session-e
 import {
   clearTopoCloudSession,
   flushUnsavedTopoCloudSessions,
+  loadDesktopSession,
   topoCloudSessionKey,
   readTopoCloudSession,
   saveTopoCloudSession,
@@ -74,6 +75,15 @@ function relink(
     owner.linkVersion++
   }
   return list
+}
+
+export function loadCloudSessionOnMiss(
+  profileId: string,
+  userDataPath: string
+): Promise<TopoCloudSessionReadResult | undefined> | undefined {
+  return ownerOf(profileId, userDataPath).signedOut
+    ? undefined
+    : loadDesktopSession(profileId, userDataPath)
 }
 
 export function readCloudSession(

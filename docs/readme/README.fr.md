@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <sub><a href="../../README.md">English</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a></sub>
+  <sub><a href="../../README.md">English</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.pt.md">Português</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></sub>
 </p>
 
 <h2 align="center">Des bots dans votre ADE</h2>
@@ -47,15 +47,85 @@ Demandez à un bot dans Slack, Linear ou GitHub de corriger un bug, et revenez t
 <tr>
 <td width="50%" valign="middle">
 
-### Companion mobile
+### Chat ou terminal
 
-Surveillez et pilotez vos agents depuis votre téléphone — soyez notifié quand un agent termine, et envoyez des instructions de suivi où que vous soyez.
+Lancez n'importe quel agent dans l'interface de chat ou directement en CLI dans le terminal, et passez une conversation de l'un à l'autre sans perdre le contexte.
+
+[Docs →](https://orca.dev/docs/agents/native-chat)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/agents/native-chat"><picture><source srcset="../assets/readme-features/chat-or-terminal.webp" type="image/webp"><img src="../assets/readme-features/chat-or-terminal.poster.jpg" alt="La même conversation avec un agent dans l'interface de chat et dans le terminal, côte à côte" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Orchestrer des agents
+
+Confiez une grosse tâche à un seul agent. Il répartit le travail, lance des agents workers dans leurs propres espaces de travail et vous rapporte leurs résultats.
+
+[Docs →](https://orca.dev/docs/cli/orchestration)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/cli/orchestration"><picture><source srcset="../assets/readme-features/orchestration.webp" type="image/webp"><img src="../assets/readme-features/orchestration.poster.jpg" alt="Un agent coordinateur qui répartit une tâche entre deux agents workers et rapporte leurs résultats" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Exécuter partout
+
+Appairez un serveur Topo distant, travaillez sur n'importe quel hôte SSH ou donnez à un worktree sa propre VM cloud. Vos agents continuent de tourner quand votre portable est en veille.
+
+[Docs →](https://orca.dev/docs/ways-to-run)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/ways-to-run"><picture><source srcset="../assets/readme-features/remote.webp" type="image/webp"><img src="../assets/readme-features/remote.poster.jpg" alt="Choix de la machine où s'exécute un nouveau worktree : cet ordinateur, un hôte SSH ou un environnement propre à l'espace de travail" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Application mobile
+
+Appairez Topo avec l'application mobile pour être prévenu quand un agent a besoin de vous, répondre dans le chat et faire avancer le travail sur n'importe laquelle de vos machines quand vous n'êtes pas à votre bureau.
 
 [App Store iOS](https://apps.apple.com/us/app/topo-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [APK Android](https://orca.dev/download/android) · [Docs →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Topo desktop avec l'app companion mobile" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Sur l'application mobile Topo, une notification indique que Claude attend une réponse. L'utilisateur ouvre la session et répond, ce qui permet à l'agent d'ouvrir la PR." width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Relire le travail de l'IA
+
+Relisez les diffs, laissez des notes sur les lignes modifiées et renvoyez à un agent des retours ciblés.
+
+[Docs →](https://orca.dev/docs/review/annotate-ai-diff)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="../assets/readme-features/annotate-ai-diffs.webp" type="image/webp"><img src="../assets/readme-features/annotate-ai-diffs.poster.jpg" alt="Une note sur une ligne modifiée d'un diff, renvoyée à l'agent" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Intégration Git
+
+À partir du diff, préparez un brouillon du message de commit et de la PR, puis transmettez à un agent les vérifications en échec ou les commentaires de revue de la PR pour qu'il corrige les problèmes signalés.
+
+[Docs →](https://orca.dev/docs/review/commit-push)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/review/commit-push"><picture><source srcset="../assets/readme-features/git-integration.webp" type="image/webp"><img src="../assets/readme-features/git-integration.poster.jpg" alt="Rédaction d'un brouillon de commit et de PR, puis envoi d'un commentaire de revue à l'agent" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -63,27 +133,13 @@ Surveillez et pilotez vos agents depuis votre téléphone — soyez notifié qua
 
 ### Worktrees parallèles
 
-Lancez un même prompt sur cinq agents, chacun dans son propre worktree git isolé — comparez les résultats et mergez le gagnant.
+Répartissez rapidement les tâches dans des environnements isolés, pour que plusieurs agents travaillent côte à côte sans se gêner.
 
 [Docs →](https://orca.dev/docs/model/worktrees)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="https://orca.dev/whats-new/tab-split.gif" type="image/gif"><img src="https://orca.dev/whats-new/posters/tab-split.jpg" alt="Orchestration de worktrees parallèles" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Splits de terminal
-
-Terminaux de niveau Ghostty avec rendu WebGL, splits infinis et un scrollback qui survit aux redémarrages.
-
-[Docs →](https://orca.dev/docs/terminal)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/terminal"><picture><source srcset="../../resources/onboarding/feature-wall/tile-02.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-02.poster.jpg" alt="Splits de terminal" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="../assets/readme-features/parallel-worktrees.webp" type="image/webp"><img src="../assets/readme-features/parallel-worktrees.poster.jpg" alt="Création d'un nouveau worktree avec son propre agent à côté d'autres worktrees déjà actifs" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -91,7 +147,7 @@ Terminaux de niveau Ghostty avec rendu WebGL, splits infinis et un scrollback qu
 
 ### Mode Design
 
-Cliquez sur n'importe quel élément d'UI dans une vraie fenêtre Chromium pour envoyer son HTML, son CSS et une capture recadrée directement dans le prompt de votre agent.
+Cliquez sur n'importe quel élément dans le navigateur d'Topo pour copier son HTML, ses styles et son sélecteur, puis collez-les dans le chat de votre agent.
 
 [Docs →](https://orca.dev/docs/browser/design-mode)
 
@@ -103,57 +159,15 @@ Cliquez sur n'importe quel élément d'UI dans une vraie fenêtre Chromium pour 
 <tr>
 <td width="50%" valign="middle">
 
-### GitHub &amp; Linear, natifs
+### GitHub, Linear et Jira, en natif
 
-Parcourez PRs, issues et boards de projet dans l'app — ouvrez un worktree depuis n'importe quelle tâche et reviewz sans changer de contexte.
+Retrouvez vos tâches GitHub, Linear et Jira au même endroit et créez un espace de travail pour chacune quand vous êtes prêt à vous lancer.
 
-[Docs →](https://orca.dev/docs/review/linear)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Workflows GitHub et Linear dans Topo" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Worktrees SSH
-
-Faites tourner des agents sur une machine distante costaude, avec édition de fichiers, git et terminaux complets — reconnexion auto et port forwarding inclus.
-
-[Docs →](https://orca.dev/docs/ssh)
+[Docs Linear →](https://orca.dev/docs/review/linear) · [Docs Jira →](https://orca.dev/docs/review/jira)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/ssh"><picture><source srcset="../../resources/onboarding/feature-wall/tile-06.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-06.poster.jpg" alt="Worktrees distants via SSH" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Annoter les diffs IA
-
-Posez des commentaires sur n'importe quelle ligne de diff et renvoyez-les à l'agent — review, édition et commit sans quitter Topo.
-
-[Docs →](https://orca.dev/docs/review/annotate-ai-diff)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="https://orca.dev/whats-new/annotate-ai-diff.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-08.poster.jpg" alt="Annoter les diffs générés par l'IA" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Glisser-déposer vers les agents
-
-L'éditeur VS Code avec autosave partout — glissez fichiers ou images directement dans le prompt d'un agent.
-
-[Docs →](https://orca.dev/docs/editing/file-explorer)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/editing/file-explorer"><picture><source srcset="../../resources/onboarding/feature-wall/tile-07.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-07.poster.jpg" alt="Glisser des fichiers et images dans le prompt d'un agent" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Des issues GitHub et Linear dans Topo, avec un espace de travail créé à partir d'une issue Linear" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -161,13 +175,41 @@ L'éditeur VS Code avec autosave partout — glissez fichiers ou images directem
 
 ### Topo CLI
 
-Les agents pilotent aussi Topo — scriptez n'importe quel workflow avec `topo worktree create`, `snapshot`, `click` et `fill`.
+Tout ce que vous pouvez faire dans Topo, vos agents le peuvent aussi : créer des worktrees, lancer des workers, piloter le navigateur et des applications de bureau, planifier des automatisations, le tout en ligne de commande.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Scripter Topo depuis la CLI" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/topo-cli.webp" type="image/webp"><img src="../assets/readme-features/topo-cli.poster.jpg" alt="Un agent qui exécute topo worktree create pour lancer un worker dans un nouveau worktree" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Plugins
+
+Des thèmes, éditeurs, langages et panneaux créés par la communauté, installés en un clic.
+
+[Parcourir les plugins →](https://orca.dev/plugins)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Installation du thème Topo Midnight depuis le catalogue de plugins" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Tout diviser
+
+Placez agents, terminaux, navigateurs et diffs côte à côte dans des volets adaptés à la tâche.
+
+[Docs →](https://orca.dev/docs/model/tabs-panes-splits)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/model/tabs-panes-splits"><picture><source srcset="../assets/readme-features/split-anything.webp" type="image/webp"><img src="../assets/readme-features/split-anything.poster.jpg" alt="Glisser-déposer d'onglets dans des volets distincts affichant un agent, un navigateur, un terminal et un diff" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
@@ -213,8 +255,9 @@ Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, i
   <a href="https://github.com/autohandai/code-cli"><kbd><img src="https://www.google.com/s2/favicons?domain=autohand.ai&sz=64" alt="Logo Autohand Code" width="16" valign="middle" /> Autohand Code</kbd></a> &nbsp;
   <a href="https://github.com/charmbracelet/crush"><kbd><img src="https://www.google.com/s2/favicons?domain=charm.sh&sz=64" alt="Logo Charm" width="16" valign="middle" /> Charm</kbd></a> &nbsp;
   <a href="https://docs.cline.bot/cline-cli/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=cline.bot&sz=64" alt="Logo Cline" width="16" valign="middle" /> Cline</kbd></a> &nbsp;
+  <a href="https://www.codebuddy.ai/cli"><kbd><img src="../../src/shared/agent-icons/codebuddy.png" alt="Logo CodeBuddy" width="16" valign="middle" /> CodeBuddy</kbd></a> &nbsp;
   <a href="https://www.codebuff.com/docs/help/quick-start"><kbd><img src="https://www.google.com/s2/favicons?domain=codebuff.com&sz=64" alt="Logo Codebuff" width="16" valign="middle" /> Codebuff</kbd></a> &nbsp;
-  <a href="https://freebuff.com/cli"><kbd><img src="https://www.google.com/s2/favicons?domain=freebuff.com&sz=64" alt="Logo Freebuff" width="16" valign="middle" /> Freebuff</kbd></a> &nbsp;
+  <a href="https://freebuff.com"><kbd><img src="../../src/shared/agent-icons/freebuff.png" alt="Logo Freebuff" width="16" valign="middle" /> Freebuff</kbd></a> &nbsp;
   <a href="https://commandcode.ai/docs/quickstart"><kbd><img src="https://www.google.com/s2/favicons?domain=commandcode.ai&sz=64" alt="Logo Command Code" width="16" valign="middle" /> Command Code</kbd></a> &nbsp;
   <a href="https://docs.continue.dev/cli/quickstart"><kbd><img src="https://www.google.com/s2/favicons?domain=continue.dev&sz=64" alt="Logo Continue" width="16" valign="middle" /> Continue</kbd></a> &nbsp;
   <a href="https://docs.factory.ai/cli/getting-started/quickstart"><kbd><img src="../assets/droid-logo.svg" alt="Logo Droid" width="16" valign="middle" /> Droid</kbd></a> &nbsp;
@@ -225,6 +268,12 @@ Fonctionne avec **n'importe quel agent CLI** — s'il tourne dans un terminal, i
   <a href="https://docs.qoder.com/cli/overview"><kbd><img src="../../src/shared/agent-icons/qoder.png" alt="Logo Qoder" width="16" valign="middle" /> Qoder</kbd></a> &nbsp;
   <a href="https://github.com/QwenLM/qwen-code"><kbd><img src="https://www.google.com/s2/favicons?domain=qwenlm.github.io&sz=64" alt="Logo Qwen Code" width="16" valign="middle" /> Qwen Code</kbd></a> &nbsp;
   <a href="https://support.atlassian.com/rovo/docs/install-and-run-rovo-dev-cli-on-your-device/"><kbd><img src="https://www.google.com/s2/favicons?domain=atlassian.com&sz=64" alt="Logo Rovo Dev" width="16" valign="middle" /> Rovo Dev</kbd></a> &nbsp;
+  <a href="https://github.com/PrimeIntellect-ai/prime-agent"><kbd><img src="../../src/shared/agent-icons/prime-agent.png" alt="Logo Prime Agent" width="16" valign="middle" /> Prime Agent</kbd></a> &nbsp;
+  <a href="https://github.com/AntigmaLabs/ante-preview"><kbd><img src="../../src/shared/agent-icons/ante.png" alt="Logo Ante" width="16" valign="middle" /> Ante</kbd></a> &nbsp;
+  <a href="https://aider.chat/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=aider.chat&sz=64" alt="Logo Aider" width="16" valign="middle" /> Aider</kbd></a> &nbsp;
+  <a href="https://github.com/esengine/DeepSeek-Reasonix"><kbd><img src="../../src/shared/agent-icons/reasonix.png" alt="Logo Reasonix" width="16" valign="middle" /> Reasonix</kbd></a> &nbsp;
+  <a href="https://github.com/openclaw/openclaw"><kbd><img src="../../src/shared/agent-icons/openclaw.png" alt="Logo OpenClaw" width="16" valign="middle" /> OpenClaw</kbd></a> &nbsp;
+  <a href="https://docs.trae.cn/cli_get-started-with-trae-cli"><kbd><img src="../../src/shared/agent-icons/trae.png" alt="Logo Trae" width="16" valign="middle" /> Trae</kbd></a> &nbsp;
   <kbd>+ n'importe quel agent CLI</kbd>
 </p>
 
@@ -250,12 +299,12 @@ brew upgrade --cask brandonhsz/Topoductor/topo
 yay -S topo-bin
 ```
 
-### Companion mobile — iOS, Android
+### Application mobile — iOS, Android
 
 Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votre téléphone.
 
 - **iOS :** [Télécharger sur l'App Store](https://apps.apple.com/us/app/topo-ide/id6766130217)
-- **Android :** [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [Télécharger l'APK](https://orca.dev/download/android)
+- **Android :** [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [Télécharger l'APK](https://orca.dev/download/android) · [Guide d'installation](https://orca.dev/docs/android-apk)
 
 ---
 
@@ -272,7 +321,7 @@ Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votr
 
 ## Développement
 
-Envie de contribuer ou de lancer le projet en local ? Consultez notre guide [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
+Envie de contribuer ou de lancer le projet en local ? Consultez notre guide [CONTRIBUTING.md](../../.github/CONTRIBUTING.md), et [ARCHITECTURE.md](../ARCHITECTURE.md) pour un plan du code.
 
 <a href="https://github.com/brandonhsz/Topoductor/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=brandonhsz/Topoductor" alt="Contributeurs Topo" />

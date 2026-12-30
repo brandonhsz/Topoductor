@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   TopoHooks,
-  RepoHookSettings,
   SetupAgentStartupPolicy,
   SetupRunPolicy
 } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
@@ -34,7 +33,10 @@ import {
 import { RepositorySetupScriptExample } from './RepositorySetupScriptExample'
 import { TopoYamlApprovalRow } from './TopoYamlApprovalRow'
 import { RepositoryIssueCommandSetting } from './RepositoryIssueCommandSetting'
-import { useRepositoryHookSettingsDraft } from './use-repository-hook-settings-draft'
+import {
+  useRepositoryHookSettingsDraft,
+  type UpdateHookSettings
+} from './use-repository-hook-settings-draft'
 import { useRepositoryIssueCommand } from './use-repository-issue-command'
 import {
   getRepositoryGitHooksSearchParts,
@@ -55,7 +57,7 @@ type RepositoryHooksSectionProps = {
   copiedTemplate: boolean
   forceVisible?: boolean
   onCopyTemplate: () => void
-  onUpdateHookSettings: (settings: RepoHookSettings) => void | Promise<unknown>
+  onUpdateHookSettings: UpdateHookSettings
 }
 
 export function RepositoryHooksSection({

@@ -7,7 +7,7 @@ import { resolveEnvironmentPairingOffer } from '#shared/remote-runtime/host-stor
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { WslTopodDeployOptions, WslTopodLaunch } from '../topod/wsl-topod-launch-contract'
-import { WslTopodConnectionManager } from '../topod/wsl-topod-connection'
+import { WslTopodConnectionManager } from '../topod/connection/wsl-topod-connection'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import type { WslHostConnectRequest } from './wsl-host-connect-request'
 import { WslHostStatusBoard } from './wsl-host-status-board'

@@ -39,7 +39,7 @@ import {
   wslGuestTopodIncarnation,
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
-import type { WslTopodInstanceLockRead } from './wsl-topod-connect-state-snapshot'
+import type { WslTopodInstanceLockRead } from './connection/wsl-topod-connect-state-snapshot'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
 const UNRECORDED_TOPOD_CODE = 'wsl_topod_unrecorded_instance_unverifiable'

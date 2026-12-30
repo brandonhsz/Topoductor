@@ -8,6 +8,8 @@ import type { Store } from '../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { CodexRuntimeAuthSync } from '../providers/accounts/agent-auth-restart-preservation'
 import type { StatsCollector } from '../stats/collector'
+import type { UsageTelemetryHost } from '../usage/usage-store-host'
+import type { TopodProfileStateAuthoritySelection } from '../topod/profile-state/topod-profile-state-telemetry'
 import { activateBackendServices, type BackendServiceCleanup } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
@@ -40,8 +42,11 @@ export type BackendCoreHost = {
   prepareSecrets(userDataPath: string): Promise<void>
   prepareFirstRunEducation?(
     store: Store,
-    startup: { teamCapabilitiesKnown: boolean }
+    startup: { teamCapabilitiesKnown: boolean },
+    authority?: TopodProfileStateAuthoritySelection
   ): Promise<void> | void
+  getUsageTelemetry?(): UsageTelemetryHost | undefined
+  getAutomationTelemetryTick?(): (() => unknown) | undefined
   startSkillTransactionRecovery?(): Promise<unknown>
   onPersistenceSaveDelayChanged?(delayed: boolean): void
   runQuitHandlers(): void

@@ -4,7 +4,7 @@ import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-un
 import {
   WslDistroNotRunningError,
   WslTopodLaunchDeferredError
-} from '../topod/wsl-topod-connection-errors'
+} from '../topod/connection/wsl-topod-connection-errors'
 import {
   TopodManagedIdentityError,
   TopodManagedPairingRejectedError

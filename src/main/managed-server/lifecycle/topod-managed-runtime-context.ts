@@ -19,7 +19,7 @@ import {
   admitConfirmedIncumbent,
   admitTopodRecordForIntent,
   type TopodUpdateIntent
-} from './topod-managed-update-decision'
+} from './updates/topod-managed-update-decision'
 import {
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS

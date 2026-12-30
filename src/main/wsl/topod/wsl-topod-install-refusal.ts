@@ -3,7 +3,7 @@ import type {
   WslDistroHolder,
   WslDistroHolderEnsureResult
 } from '../discovery/wsl-distro-holder-types'
-import { WslTopodNotInstalledError } from './wsl-topod-connection-errors'
+import { WslTopodNotInstalledError } from './connection/wsl-topod-connection-errors'
 
 /**
  * Refuses before anything is materialized or installed. A holder this connect spawned is released

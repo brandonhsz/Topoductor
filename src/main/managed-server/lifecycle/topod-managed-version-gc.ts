@@ -7,7 +7,7 @@ import {
   type TopodSlotOptions
 } from '../activation/topod-recovery-slot'
 import { probeActiveTopodReadiness } from '../activation/topod-active-readiness'
-import { gcOldTopodVersions } from '../install/topod-remote-gc'
+import { gcOldTopodVersions } from '../install/cleanup/topod-remote-gc'
 import { nodeRuntimeStorePins } from '../install/pinned-runtime-host-target'
 
 /** null proves no daemon; undefined means its version is unknown. */

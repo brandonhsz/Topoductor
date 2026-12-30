@@ -10,7 +10,7 @@ import {
   TOPOD_STDIO_BRIDGE_DEPENDENCIES,
   startTopodStdioBridge,
   type TopodStdioBridgeDependencies
-} from '../../managed-server/lifecycle/topod-stdio-bridge-provider'
+} from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-provider'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 import {
   wasWslDistroLastSeenRunningSettled,
