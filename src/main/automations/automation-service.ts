@@ -56,6 +56,10 @@ export class AutomationService {
   private timer: ReturnType<typeof setInterval> | null = null
   private readonly duePasses = createCoalescingKeyedRunner<void>()
   private stopped = false
+  private runsAwaitingWindow: {
+    reconciled: readonly AutomationRun[]
+    manual: (() => void)[]
+  } | null = null
   private dispatchGeneration = 0
   private readonly claudeUsage: AutomationUsageClient | null
   private readonly codexUsage: AutomationUsageClient | null
@@ -122,18 +126,31 @@ export class AutomationService {
     this.publish?.(payload)
   }
 
-  start(): void {
+  start(options?: { waitForWindow?: boolean }): void {
     if (this.timer) {
       return
     }
     this.stopped = false
     this.timer = setInterval(() => {
+      if (this.runsAwaitingWindow) {
+        this.onWindowGraphReady()
+        return
+      }
       this.onTick?.()
       void this.evaluateDueRuns()
       void this.runTerminalRetention?.sweep()
     }, this.tickMs)
+    // Bot runs can start before the window reconnects. Only recover runs present at startup.
     const { reconciled, catchUp } = holdRestartCatchUp(this.store, Boolean(this.completionWatcher))
     this.restartCatchUp = catchUp
+    if (options?.waitForWindow) {
+      this.runsAwaitingWindow = { reconciled, manual: [] }
+    } else {
+      this.reconcileStartupRuns(reconciled)
+    }
+  }
+
+  private reconcileStartupRuns(reconciled: readonly AutomationRun[]): void {
     // Settles unclaimed pending rows before catch-up could claim one again.
     this.completionWatcher?.reconcileRetainedRuns(reconciled.filter(this.reattachesRun))
     reportAutomationScheduleDrift(this.store.listAutomations())
@@ -145,8 +162,21 @@ export class AutomationService {
   /** Whether the completion watcher reattaches a retained run at start. */
   protected reattachesRun = (_run: AutomationRun): boolean => true
 
+  /** Drain the held startup pass once, even when several windows publish together. */
+  onWindowGraphReady(): void {
+    if (this.runsAwaitingWindow && !this.stopped && this.availableLauncher()) {
+      const { reconciled, manual } = this.runsAwaitingWindow
+      this.runsAwaitingWindow = null
+      this.reconcileStartupRuns(reconciled)
+      for (const launch of manual) {
+        launch()
+      }
+    }
+  }
+
   stop(): void {
     this.stopped = true
+    this.runsAwaitingWindow = null
     this.dispatchGeneration += 1
     this.completionWatcher?.dispose()
     clearInterval(this.timer ?? undefined)
@@ -172,7 +202,17 @@ export class AutomationService {
     const occurrence = manualRunOccurrence(this.store, automation, by, rerunRunId)
     const run = await this.runs.createRun(automation, ...occurrence)
     // The saved pending row is the acknowledgement; the lane owns execution behind earlier launches.
-    this.launchInLane(automation, run, target, generation)
+    const launch = () => this.launchInLane(automation, run, target, generation)
+    if (
+      this.runsAwaitingWindow &&
+      generation === this.dispatchGeneration &&
+      target.ok &&
+      'repo' in target
+    ) {
+      this.runsAwaitingWindow.manual.push(launch)
+    } else {
+      launch()
+    }
     return run
   }
 
@@ -345,7 +385,9 @@ export class AutomationService {
           launcher: () => this.availableLauncher(),
           botDispatcher: this.botDispatcher,
           chatDispatcher:
-            this.allowRemoteHostScheduling || this.availableLauncher() ? this.chatDispatcher : null,
+            !this.runsAwaitingWindow && (this.allowRemoteHostScheduling || this.availableLauncher())
+              ? this.chatDispatcher
+              : null,
           resolveTarget: this.resolveTarget,
           ...(this.onRunRefused ? { onRunRefused: this.onRunRefused } : {}),
           onLaunchTimedOut: () => this.onRunNotLaunched?.(automation),

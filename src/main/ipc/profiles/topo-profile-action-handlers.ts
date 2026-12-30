@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   CreateLocalTopoProfileArgs,
@@ -42,11 +41,12 @@ import {
 import { cancelTopoCloudSignIn } from '../../topo-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../topo-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './topo-profile-id-arg'
-import { scheduleProfileRelaunch } from './topo-profile-relaunch'
+import type { scheduleProfileRelaunch } from './topo-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './topo-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
 export type RegisterTopoProfileHandlersOptions = {
+  scheduleProfileRelaunch: typeof scheduleProfileRelaunch
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
 }
@@ -141,9 +141,10 @@ async function runBeforeProfileRelaunch(
 export function registerTopoProfileActionHandlers(
   store: Store,
   topoAccount: TopoAccountService,
-  options: RegisterTopoProfileHandlersOptions = {},
-  ipc: IpcHandleRegistrar = ipcMain
+  options: RegisterTopoProfileHandlersOptions,
+  ipc: IpcHandleRegistrar
 ): void {
+  const { scheduleProfileRelaunch } = options
   function initializeProfile(id: string): Promise<void> {
     const settings = store.getSettings()
     return initializeNewTopoProfileState(id, settings.telemetry, getProfileUserDataPath(), {
@@ -245,12 +246,6 @@ export function registerTopoProfileActionHandlers(
       )
   )
 
-  ipc.handle('topoProfiles:connectCurrent', (): Promise<ConnectCurrentTopoProfileResult> =>
-    topoAccount.connect()
-  )
-
-  ipc.handle('topoProfiles:cancelSignIn', (): void => cancelTopoCloudSignIn())
-
   ipc.handle(
     'topoProfiles:createCloudLinked',
     async (
@@ -262,6 +257,17 @@ export function registerTopoProfileActionHandlers(
         initializeProfile
       )
   )
+}
+
+export function registerTopoAccountActions(
+  topoAccount: TopoAccountService,
+  ipc: IpcHandleRegistrar
+): void {
+  ipc.handle('topoProfiles:connectCurrent', (): Promise<ConnectCurrentTopoProfileResult> =>
+    topoAccount.connect()
+  )
+
+  ipc.handle('topoProfiles:cancelSignIn', (): void => cancelTopoCloudSignIn())
 
   ipc.handle('topoProfiles:refreshAuth', (): Promise<RefreshCurrentTopoProfileAuthResult> =>
     topoAccount.refreshAuth()

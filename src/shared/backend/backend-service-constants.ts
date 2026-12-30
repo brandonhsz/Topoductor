@@ -101,6 +101,7 @@ export type BackendBootstrap = {
   appPath: string
   isPackaged: boolean
   desktopPid?: number
+  windowRestoresTerminals?: boolean
   agentHookEndpointNamespace?: string
   topoRootTrace?: TopoRootTrace
   windowRestore?: BackendWindowRestore

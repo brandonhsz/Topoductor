@@ -27,7 +27,7 @@ import {
   startCurrentTopoAccountDeletion
 } from './cloud-auth/account-deletion-service'
 import { refreshCurrentTopoProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
-import { openTopoCloudConsole } from './cloud-console/cloud-console-link'
+import { openTopoCloudConsole, type OpenAccountBrowser } from './cloud-console/cloud-console-link'
 import type {
   TopoCloudConsoleOpenResult,
   TopoCloudConsoleSection
@@ -53,7 +53,7 @@ export type TopoAccountLifecycleHooks = {
 
 export type TopoAccountServicePorts = {
   /** Hosts without a browser (topod) never start the loopback flow, so they pass a refusing opener. */
-  openBrowser: (url: string) => Promise<void>
+  openBrowser: OpenAccountBrowser
   userDataPath?: () => string
   hooks?: TopoAccountLifecycleHooks
   /** Links other features made under an account; while they exist, only that account may be
@@ -73,7 +73,7 @@ export type AccountBoundLinks = {
 
 /** One Topo account per host; Electron-free so desktop and topod share it. */
 export class TopoAccountService {
-  private readonly openBrowser: (url: string) => Promise<void>
+  private readonly openBrowser: OpenAccountBrowser
   private readonly userDataPath: () => string
   private readonly hooks: TopoAccountLifecycleHooks
   private readonly accountBoundLinks: AccountBoundLinks | undefined

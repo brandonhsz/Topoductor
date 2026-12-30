@@ -282,7 +282,8 @@ export async function activateBackendRuntime(
     chatJournal.maintenanceAfter,
     chatJournal.open
   )
-  const relay = await attachTopodRuntimeServices({
+  const { relay, topoAccount } = await attachTopodRuntimeServices({
+    openBrowser: host.openBrowser,
     runtime,
     store: profileStore,
     userDataPath: runtimeUserDataPath,
@@ -323,11 +324,17 @@ export async function activateBackendRuntime(
   // Recover browser/orchestration authority before clients attach to the runtime graph.
   attachSharedRuntimeHostPorts(runtime, {})
 
-  await restoreTopodTerminalAuthority(runtime, timed, featureReadiness, getLocalPtyProvider)
+  await restoreTopodTerminalAuthority(
+    runtime,
+    timed,
+    featureReadiness,
+    getLocalPtyProvider,
+    host.windowRestoresTerminals
+  )
 
   registerTopodRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
   returnFreePagesAtStop = () => maintainTopodOrchestrationDbAtQuit(runtime)
-  // Recovery establishes terminal/dispatch identities before fencing observations; replay startup statuses into the resume recorder too.
+  // Replay startup statuses even when the window will restore terminal identities later.
   const hooks = bindSharedRuntimeAgentHooks(
     runtime,
     agentHookServer,
@@ -335,7 +342,10 @@ export async function activateBackendRuntime(
     observedStatusCapture
   )
   registerCleanup(hooks)
-  await publishTopodRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
+  await publishTopodRuntimeGraph(runtime, {
+    permanentHeadless: !host.desktopTerminal,
+    windowRestoresTerminals: host.windowRestoresTerminals
+  })
 
   const connector = await installTopodConnectorHost(
     runtime,
@@ -420,7 +430,7 @@ export async function activateBackendRuntime(
     registerCleanup
   })
   const codexRuntimeHome = accountLaunch?.codexRuntimeHome ?? null
-  const extra = { stats, automations, getAdditionalCodexHomePaths }
+  const extra = { topoAccount, stats, automations, getAdditionalCodexHomePaths }
   host.exposeRuntime?.(runtime, profileStore, { ...extra, codexRuntimeHome })
   return { readiness }
 }

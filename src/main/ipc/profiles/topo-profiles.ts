@@ -1,4 +1,8 @@
-import { ipcMain } from 'electron'
+import {
+  TOPO_SIGN_IN_CHANNELS,
+  TOPO_ACCOUNT_SESSION_CHANNELS,
+  TOPO_ACCOUNT_DELETION_CHANNELS
+} from '#shared/backend/backend-topo-profiles-ipc-channels'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   TopoCloudSignInProgress,
@@ -17,7 +21,11 @@ import {
   getTopoCloudSignInProgress,
   onTopoCloudSignInProgressChanged
 } from '../../topo-profiles/cloud-auth/profile-cloud-sign-in-progress'
-import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
+import {
+  registerLazyIpcGroup,
+  type IpcHandleListener,
+  type IpcHandleRegistrar
+} from '../lazy-ipc-group'
 import type { RegisterTopoProfileHandlersOptions } from './topo-profile-action-handlers'
 
 const TOPO_PROFILE_ACTION_IPC_CHANNELS = [
@@ -25,13 +33,9 @@ const TOPO_PROFILE_ACTION_IPC_CHANNELS = [
   'topoProfiles:switch',
   'topoProfiles:transferProject',
   'topoProfiles:findProjectProfiles',
-  'topoProfiles:connectCurrent',
-  'topoProfiles:cancelSignIn',
+  ...TOPO_SIGN_IN_CHANNELS,
   'topoProfiles:createCloudLinked',
-  'topoProfiles:refreshAuth',
-  'topoProfiles:signOutCurrent',
-  'topoProfiles:selectOrg',
-  'topoProfiles:openCloudConsole'
+  ...TOPO_ACCOUNT_SESSION_CHANNELS
 ] as const
 
 const TOPO_PROFILE_ORG_MEMBER_IPC_CHANNELS = [
@@ -42,46 +46,65 @@ const TOPO_PROFILE_ORG_MEMBER_IPC_CHANNELS = [
   'topoProfiles:orgMemberRemove'
 ] as const
 
-const TOPO_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS = [
-  'topoProfiles:accountDeletionPreview',
-  'topoProfiles:accountDeletionStart'
-] as const
+type ProfileActions = RegisterTopoProfileHandlersOptions & { store: Store }
+type IsTrusted = (event: Parameters<IpcHandleListener>[0]) => boolean
 
-export function registerTopoProfileHandlers(
-  store: Store,
+export function registerDesktopTopoProfileHandlers(
+  ipc: IpcHandleRegistrar,
   topoAccount: TopoAccountService,
-  options: RegisterTopoProfileHandlersOptions = {}
+  isTrusted: IsTrusted,
+  profiles: ProfileActions
 ): void {
-  ipcMain.handle('topoProfiles:list', (): TopoProfileListResult => ({
+  ipc.handle('topoProfiles:list', (): TopoProfileListResult => ({
     ...getTopoProfileListState(),
     multiProfileUi: isMultiProfileUiEnabled()
   }))
+  registerTopoProfileHandlers(ipc, topoAccount, isTrusted, profiles)
+}
 
-  ipcMain.handle('topoProfiles:authStatus', () => topoAccount.readAuthStatus())
+export function registerTopoProfileHandlers(
+  ipc: IpcHandleRegistrar,
+  topoAccount: TopoAccountService,
+  isTrusted: IsTrusted,
+  profiles?: ProfileActions
+): () => void {
+  ipc.handle('topoProfiles:authStatus', () => topoAccount.readAuthStatus())
 
-  ipcMain.handle('topoProfiles:signInProgress', (): TopoCloudSignInProgress | null =>
+  ipc.handle('topoProfiles:signInProgress', (): TopoCloudSignInProgress | null =>
     getTopoCloudSignInProgress()
   )
 
   // Push background invalidation; re-entering onAuthMutation would loop into the relay coordinator that just failed.
-  onTopoCloudSessionInvalidated(broadcastTopoProfileAuthStatusChanged)
-  broadcastTeamPolicyChanges()
-  onTopoCloudSignInProgressChanged(broadcastTopoProfileSignInProgressChanged)
+  const stopInvalidation = onTopoCloudSessionInvalidated(broadcastTopoProfileAuthStatusChanged)
+  const stopPolicy = broadcastTeamPolicyChanges()
+  const stopProgress = onTopoCloudSignInProgressChanged(broadcastTopoProfileSignInProgressChanged)
 
-  registerLazyIpcHandleGroup(TOPO_PROFILE_ACTION_IPC_CHANNELS, async (ipc) => {
-    const { registerTopoProfileActionHandlers } = await import('./topo-profile-action-handlers')
-    registerTopoProfileActionHandlers(store, topoAccount, options, ipc)
+  const channels = profiles
+    ? TOPO_PROFILE_ACTION_IPC_CHANNELS
+    : ([...TOPO_SIGN_IN_CHANNELS, ...TOPO_ACCOUNT_SESSION_CHANNELS] as const)
+  registerLazyIpcGroup(ipc, channels, async (actions) => {
+    const { registerTopoProfileActionHandlers, registerTopoAccountActions } =
+      await import('./topo-profile-action-handlers')
+    if (profiles) {
+      registerTopoProfileActionHandlers(profiles.store, topoAccount, profiles, actions)
+    }
+    registerTopoAccountActions(topoAccount, actions)
   })
 
-  registerLazyIpcHandleGroup(TOPO_PROFILE_ORG_MEMBER_IPC_CHANNELS, async (ipc) => {
+  registerLazyIpcGroup(ipc, TOPO_PROFILE_ORG_MEMBER_IPC_CHANNELS, async (actions) => {
     const { registerTopoProfileOrgMemberHandlers } =
       await import('./topo-profile-org-members-handlers')
-    registerTopoProfileOrgMemberHandlers(ipc)
+    registerTopoProfileOrgMemberHandlers(actions)
   })
 
-  registerLazyIpcHandleGroup(TOPO_PROFILE_ACCOUNT_DELETION_IPC_CHANNELS, async (ipc) => {
+  registerLazyIpcGroup(ipc, TOPO_ACCOUNT_DELETION_CHANNELS, async (actions) => {
     const { registerTopoProfileAccountDeletionHandlers } =
       await import('./topo-profile-account-deletion-handlers')
-    registerTopoProfileAccountDeletionHandlers(topoAccount, ipc)
+    registerTopoProfileAccountDeletionHandlers(topoAccount, actions, isTrusted)
   })
+  return () => {
+    stopInvalidation()
+    stopPolicy()
+    stopProgress()
+  }
 }

@@ -18,6 +18,7 @@ vi.mock('electron', () => ({
 }))
 
 import { registerAppWindow, resetAppWindowRegistryForTests } from '../../window/app-window-registry'
+import { isFullTrustUIRendererMainFrame } from '../ui'
 import { registerTopoProfileAccountDeletionHandlers } from './topo-profile-account-deletion-handlers'
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
@@ -93,7 +94,8 @@ describe('topoProfiles account deletion IPC security boundary', () => {
         handle: (channel, handler) => {
           handlers.set(channel, handler)
         }
-      }
+      },
+      isFullTrustUIRendererMainFrame
     )
   })
 

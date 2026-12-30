@@ -6935,20 +6935,9 @@
             "remaining": "剩余 {{value0}}%",
             "bare": "{{value0}}%"
           },
-          "StatusBarUsageChangeNotices": {
-            "compactTitle": "用量显示现已精简",
-            "compactBody": "每个服务提供商显示一个主要指标，在用量菜单中选择“<detailed>详细</detailed>”即可查看更多限额"
-          },
           "usageUnitLabel": {
             "used": "已用",
             "remaining": "剩余"
-          },
-          "UsagePercentageDisplayChangeNotice": {
-            "title": "用量现在显示已用百分比",
-            "body": "更喜欢剩余额度？请在设置中更改",
-            "dismiss": "关闭",
-            "openSettings": "打开设置",
-            "gotIt": "知道了"
           },
           "UsageRosterPanel": {
             "wslUsageNotShown": "WSL 使用量暂不显示",
@@ -8362,7 +8351,6 @@
         "SidebarNav": {
           "80611a8b10": "搜索",
           "0c3395fd32": "搜索工作树和浏览器标签页",
-          "c86d83b5c3": "新功能",
           "1b5c41caee": "Topo Mobile",
           "f323383e9a": "自动化",
           "e7ad3c540d": "打开 Jira 任务",
@@ -8403,7 +8391,6 @@
           "b7e4d2a19c": "入门引导"
         },
         "SidebarToolbar": {
-          "87d0064026": "工作区板已移到底部栏",
           "a30e34eb5c": "关闭工作区板",
           "49f62c5665": "工作区板"
         },
@@ -21731,6 +21718,7 @@
         "close": "关闭",
         "listLabel": "智能体",
         "untitled": "无标题智能体",
+        "dismiss": "忽略",
         "dismissAll": "全部忽略",
         "retry": "重试",
         "stateStopped": "已停止",
@@ -27073,13 +27061,6 @@
       }
     }
   },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "智能体更容易找到了",
-      "description": "智能体视图现在是侧边栏的专用标签页，你的活动和筛选条件都会保留",
-      "dismiss": "知道了"
-    }
-  },
   "notifications": {
     "agentStatus": {
       "needsInput": "需要输入",
@@ -29037,10 +29018,7 @@
       "failedDescription": "请在设置中开启"
     },
     "attentionDeprecated": {
-      "badge": "实验性",
-      "title": "终端提醒功能已弃用",
-      "body": "标签页和通知提醒仍然有效。",
-      "gotIt": "知道了"
+      "badge": "实验性"
     },
     "inputAriaLabel": "终端输入",
     "close": {
@@ -35856,23 +35834,6 @@
     "chatAgentSwitch": {
       "thisChatOnly": "仅限此聊天",
       "defaultStays": "{{name}} 的默认智能体仍为 {{agent}}。如需更改，请在主聊天中切换。"
-    },
-    "followUpsChangeNotice": {
-      "title": "新变化：机器人会更早读取消息",
-      "details": "详情"
-    },
-    "followUpsChangeDialog": {
-      "title": "给正在工作的机器人发消息",
-      "description": "机器人正在工作时，你发的新消息会如何处理？",
-      "steerTitle": "在下一步处理",
-      "steerTag": "新的默认方式",
-      "steerDescription": "机器人能更快收到更正，也可能在任务中途改变方向。",
-      "queueTitle": "等待任务完成",
-      "queueTag": "原来的方式",
-      "queueDescription": "当前任务不会中断，新消息会排队等待。",
-      "footnote": "Slack 消息不受影响。你可以随时在“设置 › 机器人”中更改此选项。",
-      "usePrevious": "恢复原来的方式",
-      "keepNew": "保留新默认方式"
     },
     "folders": {
       "none": "无文件夹",

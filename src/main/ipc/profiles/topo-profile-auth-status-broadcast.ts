@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron'
+import { broadcastToAllWindows } from '../../host/full-window-broadcast-port'
 import {
   TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
   TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
@@ -12,26 +12,13 @@ import {
   onTeamCapabilitiesInvalidated
 } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 
-function broadcast(channel: string, ...args: unknown[]): void {
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (window.isDestroyed()) {
-      continue
-    }
-    try {
-      window.webContents.send(channel, ...args)
-    } catch {
-      // A renderer can disappear between isDestroyed() and send().
-    }
-  }
-}
-
 export function broadcastTopoProfileAuthStatusChanged(): void {
-  broadcast(TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
+  broadcastToAllWindows(TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
 }
 
 const MAX_TIMEOUT_MS = 2_147_483_647
 
-export function broadcastTeamPolicyChanges(): void {
+export function broadcastTeamPolicyChanges(): () => void {
   const snapshot = (): string => {
     const team = getActiveTeamCapabilities()
     const gate = getActiveManagedAuthGate()
@@ -68,7 +55,7 @@ export function broadcastTeamPolicyChanges(): void {
     graceTimer.unref?.()
   }
 
-  onTeamCapabilitiesInvalidated(() => {
+  const stop = onTeamCapabilitiesInvalidated(() => {
     const next = snapshot()
     if (next !== previous) {
       previous = next
@@ -77,10 +64,14 @@ export function broadcastTeamPolicyChanges(): void {
     scheduleGraceExpiryCheck()
   })
   scheduleGraceExpiryCheck()
+  return () => {
+    stop()
+    clearTimeout(graceTimer)
+  }
 }
 
 export function broadcastTopoProfileSignInProgressChanged(
   progress: TopoCloudSignInProgress | null
 ): void {
-  broadcast(TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
+  broadcastToAllWindows(TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL, progress)
 }

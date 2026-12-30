@@ -96,6 +96,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
         '--grant-desktop-control applies only to an access link, not --mobile'
       )
     }
+    requirePairingOwner(client)
     const access = getOptionalStringFlag(flags, 'access')
     if (access !== undefined && !isRuntimeAccessMode(access)) {
       throw new RuntimeClientError('invalid_argument', '--access must be full or limited')

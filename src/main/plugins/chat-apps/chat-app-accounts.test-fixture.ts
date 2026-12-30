@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs'
+import { cpSync, mkdtempSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,6 +9,20 @@ import type {
   PluginChatConnectInput,
   PluginChatConnection
 } from '../workers/parent-process/plugin-worker-chat-connections'
+
+export const emptyInbox = {
+  received: async () => undefined,
+  people: async () => [],
+  forget: async () => undefined,
+  close: () => undefined
+}
+/** For a Topo in which nobody writes. */
+export const noConversations = {
+  bot: () => undefined,
+  seam: () => null,
+  host: () => ({}),
+  journal: () => null
+}
 
 type FakeConnection = { input: PluginChatConnectInput; closed: boolean; started?: string }
 
@@ -105,6 +119,7 @@ class ChatAppTestWorld {
   readonly cleared: string[] = []
   clearFails = false
   quitTopo: () => Promise<unknown> = async () => undefined
+  readonly killed: string[] = []
 
   begin(): void {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'], now: NOW })
@@ -121,7 +136,18 @@ class ChatAppTestWorld {
     this.quitTopo = async () => undefined
     vi.useRealTimers()
     vi.unstubAllEnvs()
-    await rm(this.folder, { recursive: true, force: true })
+    for (const folder of [this.folder, ...this.killed.splice(0)]) {
+      await rm(folder, { recursive: true, force: true })
+    }
+  }
+
+  /** Nothing that Topo has not written by now is ever written. */
+  async killTopo(): Promise<void> {
+    this.killed.push(this.folder)
+    this.folder = mkdtempSync(join(tmpdir(), 'topo-chat-apps-'))
+    cpSync(this.killed.at(-1)!, this.folder, { recursive: true })
+    await this.quitTopo()
+    this.quitTopo = async () => undefined
   }
 
   async setTestSecrets() {
@@ -150,7 +176,7 @@ class ChatAppTestWorld {
       botExists: (botId) => bots.includes(botId),
       botBeingDeleted: () => false,
       listAccounts: async () => undefined,
-      received: async () => undefined,
+      inbox: emptyInbox,
       clearPluginData: (pluginKey, account) => {
         if (this.clearFails) {
           throw new Error('disk is full')

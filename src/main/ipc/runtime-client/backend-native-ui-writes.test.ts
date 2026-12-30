@@ -1,3 +1,4 @@
+import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import * as fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -211,7 +212,10 @@ describe('backend-native-ui-writes', () => {
     const disposeCalls = registerBackendDesktopCoreCalls({
       registrar: coreIpc.registrar,
       store,
-      runtime: { parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } } },
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture never requests terminal restoration.
+      runtime: {
+        parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } }
+      } as TopoRuntimeService,
       services: {
         codexRuntimeHome: {
           syncForCurrentSelection: () => {

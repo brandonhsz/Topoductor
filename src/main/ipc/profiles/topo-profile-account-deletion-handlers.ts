@@ -1,12 +1,10 @@
-import { ipcMain } from 'electron'
 import {
   typedEmailMatchesAccount,
   type AccountDeletionPreviewResult,
   type DesktopAccountDeletionStartResult
 } from '#shared/topo-profiles/account-deletion'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
-import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { isFullTrustUIRendererMainFrame } from '../ui'
+import type { IpcHandleListener, IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
 function accountDeletionEmailFromUnknown(args: unknown): string {
   if (typeof args !== 'object' || args === null || !('email' in args)) {
@@ -20,7 +18,8 @@ export function registerTopoProfileAccountDeletionHandlers(
     TopoAccountService,
     'getAuthStatus' | 'accountDeletionPreview' | 'accountDeletionStart'
   >,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar,
+  isFullTrustUIRendererMainFrame: (event: Parameters<IpcHandleListener>[0]) => boolean
 ): void {
   ipc.handle(
     'topoProfiles:accountDeletionPreview',

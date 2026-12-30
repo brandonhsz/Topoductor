@@ -8240,13 +8240,6 @@
             "remaining": "{{value0}}% verbleibend",
             "bare": "{{value0}}%"
           },
-          "UsagePercentageDisplayChangeNotice": {
-            "title": "Nutzung zeigt jetzt den Verbrauch in %",
-            "body": "Lieber den verbleibenden Anteil anzeigen? In den Einstellungen ändern.",
-            "dismiss": "Ausblenden",
-            "openSettings": "Einstellungen öffnen",
-            "gotIt": "Verstanden"
-          },
           "UsageRosterPanel": {
             "wslUsageNotShown": "WSL-Nutzung wird noch nicht angezeigt",
             "title": "Nutzung",
@@ -8349,10 +8342,6 @@
             "labelCount_other": "{{count}} Agenten zum Fortsetzen",
             "checkLabelCount_one": "{{count}} Agent zu prüfen",
             "checkLabelCount_other": "{{count}} Agenten zu prüfen"
-          },
-          "StatusBarUsageChangeNotices": {
-            "compactTitle": "Nutzungsanzeige ist jetzt kompakt",
-            "compactBody": "Eine Hauptkennzahl pro Anbieter. Im Menü „Nutzung“ <detailed>Detailliert</detailed> auswählen, um weitere Limits anzuzeigen."
           },
           "usageUnitLabel": {
             "used": "Verbraucht",
@@ -9735,7 +9724,6 @@
         "SidebarNav": {
           "80611a8b10": "Suchen",
           "0c3395fd32": "Worktrees und Browser-Tabs durchsuchen",
-          "c86d83b5c3": "Neu",
           "1b5c41caee": "Topo Mobile",
           "f323383e9a": "Automatisierungen",
           "e7ad3c540d": "Jira-Aufgaben öffnen",
@@ -9776,7 +9764,6 @@
           "b7e4d2a19c": "Einstieg"
         },
         "SidebarToolbar": {
-          "87d0064026": "Arbeitsbereichsübersicht in die untere Leiste verschoben",
           "a30e34eb5c": "Arbeitsbereichsübersicht schließen",
           "49f62c5665": "Arbeitsbereichsübersicht"
         },
@@ -23057,6 +23044,7 @@
         "close": "Schließen",
         "listLabel": "Agenten",
         "untitled": "Agent ohne Titel",
+        "dismiss": "Verwerfen",
         "dismissAll": "Alle verwerfen",
         "retry": "Wiederholen",
         "stateStopped": "Angehalten",
@@ -28234,13 +28222,6 @@
       "configure": "Konfigurieren"
     }
   },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Agenten sind leichter zu finden",
-      "description": "Die Agentenansicht hat jetzt einen eigenen Tab in der Seitenleiste. Aktivitäten und Filter bleiben erhalten.",
-      "dismiss": "Verstanden"
-    }
-  },
   "rendererRecovery": {
     "restart": "Topo neu starten",
     "restartDetail": "Wenn ein weiterer Versuch nicht hilft, starte Topo neu. Dabei werden alle Topo-Fenster geschlossen.",
@@ -28646,10 +28627,7 @@
       "failedDescription": "Aktiviere sie in den Einstellungen."
     },
     "attentionDeprecated": {
-      "badge": "Experimentell",
-      "title": "Terminal-Aufmerksamkeit veraltet",
-      "body": "Tab- und Benachrichtigungshinweise funktionieren weiterhin.",
-      "gotIt": "Verstanden"
+      "badge": "Experimentell"
     },
     "inputAriaLabel": "Terminal-Eingabe",
     "close": {
@@ -35873,23 +35851,6 @@
     "chatAgentSwitch": {
       "thisChatOnly": "Nur dieser Chat",
       "defaultStays": "Der Standard von {{name}} bleibt {{agent}}. Wechsle im Home-Chat, um ihn zu ändern."
-    },
-    "followUpsChangeNotice": {
-      "title": "Neu: Bots lesen Folgenachrichten früher",
-      "details": "Details"
-    },
-    "followUpsChangeDialog": {
-      "title": "Nachrichten an einen beschäftigten Bot",
-      "description": "Was passiert, wenn du einem Bot während der Arbeit schreibst?",
-      "steerTitle": "Beim nächsten Schritt lesen",
-      "steerTag": "Neuer Standard",
-      "steerDescription": "Der Bot reagiert schneller, und Korrekturen kommen früher an. Er kann sein Vorgehen während der Arbeit ändern.",
-      "queueTitle": "Bis zum Abschluss warten",
-      "queueTag": "Bisher",
-      "queueDescription": "Die aktuelle Arbeit läuft ungestört weiter. Deine Nachricht wartet, bis sie an der Reihe ist.",
-      "footnote": "Slack-Nachrichten sind davon ausgenommen. Du kannst dies jederzeit unter Einstellungen › Bots ändern.",
-      "usePrevious": "Bisherige Option verwenden",
-      "keepNew": "Neuen Standard behalten"
     },
     "pins": {
       "saveFailed": "Angeheftete Einträge konnten auf diesem Gerät nicht gespeichert werden.",

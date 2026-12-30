@@ -185,7 +185,8 @@ export function botRow(
     access: readonly ConnectorAccessRequest[]
     own?: { chats?: readonly BotRowLineChat[]; others?: BotOthersWork }
   },
-  t: Translate
+  t: Translate,
+  intlLocale: string
 ): HomeBotRow {
   const access = asks.access.filter((request) => request.botId === bot.id).length
   const othersWork = asks.own?.others
@@ -240,7 +241,7 @@ export function botRow(
           t
         )
       : line
-        ? mobileBotRowLineText(line, now, t)
+        ? mobileBotRowLineText(line, now, t, intlLocale)
         : '',
     age: lineAt === null ? null : formatTimeAgo(lineAt, now, t),
     unread: agents.some((entry) => listedAgentVerdict(entry.agent)?.unread === true),
