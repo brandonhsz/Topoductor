@@ -149,6 +149,7 @@ export const LIMITED_ACCESS_METHOD_RULES: ReadonlyMap<string, LimitedAccessRule>
   ['host.gitBash.isAvailable', 'read'],
   ['preflight.detectAgents', 'read'],
   ['agentSession.agents', 'read'],
+  ['acpRegistry.list', 'read'],
   ['runtime.clientCapabilities.update', 'connection'],
   ['host.declareClient', 'connection'],
   ['terminal.ackOutput', 'connection'],
