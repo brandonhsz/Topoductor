@@ -183,7 +183,7 @@ export default function ArtifactsPage(): React.JSX.Element {
             onOpenAccountSettings={openAccountSettings}
           />
         </>
-      ) : loading && artifacts.length === 0 && !hasClaude ? (
+      ) : (loading || (!hasLoadedCurrentPage && !error)) && artifacts.length === 0 && !hasClaude ? (
         <>
           {errorNotice}
           <ArtifactsPageSkeleton />
@@ -191,17 +191,19 @@ export default function ArtifactsPage(): React.JSX.Element {
       ) : artifacts.length === 0 && !hasClaude ? (
         <>
           {errorNotice}
-          <ArtifactsPageEmptyState
-            hasMore={Boolean(nextCursor)}
-            loadingMore={loadingMore}
-            publishingBlocked={publishingBlocked}
-            publishingBlockedByTeam={publishingBlockedByTeam}
-            onLoadMore={() => void loadMoreArtifacts()}
-            onOpenArtifactsSettings={() => {
-              openSettingsTarget({ pane: 'artifacts', repoId: null })
-              openSettingsPage()
-            }}
-          />
+          {hasLoadedCurrentPage || publishingBlocked || publishingBlockedByTeam ? (
+            <ArtifactsPageEmptyState
+              hasMore={Boolean(nextCursor)}
+              loadingMore={loadingMore}
+              publishingBlocked={publishingBlocked}
+              publishingBlockedByTeam={publishingBlockedByTeam}
+              onLoadMore={() => void loadMoreArtifacts()}
+              onOpenArtifactsSettings={() => {
+                openSettingsTarget({ pane: 'artifacts', repoId: null })
+                openSettingsPage()
+              }}
+            />
+          ) : null}
         </>
       ) : (
         <ArtifactCollection

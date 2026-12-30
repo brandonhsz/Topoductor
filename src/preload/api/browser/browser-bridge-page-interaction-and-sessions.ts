@@ -50,6 +50,7 @@ import type {
 } from '../../../shared/browser/site-settings/browser-site-permission'
 import type {
   BrowserContextMenuRequestedEvent,
+  BrowserOpenLinkInTopoTabEvent,
   BrowserTargetUrlChangedEvent
 } from '../../../shared/browser/guest-lifecycle/browser-guest-events'
 
@@ -155,18 +156,9 @@ export const browserPageInteractionAndSessionsApi = {
     ) => callback(data)
     return subscribeToIpc('browser:pane-focus', listener)
   },
-  onOpenLinkInTopoTab: (
-    callback: (event: {
-      browserPageId: string
-      url: string
-      activate?: boolean
-      referrerToken?: string
-    }) => void
-  ): (() => void) => {
-    const listener = (
-      _event: Electron.IpcRendererEvent,
-      data: { browserPageId: string; url: string; activate?: boolean; referrerToken?: string }
-    ) => callback(data)
+  onOpenLinkInTopoTab: (callback: (event: BrowserOpenLinkInTopoTabEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: BrowserOpenLinkInTopoTabEvent) =>
+      callback(data)
     return subscribeToIpc('browser:open-link-in-topo-tab', listener)
   },
   cancelDownload: (args: { downloadId: string }): Promise<boolean> =>

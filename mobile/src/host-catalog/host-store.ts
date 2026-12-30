@@ -52,6 +52,9 @@ export const peekHosts = (): HostProfile[] | null =>
   hostListLoads.peekSettledHostList()?.profiles ?? null
 export const loadHostCatalog = async (): Promise<HostCatalogEntry[]> =>
   (await loadHostListSnapshot()).catalog
+/** The last host catalog read this launch, or null before the first. */
+export const peekHostCatalog = (): HostCatalogEntry[] | null =>
+  hostListLoads.peekSettledHostList()?.catalog ?? null
 /** A page's own copy must ask the app first; here every load reads them. */
 export const rereadHostCatalog = loadHostCatalog
 

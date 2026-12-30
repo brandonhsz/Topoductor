@@ -47,7 +47,6 @@ export type BackendCoreHost = {
   prepareSecrets(userDataPath: string): Promise<void>
   prepareFirstRunEducation?(
     store: Store,
-    startup: { teamCapabilitiesKnown: boolean },
     authority?: TopodProfileStateAuthoritySelection
   ): Promise<void> | void
   getUsageTelemetry?(): UsageTelemetryHost | undefined

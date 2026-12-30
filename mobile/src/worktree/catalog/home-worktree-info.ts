@@ -20,6 +20,7 @@ export type HomeWorktreeSummary = {
   hasHostSidebarActivity?: boolean
   unread?: boolean
   isArchived?: boolean
+  idleCompanion?: true
   isActive?: boolean
   lastOutputAt?: number
   sidebarStatus?: string
@@ -192,6 +193,52 @@ export function homeWorktreeInfo(
     ...(data.catalog?.runtimeId ? { catalogRuntimeId: data.catalog.runtimeId } : {}),
     countsProvenAt: read.dataUpdatedAt
   }
+}
+
+// Project only while browsing Workspaces. Counts and Sessions already consume the raw catalog.
+export function listedWorkspaces(info: HostWorktreeInfo): Worktree[] {
+  const botHomes = new Set(info.botHomeWorktreeIds)
+  const listed: Worktree[] = []
+  for (const row of info.rows ?? []) {
+    if (
+      row.isArchived === true ||
+      row.idleCompanion ||
+      row.botHome === true ||
+      botHomes.has(row.worktreeId)
+    ) {
+      continue
+    }
+    // Home accepts sparse catalog rows. The list searches and renders these fields as strings.
+    if (
+      [row.repo, row.repoId, row.displayName, row.branch, row.path].every(
+        (field) => typeof field === 'string'
+      )
+    ) {
+      listed.push(row)
+      continue
+    }
+    const repo = typeof row.repo === 'string' ? row.repo : ''
+    listed.push({
+      ...row,
+      repo,
+      repoId: typeof row.repoId === 'string' ? row.repoId : repo || row.worktreeId,
+      displayName: typeof row.displayName === 'string' ? row.displayName : '',
+      branch: typeof row.branch === 'string' ? row.branch : '',
+      path: typeof row.path === 'string' ? row.path : ''
+    })
+  }
+  for (const host of info.wslWorkspaces ?? []) {
+    const seen = new Set(
+      listed.filter((row) => row.hostId === host.hostId).map((row) => row.worktreeId)
+    )
+    for (const row of host.rows) {
+      if (!seen.has(row.worktreeId)) {
+        listed.push({ ...row, hostId: host.hostId })
+        seen.add(row.worktreeId)
+      }
+    }
+  }
+  return listed
 }
 
 /** The host card's worktree line, or null when nothing is known yet. */

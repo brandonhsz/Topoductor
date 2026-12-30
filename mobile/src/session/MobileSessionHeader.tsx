@@ -55,7 +55,7 @@ export function MobileSessionHeader({
   const { forceReconnectHost, connState } = controller.connection
   const { worktreeName } = controller.workspace
   const { setHeaderMoreActionsTarget } = controller.sheets
-  const { canReturnToChat, itemReturn, handleBack } = controller.fileActions
+  const { canReturnToChat, handleBack } = controller.fileActions
   const { showConnectionRetry, terminalSummary, statusDot } = controller.presentation
   const { routeBot, botStatus, itemsOnPhone, openBotPanel } = controller.bot
   const { activePanel } = controller.screenLayout
@@ -132,9 +132,7 @@ export function MobileSessionHeader({
         accessibilityLabel={
           canReturnToChat
             ? t('session.header.backToChat', 'Back to chat')
-            : itemReturn.canReturnToItem
-              ? t('common.back', 'Back')
-              : t('session.header.backToWorktrees', 'Back to worktrees')
+            : t('common.back', 'Back')
         }
         icon={ChevronLeft}
         onPress={press(handleBack)}

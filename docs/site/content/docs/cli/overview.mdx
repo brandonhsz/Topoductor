@@ -48,7 +48,7 @@ topo worktree current --json
 topo worktree set --worktree active --comment "reproduced bug" --json
 topo worktree set --worktree active --gitlab-issue 42 --gitlab-mr 77 --json
 topo worktree set --worktree active --pr null --json
-topo worktree rm --worktree id:<id> --force --json
+topo worktree rm --worktree "id:<id>" --json
 ```
 
 For selectors, setup flags, parent/child worktrees, and the broader command map, see [Topo CLI reference](/docs/cli/reference).
