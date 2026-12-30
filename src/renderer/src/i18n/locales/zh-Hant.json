@@ -763,11 +763,6 @@
         "refreshSingle": "從 {{source}} 重新整理此設定檔中 {{site}} 的 Cookie。不會影響其他網站。",
         "refreshMany": "從 {{source}} 重新整理此設定檔中 {{sites}} 的 Cookie。不會影響其他網站。",
         "deny": "不允許"
-      },
-      "routedPage": {
-        "label": "此裝置上的瀏覽器",
-        "destination": "匯入到 {{host}} 的瀏覽器。",
-        "hostAgents": "{{host}} 上的代理程式可以使用這些登入狀態，但無法讀取 Cookie。"
       }
     },
     "passwords": {
@@ -2238,8 +2233,7 @@
         "effortDefault": "預設",
         "chatsOnly": "僅適用於聊天",
         "terminalsOnly": "僅適用於終端機",
-        "launchOptions": "模型與權限",
-        "extraArgs": "額外的 CLI 參數"
+        "launchOptions": "模型與權限"
       },
       "actionLabel": {
         "branchName": "分支名稱",
@@ -5267,10 +5261,6 @@
       "workspacePorts": {
         "targetUnavailable": "此執行主機無法使用工作區連接埠。",
         "managementUnsupported": "目前連線的執行環境尚不支援管理工作區的連接埠。"
-      },
-      "emulator": {
-        "androidSdkNotFound": "找不到 Android SDK。請安裝 Android Studio 並設定 ANDROID_HOME。",
-        "xcodeSimulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。"
       }
     },
     "hooks": {
@@ -8329,8 +8319,7 @@
             "refreshing": "重新整理中…",
             "apiSpendTokens": "{{tokens}} token",
             "apiKeyEstimate": "API 金鑰 · 預估",
-            "apiSpendToday": "今日 {{value}}",
-            "showingMachine": "正在顯示 {{machine}} 的用量"
+            "apiSpendToday": "今日 {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "正在更新 {{value0}}/{{value1}}",
@@ -16816,7 +16805,8 @@
           "uncompared": "Topo 無法將此版本與你核准的版本比較。更新前請檢查它可以存取的內容。",
           "newInVersion": "此版本新增：",
           "titleMany": "審查 {{value0}} 個更新",
-          "history": "在 {{value0}} 上查看變更"
+          "history": "在 {{value0}} 上查看變更",
+          "chatApp": "未要求任何新權限。對於連接聊天應用程式的外掛，Topo 在每次更新前都會詢問。"
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "其發布者",
@@ -17059,7 +17049,8 @@
           "failed": "無法更新 {{value0}}",
           "morePlugins": "以及另外 {{value0}} 個外掛",
           "uncompared": "Topo 無法將其與你核准的版本比較。",
-          "held": "{{value0}} 在你審查後有所變更，因此正在「設定 → 外掛」中等待你審查。"
+          "held": "{{value0}} 在你審查後有所變更，因此正在「設定 → 外掛」中等待你審查。",
+          "chatAppTitle": "{{value0}} {{value1}} 需要你的核准"
         },
         "PluginThemeUseNow": {
           "assignedLight": "已將 {{value0}} 設為淺色主題",
@@ -22221,10 +22212,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "管理代理程式",
           "986f946354": "空白終端機",
           "579c768bde": "沒有代理程式符合你的搜尋。",
-          "48c6a5a9b4": "搜尋代理程式...",
           "9c6b59fe58": "設定為預設值",
           "1b0d6965fa": "目前預設值"
         },
@@ -23251,14 +23240,6 @@
         "statusErrorTitle": "無法驗證組織存取權限",
         "statusErrorDescription": "Topo 無法檢查你的組織登入狀態。請再試一次以繼續。",
         "retryStatusCheck": "重試"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Google 登入資訊未匯入",
-        "description": "直接在 Topo 登入 Google。"
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "{{value0}} 上的瀏覽器",
-        "remoteNoteRemoteStorage": "匯入作業會讀取 {{value0}} 上的瀏覽器。Cookie 會儲存在該電腦上，其螢幕上可能會出現權限提示。"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -26034,15 +26015,6 @@
         "notAnsweredStop": "停止前未回覆",
         "unread": "等待讀取"
       },
-      "modelDescriptions": {
-        "fable": "能力最強，適合最困難、耗時最長的任務",
-        "grok_4_5": "xAI 較早期的尖端模型",
-        "grok_4_6": "xAI 上一代的尖端模型",
-        "grok_4_7": "xAI 最新的尖端模型",
-        "haiku": "速度最快，適合快速回答",
-        "opus": "最適合處理日常的複雜任務",
-        "sonnet": "高效處理例行任務"
-      },
       "mcpApp": {
         "closed": "{{server}} 應用程式已關閉",
         "hide": "隱藏應用程式",
@@ -26349,7 +26321,6 @@
       "handOffToAnotherAgent": "交接給代理程式",
       "untitledSession": "目前工作階段",
       "agent": "代理程式",
-      "selectAgent": "選擇代理程式",
       "detectingAgents": "正在此工作區主機上偵測代理程式…",
       "detectionFailed": "無法偵測此工作區主機上的代理程式。",
       "noAgents": "在此工作區主機上未偵測到已啟用的代理程式。",
@@ -27266,10 +27237,6 @@
       "chat": "聊天",
       "terminal": "終端機",
       "runChatUnavailable": "執行聊天無法使用。現正顯示其工作區；已儲存的輸出仍在執行詳情中。"
-    },
-    "agentCombobox": {
-      "clearSelection": "清除代理程式選擇",
-      "startInTerminal": "在終端機中啟動 {{value0}}"
     },
     "newWorkspace": {
       "agentOptional": "代理程式 [選填]",
@@ -35796,6 +35763,7 @@
       "removeNote": "其登入資訊將會刪除，之後任何人都無法在那裡向 {{name}} 提問。外掛程式仍會保持安裝。",
       "removeConfirm": "移除",
       "removeFailed": "無法移除 {{app}}。",
+      "unreachable": "目前無法連線到 {{app}}。Topo 會繼續嘗試。",
       "through": "透過外掛程式 {{plugin}}",
       "removeAction": "移除 {{app}}…",
       "notRunning": "外掛 {{plugin}} 未在執行。",

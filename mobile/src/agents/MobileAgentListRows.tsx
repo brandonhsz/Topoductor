@@ -137,7 +137,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   workersOpen?: boolean
   onToggleWorkers: (key: string) => void
   staleStateEmpty?: boolean
-  /** Matches the enclosing FlatList keyExtractor so off-screen working rings pause. */
+  /** Matches the enclosing FlatList keyExtractor so off-screen working indicators pause. */
   visibilityKey?: string
   /** One line; a second only for what asks, fails or runs, and the footer only for workers. */
   compact?: boolean

@@ -801,11 +801,6 @@
         "refreshSingle": "Refresh {{site}} cookies from {{source}} into this profile. Other sites aren't touched.",
         "refreshMany": "Refresh cookies for {{sites}} from {{source}} into this profile. Other sites aren't touched.",
         "deny": "Don't allow"
-      },
-      "routedPage": {
-        "label": "Browsers on this device",
-        "destination": "Imports into the browser for {{host}}.",
-        "hostAgents": "Agents on {{host}} can use these sign-ins, but can’t read the cookies."
       }
     },
     "passwords": {
@@ -2253,8 +2248,7 @@
         "effortDefault": "Default",
         "chatsOnly": "Applies to chats only",
         "terminalsOnly": "Applies to terminals only",
-        "launchOptions": "Model and permissions",
-        "extraArgs": "Extra CLI arguments"
+        "launchOptions": "Model and permissions"
       },
       "actionLabel": {
         "branchName": "Branch name",
@@ -5611,10 +5605,6 @@
       "workspacePorts": {
         "targetUnavailable": "Workspace ports are unavailable for this execution host.",
         "managementUnsupported": "The connected runtime does not support workspace port management yet."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       }
     },
     "hooks": {
@@ -8673,8 +8663,7 @@
             "refreshing": "Refreshing…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "API key · est.",
-            "apiSpendToday": "today {{value}}",
-            "showingMachine": "Showing usage from {{machine}}"
+            "apiSpendToday": "today {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Updating {{value0}}/{{value1}}",
@@ -17629,7 +17618,8 @@
           "uncompared": "Topo couldn’t compare this version with the one you approved. Check what it can access before you update.",
           "newInVersion": "New in this version:",
           "titleMany": "Review {{value0}} updates",
-          "history": "See its changes on {{value0}}"
+          "history": "See its changes on {{value0}}",
+          "chatApp": "Asks for nothing new. Topo asks before every update of a plugin that connects a chat app."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "its publisher",
@@ -17652,7 +17642,8 @@
           "failed": "Couldn’t update {{value0}}",
           "morePlugins": "and {{value0}} more plugins",
           "uncompared": "Topo couldn’t compare it with the version you approved.",
-          "held": "{{value0}} changed after you reviewed it, so it waits for your review in Settings → Plugins."
+          "held": "{{value0}} changed after you reviewed it, so it waits for your review in Settings → Plugins.",
+          "chatAppTitle": "{{value0}} {{value1}} needs your approval"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "Make sure you trust this folder",
@@ -22782,10 +22773,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Manage agents",
           "986f946354": "Blank Terminal",
           "579c768bde": "No agents match your search.",
-          "48c6a5a9b4": "Search agents...",
           "9c6b59fe58": "Set as default",
           "1b0d6965fa": "Current default"
         },
@@ -23830,14 +23819,6 @@
         "statusErrorTitle": "Unable to verify organization access",
         "statusErrorDescription": "Topo could not check your organization sign-in status. Try again to continue.",
         "retryStatusCheck": "Retry"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Google logins aren't imported",
-        "description": "Sign in to Google directly in Topo."
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "Browsers on {{value0}}",
-        "remoteNoteRemoteStorage": "Imports read browsers on {{value0}}. Cookies are stored on that machine, and a permission prompt may appear on its screen."
       },
       "runtimeAccess": {
         "DeviceApprovalWaitingNotice": {
@@ -26712,15 +26693,6 @@
         "notAnsweredStop": "Not answered before Stop",
         "unread": "Waiting to be read"
       },
-      "modelDescriptions": {
-        "grok_4_7": "xAI's latest frontier model",
-        "grok_4_6": "xAI's previous frontier model",
-        "grok_4_5": "An earlier xAI frontier model",
-        "fable": "Most capable for the hardest, longest-running tasks",
-        "opus": "Best for everyday, complex tasks",
-        "sonnet": "Efficient for routine tasks",
-        "haiku": "Fastest for quick answers"
-      },
       "videoPreview": {
         "video": "Video",
         "play": "Play video: {{title}}"
@@ -27012,7 +26984,6 @@
       "handOffToAnotherAgent": "Hand Off to Agent",
       "untitledSession": "Current session",
       "agent": "Agent",
-      "selectAgent": "Select an Agent",
       "detectingAgents": "Detecting Agents on this workspace host…",
       "detectionFailed": "Could not detect Agents on this workspace host.",
       "noAgents": "No enabled agents were detected on this workspace host.",
@@ -28085,10 +28056,6 @@
       "terminal": "Terminal",
       "runChatUnavailable": "Run chat is unavailable. Showing its workspace; any saved output remains in Run Details.",
       "runTerminalUnavailable": "Run terminal is unavailable."
-    },
-    "agentCombobox": {
-      "clearSelection": "Clear agent selection",
-      "startInTerminal": "Start {{value0}} in a terminal"
     },
     "newWorkspace": {
       "agentOptional": "Agent [Optional]",
@@ -30331,12 +30298,6 @@
       "action": "Rename",
       "inputLabel": "Account name",
       "unsupportedHost": "Update Topo on {{host}} to change this setting there.",
-      "title": "Rename account",
-      "description": "Only the name Topo shows changes. Leave it blank to show {{email}}.",
-      "label": "Display name",
-      "reset": "Reset to default",
-      "cancel": "Cancel",
-      "save": "Save",
       "unsupportedHostNoName": "Update Topo on the remote server to change this setting there."
     },
     "lastSignedInTooltip": "Last signed in: {{value0}}",
@@ -30367,6 +30328,9 @@
       "moreActions": "More actions",
       "moreActionsFor": "More actions for {{label}}",
       "remove": "Remove…"
+    },
+    "usage": {
+      "otherAccount": "Other account"
     },
     "usageRead": {
       "updatesOnRun": "Updates the next time {{agent}} runs.",
@@ -37073,6 +37037,7 @@
       "removeNote": "Its login is deleted, and nobody can ask {{name}} there any more. The plugin stays installed.",
       "removeConfirm": "Remove",
       "removeFailed": "Could not remove {{app}}.",
+      "unreachable": "Can’t connect to {{app}} right now. Topo keeps trying.",
       "through": "Through the plugin {{plugin}}",
       "removeAction": "Remove {{app}}…",
       "notRunning": "The plugin {{plugin}} isn’t running.",

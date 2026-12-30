@@ -764,11 +764,6 @@
         "refreshSingle": "Cookies von {{site}} aus {{source}} in diesem Profil aktualisieren. Andere Websites bleiben unberührt.",
         "refreshMany": "Cookies für {{sites}} aus {{source}} in diesem Profil aktualisieren. Andere Websites bleiben unberührt.",
         "deny": "Nicht erlauben"
-      },
-      "routedPage": {
-        "label": "Browser auf diesem Gerät",
-        "destination": "Importiert in den Browser für {{host}}.",
-        "hostAgents": "Agents auf {{host}} können diese Anmeldungen nutzen, aber die Cookies nicht lesen."
       }
     },
     "passwords": {
@@ -2220,8 +2215,7 @@
         "chatsOnly": "Gilt nur für Chats",
         "terminalsOnly": "Gilt nur für Terminals",
         "launchOptions": "Modell und Berechtigungen",
-        "effort": "Denkaufwand",
-        "extraArgs": "Zusätzliche CLI-Argumente"
+        "effort": "Denkaufwand"
       }
     },
     "general": {
@@ -5201,10 +5195,6 @@
       "updateCheckClickOptions": {
         "releaseHint": "{{rcKey}}+Klick sucht nach dem neuesten Release-Kandidaten (RC). {{perfKey}}+Klick sucht nach dem neuesten Build für Leistungstests.",
         "localMacBuildHint": "⌥+Klick wählt einen lokalen macOS-Build aus."
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK nicht gefunden. Installiere Android Studio und setze ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Die Xcode-Simulator-Tools sind nicht verfügbar. Installiere das vollständige Xcode, öffne es einmal und wähle es dann mit `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` aus."
       },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Verwaltete Browser-Tabs sind im schwebenden Arbeitsbereich des Web-Clients nicht verfügbar.",
@@ -8261,8 +8251,7 @@
             "refreshing": "Wird aktualisiert…",
             "apiSpendTokens": "{{tokens}} Tok.",
             "apiKeyEstimate": "API-Schlüssel · geschätzt",
-            "apiSpendToday": "heute {{value}}",
-            "showingMachine": "Nutzung von {{machine}} wird angezeigt"
+            "apiSpendToday": "heute {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Wird aktualisiert {{value0}}/{{value1}}",
@@ -16719,7 +16708,8 @@
           "uncompared": "Topo konnte diese Version nicht mit der genehmigten vergleichen. Prüfe vor dem Update, worauf sie zugreifen kann.",
           "newInVersion": "Neu in dieser Version:",
           "titleMany": "{{value0}} Updates prüfen",
-          "history": "Änderungen auf {{value0}} ansehen"
+          "history": "Änderungen auf {{value0}} ansehen",
+          "chatApp": "Verlangt nichts Neues. Topo fragt vor jedem Update eines Plugins, das eine Chat-App verbindet."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "seinem Herausgeber",
@@ -16962,7 +16952,8 @@
           "failed": "Das Update für {{value0}} konnte nicht durchgeführt werden",
           "morePlugins": "und {{value0}} weitere Plugins",
           "uncompared": "Topo konnte es nicht mit der genehmigten Version vergleichen.",
-          "held": "{{value0}} hat sich nach deiner Prüfung geändert und wartet daher in Einstellungen → Plugins auf deine Prüfung."
+          "held": "{{value0}} hat sich nach deiner Prüfung geändert und wartet daher in Einstellungen → Plugins auf deine Prüfung.",
+          "chatAppTitle": "{{value0}} {{value1}} braucht deine Zustimmung"
         },
         "PluginThemeUseNow": {
           "assignedLight": "{{value0}} als helles Design festgelegt",
@@ -22079,10 +22070,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Agenten verwalten",
           "986f946354": "Leeres Terminal",
           "579c768bde": "Keine Agenten entsprechen der Suche.",
-          "48c6a5a9b4": "Agenten suchen…",
           "9c6b59fe58": "Als Standard festlegen",
           "1b0d6965fa": "Aktueller Standard"
         },
@@ -23109,14 +23098,6 @@
         "statusErrorTitle": "Organisationszugriff konnte nicht geprüft werden",
         "statusErrorDescription": "Topo konnte deinen Organisations-Anmeldestatus nicht prüfen. Versuche es erneut, um fortzufahren.",
         "retryStatusCheck": "Erneut versuchen"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Google-Anmeldungen werden nicht importiert",
-        "description": "Direkt in Topo bei Google anmelden."
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "Browser auf {{value0}}",
-        "remoteNoteRemoteStorage": "Beim Import werden die Browser auf {{value0}} ausgelesen. Cookies werden auf diesem Computer gespeichert, und auf dessen Bildschirm erscheint möglicherweise eine Berechtigungsabfrage."
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -25891,15 +25872,6 @@
         "notAnsweredStop": "Vor dem Stoppen nicht beantwortet",
         "unread": "Noch ungelesen"
       },
-      "modelDescriptions": {
-        "fable": "Am leistungsfähigsten für die schwierigsten und am längsten dauernden Aufgaben",
-        "grok_4_5": "Ein früheres Spitzenmodell von xAI",
-        "grok_4_6": "Das vorherige Spitzenmodell von xAI",
-        "grok_4_7": "Das neueste Spitzenmodell von xAI",
-        "haiku": "Schnellstes Modell für schnelle Antworten",
-        "opus": "Am besten für komplexe Aufgaben im Alltag",
-        "sonnet": "Effizient für Routineaufgaben"
-      },
       "mcpApp": {
         "closed": "Die {{server}}-App wurde geschlossen",
         "hide": "App ausblenden",
@@ -26202,7 +26174,6 @@
       "handOffToAnotherAgent": "An Agenten übergeben",
       "untitledSession": "Aktuelle Sitzung",
       "agent": "Agent",
-      "selectAgent": "Agenten auswählen",
       "detectingAgents": "Agenten auf dem Host dieses Arbeitsbereichs werden erkannt…",
       "detectionFailed": "Agenten auf dem Host dieses Arbeitsbereichs konnten nicht erkannt werden.",
       "noAgents": "Auf dem Host dieses Arbeitsbereichs wurden keine aktivierten Agenten erkannt.",
@@ -27120,10 +27091,6 @@
       "chat": "Chat",
       "terminal": "Terminal",
       "runChatUnavailable": "Der Ausführungschat ist nicht verfügbar. Der Arbeitsbereich wird angezeigt; gespeicherte Ausgaben bleiben in den Ausführungsdetails."
-    },
-    "agentCombobox": {
-      "clearSelection": "Agentenauswahl aufheben",
-      "startInTerminal": "{{value0}} in einem Terminal starten"
     },
     "newWorkspace": {
       "agentOptional": "Agent [optional]",
@@ -35585,6 +35552,7 @@
       "removeNote": "Die Anmeldung wird gelöscht, und dort kann niemand mehr {{name}} fragen. Das Plugin bleibt installiert.",
       "removeConfirm": "Entfernen",
       "removeFailed": "{{app}} konnte nicht entfernt werden.",
+      "unreachable": "{{app}} ist gerade nicht erreichbar. Topo versucht es weiter.",
       "through": "Über das Plugin {{plugin}}",
       "removeAction": "{{app}} entfernen…",
       "notRunning": "Das Plugin {{plugin}} läuft nicht.",

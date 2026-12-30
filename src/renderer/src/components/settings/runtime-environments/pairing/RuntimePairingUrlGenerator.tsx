@@ -289,7 +289,7 @@ export function RuntimePairingUrlGenerator({
       : 'unknown'
   const linkExpiry = useRuntimePairingLinkExpiry({
     expiresAt,
-    used: grantStatus === 'used',
+    used: grantStatus === 'used' || grantStatus === 'used-up',
     onExpired: () => void loadRuntimeAccessGrants()
   })
 
@@ -384,6 +384,7 @@ export function RuntimePairingUrlGenerator({
           generatedAddress={generatedAddress}
           generatedReach={generatedReach}
           grantRemoved={grantStatus === 'removed'}
+          linkUsedUp={grantStatus === 'used-up'}
           linkExpiry={linkExpiry}
           onIntentChange={updateIntent}
           access={access}
@@ -405,7 +406,7 @@ export function RuntimePairingUrlGenerator({
         <RuntimeAccessGrantList
           className={sharedAccessClassName}
           grants={runtimeAccessGrants}
-          currentGrantId={runtimePairingDeviceId}
+          currentGrantId={grantStatus === 'used-up' ? null : runtimePairingDeviceId}
           isLoading={false}
           revokingGrantId={revokingGrantId}
           onRevoke={(grant) => void revokeRuntimeAccess(grant)}

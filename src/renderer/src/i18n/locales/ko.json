@@ -914,8 +914,7 @@
         "effortDefault": "기본값",
         "chatsOnly": "채팅에만 적용",
         "terminalsOnly": "터미널에만 적용",
-        "launchOptions": "모델 및 권한",
-        "extraArgs": "추가 CLI 인수"
+        "launchOptions": "모델 및 권한"
       }
     },
     "ssh": {
@@ -3924,10 +3923,6 @@
           "copilotCachedRefreshFailed": "GitHub CLI가 Copilot CLI의 캐시된 사용량을 새로 고치지 못했습니다.",
           "copilotCachedWslGhSetup": "WSL({{distro}})의 Copilot CLI 캐시된 사용량을 표시하는 중입니다. Windows GitHub CLI에 @{{login}}(으)로 로그인하면 새로 고칠 수 있습니다."
         }
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK를 찾을 수 없습니다. Android Studio를 설치하고 ANDROID_HOME을 설정하세요.",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator 도구를 사용할 수 없습니다. Xcode 전체 버전을 설치하고 한 번 연 다음 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 명령으로 선택하세요."
       },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "웹 클라이언트의 플로팅 워크스페이스에서는 관리형 브라우저 탭을 사용할 수 없습니다.",
@@ -6968,7 +6963,6 @@
             "apiSpendTokens": "{{tokens}} 토큰",
             "apiKeyEstimate": "API 키 · 추정치",
             "apiSpendToday": "오늘 {{value}}",
-            "showingMachine": "{{machine}}의 사용량 표시 중",
             "resetAt": "{{time}}에 초기화"
           },
           "RemoteServerUpdateStatusSegment": {
@@ -15732,7 +15726,8 @@
           "uncompared": "Topo가 이 버전을 승인한 버전과 비교하지 못했습니다. 업데이트하기 전에 접근 범위를 확인하세요.",
           "newInVersion": "이 버전의 새로운 점:",
           "titleMany": "업데이트 {{value0}}개 검토",
-          "history": "{{value0}}에서 변경 사항 보기"
+          "history": "{{value0}}에서 변경 사항 보기",
+          "chatApp": "새로 요청하는 권한이 없습니다. 채팅 앱을 연결하는 플러그인은 업데이트할 때마다 Topo가 먼저 확인합니다."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "게시자",
@@ -15768,7 +15763,8 @@
           "failed": "{{value0}}을(를) 업데이트할 수 없습니다",
           "morePlugins": "외 플러그인 {{value0}}개",
           "uncompared": "Topo가 승인한 버전과 비교하지 못했습니다.",
-          "held": "{{value0}}이(가) 검토 후 변경되어 설정 → 플러그인에서 검토를 기다리고 있습니다."
+          "held": "{{value0}}이(가) 검토 후 변경되어 설정 → 플러그인에서 검토를 기다리고 있습니다.",
+          "chatAppTitle": "{{value0}} {{value1}}에 승인이 필요합니다"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "이 폴더를 신뢰하는지 확인하세요",
@@ -20782,10 +20778,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "에이전트 관리",
           "986f946354": "빈 터미널",
           "579c768bde": "검색어와 일치하는 에이전트가 없습니다.",
-          "48c6a5a9b4": "에이전트 검색...",
           "9c6b59fe58": "기본값으로 설정",
           "1b0d6965fa": "현재 기본값"
         },
@@ -21826,14 +21820,6 @@
         "statusErrorTitle": "조직 액세스를 확인할 수 없음",
         "statusErrorDescription": "Topo가 조직 로그인 상태를 확인하지 못했습니다. 계속하려면 다시 시도하세요.",
         "retryStatusCheck": "다시 시도"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Google 로그인을 가져올 수 없습니다.",
-        "description": "Topo에서 직접 Google에 로그인하세요."
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "{{value0}}의 브라우저",
-        "remoteNoteRemoteStorage": "{{value0}}에서 읽기 브라우저를 가져옵니다. 쿠키는 해당 컴퓨터에 저장되며 화면에 권한 메시지가 나타날 수 있습니다."
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -24572,15 +24558,6 @@
         "notAnsweredStop": "중지 전 응답 없음",
         "unread": "읽기 대기 중"
       },
-      "modelDescriptions": {
-        "grok_4_7": "xAI의 최신 프런티어 모델",
-        "grok_4_6": "xAI의 이전 프런티어 모델",
-        "grok_4_5": "xAI의 초기 프런티어 모델",
-        "fable": "가장 어렵고 오래 걸리는 작업에 가장 적합",
-        "opus": "일상적인 복잡한 작업에 가장 적합",
-        "sonnet": "일상 작업에 효율적",
-        "haiku": "빠른 답변에 가장 빠름"
-      },
       "mcpApp": {
         "closed": "{{server}} 앱이 닫혔습니다",
         "loading": "{{server}} 앱 불러오는 중",
@@ -24895,7 +24872,6 @@
       "handOffToAnotherAgent": "에이전트에게 넘기기",
       "untitledSession": "현재 세션",
       "agent": "에이전트",
-      "selectAgent": "에이전트 선택",
       "detectingAgents": "이 워크스페이스 호스트에서 에이전트를 찾는 중…",
       "detectionFailed": "이 워크스페이스 호스트에서 에이전트를 찾을 수 없습니다.",
       "noAgents": "이 워크스페이스 호스트에서 사용할 수 있는 에이전트를 찾지 못했습니다.",
@@ -25824,10 +25800,6 @@
       "generating": "제목 생성 중입니다. 중지하려면 클릭하세요.",
       "failed": "설명에서 요약을 생성하지 못했습니다."
     },
-    "agentCombobox": {
-      "clearSelection": "에이전트 선택 지우기",
-      "startInTerminal": "터미널에서 {{value0}} 시작"
-    },
     "newWorkspace": {
       "agentOptional": "에이전트 [선택 사항]",
       "createDescription": "프로젝트와 워크스페이스 이름을 선택하세요. 원하면 시작할 에이전트를 선택하세요.",
@@ -26638,11 +26610,6 @@
         "refreshSingle": "{{source}}에서 이 프로필의 {{site}} 쿠키를 새로고침합니다. 다른 사이트는 변경되지 않습니다.",
         "refreshMany": "{{source}}에서 이 프로필의 {{sites}} 쿠키를 새로고침합니다. 다른 사이트는 변경되지 않습니다.",
         "deny": "허용 안 함"
-      },
-      "routedPage": {
-        "label": "이 기기의 브라우저",
-        "destination": "{{host}}용 브라우저로 가져옵니다.",
-        "hostAgents": "{{host}}의 에이전트는 이 로그인을 사용할 수 있지만 쿠키를 읽을 수는 없습니다."
       }
     },
     "passwords": {
@@ -35713,6 +35680,7 @@
       "removeNote": "로그인 정보가 삭제되고, 그곳에서는 아무도 {{name}}에게 요청할 수 없게 됩니다. 플러그인은 설치된 상태로 남습니다.",
       "removeConfirm": "제거",
       "removeFailed": "{{app}}을(를) 제거할 수 없습니다.",
+      "unreachable": "지금은 {{app}}에 연결할 수 없습니다. Topo가 계속 시도합니다.",
       "through": "{{plugin}} 플러그인을 통해 연결됨",
       "removeAction": "{{app}} 제거…",
       "notRunning": "{{plugin}} 플러그인이 실행 중이 아닙니다.",
