@@ -23,6 +23,7 @@ import {
   parseTopodMigrationManifest
 } from '#shared/topod-migration/topod-migration-manifest-validation'
 import { withoutTopodRetainedMarker } from '#shared/remote-runtime/topod-lifecycle/topod-retained-marker'
+import type { WslMoveExportReason } from '#shared/wsl-move/wsl-move-export-reason'
 import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import type { Repo } from '#shared/repository/repo-types'
 import { computeTopodMigrationManifestSha256 } from '../../../topod/migration/topod-migration-manifest-digest'
@@ -55,6 +56,12 @@ import {
 import { wslMoveChatCount } from './wsl-move-scope-counts'
 import type { WslMoveStayingFolder } from './wsl-move-drive-workspaces'
 import { withWslMoveWorktreeVisibility } from './wsl-move-worktree-visibility'
+import { parsedWithinWslMoveLimit, wslMoveRunHistoryTooLarge } from './wsl-move-manifest-budget'
+import { withTopodMigrationAutomationRunHistory } from '#shared/topod-migration/topod-migration-automation-run-history'
+import {
+  moveAutomationRunsToBlob,
+  type TopodMigrationExportedBlob
+} from '../../migrating-topod-catalog/source/automations/topod-automation-run-history-export'
 
 export type WslMoveManifestExportRequest = {
   migrationId: string
@@ -77,6 +84,8 @@ export type WslMoveManifestExportRequest = {
   mappedDrives?: readonly WslMappedDrive[]
   /** The moving workspaces on a Windows drive. */
   driveFolders?: readonly WslMoveDriveFolder[]
+  /** The host takes finished automation runs as a blob; else they stay inline. */
+  runHistoryAsBlob?: boolean
   /** Workspace folders the host doesn't list; their rows stay here. */
   unmovedPaths?: readonly string[]
   stayingFolders?: readonly WslMoveStayingFolder[]
@@ -85,8 +94,12 @@ export type WslMoveManifestExportRequest = {
 export type WslMoveManifestExport = {
   /** Signed; its source scope is exactly the request's, its paths rewritten to the distro's. */
   manifest: TopodMigrationManifest
+  /** The finished automation runs whose digest the manifest signs; absent when they are inline. */
+  runHistory?: TopodMigrationExportedBlob
   /** User-facing reasons for state the manifest cannot carry. Non-empty: the driver refuses. */
   blockers: string[]
+  /** With `blockers`, for telemetry. */
+  blockedBy?: Extract<WslMoveExportReason, 'saved_tabs_blocked' | 'unsupported_rows'>
   /** Unfinished runs whose automations move once they end: the move waits on them, never parks. */
   inFlightAutomationRunIds: string[]
   /** Native chats of the scope, whose records stay on this computer. */
@@ -193,6 +206,7 @@ export function exportWslMoveManifest(
     }
   )
   blockers.push(...inspection.blockedSessionItems, ...inspection.leftBehindItems)
+  const tabsBlocked = blockers.length > 0
   const inFlight = inspection.inFlightAutomations
   const counts = {
     ...inspection.blockedCounts,
@@ -234,12 +248,15 @@ export function exportWslMoveManifest(
     [...(request.mappedDrives ?? []), ...(request.driveFolders ?? [])],
     { onMappedDrive, unmovedPaths: request.unmovedPaths }
   )
-  const payload = withOneEntryPerOpenFile(
+  const exportedPayload = withOneEntryPerOpenFile(
     rewriteTopodMigrationPayloadPaths(
       { ...catalog, ...(hasDormantState(movingState) ? { dormantState: movingState } : {}) },
       rewriter
     )
   )
+  const { payload, runHistory } = request.runHistoryAsBlob
+    ? moveAutomationRunsToBlob(exportedPayload, wslMoveRunHistoryTooLarge)
+    : { payload: exportedPayload, runHistory: null }
   // Sign what the journal and the host read back: the parsed form (the parser keeps only the fields
   // it knows, so a session field it drops would break the digest) of the JSON (an in-memory value
   // with toJSON serializes differently), never the live objects.
@@ -253,10 +270,14 @@ export function exportWslMoveManifest(
       destinationEnvironmentId: request.destinationEnvironmentId
     })
   )
-  const { manifestSha256: _unsigned, ...normalized } = parseTopodMigrationManifest({
-    ...unsigned,
-    manifestSha256: UNSIGNED_DIGEST
-  })
+  const { manifestSha256: _unsigned, ...normalized } = parsedWithinWslMoveLimit(
+    () => parseTopodMigrationManifest({ ...unsigned, manifestSha256: UNSIGNED_DIGEST }),
+    payload
+  )
+  if (runHistory) {
+    // Refuse here what the host's commit would refuse, while no terminal is paused.
+    withTopodMigrationAutomationRunHistory(normalized, runHistory.bytes.toString('utf8'))
+  }
   const manifestSha256 = computeTopodMigrationManifestSha256(normalized)
   if (manifestSha256 !== computeTopodMigrationManifestSha256(unsigned)) {
     // Not refused (the parsed form is what moves), but a field the parser drops does not move.
@@ -277,7 +298,11 @@ export function exportWslMoveManifest(
   ]
   return {
     manifest,
+    ...(runHistory ? { runHistory } : {}),
     blockers,
+    ...(blockers.length > 0
+      ? { blockedBy: tabsBlocked ? ('saved_tabs_blocked' as const) : ('unsupported_rows' as const) }
+      : {}),
     inFlightAutomationRunIds: inFlight.runIds,
     chatCount: wslMoveChatCount(inspection.payload.workspaceSession),
     workspaceIds: workspaceKeys,

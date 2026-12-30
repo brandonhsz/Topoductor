@@ -41,3 +41,16 @@ export type WorkerThreadRole =
   | 'topo-worktree-catalog'
   | 'topo-worktree-stat'
   | 'topod-event-loop-watchdog'
+
+// Linux comm cuts both journal SQL roles to "topo-journal-sq" after 15 bytes.
+export function workerThreadName(role: WorkerThreadRole): string {
+  if (process.platform === 'linux') {
+    if (role === 'topo-journal-sql-reader') {
+      return 'topo-journal-rd'
+    }
+    if (role === 'topo-journal-sql-writer') {
+      return 'topo-journal-wr'
+    }
+  }
+  return role
+}

@@ -3743,8 +3743,9 @@
     }
   },
   "newWorkspace": {
-    "hostPicker": {
-      "startOn": "Démarrer sur"
+    "sent": {
+      "ready": "Prêt",
+      "unconfirmed": "Impossible de confirmer l'espace de travail"
     },
     "loadingDrawer": {
       "downloadProgress": "Téléchargement… {{progress}}",
@@ -3754,6 +3755,7 @@
     "createdSetupReview": {
       "hostUnsupported": "Approuvé. Mettez à jour Topo sur l'hôte de l'espace de travail pour exécuter le setup d'un espace de travail existant.",
       "changedAgain": "Le setup n'a pas été exécuté : le fichier topo.yaml de cet espace de travail a de nouveau changé depuis que vous l'avez examiné.",
+      "changedAfterClose": "Le setup n'a pas été exécuté : le fichier topo.yaml de cet espace de travail est différent de celui que vous avez approuvé.",
       "runFailed": "Impossible de lancer le setup."
     },
     "groupProjects_one": "Groupe · {{count}} projet",
@@ -3761,6 +3763,18 @@
     "groupSetupSkipped": "La configuration ne s’est pas lancée, car celle de ce groupe n’est pas encore approuvée sur cet ordinateur.",
     "groupProjects_many": "Groupe · {{count}} projets",
     "groupCreateUnconfirmed": "L’ordinateur n’a pas indiqué quel espace de travail il a créé. Vérifiez vos espaces de travail avant d’en créer un autre.",
+    "errors": {
+      "connectBeforeCreate": "Connectez {{repo}} avant de créer un espace de travail.",
+      "sshConnectFailed": "Échec de la connexion au dépôt SSH.",
+      "sshStateReadFailed": "Échec de la lecture de l'état de la connexion SSH.",
+      "chooseSetupScript": "Choisissez si le script de configuration doit être exécuté.",
+      "projectUnavailableOnHost": "Le projet de cet élément n'est pas disponible sur cet hôte.",
+      "searchFailed": "Échec de la recherche",
+      "selectedAgentDisabled": "L'agent sélectionné est désactivé. Choisissez un agent activé avant la création."
+    },
+    "projectTargets": {
+      "hostsConfigured": "{{count}} hôtes configurés"
+    },
     "launcher": {
       "draftLoadFailed": "Impossible de charger votre brouillon",
       "taskUnconfirmed": "Topo n’a pas pu confirmer l’envoi de la tâche. Vérifiez l’espace de travail avant de la renvoyer.",
@@ -3789,6 +3803,8 @@
       "gitlab": "Issues et MRs GitLab",
       "branches": "Branches",
       "attachmentHostChanged": "Ces fichiers sont sur un autre ordinateur. Revenez au précédent ou retirez-les et joignez-les à nouveau.",
+      "filesStayed": "Les fichiers sont toujours sur {{name}}.",
+      "machine": "Ordinateur : {{name}}",
       "agent": "Agent et modèle : {{name}}",
       "setupAsk": "Exécuter le script de setup ?",
       "setupRun": "Exécuter",
@@ -3807,7 +3823,12 @@
       "threadNeedsNewerTopo": "Le démarrage d’un agent dans un espace de travail existant nécessite une version plus récente.",
       "botGone": "Ce bot n'est plus disponible. Choisissez qui doit s'en charger.",
       "mayHaveOpened": "Le fil s'est peut-être ouvert. Vérifiez cet espace de travail avant de réessayer.",
-      "start": "Démarrer"
+      "start": "Démarrer",
+      "noProject": "Aucun projet",
+      "noProjectNeedsNewerTopo": "Démarrer sans projet nécessite une version plus récente.",
+      "noProjectNeedsUpdate": "Mettre à jour Topo",
+      "startWithoutProject": "Démarrer sans projet",
+      "updateForNoProject": "Mettez à jour Topo sur cet ordinateur pour démarrer sans projet."
     }
   },
   "notifications": {

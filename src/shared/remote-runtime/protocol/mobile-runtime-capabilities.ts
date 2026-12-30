@@ -17,6 +17,9 @@ export const MOBILE_CLONE_CANCEL_RUNTIME_CAPABILITY = 'mobile.clone-cancel.v1' a
 
 /** repo.listGitHubRepos: the host's gh lists repos to clone. */
 export const MOBILE_GITHUB_REPO_LIST_RUNTIME_CAPABILITY = 'mobile.github-repo-list.v1' as const
+// Hosts without this capability refuse a phone's thread without a project.
+export const MOBILE_PROJECTLESS_THREADS_RUNTIME_CAPABILITY =
+  'mobile.projectless-threads.v1' as const
 
 export const MOBILE_RUNTIME_CAPABILITIES = [
   'mobile.tasks.v1',
@@ -24,6 +27,7 @@ export const MOBILE_RUNTIME_CAPABILITIES = [
   MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY,
   MOBILE_CLONE_CANCEL_RUNTIME_CAPABILITY,
   MOBILE_GITHUB_REPO_LIST_RUNTIME_CAPABILITY,
+  MOBILE_PROJECTLESS_THREADS_RUNTIME_CAPABILITY,
   NOTIFICATIONS_REMOTE_PUSH_RUNTIME_CAPABILITY,
   THREAD_SNOOZE_RUNTIME_CAPABILITY,
   NOTIFICATIONS_DESKTOP_PRESENCE_RUNTIME_CAPABILITY,

@@ -1,5 +1,10 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
 import type { Page } from '@stablyai/playwright-test'
+import {
+  filterUserWslDistros,
+  parseWslDistros
+} from '../../../../src/main/wsl/discovery/wsl-distro-list-output'
 import { buildWslExecArgs } from '../../../../src/shared/shell/wsl/wsl-login-shell-command'
 
 /** A WSL-only path makes the stub marker proof that the pane ran in the distro. */
@@ -87,6 +92,47 @@ function keepDistroRunning(distro: string): ChildProcess {
   )
   holder.on('error', () => {})
   return holder
+}
+
+/** The distro Topo will list first, read without Topo; none on a computer without WSL. */
+function readFirstWslDistro(): string | undefined {
+  try {
+    const list = execFileSync('wsl.exe', ['--list', '--quiet'], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+      windowsHide: true
+    })
+    // UTF-16, unless WSL_UTF8 is set.
+    const text = list.toString(list.includes(0) ? 'utf16le' : 'utf8')
+    return filterUserWslDistros(parseWslDistros(text))[0]
+  } catch {
+    return undefined
+  }
+}
+
+/** Starts the distro the test will use and keeps it up until the returned call. */
+export async function keepFirstWslDistroRunning(): Promise<() => Promise<void>> {
+  const distro = readFirstWslDistro()
+  if (!distro) {
+    return async () => {}
+  }
+  // Closing its input ends the guest process, so the distro may stop again.
+  const guest = spawn(
+    'wsl.exe',
+    buildWslExecArgs(distro, ['sh', '-c', 'echo up; exec cat >/dev/null']),
+    // Longer than the test may take, so a stuck wsl.exe ends too.
+    { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, timeout: 150_000 }
+  )
+  const ended = new Promise<void>((resolve) => {
+    guest.once('error', () => resolve())
+    guest.once('close', () => resolve())
+  })
+  guest.stdin.on('error', () => {})
+  const isUp = await Promise.race([once(guest.stdout, 'data').then(() => true), ended])
+  console.log(`[e2e] ${distro} ${isUp ? 'is up before the app' : 'did not start'}`)
+  return async () => {
+    guest.stdin.end()
+    await ended
+  }
 }
 
 export async function getFirstWslDistro(page: Page): Promise<string | null> {

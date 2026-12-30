@@ -2,6 +2,7 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { MobilePane } from './MobilePane'
+import { MobileViewsBanner } from './MobileViewsBanner'
 import { RemoteMobilePairingPane } from './pairing/RemoteMobilePairingPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import {
@@ -12,7 +13,8 @@ import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrom
 import {
   getDeviceApprovalSearchEntry,
   getMobileOverviewSearchEntry,
-  getMobileSidebarShortcutSearchEntry
+  getMobileSidebarShortcutSearchEntry,
+  getMobileViewsSearchEntry
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
 import { canPhonesSignInToOpen } from '../../../../../shared/topo-profiles/phone-sign-in-availability'
@@ -50,6 +52,10 @@ export function MobileSettingsPane({
 
   return (
     <div className="space-y-10">
+      <SearchableSetting {...getMobileViewsSearchEntry(t)} className="py-0!">
+        <MobileViewsBanner />
+      </SearchableSetting>
+
       <SettingsGroup>
         <SearchableSetting
           title={t('auto.components.settings.MobileSettingsPane.e7a3ae8c4e', 'Mobile')}

@@ -3647,8 +3647,9 @@
     }
   },
   "newWorkspace": {
-    "hostPicker": {
-      "startOn": "開始する場所"
+    "sent": {
+      "ready": "準備完了",
+      "unconfirmed": "ワークスペースを確認できませんでした"
     },
     "loadingDrawer": {
       "downloadProgress": "ダウンロード中… {{progress}}",
@@ -3658,12 +3659,25 @@
     "createdSetupReview": {
       "hostUnsupported": "承認しました。既存のワークスペースでセットアップを実行するには、ワークスペースのホストの Topo を更新してください。",
       "changedAgain": "セットアップは実行されませんでした。確認した後に、このワークスペースの topo.yaml が再度変更されています。",
+      "changedAfterClose": "セットアップは実行されませんでした。このワークスペースの topo.yaml は、承認したものと異なります。",
       "runFailed": "セットアップを開始できませんでした。"
     },
     "groupProjects_one": "グループ · {{count}} 件のプロジェクト",
     "groupProjects_other": "グループ · {{count}} 件のプロジェクト",
     "groupSetupSkipped": "このグループのセットアップがそのコンピューターでまだ承認されていないため、セットアップは実行されませんでした。",
     "groupCreateUnconfirmed": "コンピューターが作成したワークスペースを返しませんでした。別のものを作成する前にワークスペースを確認してください。",
+    "errors": {
+      "connectBeforeCreate": "ワークスペースを作成する前に {{repo}} に接続してください。",
+      "sshConnectFailed": "SSH リポジトリへの接続に失敗しました。",
+      "sshStateReadFailed": "SSH 接続状態の読み取りに失敗しました。",
+      "chooseSetupScript": "セットアップスクリプトを実行するか選択してください。",
+      "projectUnavailableOnHost": "この項目のプロジェクトはこのホストで利用できません。",
+      "searchFailed": "検索に失敗しました",
+      "selectedAgentDisabled": "選択した Agent は無効です。作成する前に、有効な Agent を選択してください。"
+    },
+    "projectTargets": {
+      "hostsConfigured": "{{count}} 台のホストを設定済み"
+    },
     "launcher": {
       "draftLoadFailed": "下書きを読み込めませんでした",
       "taskUnconfirmed": "タスクの送信を確認できませんでした。再送する前にワークスペースを確認してください。",
@@ -3692,6 +3706,8 @@
       "gitlab": "GitLab Issue と MR",
       "branches": "ブランチ",
       "attachmentHostChanged": "ファイルは別のコンピュータにあります。元に戻すか、削除して再度添付してください。",
+      "filesStayed": "ファイルは{{name}}に残っています。",
+      "machine": "コンピューター: {{name}}",
       "agent": "Agent とモデル: {{name}}",
       "setupAsk": "セットアップスクリプトを実行しますか？",
       "setupRun": "実行",
@@ -3710,7 +3726,12 @@
       "threadNeedsNewerTopo": "既存のワークスペースで Agent を起動するには新しいバージョンが必要です。",
       "botGone": "そのボットは利用できなくなりました。誰に任せるか選択してください。",
       "mayHaveOpened": "すでに開いている可能性があります。再試行する前にそのワークスペースを確認してください。",
-      "start": "開始"
+      "start": "開始",
+      "noProject": "プロジェクトなし",
+      "noProjectNeedsNewerTopo": "プロジェクトなしで開始するには新しいバージョンが必要です。",
+      "noProjectNeedsUpdate": "Topo を更新",
+      "startWithoutProject": "プロジェクトなしで開始",
+      "updateForNoProject": "プロジェクトなしで開始するには、そのコンピューターの Topo を更新してください。"
     }
   },
   "notifications": {

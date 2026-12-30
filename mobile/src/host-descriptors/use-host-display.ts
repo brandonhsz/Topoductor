@@ -28,3 +28,14 @@ export function useHostDisplay(host: HostDisplaySource | null): HostDisplayResol
     machine: live ? (live.machine ?? null) : (host?.lastKnownHostMachine ?? null)
   })
 }
+
+/** A computer's title from its saved profile alone, for lists drawn without live descriptors. */
+export function homeComputerTitle(host: HostDisplaySource): string {
+  const identity = classifyLegacyHostName(host)
+  return resolveHostDisplay({
+    name: identity.personalName ?? identity.name ?? '',
+    machineName: host.lastKnownMachineName ?? null,
+    platform: host.lastKnownHostPlatform ?? null,
+    machine: host.lastKnownHostMachine ?? null
+  }).title
+}

@@ -7,6 +7,7 @@ import type { TopodMigrationBlobDescriptor } from '#shared/topod-migration/topod
 import type { TopodMigrationCatalogState } from '#shared/topod-migration/topod-migration-manifest'
 import type { WslMoveCutover, WslMoveCutoverPhase } from '#shared/wsl-move/wsl-move-cutover'
 import {
+  exportedTopodMigrationBlobSource,
   transferTopodMigrationBlobs,
   type TopodMigrationBlobSource
 } from '../../../managed-server/migration/transfers/topod-migration-blob-coordinator'
@@ -73,23 +74,31 @@ export async function stageWslMove(
   return staged
 }
 
-/** Each pane's own checkpoint (history and folder) as a blob, plus the shells' history files. */
+/** Each pane's own checkpoint (history and folder), the shells' history files and automation runs. */
 export async function collectWslMoveBlobs(
   deps: TransferDeps,
   cutover: WslMoveCutover,
-  worktrees: WslMoveManifestExport['worktrees'],
+  { worktrees, runHistory }: Pick<WslMoveManifestExport, 'worktrees' | 'runHistory'>,
   slept: WslMoveSleptScrollback
 ): Promise<{ descriptors: TopodMigrationBlobDescriptor[]; source: TopodMigrationBlobSource }> {
   const panes = wslMoveTerminalHistoryBlobs(slept, cutover.manifest)
   const history = await deps.shellHistory(cutover.manifest.source.distro, worktrees)
-  const descriptors = [...panes.descriptors, ...history.descriptors]
+  const runs = exportedTopodMigrationBlobSource(runHistory ? [runHistory] : [])
+  const descriptors = [
+    ...panes.descriptors,
+    ...history.descriptors,
+    ...(runHistory ? [runHistory.descriptor] : [])
+  ]
   return {
     descriptors,
     source: {
       readChunk: (descriptor, offset, maxBytes) =>
-        descriptor.blobKind === 'terminal-history'
-          ? panes.source.readChunk(descriptor, offset, maxBytes)
-          : history.source.readChunk(descriptor, offset, maxBytes)
+        (descriptor.blobKind === 'terminal-history'
+          ? panes.source
+          : descriptor.blobKind === 'automation-run-history'
+            ? runs
+            : history.source
+        ).readChunk(descriptor, offset, maxBytes)
     }
   }
 }
