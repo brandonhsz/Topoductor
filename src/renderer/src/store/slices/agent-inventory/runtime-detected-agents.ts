@@ -1,4 +1,3 @@
-import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import {
   callRuntimeAgentDetection,
   RuntimeAgentDetectionNeedsServerUpdateError,
@@ -241,20 +240,12 @@ export const createRuntimeDetectedAgentsSlice: (
               'preflight.refreshAgents',
               options.userInitiated ? { ...params, userInitiated: true } : params,
               fence
-            )
-              .then((result) => {
-                if (options.userInitiated && !nestedSsh && result.modelCatalogsExpired !== false) {
-                  shouldNotifyCatalogs = true
-                }
-                return result.agents
-              })
-              .catch((error) => {
-                if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_3)) {
-                  throw error
-                }
-                // Fallback only for old servers; repeating disconnect/runtime failures just doubles remote work.
-                return callRuntimeRpc<TuiAgent[]>(target, 'preflight.detectAgents', params, fence)
-              }),
+            ).then((result) => {
+              if (options.userInitiated && !nestedSsh && result.modelCatalogsExpired !== false) {
+                shouldNotifyCatalogs = true
+              }
+              return result.agents
+            }),
           nestedSsh
         )
       const pending: Promise<TuiAgent[]> = (

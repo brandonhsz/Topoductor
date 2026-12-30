@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { AutomationDraft } from './authoring/AutomationEditorDialog'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { Automation } from '../../../../shared/automations/automation-definition'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import {
   MAX_AUTOMATION_STEPS,
   parseAutomationSteps,
@@ -76,14 +77,14 @@ export function replaceAutomationDraftStep(
 export function automationDraftStepsForSave(
   steps: readonly AutomationStep[] | undefined,
   prompt: string,
-  agentId: TuiAgent
+  agentId: Automation['agentId']
 ): AutomationStep[] {
   if (!steps || steps.length < 2) {
     return []
   }
   return parseAutomationSteps(
     steps.map((step, index) => (index === 0 && step.kind === 'agent' ? { ...step, prompt } : step)),
-    agentId
+    isTuiAgent(agentId) ? agentId : null
   )
 }
 

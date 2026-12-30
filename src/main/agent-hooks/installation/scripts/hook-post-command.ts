@@ -99,7 +99,10 @@ export function buildPosixAgentHookPostCommand(
   const decisionLine = options.decisionHeaderVar
     ? `-H "X-Topo-Hook-Decision: \${${options.decisionHeaderVar}:-}" \\`
     : null
-  const url = `"http://127.0.0.1:\${TOPO_AGENT_HOOK_PORT}/hook/${source}"`
+  const url =
+    source === 'claude'
+      ? `"http://127.0.0.1:\${TOPO_AGENT_HOOK_PORT}\${TOPO_CUSTOM_HOOK_PATH:-/hook/${source}}"`
+      : `"http://127.0.0.1:\${TOPO_AGENT_HOOK_PORT}/hook/${source}"`
   const packMetadata = options.cachedMetadata
     ? ['  topo_hook_pack_metadata && {']
     : [`  topo_hook_metadata=$(${PACK_HOOK_METADATA}) &&`, '  [ -n "$topo_hook_metadata" ] && {']

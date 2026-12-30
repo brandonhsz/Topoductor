@@ -3792,7 +3792,8 @@
       "chooseSetupScript": "Выберите, нужно ли запускать скрипт настройки.",
       "projectUnavailableOnHost": "Проект этого элемента недоступен на этом хосте.",
       "searchFailed": "Ошибка поиска",
-      "selectedAgentDisabled": "Выбранный агент отключён. Выберите включённого агента перед созданием."
+      "selectedAgentDisabled": "Выбранный агент отключён. Выберите включённого агента перед созданием.",
+      "jiraLinkFailed": "Не удалось загрузить эту ссылку Jira. Очистите поле и вставьте её снова."
     },
     "projectTargets": {
       "hostsConfigured": "Настроено хостов: {{count}}"
@@ -6662,7 +6663,9 @@
       "create": "Создать",
       "fileInRow": "Где создать",
       "connectLinear": "Подключить Linear",
-      "source": "Создать в"
+      "source": "Создать в",
+      "linearTeamsFailed": "Не удалось загрузить команды Linear.",
+      "linearTeamsEmpty": "Команды Linear не найдены. Проверьте подключение к Linear на компьютере."
     },
     "workspaceAgentSelection": {
       "blankTerminal": "Пустой терминал"
@@ -7229,7 +7232,6 @@
       "actionFailed": "Не удалось выполнить действие на хосте. Обновите и повторите попытку.",
       "dispatched": "Отправлен",
       "skippedPrecheck": "Пропущен · предварительная проверка",
-      "skippedMissedSchedule": "Пропущен · время упущено",
       "skippedHostUnavailable": "Пропущен · хост недоступен",
       "skippedSignInNeeded": "Пропущен · требуется вход",
       "unknownResult": "Неизвестный результат",
@@ -7348,6 +7350,7 @@
       "botFolderMissing": "Папка бота больше недоступна.",
       "botPaused": "{{bot}} приостановлен, поэтому Topo пропустила этот запуск.",
       "earlierRunQueued": "Предыдущий запланированный запуск ещё ждал старта, поэтому Topo пропустила этот.",
+      "mailSenderNotConfirmed": "Новое письмо подошло под это правило, но Topo не смогла подтвердить отправителя по проверкам Gmail, поэтому письмо пропущено.",
       "sessionBusy": "Сеанс занят",
       "precheckDidNotExit": "Предварительная проверка не завершилась за {{seconds}} с.",
       "newWorkspaceDidNotStart": "Новое рабочее пространство и его агент не запустились за {{seconds}} с.",

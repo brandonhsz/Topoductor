@@ -132,6 +132,10 @@ public class TopoMobileWebShellModule: Module {
         view.setBackEdgeSwipe(value)
       }
 
+      Prop("backSwipeProgress") { (view: TopoMobileWebShellView, value: Bool) in
+        view.setBackSwipeProgress(value)
+      }
+
       Prop("chatDismissZone") { (view: TopoMobileWebShellView, value: [String: Double]?) in
         view.setChatDismissZone(value)
       }

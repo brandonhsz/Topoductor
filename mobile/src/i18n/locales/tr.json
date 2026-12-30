@@ -3267,7 +3267,8 @@
       "filterNeedsYou": "Yalnızca sizi bekleyenler",
       "filterPaused": "Duraklatılanlar",
       "filterPausedLabel": "Duraklatılmış botları göster",
-      "clearSearchAndFilters": "Aramayı ve filtreleri temizle"
+      "clearSearchAndFilters": "Aramayı ve filtreleri temizle",
+      "cantReachMany": "{{count}} bilgisayar yanıt vermiyor. Yeniden bağlandıklarında botları görünür."
     },
     "computers": {
       "pairComputer": "Bir bilgisayar eşleştir"
@@ -6851,6 +6852,7 @@
       "loadMoreWorkspaces": "Daha fazla çalışma alanı yükle",
       "installAndEnableAnAgentOnThisHostThenRetry": "Bu ana makineye bir ajan yükleyip etkinleştirin, sonra tekrar deneyin.",
       "loadingAutomations": "Otomasyonlar yükleniyor…",
+      "automationGone": "Bu otomasyon artık mevcut değil",
       "recentRuns": "Son çalıştırmalar",
       "outcome": "Sonuç",
       "allOutcomes": "Tüm sonuçlar",
@@ -6891,7 +6893,6 @@
       "actionFailed": "Bu işlem ana makinede tamamlanamadı. Yenileyip tekrar deneyin.",
       "dispatched": "Gönderildi",
       "skippedPrecheck": "Atlandı · ön kontrol",
-      "skippedMissedSchedule": "Atlandı · zamanlama kaçırıldı",
       "skippedHostUnavailable": "Atlandı · ana makine kullanılamıyor",
       "skippedSignInNeeded": "Atlandı · oturum açılması gerekiyor",
       "unknownResult": "Bilinmeyen sonuç",
@@ -7004,6 +7005,7 @@
       "botFolderMissing": "Botun klasörü artık kullanılamıyor.",
       "botPaused": "{{bot}} duraklatıldığı için Topo bu çalıştırmayı atladı.",
       "earlierRunQueued": "Önceki zamanlanmış bir çalıştırma hâlâ başlamayı beklediğinden Topo bunu atladı.",
+      "mailSenderNotConfirmed": "Yeni bir e-posta bu kuralla eşleşti ancak Topo, Gmail'in denetimlerinden göndereni doğrulayamadığı için atlandı.",
       "sessionBusy": "Oturum meşgul",
       "precheckDidNotExit": "Ön kontrol {{seconds}} sn içinde bitmedi.",
       "newWorkspaceDidNotStart": "Yeni çalışma alanı ve ajanı {{seconds}} sn içinde başlamadı.",
@@ -9177,6 +9179,7 @@
       "hostOffline": "{{bot}} botunun bilgisayarı çevrimdışı",
       "errors": {
         "notFound": "Bu webhook silindi.",
+        "goneOrNotShared": "Bu webhook silindi veya sizinle paylaşılmıyor.",
         "unavailable": "Webhook'lar şu anda kullanılamıyor."
       },
       "calls": {

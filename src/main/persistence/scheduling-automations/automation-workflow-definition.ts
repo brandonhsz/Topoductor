@@ -1,3 +1,4 @@
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import { parseAutomationSteps } from '../../../shared/automations/workflow/automation-workflow-steps'
 import { createAutomationRunWorkflow } from '../../../shared/automations/workflow/automation-run-workflow'
@@ -15,7 +16,10 @@ export function applyAutomationWorkflowSteps(
   if (raw === undefined) {
     return
   }
-  const parsed = parseAutomationSteps(raw, automation.agentId)
+  const parsed = parseAutomationSteps(
+    raw,
+    isTuiAgent(automation.agentId) ? automation.agentId : null
+  )
   const first = parsed[0]
   const steps =
     first?.kind === 'agent' && !stepsGiven

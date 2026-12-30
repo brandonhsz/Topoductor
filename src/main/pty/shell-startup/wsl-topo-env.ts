@@ -113,6 +113,7 @@ export function addTopoWslInteropEnv(env: Record<string, string>): void {
     `${RUNTIME_SOURCE_PROFILE_PATH_ENV}/u`,
     'TOPO_AGENT_HOOK_PORT/u',
     'TOPO_AGENT_HOOK_TOKEN/u',
+    'TOPO_CUSTOM_HOOK_PATH/u',
     'TOPO_AGENT_HOOK_ENV/u',
     'TOPO_AGENT_HOOK_VERSION/u',
     'TOPO_AGENT_HOOK_TRANSPORT/u',

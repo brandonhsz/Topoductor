@@ -10784,7 +10784,6 @@
         "AgentsPane": {
           "d83834f5e6": "Yüklü ajanlar algılanıyor…",
           "024bd95089": "ajan",
-          "e8da2af684": "Yüklenebilir",
           "ed3e110e61": "algılandı",
           "03e1a5081a": "{{value0}} üzerinde",
           "25a41a9aad": "Bu sunucuda yüklü ajanları yeniden algıla",
@@ -30680,7 +30679,6 @@
       "botFolderMissing": "Botun klasörü artık kullanılamıyor.",
       "runCancelled": "Topo bitişini görmeden önce iptal edildi.",
       "botPaused": "{{bot}} duraklatıldığı için Topo bu çalıştırmayı atladı.",
-      "sessionBusy": "Oturum meşgul",
       "agentInterrupted": "Ajan bu çalıştırmayı tamamlayamadan kesintiye uğradı.",
       "blocked": {
         "trustWorkspace": "Ajan bu klasöre güvendiğinizi onaylamanızı bekliyor.",
@@ -30693,6 +30691,8 @@
         "prompt": "Ajan, yanıtınızı gerektiren bir soruda durdu."
       },
       "earlierRunQueued": "Önceki zamanlanmış bir çalıştırma hâlâ başlamayı beklediğinden Topo bunu atladı.",
+      "mailSenderNotConfirmed": "Yeni bir e-posta bu kuralla eşleşti ancak Topo, Gmail'in denetimlerinden göndereni doğrulayamadığı için atlandı.",
+      "sessionBusy": "Oturum meşgul",
       "precheckDidNotExit": "Ön kontrol {{seconds}} sn içinde bitmedi.",
       "newWorkspaceDidNotStart": "Yeni çalışma alanı ve ajanı {{seconds}} sn içinde başlamadı.",
       "chatDidNotTakeRun": "Ajanın sohbeti bu çalıştırmayı {{seconds}} sn içinde almadı.",

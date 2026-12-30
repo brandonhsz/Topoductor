@@ -3,6 +3,7 @@ import {
   getExpandedWorktreeOccurrences,
   type WorktreeOccurrencePlan
 } from '../../../../src/shared/sidebar-list/lineage/worktree-occurrence-plan'
+import { workspaceActivityAt } from '../workspace-list/workspace-activity'
 import type { WorkspaceListItem, Worktree } from '../workspace-list/workspace-list-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
@@ -212,25 +213,39 @@ export function getMobileOccurrenceRows(
       delegatedCountByParent.set(parentKey, (delegatedCountByParent.get(parentKey) ?? 0) + 1)
     }
   }
-  return getExpandedWorktreeOccurrences(occurrences, (worktree) =>
+  const expanded = getExpandedWorktreeOccurrences(occurrences, (worktree) =>
     collapsedGroups.has(getMobileWorkspaceLineageGroupKey(worktree))
-  ).map((occurrence) => ({
-    row: occurrence.row,
-    view: {
-      ...hostContextOf(occurrence.row),
-      sectionListKey: occurrence.key,
-      lineageDepth: occurrence.depth,
-      lineageChildCount: occurrence.childCount,
-      ...(delegatedCountByParent.has(occurrence.key)
-        ? { lineageDelegatedChildCount: delegatedCountByParent.get(occurrence.key) }
-        : {}),
-      lineageCollapsed:
-        occurrence.childCount > 0 &&
-        collapsedGroups.has(getMobileWorkspaceLineageGroupKey(occurrence.row)),
-      isLastLineageChild: occurrence.isLastChild,
-      showProjectName: occurrence.showProjectName
+  )
+  let next = 0
+  return expanded.map((occurrence, index) => {
+    next += 1
+    // The occurrences up to the next listed one are those this row's collapse removed.
+    let hiddenActivityAt = 0
+    for (; next < occurrences.length && occurrences[next] !== expanded[index + 1]; next += 1) {
+      hiddenActivityAt = Math.max(
+        hiddenActivityAt,
+        workspaceActivityAt(occurrences[next]!.row) ?? 0
+      )
     }
-  }))
+    return {
+      row: occurrence.row,
+      view: {
+        ...hostContextOf(occurrence.row),
+        sectionListKey: occurrence.key,
+        lineageDepth: occurrence.depth,
+        lineageChildCount: occurrence.childCount,
+        ...(delegatedCountByParent.has(occurrence.key)
+          ? { lineageDelegatedChildCount: delegatedCountByParent.get(occurrence.key) }
+          : {}),
+        lineageCollapsed:
+          occurrence.childCount > 0 &&
+          collapsedGroups.has(getMobileWorkspaceLineageGroupKey(occurrence.row)),
+        ...(hiddenActivityAt > 0 ? { hiddenActivityAt } : {}),
+        isLastLineageChild: occurrence.isLastChild,
+        showProjectName: occurrence.showProjectName
+      }
+    }
+  })
 }
 
 export function applyMobileWorkspaceLineage(

@@ -1,7 +1,12 @@
 import type { TOPO_YAML_TOP_LEVEL_KEYS } from './topo-yaml-top-level-keys'
 import { parseDocument } from 'yaml'
 import { isTopoYamlConversionWithinLimit } from './topo-yaml-merge-expansion'
-import type { TopoHooks, TopoVmRecipe, TopoVmRecipeDiagnostic } from './topo-yaml-hook-types'
+import {
+  SETUP_AGENT_STARTUP_POLICIES,
+  type TopoHooks,
+  type TopoVmRecipe,
+  type TopoVmRecipeDiagnostic
+} from './topo-yaml-hook-types'
 import {
   normalizeDefaultTabs,
   normalizeProjectCommands,
@@ -222,11 +227,9 @@ export function parseTopoYamlFile(content: string): TopoHooks | null | undefined
   const initialize = scriptsRecord ? asTrimmedString(scriptsRecord.initialize) : undefined
   const refresh = scriptsRecord ? asTrimmedString(scriptsRecord.refresh) : undefined
   const archive = scriptsRecord ? asTrimmedString(scriptsRecord.archive) : undefined
-  const setupAgentStartupPolicy =
-    record.setupAgentStartupPolicy === 'start-immediately' ||
-    record.setupAgentStartupPolicy === 'wait-for-setup'
-      ? record.setupAgentStartupPolicy
-      : undefined
+  const setupAgentStartupPolicy = SETUP_AGENT_STARTUP_POLICIES.find(
+    (policy) => policy === record.setupAgentStartupPolicy
+  )
   const issueCommand = asTrimmedString(record.issueCommand)
   const defaultTabs = normalizeDefaultTabs(record.defaultTabs)
   const commands = normalizeProjectCommands(record.commands)
