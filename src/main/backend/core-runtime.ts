@@ -34,6 +34,7 @@ export type BackendCoreHost = {
     agentHookServer: AgentHookServer,
     registerCleanup: (cleanup: BackendServiceCleanup) => void
   ): void
+  startDesktopSsh?(runtime: TopoRuntimeService, store: Store): Promise<void>
   prepareCliLauncher(): Promise<void>
   prepareSecrets(userDataPath: string): Promise<void>
   prepareFirstRunEducation?(

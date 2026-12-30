@@ -42,8 +42,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
   prefixRpcMethodGroup(
     ['remoteDesktop.'],
     async () =>
-      (await import('./remote-desktop/remote-desktop-stream')).REMOTE_DESKTOP_STREAM_METHODS,
-    { streamingNames: ['remoteDesktop.stream'] }
+      (await import('./remote-desktop/remote-desktop-stream')).REMOTE_DESKTOP_STREAM_METHODS
   ),
   prefixRpcMethodGroup(
     [],
@@ -66,8 +65,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
         'workspaceCleanup.scan',
         'workspaceCleanup.scanStream',
         'workspaceCleanup.getCachedScan'
-      ],
-      streamingNames: ['workspaceCleanup.scanStream']
+      ]
     }
   ),
   prefixRpcMethodGroup(
@@ -80,8 +78,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
         'workspaceSpace.cancel',
         'workspaceSpace.getCachedAnalysis',
         'workspaceSpace.getAnalysisPage'
-      ],
-      streamingNames: ['workspaceSpace.analyzeStream']
+      ]
     }
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]

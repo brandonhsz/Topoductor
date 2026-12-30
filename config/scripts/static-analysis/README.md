@@ -30,7 +30,7 @@ name from a table row here. It also fails on a link to a file that is gone. It r
 start with `|`, and cannot tell whether a row's text is right or whether a link is in the right row.
 
 Locally, `react-compiler-compat` caches per-file results in the clone's Git directory under
-`topo-cache/react-compiler-ratchet-v1/`, shared by its worktrees. CI never uses it; set
+`topo-cache/react-compiler-ratchet-v1-shards/`, shared by its worktrees. CI never uses it; set
 `TOPO_REACT_COMPILER_RATCHET_CACHE=0` to turn it off. `lint:ast-grep-gates` does the same under
 `topo-cache/ast-grep-v1/`; `TOPO_AST_GREP_CACHE=0` turns that off.
 

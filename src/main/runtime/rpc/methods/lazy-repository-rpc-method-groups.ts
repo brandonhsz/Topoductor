@@ -1,24 +1,17 @@
 import { prefixRpcMethodGroup as group, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-db-class'
-import { ACCOUNT_STREAMING_METHOD_NAMES } from './accounts/account-streaming-method-names'
 
 export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
-  group(
-    ['accounts.'],
-    async () => {
-      const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
-        await Promise.all([
-          import('./accounts/accounts'),
-          import('./accounts/antigravity-accounts'),
-          import('./accounts/usage-credentials')
-        ])
-      return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
-    },
-    { streamingNames: ACCOUNT_STREAMING_METHOD_NAMES }
-  ),
-  group(['topoAccount.'], async () => (await import('./topo-account')).TOPO_ACCOUNT_METHODS, {
-    streamingNames: ['topoAccount.subscribe']
+  group(['accounts.'], async () => {
+    const [{ ACCOUNT_METHODS }, { ANTIGRAVITY_ACCOUNT_METHODS }, { USAGE_CREDENTIAL_METHODS }] =
+      await Promise.all([
+        import('./accounts/accounts'),
+        import('./accounts/antigravity-accounts'),
+        import('./accounts/usage-credentials')
+      ])
+    return [...ACCOUNT_METHODS, ...ANTIGRAVITY_ACCOUNT_METHODS, ...USAGE_CREDENTIAL_METHODS]
   }),
+  group(['topoAccount.'], async () => (await import('./topo-account')).TOPO_ACCOUNT_METHODS),
   group(['github.'], async () => (await import('./source-control/github/github')).GITHUB_METHODS),
   group(['stats.'], async () => (await import('./host-management/stats')).STATS_METHODS),
   group(
@@ -42,9 +35,7 @@ export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
     ['topod.migration.'],
     async () => (await import('./topod/topod-migration')).TOPOD_MIGRATION_METHODS
   ),
-  group(['files.'], async () => (await import('./files/files')).FILE_METHODS, {
-    streamingNames: ['files.watch']
-  }),
+  group(['files.'], async () => (await import('./files/files')).FILE_METHODS),
   group(['git.'], async () => (await import('./source-control/git/git')).GIT_METHODS),
   group(['clipboard.'], async () => (await import('./clipboard/clipboard')).CLIPBOARD_METHODS)
 ] as const satisfies readonly LazyRpcMethodGroup[]

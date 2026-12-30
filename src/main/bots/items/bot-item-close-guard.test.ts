@@ -13,6 +13,7 @@ import type { LivePrRefresher } from './bot-item-pr-refresh-pool'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { BOT_ITEMS_WRITE_METHODS } from '../../runtime/rpc/methods/bots/items/write-methods'
 import type * as WriteSupport from '../../runtime/rpc/methods/bots/items/write-support'
+import type * as TurnOrigin from '../../runtime/rpc/methods/orchestration/messaging/bot-turn-origin'
 import type * as CloseActsFor from '../../runtime/rpc/methods/bots/items/close-acts-for'
 
 const BOT = { kind: 'bot', botId: 'bot-1', chatId: 'chat-1' } as const
@@ -31,6 +32,11 @@ vi.mock('../../runtime/rpc/methods/bots/items/write-support', async (actual) => 
 vi.mock('../../runtime/rpc/methods/bots/items/close-acts-for', async (actual) => ({
   ...(await actual<typeof CloseActsFor>()),
   closingChatActsFor: async () => [{ kind: 'owner' }]
+}))
+
+vi.mock('../../runtime/rpc/methods/orchestration/messaging/bot-turn-origin', async (actual) => ({
+  ...(await actual<typeof TurnOrigin>()),
+  shouldSuppressSlackOriginAsk: async () => false
 }))
 
 const doneMethod = BOT_ITEMS_WRITE_METHODS.find((m) => m.name === 'bots.items.done')!
@@ -610,5 +616,36 @@ describe('bot item close guard', () => {
     )
     expect(views[0]).toMatchObject({ kind: 'dispatch', state: 'working', host: 'Build Box' })
     expect(views[1]).toMatchObject({ kind: 'dispatch', state: 'completed', host: 'Build Box' })
+  })
+
+  it('never tells an assistant that asks in the chat to ask a question its card already asks', async () => {
+    const h = createHarness()
+    const { runtime } = h.context
+    let origin: object | null = { source: 'slack', accountId: 'acct-1' }
+    let comes = true
+    Object.assign(runtime.parts.bots.records, {
+      workChoices: () => ({ codeWork: 'workers', questions: 'chat' })
+    })
+    Object.assign(runtime.parts.bots.botItems.store(), { itemSlackOrigin: async () => origin })
+    Object.assign(runtime.parts.bots.botItems, { slackDrain: { cardComes: async () => comes } })
+    const ask = () =>
+      setMethod.handler(
+        {
+          item: h.addItem('Pick a color').uid,
+          status: 'needs_you',
+          ask: { questions: [{ prompt: 'Which one?', options: [{ label: 'Blue' }] }] }
+        },
+        h.context
+      )
+
+    const card = await ask()
+    expect(card).toMatchObject({ slackQuestion: expect.stringContaining("Don't repeat it") })
+    expect(card).not.toHaveProperty('advice')
+    comes = false
+    const words = await ask()
+    expect(words).toMatchObject({ slackQuestion: expect.stringContaining('in plain words') })
+    expect(words).not.toHaveProperty('advice')
+    origin = null
+    expect(await ask()).toMatchObject({ advice: { tip: expect.stringContaining('in the chat') } })
   })
 })
