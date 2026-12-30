@@ -1,3 +1,5 @@
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { withSignInNetwork } from '../../shell-environment/sign-in-network-environment'
 import { spawnProcess } from '@topo/process-host'
 import { buildWindowsCmdShimCommandLine } from '@topo/process-host/windows-command-line'
 import { withCliRuntimeOnPath } from '#shared/shell/command-resolution/node-cli-command-resolution'
@@ -43,14 +45,22 @@ export async function runClaudeCommandProcess(
   timeoutMs: number,
   options?: ClaudeCommandOptions
 ): Promise<string> {
-  const isWindowsHostInteractiveLogin =
-    process.platform === 'win32' &&
+  const isHostLogin =
     configDir.linuxPath === null &&
     configDir.wslDistro === null &&
     args[0] === 'auth' &&
-    args[1] === 'login' &&
+    args[1] === 'login'
+  const isWindowsHostInteractiveLogin =
+    isHostLogin &&
+    process.platform === 'win32' &&
     // A login relayed to another device answers over pipes, which a console window cannot give.
     !options?.onStdin
+  const chatBase =
+    isHostLogin && options?.resolveBaseEnvironment
+      ? await waitForPromiseWithSignal(options.resolveBaseEnvironment(), options.signal).catch(
+          () => null
+        )
+      : null
   if (options?.signal?.aborted) {
     throw new Error('Claude sign-in was cancelled.')
   }
@@ -84,7 +94,8 @@ export async function runClaudeCommandProcess(
       interactiveLogin,
       hostClaudeCommand,
       options?.browser,
-      options?.networkProxySettings
+      options?.networkProxySettings,
+      chatBase
     )
     const child = spawnProcess({
       program: spawnConfig.command,
@@ -273,9 +284,12 @@ function resolveClaudeInvocation(
   interactiveLogin: WindowsHostInteractiveLoginSpawn | null,
   hostClaudeCommand: () => string,
   browser: string | undefined,
-  networkProxySettings: NetworkProxySettings | undefined
+  networkProxySettings: NetworkProxySettings | undefined,
+  chatBase: Record<string, string> | null
 ): ClaudeSpawnConfig {
-  const inheritedEnv = { ...process.env }
+  const inheritedEnv = chatBase
+    ? withSignInNetwork(process.env, chatBase, process.platform)
+    : { ...process.env }
   stripInheritedAgentSessionEnv(inheritedEnv)
   const loginEnv = (overrides: NodeJS.ProcessEnv): NodeJS.ProcessEnv =>
     overlayEnvironmentVariables(inheritedEnv, overrides, process.platform)

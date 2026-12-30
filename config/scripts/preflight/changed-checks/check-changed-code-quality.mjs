@@ -16,6 +16,7 @@ import { runOxlintScan } from './oxlint-json-scan.mjs'
 import { typeAwareScanGroups } from '../../static-analysis/type-aware-lint/narrow-type-aware-projects.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
 import { scanClassChainGrowth } from './class-chain-growth.mjs'
+import { isCodeQualityInput, LINTABLE, MODEL_LIST } from './code-quality-inputs.mjs'
 import { scanFunctionGrowth } from './function-growth.mjs'
 import { ENFORCED_FROM, isGrowthEnforced } from './growth-rule-scope.mjs'
 import { scanUpwardImportGrowth } from './upward-import-growth.mjs'
@@ -25,8 +26,6 @@ import {
   SECONDARY_SCAN_DISABLE_PATTERN
 } from './secondary-scan-directive-pattern.mjs'
 
-const MODEL_LIST = 'src/main/agent-cli-update/agent-cli-model-requirements.json'
-const SOURCE_FILE_PATTERN = /\.(?:[cm]?[jt]sx?)$/
 // Bundled code: plugin vendor folders (like node_modules) and generated runtimes.
 const ROOT_CODE_QUALITY_IGNORED_PATTERNS = [
   ...VENDORED_SOURCE_PREFIXES.map((prefix) => new RegExp(`^${prefix.replaceAll('/', '\\/')}`)),
@@ -172,7 +171,7 @@ export function isRootCodeQualityPath(file) {
 export function collectAddedLineRanges(
   root,
   requestedBase,
-  { includePath = (file) => isRootCodeQualityPath(file) && SOURCE_FILE_PATTERN.test(file) } = {}
+  { includePath = (file) => isRootCodeQualityPath(file) && LINTABLE.test(file) } = {}
 ) {
   const comparisonBase = resolveComparisonBase(root, requestedBase)
   const changedFiles = listChangedFiles(root, comparisonBase)
@@ -488,12 +487,7 @@ export function main(
 ) {
   const { comparisonBase, rangesByFile, changedFiles } = collectAddedLineRanges(root, requestedBase)
   const files = [...rangesByFile.keys()]
-  const listOrSource = readChangedSources(
-    root,
-    comparisonBase,
-    (file) => file === MODEL_LIST || SOURCE_FILE_PATTERN.test(file),
-    changedFiles
-  )
+  const listOrSource = readChangedSources(root, comparisonBase, isCodeQualityInput, changedFiles)
   const changes = listOrSource.filter(({ file, basePath }) => (file ?? basePath) !== MODEL_LIST)
   let failures = modelListDateFailures(listOrSource.find(({ file }) => file === MODEL_LIST))
   if (files.length === 0) {

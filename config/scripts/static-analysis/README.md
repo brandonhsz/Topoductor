@@ -34,6 +34,10 @@ Locally, `react-compiler-compat` caches per-file results in the clone's Git dire
 `TOPO_REACT_COMPILER_RATCHET_CACHE=0` to turn it off. `lint:ast-grep-gates` does the same under
 `topo-cache/ast-grep-v1/`; `TOPO_AST_GREP_CACHE=0` turns that off.
 
+The grouped main-process blocking checks share parsed file facts under
+`topo-cache/event-loop-facts-shards/`. Each run resolves imports and traces callers again.
+Set `TOPO_EVENT_LOOP_FACTS_CACHE=0` to bypass it. CI and standalone checks always parse the sources.
+
 The local unused-export check shares file facts under `topo-cache/module-export-facts-v4-shards/`.
 Set `TOPO_MODULE_EXPORT_FACTS_CACHE=0` to bypass it. CI always reads the sources directly.
 Once no worktree uses the previous format, you can remove the old `topo-cache/module-export-facts-v4/`

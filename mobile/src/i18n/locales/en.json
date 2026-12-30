@@ -6331,7 +6331,6 @@
       "mergePullRequestTitle": "Merge Pull Request",
       "updateItemTitle": "Update Item"
     },
-    "prFileDiff": {},
     "smartSourceModes": {
       "smart": "Smart",
       "branch": "Branch",
@@ -6533,13 +6532,11 @@
       "cloneTo": "Clone to {{host}}",
       "chooseItsFolder": "Choose its folder…"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "title": "Title",
       "description": "Description",
       "noDescription": "No description."
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "All repositories",
       "upstreamSource": "Upstream · {{slug}}",
@@ -10919,7 +10916,8 @@
       "unreachableDetail": "Check your internet connection.",
       "tryAgain": "Try again",
       "companyRule": "Can’t open {{name}}",
-      "companyRuleDetail": "Your company doesn’t allow opening it from a phone."
+      "companyRuleDetail": "Your company doesn’t allow opening it from a phone.",
+      "updateNeeded": "Some computers need a Topo update to show up here."
     }
   },
   "github": {

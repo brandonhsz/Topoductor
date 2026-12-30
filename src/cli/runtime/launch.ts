@@ -41,6 +41,7 @@ import {
   serveSelectedTopodRuntime
 } from './serve/startup/serve-topod-launch'
 import {
+  foregroundReplacementServeArgs,
   serveOptionArgs,
   type ServeTopoAppArgs
 } from '../../shared/remote-runtime/serve-supervisor/topod-serve-argv'
@@ -58,7 +59,12 @@ import {
   noteServeSupervisorStart,
   restartThisServeSupervisorIfReplaced
 } from './serve/updates/serve-replaced-app-restart'
-import { isSupervisedSpawnHeld } from './serve/supervision/serve-supervised-stop'
+import {
+  isSupervisedSpawnHeld,
+  requestSupervisedServeStop,
+  resetSupervisedServeStop
+} from './serve/supervision/serve-supervised-stop'
+import type { SupervisedTopodUpdate } from './serve/updates/serve-topod-update-controller'
 import * as windowsServe from './serve/supervision/serve-windows-supervision'
 import { openWindowsServeInstallPark } from './serve/supervision/serve-windows-install-park'
 import { openServeBundlePark } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
@@ -214,7 +220,81 @@ export function serveTopoApp(args: ServeTopoAppArgs = {}): Promise<number> {
       }).finally(leaveWindowsService)
     })
   }
+  if (
+    !args.recipeJson &&
+    process.platform === 'linux' &&
+    process.env[SERVE_RUNTIME_ENV] !== SERVE_RUNTIME_ELECTRON
+  ) {
+    return serveForegroundLinuxTopod(executable, args, userDataPath)
+  }
   return serveOnce(executable, args, userDataPath)
+}
+
+/** Runs foreground Linux topod with active-slot boot and update cutovers, exiting on crash or stop. */
+export async function runForegroundTopodServe(
+  topodUpdate: SupervisedTopodUpdate,
+  onStopSignal?: (listener: () => void) => () => void
+): Promise<number> {
+  let stopped = false
+  const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP']
+  resetSupervisedServeStop()
+  const removeStopListener = (
+    onStopSignal ??
+    ((listener) => {
+      signals.forEach((signal) => process.on(signal, listener))
+      return () => signals.forEach((signal) => process.off(signal, listener))
+    })
+  )(() => {
+    stopped = true
+    requestSupervisedServeStop()
+  })
+  try {
+    while (!stopped) {
+      const code = await topodUpdate.runGeneration(null)
+      const outcome = topodUpdate.takeOutcome()
+      if (outcome === 'failed') {
+        return code === 0 ? 1 : code
+      }
+      if (stopped || (outcome !== 'activated' && outcome !== 'again')) {
+        return code
+      }
+    }
+    return 0
+  } finally {
+    await topodUpdate.close()
+    removeStopListener()
+    resetSupervisedServeStop()
+  }
+}
+
+async function serveForegroundLinuxTopod(
+  executable: string,
+  args: ServeTopoAppArgs,
+  userDataPath: string
+): Promise<number> {
+  const replacementArgs = foregroundReplacementServeArgs(args)
+  let attempt = 0
+  const topodUpdate = await loadSupervisedTopodUpdate({
+    executable,
+    appRoot: resolveAppRoot(),
+    userDataPath,
+    // Cutover candidates must not print a stray pairing link to stdout/logs.
+    args: replacementArgs,
+    serve: (slot, onChild, appImageRelaunchTarget) =>
+      serveOnce(
+        executable,
+        {
+          ...(attempt++ === 0 ? args : replacementArgs),
+          appImageRelaunchTarget
+        },
+        userDataPath,
+        { onChild },
+        slot ?? undefined
+      )
+  })
+  return topodUpdate
+    ? runForegroundTopodServe(topodUpdate)
+    : serveOnce(executable, args, userDataPath)
 }
 
 function serveOnce(

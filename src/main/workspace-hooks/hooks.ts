@@ -16,6 +16,7 @@ import { resolveHookCommand } from './windows-hook-command'
 import { applyHostHookTopoCliEnv, wslHookTopoCliEnv } from './hook-topo-cli-env'
 import { promptGuardShellEnv } from '../git/command-runner/git-environment/git-process-env'
 import { dropIncoherentCondaActivationEnv } from '../pty/shell-startup/conda-activation-env'
+import { overlayEnvironmentKeepingNames } from '#shared/shell/launch/environment-overlay'
 import { runWslProcess } from '../wsl/execution/wsl-runner'
 import { topoYamlPath } from './topo-yaml-path'
 import type { HookRuntimeTarget } from './hook-runtime-target'
@@ -236,7 +237,10 @@ export async function runHook(
     return PROJECT_ENV_FAILURE
   }
   const hideOutput = Object.keys(grant?.env ?? {}).length > 0
-  const shellHookEnv: NodeJS.ProcessEnv = { ...process.env, ...grant?.env, ...options.extraEnv }
+  const shellHookEnv = overlayEnvironmentKeepingNames(
+    overlayEnvironmentKeepingNames(process.env, grant?.env),
+    options.extraEnv
+  )
   applyHostHookTopoCliEnv(shellHookEnv)
   Object.assign(shellHookEnv, getSetupEnvVars(repo, cwd, options.identity))
   dropIncoherentCondaActivationEnv(shellHookEnv)

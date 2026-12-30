@@ -85,7 +85,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
     path: ['serve', 'service', 'install'],
     summary: 'Run topo serve as a per-user background service that restarts itself',
     usage:
-      'topo serve service install [--port <port>] [--bind <ip>] [--pairing-address <host>] [--allow-public | --refuse-public] [--command <path>] [--dry-run] [--json]',
+      'topo serve service install [--port <port>] [--bind <ip>] [--pairing-address <host>] [--allow-public | --refuse-public] [--command <path>] [--force] [--dry-run] [--json]',
     allowedFlags: [
       ...LOCAL_COMMAND_FLAGS,
       'port',
@@ -94,14 +94,15 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'allow-public',
       'refuse-public',
       'command',
+      'force',
       'dry-run'
     ],
     notes: [
       'macOS writes a LaunchAgent; Linux writes a systemd user unit; Windows registers a scheduled task that starts at sign-in, without administrator rights. All run `topo serve --supervise --no-pairing` for this profile, so the server restarts with growing delays and gives up after repeated failures instead of looping.',
       'The service never prints a pairing link to its log. Pair clients with `topo pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it. On Windows it runs only while you are signed in.',
-      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Topo app's `orca` command on PATH (`topo-ide` on Linux, `topo.exe` on Windows) and must not be a launcher tied to one Topo version. --dry-run prints the unit without installing it.",
-      "Needs the Topo app installed on this machine. The `orca` command in a Topo terminal on an SSH host belongs to that connection's server and cannot install a service."
+      "Reinstalling replaces a stock unit and clears a previous give-up. Customized or unmanaged Linux systemd units are preserved unless --force is passed. --command defaults to the installed Topo app's `topo` command on PATH (`topo-ide` on Linux, `topo.exe` on Windows) and must not be a launcher tied to one Topo version. --dry-run prints the unit without installing it.",
+      "Needs the Topo app installed on this machine. The `topo` command in a Topo terminal on an SSH host belongs to that connection's server and cannot install a service."
     ],
     examples: [
       'topo serve service install',

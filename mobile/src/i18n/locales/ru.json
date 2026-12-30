@@ -6454,7 +6454,6 @@
       "viewNumber": "Представление № {{number}}",
       "viewOrder": "Порядок представления"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_few": "{{count}} комментария",
       "comments_many": "{{count}} комментариев",
@@ -6489,13 +6488,11 @@
       "repositoryNotInTopo": "Репозиторий не добавлен в Topo",
       "notInTopo": "Нет в Topo"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "Описание",
       "noDescription": "Описания нет.",
       "title": "Заголовок"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "Все репозитории",
       "upstreamSource": "Вышестоящий · {{slug}}",
@@ -11005,7 +11002,8 @@
       "unreachableDetail": "Проверьте подключение к интернету.",
       "tryAgain": "Повторить",
       "companyRule": "Не удаётся открыть {{name}}",
-      "companyRuleDetail": "Ваша компания не разрешает открывать его с телефона."
+      "companyRuleDetail": "Ваша компания не разрешает открывать его с телефона.",
+      "updateNeeded": "Чтобы некоторые компьютеры появились здесь, на них нужно обновить Topo."
     }
   },
   "github": {

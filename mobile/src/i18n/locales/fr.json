@@ -64,7 +64,8 @@
       "unreachableDetail": "Vérifiez votre connexion internet.",
       "tryAgain": "Réessayer",
       "companyRule": "Impossible d’ouvrir {{name}}",
-      "companyRuleDetail": "Votre entreprise n’autorise pas son ouverture depuis un téléphone."
+      "companyRuleDetail": "Votre entreprise n’autorise pas son ouverture depuis un téléphone.",
+      "updateNeeded": "Certains ordinateurs ont besoin d’une mise à jour d’Topo pour apparaître ici."
     }
   },
   "accounts": {
@@ -6475,7 +6476,6 @@
       "viewNumber": "Vue n° {{number}}",
       "viewOrder": "Ordre de la vue"
     },
-    "prFileDiff": {},
     "projectComments": {
       "comments_many": "{{count}} commentaires",
       "comments_one": "{{count}} commentaire",
@@ -6509,13 +6509,11 @@
       "repositoryNotInTopo": "Dépôt absent d'Topo",
       "notInTopo": "Pas dans Topo"
     },
-    "projectFieldEditors": {},
     "projectMetadataEditors": {
       "description": "Description",
       "noDescription": "Aucune description.",
       "title": "Titre"
     },
-    "projectReviewPanels": {},
     "providerPickers": {
       "allRepositories": "Tous les dépôts",
       "upstreamSource": "Upstream · {{slug}}",

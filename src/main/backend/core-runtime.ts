@@ -26,6 +26,7 @@ export type BackendCoreHost = {
   startedByTopoServe?: boolean
   /** The desktop's own profile, which keeps the desktop's defaults; a server's does not get them. */
   desktopProfile?: boolean
+  hasSavedTabWindows?: boolean
   options: TopodOptions
   agentHookEnv?: 'development' | 'production'
   agentHookEndpointNamespace?: string

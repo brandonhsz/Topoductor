@@ -14,10 +14,15 @@ import {
   readServeSupervisorBrake
 } from '../runtime/serve/supervision/serve-supervisor-brake'
 import {
+  isStockTopoSystemdUnit,
   renderServeService,
   resolveServeServiceManager,
   type ServeServiceSpec
 } from '../runtime/serve/supervision/serve-service-unit'
+import {
+  readExistingSystemdUnit,
+  writeSystemdUnitSafely
+} from '../runtime/serve/supervision/serve-systemd-unit-file'
 import { resolveSystemdServeUnitDirectory } from '../../shared/remote-runtime/serve-supervisor/systemd-serve-unit-directory'
 import { windowsLocalAppDataRoot } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import {
@@ -130,11 +135,14 @@ export async function installServeService(
     pairingAddress?: string | null
     allowPublic?: boolean
     refusePublic?: boolean
+    force?: boolean
     dryRun: boolean
   },
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<Record<string, unknown>> {
   requireManager(deps.platform)
+  const userDataPath = resolveLaunchUserDataPath(deps.env)
+  const servicePath = resolveServicePath(deps.env)
   const command = resolveServiceCommand(options.command, deps)
   if (deps.platform === 'win32') {
     requireWindowsServeCommand(command)
@@ -144,15 +152,43 @@ export async function installServeService(
     return { installed: false, dryRun: true, ...spec }
   }
   if (spec.manager === 'task-scheduler') {
-    return installWindowsServeTask(spec, deps.run, resolveLaunchUserDataPath(deps.env))
+    return installWindowsServeTask(spec, deps.run, userDataPath)
   }
-  mkdirSync(dirname(spec.unitPath), { recursive: true })
-  writeFileSync(spec.unitPath, spec.content, { mode: 0o644 })
+  if (spec.manager === 'systemd') {
+    const existing = readExistingSystemdUnit(spec.unitPath)
+    if (existing.kind === 'directory') {
+      throw new RuntimeClientError(
+        'service_unit_customized',
+        `Refusing to overwrite directory at ${spec.unitPath}.`
+      )
+    }
+    if (!options.force && existing.kind !== 'absent') {
+      if (existing.kind === 'nonregular') {
+        throw new RuntimeClientError(
+          'service_unit_customized',
+          `Refusing to overwrite non-regular systemd unit path at ${spec.unitPath}. Replace it manually or re-run with --force to replace the unit entry itself.`
+        )
+      }
+      if (
+        existing.kind === 'too-large' ||
+        !isStockTopoSystemdUnit(existing.content, { userDataPath, path: servicePath })
+      ) {
+        throw new RuntimeClientError(
+          'service_unit_customized',
+          `Refusing to overwrite customized or unmanaged systemd unit at ${spec.unitPath}. Move customizations into ${spec.unitPath}.d/override.conf so reinstalls keep them, or re-run with --force to replace it.`
+        )
+      }
+    }
+    writeSystemdUnitSafely(spec.unitPath, spec.content, existing, options.force === true)
+  } else {
+    mkdirSync(dirname(spec.unitPath), { recursive: true })
+    writeFileSync(spec.unitPath, spec.content, { mode: 0o644 })
+  }
   if (spec.logPath) {
     mkdirSync(dirname(spec.logPath), { recursive: true, mode: 0o700 })
   }
   // Reinstalling retries a supervisor stopped by the crash-loop brake.
-  clearServeSupervisorBrake(resolveLaunchUserDataPath(deps.env))
+  clearServeSupervisorBrake(userDataPath)
   if (spec.manager === 'launchd') {
     await deps.run('launchctl', ['bootout', `gui/${deps.uid}/${spec.name}`])
     await mustRun(deps, 'launchctl', ['bootstrap', `gui/${deps.uid}`, spec.unitPath])
@@ -291,6 +327,7 @@ export const SERVE_SERVICE_HANDLERS: Record<string, CommandHandler> = {
       pairingAddress: optionalString(flags.get('pairing-address')),
       allowPublic: flags.get('allow-public') === true,
       refusePublic: flags.get('refuse-public') === true,
+      force: flags.get('force') === true,
       dryRun: flags.has('dry-run')
     }
     reenterPackagedElectron()

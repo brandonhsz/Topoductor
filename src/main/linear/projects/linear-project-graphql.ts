@@ -1,5 +1,5 @@
 // Why: agent listings read every page, so they skip the heavy fields they never return.
-const TOPO_PROJECT_SUMMARY_FIELDS = `
+const topoProjectSummaryFields = (listSize?: number): string => `
   id
   slugId
   name
@@ -13,7 +13,7 @@ const TOPO_PROJECT_SUMMARY_FIELDS = `
     type
     color
   }
-  teams(first: 10) {
+  teams(first: ${listSize ?? 10}) {
     nodes {
       id
       name
@@ -22,7 +22,7 @@ const TOPO_PROJECT_SUMMARY_FIELDS = `
   }
 `
 
-const TOPO_PROJECT_EXTRA_FIELDS = `
+const topoProjectExtraFields = (listSize?: number): string => `
   description
   content
   health
@@ -43,14 +43,14 @@ const TOPO_PROJECT_EXTRA_FIELDS = `
     displayName
     avatarUrl
   }
-  members(first: 10) {
+  members(first: ${listSize ?? 10}) {
     nodes {
       id
       displayName
       avatarUrl
     }
   }
-  labels(first: 20) {
+  labels(first: ${listSize ?? 20}) {
     nodes {
       id
       name
@@ -60,20 +60,24 @@ const TOPO_PROJECT_EXTRA_FIELDS = `
 `
 
 export const TOPO_PROJECT_FIELDS = `
-  ${TOPO_PROJECT_SUMMARY_FIELDS}
-  ${TOPO_PROJECT_EXTRA_FIELDS}
+  ${topoProjectSummaryFields()}
+  ${topoProjectExtraFields()}
 `
 
 const TOPO_PROJECT_LIST_FIELDS = `
-  ${TOPO_PROJECT_SUMMARY_FIELDS}
+  ${topoProjectSummaryFields()}
   ... @include(if: $detail) {
-    ${TOPO_PROJECT_EXTRA_FIELDS}
+    ${topoProjectExtraFields()}
   }
 `
 
+// One project can afford its full lists; in a page of projects each would be multiplied.
+const PROJECT_DETAIL_LIST_SIZE = 100
+
 export const TOPO_PROJECT_DETAIL_FIELDS = `
-  ${TOPO_PROJECT_FIELDS}
-  projectMilestones(first: 20) {
+  ${topoProjectSummaryFields(PROJECT_DETAIL_LIST_SIZE)}
+  ${topoProjectExtraFields(PROJECT_DETAIL_LIST_SIZE)}
+  projectMilestones(first: ${PROJECT_DETAIL_LIST_SIZE}) {
     nodes {
       id
       name
@@ -82,7 +86,7 @@ export const TOPO_PROJECT_DETAIL_FIELDS = `
       progress
     }
   }
-  externalLinks(first: 20) {
+  externalLinks(first: ${PROJECT_DETAIL_LIST_SIZE}) {
     nodes {
       id
       label
