@@ -11,9 +11,8 @@ import { useRefreshHint } from '../query/refresh-hint'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
-import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import { MobileSessionViewSwitch } from './MobileSessionViewSwitch'
-import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
+import { MobileSessionTitleBlock, sessionTitleTabMark } from './MobileSessionTitleBlock'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
 import { useMobileWorkerLabelPlace } from './tabs/mobile-worker-auto-close'
@@ -148,7 +147,8 @@ export function MobileSessionHeader({
       ref={titleRef}
       title={active.title}
       forked={isForkedChatTab(active.tab)}
-      leading={<MobileSessionTabMark row={active} size={16} />}
+      leading={sessionTitleTabMark(active, routeBot?.avatar)}
+      swipeBotAvatar={routeBot?.avatar}
       subtitle={tabSubtitle}
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={[
