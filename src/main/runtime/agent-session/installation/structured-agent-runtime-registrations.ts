@@ -40,6 +40,7 @@ import {
 } from '../model-catalog/structured-agent-model-catalog-discovery'
 import * as launch from '../launch/structured-agent-launch-composition'
 import {
+  acpMetadata,
   STRUCTURED_AGENT_RUNTIME_CATALOG,
   type StructuredAgentRuntimeCatalogEntry
 } from './structured-agent-runtime-metadata'
@@ -302,3 +303,8 @@ function registrationWithAdapter(
 
 export const STRUCTURED_AGENT_RUNTIME_REGISTRATIONS: readonly StructuredAgentRuntimeRegistration[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(registrationWithAdapter)
+export function createCustomAcpRuntimeRegistration(
+  spec: AcpLaunchSpec
+): StructuredAgentRuntimeRegistration {
+  return Object.assign(acpMetadata(spec), { createAdapter: createAcpAdapter(spec) })
+}

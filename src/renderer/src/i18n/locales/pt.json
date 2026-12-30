@@ -31357,6 +31357,7 @@
         "prompt": "O agente parou em um prompt que precisa da sua resposta."
       },
       "earlierRunQueued": "Uma execução agendada anterior ainda aguardava para iniciar, então o Topo pulou esta.",
+      "mailSenderNotConfirmed": "Um novo e-mail correspondeu a esta regra, mas o Topo não conseguiu confirmar o remetente pelas verificações do Gmail, então ele foi pulado.",
       "sessionBusy": "Sessão ocupada",
       "precheckDidNotExit": "A pré-verificação não terminou em {{seconds}} s.",
       "newWorkspaceDidNotStart": "O novo espaço de trabalho e seu agente não iniciaram em {{seconds}} s.",

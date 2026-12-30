@@ -67,9 +67,13 @@ export function buildWindowsAgentHookPostCommand(
       const fieldDelimiter = fieldOptions?.delayed ? '!' : '%'
       return `    --data-urlencode "${field}=${fieldDelimiter}${envVar}${fieldDelimiter}" ^`
     })
+  const supportsCustomPath = source === 'claude'
+  const hookUrl = supportsCustomPath
+    ? `http://127.0.0.1:${env('TOPO_AGENT_HOOK_PORT')}${env('TOPO_HOOK_PATH')}`
+    : `http://127.0.0.1:${env('TOPO_AGENT_HOOK_PORT')}/hook/${source}`
   const invoke = (authArg: string): string =>
     [
-      `  ${stdinPrefix}"${env('SystemRoot')}\\System32\\curl.exe" -sS -X POST "http://127.0.0.1:${env('TOPO_AGENT_HOOK_PORT')}/hook/${source}" ^`,
+      `  ${stdinPrefix}"${env('SystemRoot')}\\System32\\curl.exe" -sS -X POST "${hookUrl}" ^`,
       '    --connect-timeout 0.5 --max-time 1.5 ^',
       '    --noproxy "127.0.0.1" ^',
       '    -H "Content-Type: application/x-www-form-urlencoded" ^',
@@ -83,16 +87,25 @@ export function buildWindowsAgentHookPostCommand(
       ...curlExtraFormLines,
       '    --data-urlencode "payload@-" >nul 2>nul'
     ].join('\r\n')
+  const nativeRunLines = buildWindowsNativeHookRunLines(
+    postArgs,
+    `${WINDOWS_NATIVE_HOOK_POST_SUBDIR}\\${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}`
+  )
   // Helper runs before endpoint load so cmd never opens endpoint.cmd on the normal path.
   // Qualify curl in the fallback to prevent repo-local payload interception.
   return [
-    ...buildWindowsNativeHookRunLines(
-      postArgs,
-      `${WINDOWS_NATIVE_HOOK_POST_SUBDIR}\\${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}`
-    ),
+    ...(supportsCustomPath
+      ? ['if not defined TOPO_CUSTOM_HOOK_PATH (', ...nativeRunLines.map((l) => `  ${l}`), ')']
+      : nativeRunLines),
     ...(options.skipEndpointLoad ? [] : [WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND]),
     ...buildWindowsHookCoordinateGuardLines(),
     ...(options.fallbackBeforeCurl ?? []),
+    ...(supportsCustomPath
+      ? [
+          `set "TOPO_HOOK_PATH=/hook/${source}"`,
+          `if defined TOPO_CUSTOM_HOOK_PATH set "TOPO_HOOK_PATH=${env('TOPO_CUSTOM_HOOK_PATH')}"`
+        ]
+      : []),
     'set "TOPO_HOOK_CURL_CFG="',
     `if defined TOPO_AGENT_HOOK_CURL_CONFIG if exist "${env('TOPO_AGENT_HOOK_CURL_CONFIG')}" set "TOPO_HOOK_CURL_CFG=${env('TOPO_AGENT_HOOK_CURL_CONFIG')}"`,
     'if defined TOPO_HOOK_CURL_CFG (',

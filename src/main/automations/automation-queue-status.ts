@@ -1,3 +1,4 @@
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import {
@@ -145,7 +146,7 @@ export function buildAutomationQueueStatus(
       startedAt: run.dispatchedAt ?? run.startedAt ?? run.createdAt,
       endedAt: null,
       steps: [],
-      agent: automation.agentId,
+      agent: isTuiAgent(automation.agentId) ? automation.agentId : null,
       activity: [],
       error: run.error
     }))

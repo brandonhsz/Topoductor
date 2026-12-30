@@ -104,8 +104,6 @@ bot-share-chats.ts callerBotHome
 bot-turn-gate.ts botTurnHold
 brain-operations.ts PhoneBrainSearchMiss
 branch-conflict-ref-probes.ts listRemoteNamesViaExec
-bridge-app-page.ts BridgeAppComputer
-bridge-app-settings.ts BridgeAppSettings
 bridge-page-route-grants.ts BridgePageRouteGrants
 browser-cookie-import-last-used.ts readBrowserCookieImportLastUsed
 browser-cookie-import-picker-rows.ts BrowserCookieImportPickerSection
@@ -200,6 +198,7 @@ hidden-renderer-frame-capture-fixture.ts startHiddenRendererFrameCapture
 home-bot-folders.ts homeBotFolderSummary
 home-library-operations.ts PhoneArtifact
 home-library-operations.ts PhoneArtifactsReply
+home-spare-page.ts bootAppPage
 home-tab-icons.tsx HomeBotIcon
 host-app-version-store.ts loadHostAppVersion
 host-app-version-store.web.ts loadHostAppVersion
@@ -248,6 +247,7 @@ keyed-rebuild-plan.ts KeyedRebuildPlan
 kimi-generation-source-shaped.ts realKimiOccupiedOutput
 kimi-generation-source-shaped.ts sourceShapedKimiOutput
 label-colors.ts normalizeGitHubLabelList
+launch-place-session.ts currentHomeTab
 layout-apply-test-double.ts layoutCommandsOf
 layout-owner-pane-intents.ts hasHeldDragEnds
 legacy-wsl-runtime-auth-drain-script-fixtures.ts RETIRED_SESSION
@@ -298,6 +298,7 @@ opencode-legacy-plugin-loader-fixture.ts readV1Plugin
 opencode-legacy-tui-fixture.ts fakeLegacyTui
 orchestration-mail.test-fixture.ts orchestrationMailFixture
 orchestration-worker-start-mode.ts downgradeWorkerStartModeForHost
+page-app-settings.ts useAppSettings
 paired-server-ask-decisions.ts pairedServerName
 palette-match-budget.ts PALETTE_MATCH_BUDGET
 pane-agent-evidence.ts resolvePaneAgentActivity
@@ -381,6 +382,8 @@ shared-app-page.ts decideSharedAppPage
 shared-app-page.ts refuseAppPageScreen
 shared-app-page.ts setSharedAppPage
 shared-bot-host-catalog.ts isSharedBotHostOnceListed
+side-rail.tsx SideRail
+side-rail.web.tsx SideRail
 sidebar-inputs-feed.test-fixture.ts TestPhone
 sidebar-inputs-feed.test-fixture.ts truthOf
 slack-message-markup.ts slackMentionsPlainText
@@ -451,18 +454,13 @@ testing-plugin-data.ts MockPluginData
 textmate-language-registration.ts registerTextMateLanguage
 topo-managed-policy.ts MAX_MANAGED_UPDATE_DELAY_DAYS
 topo-runtime-layout-owner-start-fixture.ts OTHER_WORKTREE_ID
-topo-runtime-layout-owner-start-fixture.ts OTHER_WORKTREE_ID
-topo-runtime-layout-owner-start-fixture.ts OTHER_WORKTREE_ID
 topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
-topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
-topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
-topod-source-dormant-state.ts emptyDormantPayload
-topod-source-dormant-state.ts emptyDormantPayload
 topod-source-dormant-state.ts emptyDormantPayload
 transcript-line-decoders-antigravity.ts decodeAntigravityTranscriptLine
 ui-slice-test-harness.ts makePersistedUI
 unchecked-rpc-reader-inventory.ts UNCHECKED_RPC_READERS
 unread-response-body.test-fixtures.ts cancelTrackingResponse
+use-app-screen-focus.web.ts useAppScreenFocus
 use-artifact-hosts.ts useArtifactHosts
 use-detail-card-scope.ts useDetailCardScope
 use-detail-card-scope.web.ts useDetailCardScope

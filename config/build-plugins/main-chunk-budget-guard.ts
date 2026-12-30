@@ -140,8 +140,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   // Topo's journal and bot readers add ~12 KiB to the upstream closure.
   'foreign-sqlite-reader-entry': 1930 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
-  // Main was 350 bytes under the limit; profile reopen and ZCode history import add shared code.
-  'journal-sql-reader-entry': 2760 * 1024,
+  // Upstream's 2760 KiB plus Topo's journal readers (~10 KiB).
+  'journal-sql-reader-entry': 2770 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'topo-profiles/profile-index-store': 2400 * 1024
 }
