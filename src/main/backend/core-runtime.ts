@@ -1,3 +1,5 @@
+import type { OpenAccountBrowser } from '../topo-profiles/cloud-console/cloud-console-link'
+import type { TopoAccountService } from '../topo-profiles/topo-account-service'
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { startTopodWithHost } from '../topod/host-lifecycle/topod-lifecycle'
@@ -14,6 +16,7 @@ import { activateBackendServices, type BackendServiceCleanup } from './service-c
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
 export type BackendExposedCoreServices = {
+  topoAccount: TopoAccountService
   stats: StatsCollector
   automations: AutomationService
   getAdditionalCodexHomePaths: () => readonly string[]
@@ -28,6 +31,8 @@ export type BackendCoreHost = {
   startedByTopoServe?: boolean
   /** The desktop's own profile, which keeps the desktop's defaults; a server's does not get them. */
   desktopProfile?: boolean
+  windowRestoresTerminals?: boolean
+  openBrowser?: OpenAccountBrowser
   hasSavedTabWindows?: boolean
   options: TopodOptions
   agentHookEnv?: 'development' | 'production'

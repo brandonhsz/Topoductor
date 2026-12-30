@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type {
   TopoOrgRole,
@@ -78,7 +77,7 @@ function orgMemberRemoveArgsFromUnknown(args: unknown): TopoProfileOrgMemberRemo
   return { orgId, userId: orgUserIdFromUnknown(record.userId) }
 }
 
-export function registerTopoProfileOrgMemberHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+export function registerTopoProfileOrgMemberHandlers(ipc: IpcHandleRegistrar): void {
   ipc.handle(
     'topoProfiles:orgMembersList',
     async (

@@ -75,6 +75,7 @@ export type HomeBotRowsInput = {
   worktreeInfo: Readonly<Record<string, HostWorktreeInfo>>
   now: number
   t: Translate
+  intlLocale: string
 }
 
 /** Needs you first, then the most recent; name and key keep equal rows in place. */
@@ -271,7 +272,8 @@ export function homeBotRows(input: HomeBotRowsInput): HomeBots {
                 ? { own: { chats: ownWork.chats[bot.id], others: ownWork.othersWork?.[bot.id] } }
                 : {})
             },
-            input.t
+            input.t,
+            input.intlLocale
           )
         )
       }

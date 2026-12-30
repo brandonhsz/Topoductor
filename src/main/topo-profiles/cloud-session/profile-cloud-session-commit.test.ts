@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -81,7 +81,12 @@ import {
 } from './profile-cloud-session-owner'
 import { readFreshTopoCloudSession, settleCloudSessions } from './profile-cloud-session-refresh'
 import { onTopoCloudSessionInvalidated } from './profile-cloud-session-invalidation'
-import { getTopoCloudSessionPath, saveTopoCloudSession } from './profile-cloud-session-store'
+import {
+  clearTopoCloudSession,
+  getTopoCloudSessionPath,
+  loadDesktopSession,
+  saveTopoCloudSession
+} from './profile-cloud-session-store'
 import { getTopoProfileIndexPath } from '../profile-storage-paths'
 import { ensureActiveTopoProfile, readProfileIndex } from '../profile-index-store'
 import {
@@ -168,6 +173,48 @@ describe('commitExchangedCloudSession', () => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     rmSync(userDataPath, { recursive: true, force: true })
+  })
+
+  it('revokes both sessions when signing out during a replacement save', async () => {
+    vi.stubEnv('TOPO_CLOUD_API_URL', 'https://auth.example.test')
+    vi.stubEnv('TOPO_CLOUD_CLIENT_ID', 'client-sample')
+    const seal = Promise.withResolvers<Buffer>()
+    const sealing = Promise.withResolvers<void>()
+    setSecretStore({
+      ...getSecretStore(),
+      encryptStringAsync: () => {
+        sealing.resolve()
+        return seal.promise
+      }
+    })
+    const saving = commit(exchangeFor('user-b', 'b-token'))
+    await sealing.promise
+    const leaving = signOutCurrentTopoProfile(userDataPath)
+    seal.resolve(Buffer.from('sealed'))
+    expect((await saving).status).toBe('cancelled')
+    expect((await leaving).auth.state).toBe('local')
+    expect(storedRefreshToken()).toBeNull()
+    expect((await revokedTokens()).sort()).toEqual(['a-token', 'b-token'])
+  })
+
+  it('retries a failed session load before revoking the saved account on sign-out', async () => {
+    vi.stubEnv('TOPO_CLOUD_API_URL', 'https://example.invalid')
+    vi.stubEnv('TOPO_CLOUD_CLIENT_ID', 'client-sample')
+    const path = getTopoCloudSessionPath(profileId, userDataPath)
+    const saved = readFileSync(path)
+    clearTopoCloudSession(profileId, userDataPath)
+    writeFileSync(path, saved)
+    const secrets = getSecretStore()
+    setSecretStore({
+      ...secrets,
+      encryptStringAsync: async (value) => secrets.encryptString(value),
+      decryptStringAsync: vi
+        .fn(async (value: Buffer) => secrets.decryptString(value))
+        .mockRejectedValueOnce(new Error('disconnected'))
+    })
+    expect((await loadDesktopSession(profileId, userDataPath))?.status).toBe('unreadable')
+    expect((await signOutCurrentTopoProfile(userDataPath)).auth.state).toBe('local')
+    expect(await revokedTokens()).toEqual(['a-token'])
   })
 
   it('retains the rotation across a lost sealing reply without writing plaintext', async () => {

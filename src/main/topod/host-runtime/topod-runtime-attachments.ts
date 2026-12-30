@@ -1,8 +1,8 @@
+import type { OpenAccountBrowser } from '../../topo-profiles/cloud-console/cloud-console-link'
 import { loadStoredBotGroups } from '../../bots/groups/bot-group-runtime-registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
-import type { TopodRelay } from '../topod-relay'
 import type { AiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
@@ -31,8 +31,9 @@ export async function attachTopodRuntimeServices(args: {
   store: Store
   userDataPath: string
   registerCleanup: (cleanup: BackendServiceCleanup) => void
+  openBrowser?: OpenAccountBrowser
   attachAccounts: () => void
-}): Promise<TopodRelay> {
+}): ReturnType<typeof installTopodRelayAndAccount> {
   const { runtime, store, userDataPath, registerCleanup } = args
   // Open existing assignments before attaching the status store can restart a limited worker.
   await loadStoredBotGroups(runtime)
@@ -68,7 +69,7 @@ export async function attachTopodRuntimeServices(args: {
   installHostPRCache(store, runtime)
   const { installTopodEmulatorBridge } = await import('./topod-emulator-bridge')
   installTopodEmulatorBridge(runtime, registerCleanup)
-  const relay = await installTopodRelayAndAccount(runtime, registerCleanup)
+  const services = await installTopodRelayAndAccount(runtime, registerCleanup, args.openBrowser)
   const { configureSharedCloudServices } = await import('../../backend/shared-runtime-construction')
   configureSharedCloudServices(runtime, {
     userDataPath,
@@ -92,7 +93,7 @@ export async function attachTopodRuntimeServices(args: {
   const { watchRemovedRuntimeEnvironmentTransports } =
     await import('../../runtime/environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(userDataPath))
-  return relay
+  return services
 }
 
 /** Starts session search plus the rule and speech services paired clients read through this host. */
@@ -132,14 +133,16 @@ export async function repairTopodDuplicatePtyPanes(
   await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime.parts)
 }
 
-/** First RPC clients must see a fully published graph. */
+/** A restoring window publishes the first graph only after its terminals reconnect. */
 export async function publishTopodRuntimeGraph(
   runtime: TopoRuntimeService,
-  options?: { permanentHeadless?: boolean }
+  options?: { permanentHeadless?: boolean; windowRestoresTerminals?: boolean }
 ): Promise<void> {
-  const { publishHeadlessRuntimeGraph } =
-    await import('../../runtime/session-graph/headless-runtime-graph')
-  publishHeadlessRuntimeGraph(runtime.parts.graph, options)
+  if (!options?.windowRestoresTerminals) {
+    const { publishHeadlessRuntimeGraph } =
+      await import('../../runtime/session-graph/headless-runtime-graph')
+    publishHeadlessRuntimeGraph(runtime.parts.graph, options)
+  }
   // Only the runtime can identify running shells and install deferred migrated history.
   void runtime.parts.hostMoves.topodMigration
     .installPendingShellHistory()

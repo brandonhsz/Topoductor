@@ -8238,13 +8238,6 @@
             "remaining": "%{{value0}} kaldı",
             "bare": "{{value0}}%"
           },
-          "UsagePercentageDisplayChangeNotice": {
-            "title": "Kullanım artık % kullanıldı olarak gösteriliyor",
-            "body": "Kalanı mı tercih edersiniz? Ayarlar bölümünde değiştirin.",
-            "dismiss": "Kapat",
-            "openSettings": "Ayarları Aç",
-            "gotIt": "Anladım"
-          },
           "UsageRosterPanel": {
             "title": "Kullanım",
             "openDetails": "Kullanım ayrıntılarını aç",
@@ -8347,10 +8340,6 @@
             "labelCount_one": "Devam ettirilecek {{count}} ajan",
             "checkLabelCount_other": "Kontrol edilecek {{count}} ajan",
             "checkLabelCount_one": "Kontrol edilecek {{count}} ajan"
-          },
-          "StatusBarUsageChangeNotices": {
-            "compactTitle": "Kullanım görünümü artık kompakt",
-            "compactBody": "Her sağlayıcı için tek bir temel ölçüm gösterilir. Daha fazla sınır görmek için Kullanım menüsünden <detailed>Ayrıntılı</detailed> seçeneğini seçin."
           },
           "usageUnitLabel": {
             "used": "Kullanılan",
@@ -9694,7 +9683,6 @@
         "SidebarNav": {
           "80611a8b10": "Ara",
           "0c3395fd32": "Worktree'lerde ve tarayıcı sekmelerinde ara",
-          "c86d83b5c3": "Yeni",
           "1b5c41caee": "Topo Mobile",
           "f323383e9a": "Otomasyonlar",
           "e7ad3c540d": "Jira görevlerini aç",
@@ -9735,7 +9723,6 @@
           "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
-          "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
           "a30e34eb5c": "Çalışma alanı panosunu kapat",
           "49f62c5665": "Çalışma alanı panosu"
         },
@@ -23004,6 +22991,7 @@
         "close": "Kapat",
         "listLabel": "Ajanlar",
         "untitled": "Başlıksız ajan",
+        "dismiss": "Kaldır",
         "dismissAll": "Tümünü kaldır",
         "retry": "Yeniden dene",
         "stateStopped": "Durdu",
@@ -28167,13 +28155,6 @@
       "configure": "Yapılandır"
     }
   },
-  "agentsSidebarIntro": {
-    "migrated": {
-      "title": "Ajanları bulmak artık daha kolay",
-      "description": "Ajanlar görünümünüz artık ayrı bir kenar çubuğu sekmesi. Etkinliğiniz ve filtreleriniz korunuyor.",
-      "dismiss": "Anladım"
-    }
-  },
   "rendererRecovery": {
     "restart": "Topo’yı yeniden başlat",
     "restartDetail": "Tekrar denemenize rağmen sorun devam ederse Topo’yı yeniden başlatın. Bu işlem tüm Topo pencerelerini kapatır.",
@@ -28579,10 +28560,7 @@
       "failedDescription": "Bu özelliği Ayarlar’dan açın."
     },
     "attentionDeprecated": {
-      "badge": "Deneysel",
-      "title": "Terminal uyarısı kullanımdan kaldırıldı",
-      "body": "Sekme ve bildirim uyarıları çalışmaya devam ediyor.",
-      "gotIt": "Anladım"
+      "badge": "Deneysel"
     },
     "inputAriaLabel": "Terminal girişi",
     "close": {
@@ -35693,23 +35671,6 @@
     "chatAgentSwitch": {
       "thisChatOnly": "Yalnızca bu sohbet",
       "defaultStays": "{{name}} için varsayılan ajan {{agent}} olarak kalır. Değiştirmek için Ana sohbette geçiş yapın."
-    },
-    "followUpsChangeNotice": {
-      "title": "Yeni: botlar mesajları erken okur",
-      "details": "Ayrıntılar"
-    },
-    "followUpsChangeDialog": {
-      "title": "Meşgul bir bota gönderilen mesajlar",
-      "description": "Bot çalışırken mesaj gönderdiğinizde ne olur?",
-      "steerTitle": "Sonraki adımda oku",
-      "steerTag": "Yeni varsayılan",
-      "steerDescription": "Düzeltmeler daha erken ulaşır. Bot görev sırasında yön değiştirebilir.",
-      "queueTitle": "Bitene kadar bekle",
-      "queueTag": "Önceki",
-      "queueDescription": "Mevcut iş kesintiye uğramaz ve mesajınız sırasını bekler.",
-      "footnote": "Slack mesajları etkilenmez. Bunu istediğiniz zaman Ayarlar › Botlar bölümünden değiştirebilirsiniz.",
-      "usePrevious": "Önceki ayarı kullan",
-      "keepNew": "Yeni varsayılanı koru"
     },
     "pins": {
       "saveFailed": "Sabitlenenler bu cihaza kaydedilemedi.",

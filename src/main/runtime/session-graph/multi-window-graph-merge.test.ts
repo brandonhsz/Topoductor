@@ -62,6 +62,19 @@ function readFirstPaneSize(
 }
 
 describe('multi-window graph merge', () => {
+  it('keeps overdue runs from launching a second agent before the window restores its terminals', async () => {
+    const { runtime } = setupTwoWorkspaces()
+    const { publishTopodRuntimeGraph } =
+      await import('../../topod/host-runtime/topod-runtime-attachments')
+    await publishTopodRuntimeGraph(runtime, {
+      permanentHeadless: false,
+      windowRestoresTerminals: true
+    })
+    expect(runtime.parts.window.canOpenRunTerminals()).toBe(false)
+    await runtime.parts.graph.syncWindowGraph(41, { tabs: [], leaves: [] })
+    expect(runtime.parts.window.canOpenRunTerminals()).toBe(true)
+  })
+
   it('fences a reloading secondary window and drops only its mounts, views, and grids on close', async () => {
     const { runtime } = setupTwoWorkspaces()
     runtime.parts.graph.attachWindow(1)

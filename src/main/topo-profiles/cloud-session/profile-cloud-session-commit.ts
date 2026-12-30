@@ -77,6 +77,15 @@ type CommitArgs = {
 
 const accountCommits = new Map<string, Promise<void>>()
 
+export function pendingAccountCommit(
+  profileId: string,
+  userDataPath: string
+): Promise<void> | undefined {
+  return accountCommits.size
+    ? accountCommits.get(topoCloudSessionKey(profileId, userDataPath))
+    : undefined
+}
+
 export function commitExchangedCloudSession(args: CommitArgs): Promise<CloudSessionCommitOutcome> {
   const key = usesDesktopSessionPort()
     ? topoCloudSessionKey(args.profileId, args.userDataPath)

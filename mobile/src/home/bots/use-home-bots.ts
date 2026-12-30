@@ -10,7 +10,8 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { HostWorktreeInfo } from '../../worktree/catalog/home-worktree-info'
 import { compareHomeBotRows, homeBotRows } from './home-bot-rows'
 import { useHomeSharedAgentRows } from './use-home-shared-agent-rows'
-import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../../i18n/ui-intl-locale'
 import {
   homeBotsQuery,
   homeRelayedBotGroupsQuery,
@@ -48,6 +49,7 @@ export function useHomeBots(args: {
 }) {
   const { homeHosts, hosts, hostStates, unreachableHosts, worktreeInfo, now, subscribed } = args
   const t = useMobileTranslation()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const queries = useMemo(
     () =>
       homeHosts.map((host) =>
@@ -200,7 +202,8 @@ export function useHomeBots(args: {
         hydrated,
         worktreeInfo,
         now,
-        t
+        t,
+        intlLocale
       }),
     [
       hostsWithInstallations,
@@ -213,7 +216,8 @@ export function useHomeBots(args: {
       hydrated,
       worktreeInfo,
       now,
-      t
+      t,
+      intlLocale
     ]
   )
   // Folds each live read into its computer's record; the record skips a read it already holds. Only a
