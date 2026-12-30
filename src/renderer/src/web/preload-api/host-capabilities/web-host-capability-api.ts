@@ -7,6 +7,7 @@ import { requireActiveEnvironmentOrNull } from '../../runtime/client/web-runtime
 import { getBrowserPlatform } from '../web-storage'
 
 export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight']> {
+  // Only for an unpaired browser: a failed call rejects, so the store keeps the last list and can retry.
   const fallbackRefreshAgents: RefreshAgentsResult = {
     agents: [],
     addedPathSegments: [],
@@ -22,17 +23,17 @@ export function createPreflightApi(): NonNullable<Partial<PreloadApi>['preflight
       if (!requireActiveEnvironmentOrNull()) {
         return []
       }
-      return callRuntimeResult<string[]>('preflight.detectAgents').catch(() => [])
+      return callRuntimeResult<string[]>('preflight.detectAgents')
     },
     refreshAgents: (args) =>
       requireActiveEnvironmentOrNull()
-        ? callRuntimeResult('preflight.refreshAgents', args)
-            .then((result) => result as RefreshAgentsResult)
-            .catch(() => fallbackRefreshAgents)
+        ? callRuntimeResult('preflight.refreshAgents', args).then(
+            (result) => result as RefreshAgentsResult
+          )
         : Promise.resolve(fallbackRefreshAgents),
     detectRemoteAgents: async (args) =>
       requireActiveEnvironmentOrNull()
-        ? callRuntimeResult<string[]>('preflight.detectRemoteAgents', args).catch(() => [])
+        ? callRuntimeResult<string[]>('preflight.detectRemoteAgents', args)
         : []
   }
 }

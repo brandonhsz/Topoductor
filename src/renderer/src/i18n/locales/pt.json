@@ -28614,6 +28614,10 @@
       "sharedWindowsHistory": "O Topo não pode reiniciar o Codex com segurança com a conta selecionada. Tente usar “Reiniciar” novamente ou abra um novo painel do Codex.",
       "title": "Conta do Codex alterada",
       "keepOld": "Manter antiga",
+      "heldProgram": "{{program}} está em execução no terminal dele em {{workspace}}. Nada foi interrompido.",
+      "heldShell": "Outro programa ou shell ainda está em execução no terminal dele em {{workspace}}. Nada foi interrompido.",
+      "heldTitleMany": "{{count}} terminais não foram reiniciados",
+      "heldMany": "Outros programas ou shells ainda estão em execução neles. Nada foi interrompido.",
       "cancel": "Cancelar",
       "restarting": "Reiniciando…",
       "restartAllCount": "Reiniciar tudo ({{count}})",
@@ -28880,7 +28884,6 @@
     "pathInstructions": "Escolha pastas do repositório ou digite qualquer caminho relativo a ele.",
     "retryLoad": "Tentar carregar predefinições novamente",
     "fullCheckout": "Checkout completo",
-    "checkoutPreset": "Predefinição de checkout",
     "search": "Buscar uma predefinição…",
     "noMatches": "Nenhuma predefinição correspondente.",
     "allFiles": "Todos os arquivos do repositório",
@@ -29262,7 +29265,8 @@
     },
     "heldForUnsentText": {
       "title": "{{agent}} não foi movido para a nova conta",
-      "description": "O prompt dele em {{workspace}} pode ter texto não enviado."
+      "description": "O prompt dele em {{workspace}} pode ter texto não enviado.",
+      "descriptionUnnamed": "O prompt dele pode ter texto não enviado."
     },
     "directory": {
       "active": "Ativa",
@@ -29403,6 +29407,8 @@
       "createdBranchSkipped": "A configuração não foi executada: a branch deste espaço de trabalho tem comandos de configuração no topo.yaml diferentes daqueles que você aprovou.",
       "runFailed": "Não foi possível iniciar a configuração.",
       "changedAgain": "A configuração não foi executada: o topo.yaml deste espaço de trabalho mudou de novo desde que você o revisou.",
+      "checkFailed": "A configuração não foi executada: o Topo não conseguiu verificar a configuração de {{repo}}.",
+      "unreadable": "A configuração do topo.yaml de {{repo}} não foi executada: o arquivo está com erro ou não pode ser lido.",
       "hostUnsupported": "Aprovado. Atualize o Topo no host do espaço de trabalho para executar a configuração em um espaço de trabalho existente.",
       "reviewAction": "Revisar configuração",
       "branchDiffersTitle": "A branch deste espaço de trabalho tem comandos de configuração diferentes",
@@ -30592,7 +30598,7 @@
     "compat": {
       "compatible": "O cliente e o servidor do ambiente de execução são compatíveis.",
       "clientTooOld": "Este cliente Topo é antigo demais para o servidor selecionado. Atualize o Topo nesta máquina. Protocolo do cliente: {{clientProtocol}}; o servidor exige o protocolo de cliente {{requiredProtocol}}.",
-      "serverTooOld": "O servidor Topo selecionado é antigo demais para este cliente. Atualize o Topo no servidor. Protocolo do servidor: {{serverProtocol}}; o cliente exige o protocolo de servidor {{requiredProtocol}}."
+      "serverTooOld": "Este app precisa de uma versão mais recente do Topo em {{host}}. Nesse computador, abra orca.dev/download e instale o Topo por cima da versão antiga. Até lá, tudo o que está em execução nele continua em execução."
     },
     "remoteServerPairingErrors": {
       "invalidPairingCode": "Código de pareamento inválido. Era esperada uma URL topo://pair?... ou dados de pareamento sem URL.",

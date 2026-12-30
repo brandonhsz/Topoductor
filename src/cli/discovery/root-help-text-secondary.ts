@@ -8,7 +8,7 @@ export const ROOT_HELP_TEXT_SECONDARY = [
   '  topo agent-context [--json]',
   '  topo search <query> [--scope conversation|all] [--fresh] [--limit <n>] [--cursor <c>] [--agent <id>] [--path <p>] [--since <iso>] [--sort relevance|newest] [--debug] [--json]',
   '  topo search --index-status [--json]',
-  '  topo account add [--agent claude|codex] [--json]',
+  '  topo account add [--agent claude|codex|opencode|devin|muse] [--json]',
   '  topo account list [--json]',
   '  topo account select --agent claude --account <id|email|system> [--json]',
   '  topo host list [--include-wsl] [--json]',

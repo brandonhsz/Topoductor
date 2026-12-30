@@ -28,6 +28,8 @@ export type RuntimeServerRowState = {
   effectiveDetails: RuntimeHostDetails | undefined
   connectionState: RuntimeServerConnectionState
   isReachable: boolean
+  /** As in the status bar: a server too old to use still answers, and is asked again until disconnected. */
+  canDisconnect: boolean
   accessRevoked: boolean
   repairRoute: RuntimePairingRepairRoute
   /** What went wrong, in full; the row truncates it to one line. */
@@ -109,6 +111,7 @@ export function deriveRuntimeServerRowState(
     effectiveDetails,
     connectionState,
     isReachable,
+    canDisconnect: isReachable || entryReachable,
     accessRevoked,
     repairRoute,
     problem: accessRevoked
@@ -119,7 +122,7 @@ export function deriveRuntimeServerRowState(
             '{{value0}} is not the Topo server this computer paired with: Topo connects to the host as a different SSH user, or its server was reinstalled. Open the ⋯ menu here and choose Forget…, then connect the SSH host to pair with its current server.',
             { value0: environment.name }
           )
-        : getHostDetailsDescription(effectiveDetails, t),
+        : getHostDetailsDescription(effectiveDetails, t, environment.name),
     probeFailed:
       !isReachable && effectiveDetails?.status === 'error' && Boolean(effectiveDetails.error),
     compatibilityBlocked,
