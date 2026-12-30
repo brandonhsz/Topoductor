@@ -57,7 +57,7 @@ describe('main window webview attach before the browser hub loads', () => {
     })
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the host models the session and frame events used by window security.
     installMainWindowWebviewSecurity({ webContents: host } as unknown as Electron.BrowserWindow)
-    const frame = { name: 'topo-plugin-panel:test', frameTreeNodeId: 2 }
+    const frame = { name: 'orca-plugin-panel:test', frameTreeNodeId: 2 }
     host.emit('frame-created', {}, { frame })
     const microphone = (requestingFrame: typeof frame | null) =>
       new Promise<boolean>((answer) =>
