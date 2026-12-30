@@ -54,7 +54,11 @@ it.skipIf(!isWindows)(
       const bin = join(root, 'node_modules', '@openai', 'codex', 'bin')
       await mkdir(bin, { recursive: true })
       const own = join(root, 'own')
+      await mkdir(own)
+      await writeFile(join(own, '.topo-managed-home.bak'), 'a1')
       const account = join(root, 'my [logins]', 'a1', 'home')
+      await mkdir(account, { recursive: true })
+      await writeFile(join(account, '.topo-managed-home-linked'), 'a1')
       await writeFile(join(root, 'codex.ps1'), "throw 'unexpected PowerShell shim'")
       await writeFile(
         join(bin, 'codex.js'),
@@ -73,13 +77,9 @@ it.skipIf(!isWindows)(
             `$env:PATH = ${quotePowerShellLiteral(`${root};`)} + $env:PATH`,
             getPowerShellEscapeNativeArgsFunction(),
             getPowerShellCodexShellLaunchPreflight(),
-            '$env:TOPO_CODEX_FILE_AUTH = "0"',
-            `$env:CODEX_HOME = $env:TOPO_CODEX_HOME = ${quotePowerShellLiteral(own)}`,
-            "'' | codex own",
-            '$env:TOPO_CODEX_FILE_AUTH = "1"',
-            `$env:TOPO_CODEX_HOME = ${quotePowerShellLiteral(account)}`,
-            "$env:CODEX_HOME = $env:TOPO_CODEX_HOME.Replace('\\', '/') + '/'",
-            "'' | codex managed",
+            // A pinned home of the user keeps its own login store; a Topo account home reads auth.json.
+            `$env:TOPO_CODEX_HOME = ${quotePowerShellLiteral(own)}; '' | codex own`,
+            `$env:TOPO_CODEX_HOME = ${quotePowerShellLiteral(account)}; '' | codex managed`,
             '$env:TOPO_CODEX_HOME = $null',
             "'from stdin' | codex 'arg & value'",
             'exit $LASTEXITCODE'

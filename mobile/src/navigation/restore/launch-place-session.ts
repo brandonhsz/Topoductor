@@ -11,7 +11,7 @@ import {
 
 export const LAUNCH_PLACE_KEY = 'topo:launchPlace:v1'
 
-// The splash waits this long for the last place; past it the launch stays on Feed.
+// The splash waits this long for the last place; past it the launch stays on Activity.
 export const RESTORE_DEADLINE_MS = 1000
 
 // Leaving the app stamps leftAt. This bounds how old it gets if the app dies on screen instead.
@@ -19,7 +19,7 @@ const LEFT_AT_REFRESH_MS = 5 * 60 * 1000
 
 const pageSessions = new Map<string, string>()
 let rootState: () => PlaceNavigationState | undefined = () => undefined
-let tab = 'feed'
+let tab = 'activity'
 let attempts = 0
 let saved: LaunchPlace | null = null
 let decided = false
@@ -44,7 +44,7 @@ export function decideLaunchPlace(restored: LaunchPlace | null): void {
   resolveDecision(restored?.tab ?? null)
 }
 
-/** Holds the splash until the last place is open under it, so Feed never flashes first. */
+/** Holds the splash until the last place is open under it, so Activity never flashes first. */
 export function launchPlaceReady(): Promise<unknown> {
   const deadline = new Promise<void>((resolve) => setTimeout(resolve, RESTORE_DEADLINE_MS))
   return Promise.race([
@@ -59,7 +59,7 @@ export function launchPlaceReady(): Promise<unknown> {
   ])
 }
 
-/** The Home tab this launch reopens. Taken once, so recovering from a crash still lands on Feed. */
+/** The Home tab this launch reopens. Taken once, so recovering from a crash still lands on Activity. */
 export function takeLaunchHomeTab(): Promise<string | null> {
   if (launchTabTaken) {
     return Promise.resolve(null)

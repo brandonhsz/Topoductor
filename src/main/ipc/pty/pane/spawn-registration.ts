@@ -1,6 +1,6 @@
 import { classifyTerminalCreationFailure } from '../../../../shared/terminal/pty/lifecycle/terminal-start-failure'
 import type { PtyRegistrationClaim } from '../../../runtime/terminal/records/runtime-terminal-state-records'
-import { PaneOwnerContentionError } from './pane-spawn-operation'
+import { PaneOwnerContentionError } from '../../../providers/pty/pane-owner-contention-error'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../../runtime/topo-runtime'
 import type { PtyHostPart } from '../../../runtime/terminal/lifecycle/pty-host-part'

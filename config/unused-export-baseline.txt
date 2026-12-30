@@ -102,6 +102,8 @@ bot-share-chats.ts callerBotHome
 bot-turn-gate.ts botTurnHold
 brain-operations.ts PhoneBrainSearchMiss
 branch-conflict-ref-probes.ts listRemoteNamesViaExec
+bridge-app-page.ts BridgeAppComputer
+bridge-app-settings.ts BridgeAppSettings
 bridge-page-route-grants.ts BridgePageRouteGrants
 browser-cookie-import-last-used.ts readBrowserCookieImportLastUsed
 browser-cookie-import-picker-rows.ts BrowserCookieImportPickerSection
@@ -244,8 +246,6 @@ keyed-rebuild-plan.ts KeyedRebuildPlan
 kimi-generation-source-shaped.ts realKimiOccupiedOutput
 kimi-generation-source-shaped.ts sourceShapedKimiOutput
 label-colors.ts normalizeGitHubLabelList
-launch-place-session.ts recordHomeTab
-launch-place-session.ts takeLaunchHomeTab
 layout-apply-test-double.ts layoutCommandsOf
 layout-owner-pane-intents.ts hasHeldDragEnds
 legacy-wsl-runtime-auth-drain-script-fixtures.ts RETIRED_SESSION

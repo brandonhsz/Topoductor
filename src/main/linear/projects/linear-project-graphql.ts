@@ -120,6 +120,7 @@ export const TOPO_ISSUE_FIELDS = `
     name
     type
     color
+    position
   }
   team {
     id

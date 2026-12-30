@@ -76,6 +76,7 @@ type NewWorkspaceComposerAdvancedSectionProps = Pick<
   | 'repoId'
   | 'sparsePresets'
   | 'sparseSelectedPresetId'
+  | 'sparseSelectedPresetName'
   | 'onSparseSelectPreset'
   | 'canUseSparseCheckout'
 > & {
@@ -129,6 +130,7 @@ export function NewWorkspaceComposerAdvancedSection({
   repoId,
   sparsePresets,
   sparseSelectedPresetId,
+  sparseSelectedPresetName,
   onSparseSelectPreset,
   canUseSparseCheckout,
   flat = false
@@ -368,6 +370,7 @@ export function NewWorkspaceComposerAdvancedSection({
                               onDraftStateChange={onSparseDraftStateChange}
                               presets={sparsePresets}
                               selectedPresetId={sparseSelectedPresetId}
+                              selectedPresetName={sparseSelectedPresetName}
                               onSelectPreset={onSparseSelectPreset}
                               disabled={!canUseSparseCheckout}
                               labelId={checkoutLabelId}
