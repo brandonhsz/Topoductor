@@ -8,14 +8,17 @@ export { BOT_SIDE_CHAT_NOTICE_SENDER }
 export type TopoAuthoredMail = 'item-mail' | 'bot-request' | 'side-chat-notice'
 
 /** The sender and payload of mail some caller wrote: it may not pose as Topo's own item mail or
- *  carry a bot request's field, which make a receiver admit the payload's image paths. */
+ *  carry a bot request's field, which make a receiver admit the payload's image paths, or name the
+ *  request it is about (`aboutRequest`), which says whom it is for. */
 export function callerMailProvenance(msg: {
   from: string
   payload?: string
   workerSettings?: WorkerSettings
   topoAuthored?: TopoAuthoredMail
+  aboutRequest?: string
 }): string | undefined {
-  const { from, payload, topoAuthored } = msg
+  const { from, topoAuthored, aboutRequest } = msg
+  const payload = msg.payload ?? (aboutRequest && '{}')
   if (
     topoAuthored !== 'item-mail' &&
     topoAuthored !== 'side-chat-notice' &&
@@ -38,13 +41,14 @@ export function callerMailProvenance(msg: {
   const reserved = (key: string) =>
     key === 'workerSettings' ||
     key.startsWith('workerSettings.') ||
+    key === 'aboutRequest' ||
     (!topoAuthored && key === 'botRequest')
-  if (!msg.workerSettings && !Object.keys(parsed).some(reserved)) {
+  if (!msg.workerSettings && !aboutRequest && !Object.keys(parsed).some(reserved)) {
     return payload
   }
   const clean = Object.fromEntries(Object.entries(parsed).filter(([key]) => !reserved(key)))
   if (msg.workerSettings) {
     clean.workerSettings = msg.workerSettings
   }
-  return JSON.stringify(clean)
+  return JSON.stringify(aboutRequest ? { ...clean, aboutRequest } : clean)
 }

@@ -14,6 +14,7 @@ export const CLI_MAIN_ENTRY_NAMES = [
   'daemon/executable-host/linux/topod-node-partner-daemon',
   'skills/bundled-skill-install/bundled-skill-local-host',
   'skills/bundled-skill-install/bundled-skill-installation',
+  'filesystem/home-path-expansion',
   'filesystem/macos-tree-clone',
   // `topo open` checks which process holds the profile lock.
   'topod/instance-lock/topod-instance-lock',

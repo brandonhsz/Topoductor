@@ -1864,11 +1864,6 @@
         "refreshSingle": "Atualize os cookies de {{site}} de {{source}} neste perfil. Outros sites não são alterados.",
         "refreshMany": "Atualize os cookies de {{sites}} de {{source}} neste perfil. Outros sites não são alterados.",
         "deny": "Não permitir"
-      },
-      "routedPage": {
-        "label": "Navegadores neste dispositivo",
-        "destination": "Importa para o navegador de {{host}}.",
-        "hostAgents": "Os agentes em {{host}} podem usar esses logins, mas não podem ler os cookies."
       }
     },
     "googleCookieClear": {
@@ -3276,8 +3271,7 @@
         "chatsOnly": "Aplica-se somente a chats",
         "terminalsOnly": "Aplica-se somente a terminais",
         "launchOptions": "Modelo e permissões",
-        "effort": "Esforço",
-        "extraArgs": "Argumentos de CLI extras"
+        "effort": "Esforço"
       }
     },
     "ssh": {
@@ -6498,10 +6492,6 @@
         "releaseHint": "{{rcKey}}+clique verifica a versão candidata (RC) mais recente. {{perfKey}}+clique verifica a build de teste de desempenho mais recente.",
         "localMacBuildHint": "⌥+clique permite escolher uma build local do macOS."
       },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK não encontrado. Instale o Android Studio e defina ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "As ferramentas do Simulador do Xcode não estão disponíveis. Instale o Xcode completo, abra-o uma vez e depois selecione-o com `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
-      },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Abas gerenciadas do navegador não estão disponíveis no espaço de trabalho flutuante do cliente web.",
         "localBrowserUnavailable": "Abas gerenciadas do navegador no cliente web precisam ser criadas por um runtime pareado compatível.",
@@ -7138,8 +7128,7 @@
             "refreshing": "Atualizando…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "Chave de API · est.",
-            "apiSpendToday": "hoje {{value}}",
-            "showingMachine": "Exibindo uso de {{machine}}"
+            "apiSpendToday": "hoje {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Atualizando {{value0}}/{{value1}}",
@@ -13390,7 +13379,8 @@
           "uncompared": "O Topo não conseguiu comparar esta versão com a que você aprovou. Confira o que ela pode acessar antes de atualizar.",
           "newInVersion": "Novidades nesta versão:",
           "titleMany": "Revisar {{value0}} atualizações",
-          "history": "Ver as alterações no {{value0}}"
+          "history": "Ver as alterações no {{value0}}",
+          "chatApp": "Não pede nada novo. O Topo pergunta antes de cada atualização de um plugin que conecta um app de chat."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "quem o publicou",
@@ -13507,7 +13497,8 @@
           "failed": "Não foi possível atualizar {{value0}}",
           "morePlugins": "e mais {{value0}} plugins",
           "uncompared": "O Topo não conseguiu compará-la com a versão que você aprovou.",
-          "held": "{{value0}} mudou depois da sua revisão, então aguarda sua revisão em Configurações → Plugins."
+          "held": "{{value0}} mudou depois da sua revisão, então aguarda sua revisão em Configurações → Plugins.",
+          "chatAppTitle": "{{value0}} {{value1}} precisa da sua aprovação"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "Confirme que você confia nesta pasta",
@@ -23866,10 +23857,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Gerenciar agentes",
           "986f946354": "Terminal em Branco",
           "579c768bde": "Nenhum agente corresponde à sua busca.",
-          "48c6a5a9b4": "Buscar agentes...",
           "9c6b59fe58": "Definir como padrão",
           "1b0d6965fa": "Padrão atual"
         },
@@ -24467,14 +24456,6 @@
         "statusErrorTitle": "Não foi possível verificar o acesso da organização",
         "statusErrorDescription": "O Topo não conseguiu verificar o status de login na sua organização. Tente novamente para continuar.",
         "retryStatusCheck": "Tentar novamente"
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "Navegadores em {{value0}}",
-        "remoteNoteRemoteStorage": "As importações leem navegadores em {{value0}}. Os cookies são armazenados nessa máquina, e um prompt de permissão pode aparecer na tela dela."
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Logins do Google não são importados",
-        "description": "Entre no Google diretamente no Topo."
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -27162,15 +27143,6 @@
         "notAnsweredStop": "Não respondida antes de Parar",
         "unread": "Aguardando leitura"
       },
-      "modelDescriptions": {
-        "grok_4_7": "O modelo de ponta mais recente da xAI",
-        "grok_4_6": "O modelo de ponta anterior da xAI",
-        "grok_4_5": "Um modelo de ponta mais antigo da xAI",
-        "fable": "O mais capaz para as tarefas mais difíceis e demoradas",
-        "opus": "Ideal para tarefas complexas do dia a dia",
-        "sonnet": "Eficiente para tarefas rotineiras",
-        "haiku": "O mais rápido para respostas rápidas"
-      },
       "mcpApp": {
         "closed": "O app {{server}} foi fechado",
         "hide": "Ocultar app",
@@ -27492,7 +27464,6 @@
     "agentSessionContinuation": {
       "untitledSession": "Sessão atual",
       "agent": "Agente",
-      "selectAgent": "Selecionar um Agente",
       "detectingAgents": "Detectando Agentes neste host do espaço de trabalho…",
       "detectionFailed": "Não foi possível detectar Agentes neste host do espaço de trabalho.",
       "noAgents": "Nenhum agente habilitado foi detectado no host deste espaço de trabalho.",
@@ -28431,10 +28402,6 @@
       "terminal": "Terminal",
       "runChatUnavailable": "O chat da execução está indisponível. O espaço de trabalho está aberto; a saída salva continua nos detalhes da execução.",
       "runTerminalUnavailable": "O terminal da execução está indisponível."
-    },
-    "agentCombobox": {
-      "clearSelection": "Limpar seleção de agente",
-      "startInTerminal": "Iniciar {{value0}} em um terminal"
     },
     "newWorkspace": {
       "agentOptional": "Agente [Opcional]",
@@ -36225,6 +36192,7 @@
       "removeNote": "O login é excluído e ninguém mais poderá pedir algo a {{name}} por lá. O plugin continua instalado.",
       "removeConfirm": "Remover",
       "removeFailed": "Não foi possível remover {{app}}.",
+      "unreachable": "Não é possível conectar ao {{app}} no momento. O Topo continua tentando.",
       "through": "Pelo plugin {{plugin}}",
       "removeAction": "Remover {{app}}…",
       "notRunning": "O plugin {{plugin}} não está em execução.",

@@ -55,7 +55,11 @@ function toRuntimeAccessGrant(
     lastSeenAt: device.lastSeenAt > 0 ? device.lastSeenAt : null,
     access: effectiveRuntimeAccess(device, devices),
     usesLegacyEncryption: usesLegacyE2EE(device),
-    ...(usesOlderPairingMethod(device, devices) ? { olderPairingMethod: true as const } : {})
+    ...(usesOlderPairingMethod(device, devices) ? { olderPairingMethod: true as const } : {}),
+    // Rows from before single-use links never had a ticket, and theirs still work.
+    ...(device.ticketFirstSeenAt !== undefined && device.ticket !== true
+      ? { linkUsedUp: true as const }
+      : {})
   }
 }
 

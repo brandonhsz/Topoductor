@@ -87,13 +87,17 @@ export function useHostDisplayWorktrees(
       state.sleptIds,
       state.optimisticActiveWorktreeIdentity
     )
-    const hostContextOf = buildWorktreeHostContextOf(worktrees, {
-      repoHostIdByRepoId: state.repoHostIdByRepoId,
-      hostLabelById,
-      hostPlatform,
-      hostHealthById,
-      hostHealthLabelById
-    })
+    const hostContextOf = buildWorktreeHostContextOf(
+      worktrees,
+      {
+        repoHostIdByRepoId: state.repoHostIdByRepoId,
+        hostLabelById,
+        hostPlatform,
+        hostHealthById,
+        hostHealthLabelById
+      },
+      t
+    )
     return { worktrees, hostContextOf }
   }, [
     connState,
@@ -108,6 +112,7 @@ export function useHostDisplayWorktrees(
     hostLabelById,
     hostPlatform,
     hostHealthById,
-    hostHealthLabelById
+    hostHealthLabelById,
+    t
   ])
 }

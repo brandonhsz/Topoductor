@@ -936,8 +936,7 @@
         "effortDefault": "既定",
         "chatsOnly": "チャットにのみ適用",
         "terminalsOnly": "ターミナルにのみ適用",
-        "launchOptions": "モデルと権限",
-        "extraArgs": "追加の CLI 引数"
+        "launchOptions": "モデルと権限"
       }
     },
     "ssh": {
@@ -3916,10 +3915,6 @@
             "ambiguousOwner": "このワークスペースを実行しているコンピュータを特定できませんでした。開き直して、もう一度お試しください。"
           }
         }
-      },
-      "emulator": {
-        "androidSdkNotFound": "Android SDK が見つかりません。Android Studio をインストールし、ANDROID_HOME を設定してください。",
-        "xcodeSimulatorToolsUnavailable": "Xcode Simulator ツールを利用できません。完全版の Xcode をインストールして一度起動してから、`sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` で選択してください。"
       },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Web クライアントのフローティングワークスペースでは管理ブラウザタブを使用できません。",
@@ -6958,8 +6953,7 @@
             "refreshing": "更新中…",
             "apiSpendTokens": "{{tokens}} トークン",
             "apiKeyEstimate": "API キー · 推定",
-            "apiSpendToday": "本日 {{value}}",
-            "showingMachine": "{{machine}} の使用量を表示中"
+            "apiSpendToday": "本日 {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "更新中 ({{value0}}/{{value1}})",
@@ -15739,7 +15733,8 @@
           "uncompared": "Topo はこのバージョンを承認済みのバージョンと比較できませんでした。更新する前にアクセス内容を確認してください。",
           "newInVersion": "このバージョンの新機能:",
           "titleMany": "{{value0}} 件の更新を確認",
-          "history": "{{value0}} で変更を見る"
+          "history": "{{value0}} で変更を見る",
+          "chatApp": "新しい要求はありません。チャットアプリに接続するプラグインは、更新のたびに Topo が確認します。"
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "公開元",
@@ -15775,7 +15770,8 @@
           "failed": "{{value0}} を更新できませんでした",
           "morePlugins": "ほか {{value0}} 件のプラグイン",
           "uncompared": "Topo は承認済みのバージョンと比較できませんでした。",
-          "held": "{{value0}} は確認後に変更されたため、設定 → プラグイン で確認を待っています。"
+          "held": "{{value0}} は確認後に変更されたため、設定 → プラグイン で確認を待っています。",
+          "chatAppTitle": "{{value0}} {{value1}} には承認が必要です"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "このフォルダーを信頼できることを確認してください",
@@ -20816,10 +20812,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Agent の管理",
           "986f946354": "ブランクターミナル",
           "579c768bde": "検索に一致する Agent はありません。",
-          "48c6a5a9b4": "Agent を検索…",
           "9c6b59fe58": "デフォルトとして設定",
           "1b0d6965fa": "現在のデフォルト"
         },
@@ -21860,14 +21854,6 @@
         "statusErrorTitle": "組織アクセスを確認できません",
         "statusErrorDescription": "組織のサインイン状態を確認できませんでした。続行するには再試行してください。",
         "retryStatusCheck": "再試行"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Google ログインはインポートされません",
-        "description": "Topo で直接 Google にサインインします。"
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "{{value0}} のブラウザ",
-        "remoteNoteRemoteStorage": "{{value0}} に読み取りブラウザをインポートします。 Cookie はそのマシンに保存され、画面に許可のプロンプトが表示される場合があります。"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -24622,15 +24608,6 @@
         "notAnsweredStop": "停止前に未回答",
         "unread": "読み取り待ち"
       },
-      "modelDescriptions": {
-        "grok_4_7": "xAI の最新のフロンティアモデル",
-        "grok_4_6": "xAI の前世代のフロンティアモデル",
-        "grok_4_5": "xAI の以前のフロンティアモデル",
-        "fable": "最も難しく、長時間かかるタスクに最適",
-        "opus": "日常の複雑なタスクに最適",
-        "sonnet": "日常のタスクを効率的に処理",
-        "haiku": "素早い回答に最適"
-      },
       "mcpApp": {
         "closed": "{{server}} アプリが閉じられました",
         "loading": "{{server}} アプリを読み込み中",
@@ -24929,7 +24906,6 @@
       "handOffToAnotherAgent": "Agent に引き継ぐ",
       "untitledSession": "現在のセッション",
       "agent": "Agent",
-      "selectAgent": "Agent を選択",
       "detectingAgents": "このワークスペースホストで Agent を検出中…",
       "detectionFailed": "このワークスペースホストで Agent を検出できませんでした。",
       "noAgents": "No enabled agents were detected on this workspace host.",
@@ -25858,10 +25834,6 @@
       "generating": "タイトルを生成しています。クリックして停止します。",
       "failed": "説明から概要を生成できませんでした。"
     },
-    "agentCombobox": {
-      "clearSelection": "Agent の選択をクリア",
-      "startInTerminal": "ターミナルで {{value0}} を開始します"
-    },
     "newWorkspace": {
       "agentOptional": "Agent [任意]",
       "createDescription": "プロジェクトとワークスペース名を選択します。開始する場合は Agent を選択してください。",
@@ -26672,11 +26644,6 @@
         "refreshSingle": "{{source}} からこのプロファイルの {{site}} の Cookie を更新します。他のサイトは変更されません。",
         "refreshMany": "{{source}} からこのプロファイルの {{sites}} の Cookie を更新します。他のサイトは変更されません。",
         "deny": "許可しない"
-      },
-      "routedPage": {
-        "label": "このデバイスのブラウザ",
-        "destination": "{{host}} 用のブラウザにインポートします。",
-        "hostAgents": "{{host}} の Agent はこれらのサインインを使用できますが、Cookie を読み取ることはできません。"
       }
     },
     "passwords": {
@@ -35805,6 +35772,7 @@
       "removeNote": "ログイン情報が削除され、そこからは誰も {{name}} に依頼できなくなります。プラグインはインストールされたままです。",
       "removeConfirm": "削除",
       "removeFailed": "{{app}} を削除できませんでした。",
+      "unreachable": "現在 {{app}} に接続できません。Topo は再試行を続けます。",
       "through": "プラグイン {{plugin}} 経由",
       "removeAction": "{{app}} を削除…",
       "notRunning": "プラグイン {{plugin}} は実行されていません。",

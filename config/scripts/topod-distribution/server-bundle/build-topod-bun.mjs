@@ -199,7 +199,7 @@ const baseBunArgs = [
   ...bunExternalModules.flatMap((mod) => ['--external', mod])
 ]
 if (aotOrderConfig.recordOrder) {
-  recordTopodAotOrderProfile({
+  await recordTopodAotOrderProfile({
     bunExecutable,
     root: ROOT,
     baseBunArgs,

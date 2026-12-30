@@ -951,8 +951,7 @@
         "chatsOnly": "Solo se aplica a los chats",
         "terminalsOnly": "Solo se aplica a las terminales",
         "launchOptions": "Modelo y permisos",
-        "effort": "Esfuerzo",
-        "extraArgs": "Argumentos CLI adicionales"
+        "effort": "Esfuerzo"
       }
     },
     "ssh": {
@@ -4178,10 +4177,6 @@
           "zcodeAccountChanged": "La cuenta de ZCode Coding Plan cambió durante la actualización"
         }
       },
-      "emulator": {
-        "androidSdkNotFound": "No se encontró el SDK de Android. Instala Android Studio y define ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Las herramientas de Xcode Simulator no están disponibles. Instala Xcode completo, ábrelo una vez y luego selecciónalo con `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
-      },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Las pestañas del navegador administrado no están disponibles en el espacio de trabajo flotante del cliente web.",
         "localBrowserUnavailable": "Las pestañas del navegador administrado en el cliente web deben ser creadas por un entorno de ejecución emparejado compatible.",
@@ -7278,8 +7273,7 @@
             "refreshing": "Actualizando…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "Clave de API · est.",
-            "apiSpendToday": "hoy {{value}}",
-            "showingMachine": "Mostrando uso de {{machine}}"
+            "apiSpendToday": "hoy {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Actualizando {{value0}}/{{value1}}",
@@ -16247,7 +16241,8 @@
           "uncompared": "Topo no pudo comparar esta versión con la que aprobaste. Revisa a qué puede acceder antes de actualizar.",
           "newInVersion": "Novedades de esta versión:",
           "titleMany": "Revisar {{value0}} actualizaciones",
-          "history": "Ver sus cambios en {{value0}}"
+          "history": "Ver sus cambios en {{value0}}",
+          "chatApp": "No pide nada nuevo. Topo pregunta antes de cada actualización de un plugin que conecta una app de chat."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "su editor",
@@ -16283,7 +16278,8 @@
           "failed": "No se pudo actualizar {{value0}}",
           "morePlugins": "y {{value0}} plugins más",
           "uncompared": "Topo no pudo compararla con la versión que aprobaste.",
-          "held": "{{value0}} cambió después de que lo revisaras, así que espera tu revisión en Ajustes → Plugins."
+          "held": "{{value0}} cambió después de que lo revisaras, así que espera tu revisión en Ajustes → Plugins.",
+          "chatAppTitle": "{{value0}} {{value1}} necesita tu aprobación"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "Asegúrate de que confías en esta carpeta",
@@ -21399,10 +21395,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Administrar agentes",
           "986f946354": "Terminal en blanco",
           "579c768bde": "Ningún agente coincide con tu búsqueda.",
-          "48c6a5a9b4": "Buscar agentes...",
           "9c6b59fe58": "Establecer como predeterminado",
           "1b0d6965fa": "Valor predeterminado actual"
         },
@@ -22480,14 +22474,6 @@
         "statusErrorTitle": "No se pudo verificar el acceso de la organización",
         "statusErrorDescription": "Topo no pudo comprobar el estado de inicio de sesión de tu organización. Vuelve a intentarlo para continuar.",
         "retryStatusCheck": "Reintentar"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Los inicios de sesión de Google no se importan",
-        "description": "Inicia sesión en Google directamente en Topo."
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "Navegadores en {{value0}}",
-        "remoteNoteRemoteStorage": "Las importaciones leen los navegadores en {{value0}}. Las cookies se guardan en esa máquina y puede aparecer un aviso de permiso en su pantalla."
       },
       "claudeArtifacts": {
         "panel": {
@@ -25252,15 +25238,6 @@
         "notAnsweredStop": "Sin respuesta antes de Detener",
         "unread": "Pendiente de lectura"
       },
-      "modelDescriptions": {
-        "grok_4_7": "El modelo de vanguardia más reciente de xAI",
-        "grok_4_6": "El modelo de vanguardia anterior de xAI",
-        "grok_4_5": "Un modelo de vanguardia anterior de xAI",
-        "fable": "El más capaz para las tareas más difíciles y largas",
-        "opus": "Ideal para tareas cotidianas y complejas",
-        "sonnet": "Eficiente para tareas rutinarias",
-        "haiku": "El más rápido para respuestas breves"
-      },
       "mcpApp": {
         "closed": "Se cerró la aplicación {{server}}",
         "hide": "Ocultar aplicación",
@@ -25584,7 +25561,6 @@
       "handOffToAnotherAgent": "Delegar a agente",
       "untitledSession": "Sesión actual",
       "agent": "Agente",
-      "selectAgent": "Selecciona un agente",
       "detectingAgents": "Detectando agentes en el host de este espacio de trabajo…",
       "detectionFailed": "No se pudieron detectar agentes en el host de este espacio de trabajo.",
       "noAgents": "No enabled agents were detected on this workspace host.",
@@ -26792,10 +26768,6 @@
       "generating": "Generando título. Haz clic para detener.",
       "failed": "No se pudo generar un resumen a partir de la descripción."
     },
-    "agentCombobox": {
-      "clearSelection": "Borrar selección de agente",
-      "startInTerminal": "Iniciar {{value0}} en una terminal"
-    },
     "newWorkspace": {
       "agentOptional": "Agente [Opcional]",
       "createDescription": "Elige el proyecto y el nombre del espacio de trabajo. Selecciona un agente si quieres iniciar uno.",
@@ -27803,11 +27775,6 @@
         "refreshSingle": "Actualiza las cookies de {{site}} desde {{source}} en este perfil. Otros sitios no se tocan.",
         "refreshMany": "Actualiza las cookies de {{sites}} desde {{source}} en este perfil. Otros sitios no se tocan.",
         "deny": "No permitir"
-      },
-      "routedPage": {
-        "label": "Navegadores en este dispositivo",
-        "destination": "Importa al navegador de {{host}}.",
-        "hostAgents": "Los agentes en {{host}} pueden usar estos inicios de sesión, pero no pueden leer las cookies."
       }
     },
     "passwords": {
@@ -37090,6 +37057,7 @@
       "removeNote": "Se elimina el inicio de sesión y nadie podrá preguntar allí a {{name}}. El plugin sigue instalado.",
       "removeConfirm": "Quitar",
       "removeFailed": "No se pudo quitar {{app}}.",
+      "unreachable": "No se puede conectar con {{app}} en este momento. Topo lo sigue intentando.",
       "through": "Mediante el plugin {{plugin}}",
       "removeAction": "Quitar {{app}}…",
       "notRunning": "El plugin {{plugin}} no se está ejecutando.",

@@ -317,11 +317,6 @@
         "refreshSingle": "Actualisez les cookies de {{site}} depuis {{source}} dans ce profil. Les autres sites ne sont pas modifiés.",
         "refreshMany": "Actualisez les cookies pour {{sites}} depuis {{source}} dans ce profil. Les autres sites ne sont pas modifiés.",
         "deny": "Ne pas autoriser"
-      },
-      "routedPage": {
-        "label": "Navigateurs sur cet appareil",
-        "destination": "Importe dans le navigateur de {{host}}.",
-        "hostAgents": "Les agents sur {{host}} peuvent utiliser ces connexions, mais ne peuvent pas lire les cookies."
       }
     },
     "passwords": {
@@ -1712,8 +1707,7 @@
         "effortDefault": "Par défaut",
         "chatsOnly": "S'applique uniquement aux chats",
         "terminalsOnly": "S'applique uniquement aux terminaux",
-        "launchOptions": "Modèle et autorisations",
-        "extraArgs": "Arguments CLI supplémentaires"
+        "launchOptions": "Modèle et autorisations"
       }
     },
     "ssh": {
@@ -4749,10 +4743,6 @@
       "updateCheckClickOptions": {
         "releaseHint": "{{rcKey}}+clic recherche la dernière version candidate (RC). {{perfKey}}+clic recherche le dernier build de test de performance.",
         "localMacBuildHint": "⌥+clic permet de choisir un build macOS local."
-      },
-      "emulator": {
-        "androidSdkNotFound": "SDK Android introuvable. Installez Android Studio et définissez ANDROID_HOME.",
-        "xcodeSimulatorToolsUnavailable": "Les outils Xcode Simulator ne sont pas disponibles. Installez Xcode complet, ouvrez-le une fois, puis sélectionnez-le avec `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Les onglets de navigateur géré sont indisponibles dans l'espace de travail flottant du client web.",
@@ -7847,8 +7837,7 @@
             "refreshing": "Actualisation…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "Clé API · est.",
-            "apiSpendToday": "aujourd’hui {{value}}",
-            "showingMachine": "Affichage de l’utilisation de {{machine}}"
+            "apiSpendToday": "aujourd’hui {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "Mise à jour de {{value0}}/{{value1}}",
@@ -16713,7 +16702,8 @@
           "uncompared": "Topo n’a pas pu comparer cette version à celle que vous avez approuvée. Vérifiez ce à quoi elle peut accéder avant de mettre à jour.",
           "newInVersion": "Nouveau dans cette version :",
           "titleMany": "Examiner {{value0}} mises à jour",
-          "history": "Voir ses modifications sur {{value0}}"
+          "history": "Voir ses modifications sur {{value0}}",
+          "chatApp": "Ne demande rien de nouveau. Topo demande votre accord avant chaque mise à jour d’un plugin qui connecte une application de chat."
         },
         "PluginNotOfficialWarning": {
           "unknownPublisher": "son éditeur",
@@ -16749,7 +16739,8 @@
           "failed": "Impossible de mettre à jour {{value0}}",
           "morePlugins": "et {{value0}} autres plugins",
           "uncompared": "Topo n’a pas pu la comparer à la version que vous avez approuvée.",
-          "held": "{{value0}} a changé après votre examen ; il attend donc votre examen dans Paramètres → Plugins."
+          "held": "{{value0}} a changé après votre examen ; il attend donc votre examen dans Paramètres → Plugins.",
+          "chatAppTitle": "{{value0}} {{value1}} nécessite votre approbation"
         },
         "PluginInstallTrustDialog": {
           "titleFolder": "Assurez-vous de faire confiance à ce dossier",
@@ -21862,10 +21853,8 @@
       },
       "agent": {
         "AgentCombobox": {
-          "19522e25ee": "Gérer les agents",
           "986f946354": "Terminal vierge",
           "579c768bde": "Aucun agent ne correspond à votre recherche.",
-          "48c6a5a9b4": "Rechercher des agents...",
           "9c6b59fe58": "Définir par défaut",
           "1b0d6965fa": "Défaut actuel"
         },
@@ -22925,14 +22914,6 @@
         "statusErrorTitle": "Impossible de vérifier l’accès à l’organisation",
         "statusErrorDescription": "Topo n’a pas pu vérifier l’état de connexion à votre organisation. Réessayez pour continuer.",
         "retryStatusCheck": "Réessayer"
-      },
-      "BrowserCookieImportDisclosure": {
-        "title": "Connexions Google non importées",
-        "description": "Connectez-vous à Google directement dans Topo."
-      },
-      "BrowserCookieImportMachineNotice": {
-        "remoteLabel": "Navigateurs sur {{value0}}",
-        "remoteNoteRemoteStorage": "Importe les navigateurs de lecture sur {{value0}}. Les cookies sont stockés sur cette machine et une invite d'autorisation peut apparaître sur son écran."
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -25632,15 +25613,6 @@
         "notAnsweredStop": "Sans réponse avant l’arrêt",
         "unread": "En attente de lecture"
       },
-      "modelDescriptions": {
-        "grok_4_7": "Le dernier modèle de pointe de xAI",
-        "grok_4_6": "Le précédent modèle de pointe de xAI",
-        "grok_4_5": "Un ancien modèle de pointe de xAI",
-        "fable": "Le plus performant pour les tâches les plus difficiles et longues",
-        "opus": "Idéal pour les tâches complexes du quotidien",
-        "sonnet": "Efficace pour les tâches courantes",
-        "haiku": "Le plus rapide pour des réponses immédiates"
-      },
       "mcpApp": {
         "closed": "L'application {{server}} a été fermée",
         "hide": "Masquer l’application",
@@ -25964,7 +25936,6 @@
       "handOffToAnotherAgent": "Transférer à un agent",
       "untitledSession": "Session actuelle",
       "agent": "Agent",
-      "selectAgent": "Sélectionner un Agent",
       "detectingAgents": "Détection des Agents sur cet hôte d'espace de travail…",
       "detectionFailed": "Impossible de détecter des Agents sur cet hôte d'espace de travail.",
       "noAgents": "No enabled agents were detected on this workspace host.",
@@ -27026,10 +26997,6 @@
       "hostUpdateRequired": "La génération de titres Jira nécessite un serveur Topo plus récent. Mettez à jour l'hôte de la connexion Jira, puis réessayez.",
       "generating": "Génération du titre. Cliquez pour arrêter.",
       "failed": "Impossible de générer un résumé à partir de la description."
-    },
-    "agentCombobox": {
-      "clearSelection": "Effacer la sélection d'agent",
-      "startInTerminal": "Démarrer {{value0}} dans un terminal"
     },
     "newWorkspace": {
       "agentOptional": "Agent (facultatif)",
@@ -36351,6 +36318,7 @@
       "removeNote": "La connexion est supprimée et plus personne ne peut y interroger {{name}}. Le plugin reste installé.",
       "removeConfirm": "Retirer",
       "removeFailed": "Impossible de retirer {{app}}.",
+      "unreachable": "Connexion à {{app}} impossible pour le moment. Topo continue d’essayer.",
       "through": "Via le plugin {{plugin}}",
       "removeAction": "Retirer {{app}}…",
       "notRunning": "Le plugin {{plugin}} n’est pas en cours d’exécution.",
