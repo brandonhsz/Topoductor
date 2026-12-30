@@ -1,9 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { readdir } from 'node:fs/promises'
-import { getOwnedAgentBrowserSocketDirectory } from '../browser/agent-browser/helper-process/agent-browser-process-environment'
+import { sweepOrphanedAgentBrowserSessionsIfPresent } from '../browser/agent-browser/helper-process/sweep-orphaned-sessions'
 import type { DesktopCore } from './desktop-core'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import type { AgentBrowserBridge } from '../browser/agent-browser/agent-browser-bridge'
 import type { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import {
   DESKTOP_RPC_CALLER,
@@ -14,31 +12,6 @@ import { BrowserClientPageCommandError } from '../browser/client-pages/execution
 import type { DesktopCoreNative } from './desktop-core-composition'
 
 // Split out of desktop-core-composition.ts to keep that file under the line ratchet.
-
-async function sweepOrphanedAgentBrowserSessionsIfPresent(
-  userDataPath: string,
-  ensureBridge: () => Promise<AgentBrowserBridge | null>
-): Promise<void> {
-  if (process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP === '1') {
-    return
-  }
-  const socketDir = getOwnedAgentBrowserSocketDirectory({
-    inheritedEnv: process.env,
-    platform: process.platform,
-    userDataPath
-  })
-  if (!socketDir) {
-    return
-  }
-  try {
-    if ((await readdir(socketDir)).length === 0) {
-      return
-    }
-    await (await ensureBridge())?.sweepOrphanedSessions()
-  } catch {
-    // Missing socket directory or transient sweep failure: nothing to reclaim on startup.
-  }
-}
 
 export function startBrowserAutomation(
   core: DesktopCore,

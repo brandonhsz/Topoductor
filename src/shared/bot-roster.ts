@@ -9,6 +9,7 @@ import {
   botLinearWorkspaces,
   botSlackApps,
   botTeamsCompanies,
+  botPluginAccounts,
   botTelegramBots,
   botTelegramHandle,
   type Bot,
@@ -131,6 +132,7 @@ export function botRosterFields(
     | 'teamsCompanies'
     | 'telegramBots'
     | 'larkApps'
+    | 'pluginAccounts'
   >
 ): Omit<BotRosterEntry, 'specialty'> {
   return {
@@ -155,6 +157,7 @@ export function botLinkedPlaces(
     | 'teamsCompanies'
     | 'telegramBots'
     | 'larkApps'
+    | 'pluginAccounts'
   >
 ): string[] {
   return [
@@ -168,7 +171,8 @@ export function botLinkedPlaces(
     ...botTelegramBots(bot).map((tg) => `Telegram ${botTelegramHandle(tg)}`),
     ...botLarkApps(bot).map(
       (app) => `${botLarkServiceName(app)} ${app.tenantName || app.botName || app.appId}`
-    )
+    ),
+    ...botPluginAccounts(bot).map(({ appName, name }) => (name ? `${appName} ${name}` : appName))
   ]
 }
 

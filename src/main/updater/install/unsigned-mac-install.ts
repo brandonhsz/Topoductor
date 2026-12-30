@@ -3,6 +3,8 @@ import { errorMessage } from '../../../shared/errors/error-message'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import { withInstallFailureCause } from '../lifecycle/install-failure-message'
+import type { AvailableUpdate } from '../lifecycle/available-update'
+import type { UpdateDownloads } from '../lifecycle/update-downloads'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import { releaseSessionsForInstaller } from '../lifecycle/updater-installer-session-release'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
@@ -47,6 +49,30 @@ export class UnsignedMacInstall {
     } catch (error) {
       this.updater.status.sendError(errorMessage(error))
     }
+  }
+
+  /** False unless this build swaps its own bundle; then it downloads here and owns the attempt. */
+  takeDownload(
+    version: string,
+    available: Pick<AvailableUpdate, 'endDownload'>,
+    downloads: Pick<UpdateDownloads, 'publishProgress' | 'invalidateActiveAttempt'>
+  ): boolean {
+    if (!this.isActive) {
+      return false
+    }
+    this.updater.status.send({ state: 'downloading', percent: 0, version })
+    void this.download(version, (progress) => {
+      if (progress.state === 'downloaded') {
+        available.endDownload()
+      }
+      downloads.publishProgress(progress)
+    }).finally(() => {
+      if (!this.staged) {
+        downloads.invalidateActiveAttempt()
+      }
+      available.endDownload()
+    })
+    return true
   }
 
   /** True when an unsigned bundle staged for this version took over the install. */

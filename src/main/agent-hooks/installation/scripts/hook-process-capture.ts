@@ -1,7 +1,7 @@
 /** Capture before Topo inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE = 'TOPO_HOOK_AGENT_PID="${PPID:-}"; export TOPO_HOOK_AGENT_PID; '
 
-const DARWIN_PS_CAPTURE = [
+const DARWIN_PS_STEP_UP = [
   '    topo_agent_cmdline=$(exec /bin/ps -p "$topo_agent_pid" -o ppid=,args= 2>/dev/null)',
   '    topo_agent_cmdline=${topo_agent_cmdline#"${topo_agent_cmdline%%[! ]*}"}',
   '    topo_agent_ppid=${topo_agent_cmdline%% *}',
@@ -10,7 +10,10 @@ const DARWIN_PS_CAPTURE = [
   // Match the shell on argv[0] only: an agent's prompt in its args can quote this wrapper.
   '    case "${topo_agent_cmdline%% *}" in sh|*/sh|dash|*/dash|bash|*/bash|zsh|*/zsh)',
   '      case "$topo_agent_cmdline" in *TOPO_HOOK_AGENT_PID=*)',
-  '        case "$topo_agent_ppid" in ""|0|1|*[!0-9]*) ;; *) topo_agent_pid=$topo_agent_ppid ;; esac ;; esac ;; esac',
+  '        case "$topo_agent_ppid" in ""|0|1|*[!0-9]*) ;; *) topo_agent_pid=$topo_agent_ppid ;; esac ;; esac ;; esac'
+]
+
+const DARWIN_PS_LSTART = [
   // Match the host probe's timezone when comparing local-time lstart strings.
   '    topo_agent_start=$(TZ=UTC0 LC_ALL=C exec /bin/ps -p "$topo_agent_pid" -o lstart= 2>/dev/null)',
   '    topo_agent_start=${topo_agent_start#"${topo_agent_start%%[! ]*}"}',
@@ -18,13 +21,46 @@ const DARWIN_PS_CAPTURE = [
   '    [ -z "$topo_agent_start" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\"$topo_agent_start\\"}"'
 ]
 
+function buildDarwinPsCapture(agentExecutableGlob?: string): string[] {
+  if (!agentExecutableGlob) {
+    return [...DARWIN_PS_STEP_UP, ...DARWIN_PS_LSTART]
+  }
+  return [
+    ...DARWIN_PS_STEP_UP,
+    // CLAUDE_CODE_SHELL_PREFIX wrappers can sit between $PPID and the agent and hide their args from the shell step-up.
+    // The step-up already read argv[0], so an unwrapped agent needs no extra ps.
+    `    case "\${topo_agent_cmdline%% *}" in ${agentExecutableGlob}) ;; *)`,
+    '      topo_agent_walk_pid=$topo_agent_pid topo_agent_walk_steps=0 topo_agent_matched_pid=',
+    '      while [ "$topo_agent_walk_steps" -lt 8 ]; do',
+    '        case "$topo_agent_walk_pid" in ""|0|1|*[!0-9]*) break ;; esac',
+    '        topo_agent_walk_row=$(exec /bin/ps -p "$topo_agent_walk_pid" -o ppid=,comm= 2>/dev/null)',
+    '        topo_agent_walk_row=${topo_agent_walk_row#"${topo_agent_walk_row%%[! ]*}"}',
+    '        case "$topo_agent_walk_row" in *" "*) ;; *) break ;; esac',
+    '        topo_agent_walk_ppid=${topo_agent_walk_row%% *}',
+    '        topo_agent_walk_comm=${topo_agent_walk_row#* }',
+    '        topo_agent_walk_comm=${topo_agent_walk_comm#"${topo_agent_walk_comm%%[! ]*}"}',
+    `        case "$topo_agent_walk_comm" in ${agentExecutableGlob}) topo_agent_matched_pid=$topo_agent_walk_pid; break ;; esac`,
+    '        topo_agent_walk_pid=$topo_agent_walk_ppid',
+    '        topo_agent_walk_steps=$((topo_agent_walk_steps + 1))',
+    '      done',
+    '      [ -z "$topo_agent_matched_pid" ] || topo_agent_pid=$topo_agent_matched_pid',
+    '    esac',
+    ...DARWIN_PS_LSTART
+  ]
+}
+
 /** Linux reads /proc; macOS needs ps. With `reuseOnToolEvents`, a tool event (`topo_hook_tool_event`, set by
  *  the hook script) takes the pane's last ps answer for the same PID and launch; every other event asks ps
  *  again (Claude sends SessionStart first and Antigravity sends PreInvocation first), so a reused PID never
  *  inherits an old answer. Needs `buildPosixHookMetadataCacheLines` first. */
 export function buildHookProcessCapture(
-  options: { reuseOnToolEvents?: boolean; createCacheFile?: boolean } = {}
+  options: {
+    reuseOnToolEvents?: boolean
+    createCacheFile?: boolean
+    agentExecutableGlob?: string
+  } = {}
 ): string[] {
+  const darwinPs = buildDarwinPsCapture(options.agentExecutableGlob)
   const writeGuard = options.createCacheFile
     ? '[ -z "$topo_agent_cache" ] || { [ ! -f "$topo_agent_cache" ] && [ -z "$topo_agent_record" ]; }'
     : '[ ! -f "$topo_agent_cache" ]'
@@ -39,7 +75,7 @@ export function buildHookProcessCapture(
         '    fi',
         `    case "\${topo_hook_tool_event:-}:$topo_agent_cached" in "1:$topo_agent_key {\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\""?*'"}') topo_agent_process=\${topo_agent_cached#"$topo_agent_key "} ;; esac`,
         '    if [ -z "$topo_agent_process" ]; then',
-        ...DARWIN_PS_CAPTURE.map((line) => `  ${line}`),
+        ...darwinPs.map((line) => `  ${line}`),
         // Only the hook's own caller (an unwrapped shell's PID is new on every run), and never over another
         // live agent sharing the pane, which would evict it on every switch.
         '      topo_agent_owner=${topo_agent_cached%% *}',
@@ -49,7 +85,7 @@ export function buildHookProcessCapture(
         `      ${writeGuard} || [ "$topo_agent_pid" != "\${TOPO_HOOK_AGENT_PID:-}" ] || [ "$topo_agent_cached" = "$topo_agent_record" ] || topo_hook_cache_write "$topo_agent_cache" "$topo_agent_header" "$topo_agent_record"`,
         '    fi'
       ]
-    : DARWIN_PS_CAPTURE
+    : darwinPs
   return [
     'topo_agent_process= topo_agent_pid="${TOPO_HOOK_AGENT_PID:-}"',
     // Field 2 after the command name is ppid; field 20 is the start time in clock ticks since boot.

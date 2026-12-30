@@ -1,28 +1,67 @@
+import type { Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
-import {
-  NATIVE_CHAT_TOPO_STOP_COPY as COPY,
-  type NativeChatTopoStopCopyId,
-  type NativeChatTopoStopSay
-} from '../../../../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
+import { NATIVE_CHAT_TOPO_STOP_COPY as COPY } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
+import type { AgentSessionTopoStopCause } from '#shared/agent-session/lifecycle/stopping/agent-session-topo-stop'
+import { joinSentences } from '#shared/text/sentence-joining'
+import type { NativeChatNoticeWords } from './native-chat-notice-words'
 
-const PIECES: Record<NativeChatTopoStopCopyId, (machine: string | undefined) => string> = {
-  update: (machine) =>
-    translate('components.native-chat.notices.topoStopUpdate', COPY.update, { machine }),
-  quit: (machine) =>
-    translate('components.native-chat.notices.topoStopQuit', COPY.quit, { machine }),
-  crash: (machine) =>
-    translate('components.native-chat.notices.topoStopCrash', COPY.crash, { machine }),
-  reboot: (machine) =>
-    translate('components.native-chat.notices.topoStopReboot', COPY.reboot, { machine }),
-  rebootUnnamed: () =>
-    translate('components.native-chat.notices.topoStopRebootUnnamed', COPY.rebootUnnamed),
-  remote: (machine) =>
-    translate('components.native-chat.notices.topoStopRemote', COPY.remote, { machine }),
-  canContinue: () =>
-    translate('components.native-chat.notices.topoStopCanContinue', COPY.canContinue),
-  unnamedServer: () =>
-    translate('components.native-chat.notices.topoStopUnnamedServer', COPY.unnamedServer)
+export function nativeChatUnnamedServerText(): string {
+  return translate('components.native-chat.notices.topoStopUnnamedServer', COPY.unnamedServer)
 }
 
-export const sayNativeChatTopoStopTranslated: NativeChatTopoStopSay = (id, machine) =>
-  PIECES[id](machine)
+function stopWhere(
+  cause: Exclude<AgentSessionTopoStopCause, 'update' | 'reboot'>,
+  { machine, remoteHost }: { machine: string; remoteHost: boolean },
+  t: Translate
+): string {
+  if (cause === 'crash') {
+    // Startup records this cut, so the app is known to have started again.
+    return t(
+      'components.native-chat.notices.stopDetailRestarted',
+      'The app restarted on {{machine}}.',
+      { machine }
+    )
+  }
+  // A remote stop may be the server's or a shared desktop's quit; "stopped" is true of both.
+  return remoteHost
+    ? t('components.native-chat.notices.stopDetailStopped', 'The app stopped on {{machine}}.', {
+        machine
+      })
+    : t('components.native-chat.notices.stopDetailClosed', 'The app was closed on {{machine}}.', {
+        machine
+      })
+}
+
+/** Says what happened without naming or blaming Topo. */
+export function nativeChatTopoStopWords(
+  stop: { cause: AgentSessionTopoStopCause; continued: boolean },
+  host: { machine: string | null; remoteHost: boolean; continueAvailable: boolean },
+  t: Translate
+): NativeChatNoticeWords & { title: string } {
+  const { cause, continued } = stop
+  const { machine, remoteHost, continueAvailable } = host
+  const title =
+    cause === 'update'
+      ? t('components.native-chat.notices.stopTitleUpdate', 'Restarted for an update')
+      : cause === 'reboot'
+        ? remoteHost
+          ? t('components.native-chat.notices.stopTitleServerReboot', 'The remote server restarted')
+          : t('components.native-chat.notices.stopTitleReboot', 'Your computer restarted')
+        : t('components.native-chat.notices.stopTitleInterrupted', 'Response interrupted')
+  const where =
+    machine === null
+      ? ''
+      : cause === 'update' || cause === 'reboot'
+        ? t(
+            'components.native-chat.notices.stopDetail',
+            'This response was interrupted on {{machine}}.',
+            { machine }
+          )
+        : stopWhere(cause, { machine, remoteHost }, t)
+  const next = continued
+    ? t('components.native-chat.notices.stopDetailContinued', 'The agent was asked to continue.')
+    : continueAvailable || machine === null
+      ? ''
+      : t('components.native-chat.notices.topoStopCanContinue', COPY.canContinue)
+  return { title, detail: joinSentences([where, next]) || undefined }
+}
