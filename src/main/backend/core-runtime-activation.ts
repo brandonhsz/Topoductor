@@ -140,12 +140,14 @@ export async function activateBackendRuntime(
   await configureTopodSessionScanner(runtimeUserDataPath)
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
-  const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createTopodProfileStateStartup(runtimeUserDataPath, host)
-  )
+  const {
+    store: profileStore,
+    authority: profileStateAuthority,
+    teamCapabilitiesKnown
+  } = await timed('profile', () => createTopodProfileStateStartup(runtimeUserDataPath, host))
   profileShutdown.store = profileStore
   setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
-  await host.prepareFirstRunEducation?.(profileStore)
+  await host.prepareFirstRunEducation?.(profileStore, { teamCapabilitiesKnown })
   installTopodDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installTopodUsageService } = await import('../topod/host-runtime/topod-usage-service')
   const usageClients = installTopodUsageService(profileStore, runtimeUserDataPath, registerCleanup)

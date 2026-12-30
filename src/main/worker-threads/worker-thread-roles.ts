@@ -3,6 +3,7 @@ export type WorkerThreadRole =
   | 'topo-agent-identity'
   | 'topo-imessage'
   | 'topo-bots-db'
+  | 'topo-browser-extension-manifest'
   | 'topo-child-process-spawner'
   | 'topo-claude-profile-setup'
   | 'topo-claude-rewind-transcript'

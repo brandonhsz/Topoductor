@@ -178,6 +178,8 @@ const baseBunArgs = [
   `__TOPO_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
   `__TOPO_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  '--define',
+  '__TOPO_TOPOD_STANDALONE__=true',
   // Bun aliases import.meta.env to process.env, so an undefined MODE would follow the host's environment.
   ...Object.entries(TOPOD_PRODUCTION_DEFINES).flatMap(([name, value]) => [
     '--define',

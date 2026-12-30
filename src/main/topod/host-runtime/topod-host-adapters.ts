@@ -1,3 +1,4 @@
+import { defaultAgyUnifiedLogin } from '../../antigravity/credentials/native-credential-slot'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -63,6 +64,7 @@ export function stampTopodAppVersion(installRoot: () => string = resolveTopodIns
 export function installTopodHostAdapters(): void {
   enableOsTrustForTopoRequests()
   stampTopodAppVersion()
+  defaultAgyUnifiedLogin(process.env)
   setAppEnvironment(createNodeAppEnvironment())
   topodSecretStore = createTopodSecretStore()
   setSecretStore(topodSecretStore)

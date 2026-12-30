@@ -33,21 +33,34 @@ export type AppProcessMetric = {
   [key: string]: unknown
 }
 
-/** Anchor to the realm via a global symbol so vi.resetModules cannot lose an environment installed before reimport. */
+declare const __TOPO_BUN_AOT__: boolean | undefined
+
+/** Anchor to the realm via a global symbol so vi.resetModules and older release checkouts share one slot; under Bun AOT use a literal key so --trim is not tainted. */
 const SLOT = Symbol.for('topo.host.appEnvironment')
 
-type Slot = { [SLOT]?: AppEnvironment | null }
+type Slot = {
+  [SLOT]?: AppEnvironment | null
+  __topoHostAppEnvironment?: AppEnvironment | null
+}
 
 function slot(): Slot {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Anchors AppEnvironment on globalThis via either a literal property (Bun AOT) or Symbol.for (Node/tests).
   return globalThis as unknown as Slot
 }
 
 function read(): AppEnvironment | null {
+  if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
+    return slot().__topoHostAppEnvironment ?? null
+  }
   return slot()[SLOT] ?? null
 }
 
 /** Install the active environment. Each entrypoint calls this once, before any consumer resolves a path. */
 export function setAppEnvironment(environment: AppEnvironment): void {
+  if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
+    slot().__topoHostAppEnvironment = environment
+    return
+  }
   slot()[SLOT] = environment
 }
 

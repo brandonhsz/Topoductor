@@ -1,8 +1,9 @@
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import { runInlineScript } from '../../../../src/shared/runtime/inline-script'
 import type { TopoInternalChildName } from '../../../../src/shared/runtime/topod-internal-child'
+
+declare const __TOPO_TOPOD_STANDALONE__: boolean | undefined
 
 export async function dispatchTopodInternalMainChild(
   childName: Exclude<TopoInternalChildName, 'cli'>,
@@ -24,7 +25,12 @@ export async function dispatchTopodInternalMainChild(
       await import('../../../../src/main/computer/computer-sidecar')
       break
     case 'backend-entry':
-      await import('../../../../src/main/backend/backend-entry')
+      if (typeof __TOPO_TOPOD_STANDALONE__ === 'boolean' && __TOPO_TOPOD_STANDALONE__) {
+        throw new Error('Standalone topod does not bundle desktop backend-entry.')
+      } else {
+        // Without the else, non-AOT builds keep the import.
+        await import('../../../../src/main/backend/backend-entry')
+      }
       break
     case 'utility-worker-host-entry':
       await import('../../../../src/main/utility-worker-host/utility-worker-host-entry')
@@ -62,9 +68,9 @@ export async function dispatchTopodInternalMainChild(
       break
     }
     case 'adopted-directory-probe': {
-      const { ADOPTED_DIRECTORY_PROBE_SOURCE } =
+      const { runAdoptedDirectoryProbe } =
         await import('../../../../src/main/native-chat/agent-session-journal/history-import/adopted-directory-probe')
-      runInlineScript(ADOPTED_DIRECTORY_PROBE_SOURCE, remainingArgs)
+      await runAdoptedDirectoryProbe()
       break
     }
     case 'cross-ns-socket-probe': {

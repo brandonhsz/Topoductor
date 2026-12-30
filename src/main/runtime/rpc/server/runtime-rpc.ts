@@ -4,6 +4,7 @@ import type { DesktopPairingNotification } from '../../../../shared/remote-runti
 import {
   TOPOD_IDLE_STOP_CLOSE_CODE,
   TOPOD_IDLE_STOP_CLOSE_REASON,
+  TOPOD_IDLE_STOP_TERMINALS_ENDED_REASON,
   TOPOD_STOPPING_CLOSE_CODE,
   TOPOD_STOPPING_CLOSE_REASON
 } from '../../../../shared/remote-runtime/topod-lifecycle/topod-idle-stop-signal'
@@ -77,12 +78,16 @@ export class TopoRuntimeRpcServer implements BotShareDevices {
     }
   }
 
-  /** Refuses every later message undispatched; 4410 promises nothing unanswered ran, else 1012. */
-  fenceForIdleStop(): void {
+  /** Refuses every later message undispatched; 4410 promises nothing unanswered ran, else 1012.
+   *  Only the reason tells that no terminal is left: older desktops redial after a 1012. */
+  fenceForIdleStop(terminalsGone: boolean): void {
     const clean = this.parts.admission.fenceForIdleStop()
+    const idleReason = terminalsGone
+      ? TOPOD_IDLE_STOP_TERMINALS_ENDED_REASON
+      : TOPOD_IDLE_STOP_CLOSE_REASON
     this.parts.sockets.current?.closeAllConnections(
       clean ? TOPOD_IDLE_STOP_CLOSE_CODE : TOPOD_STOPPING_CLOSE_CODE,
-      clean ? TOPOD_IDLE_STOP_CLOSE_REASON : TOPOD_STOPPING_CLOSE_REASON
+      clean ? idleReason : TOPOD_STOPPING_CLOSE_REASON
     )
   }
 
