@@ -13,6 +13,12 @@ export const BOT_OWNER_NOTICE_COPY = {
   workerStarted: '{{bot}} started a worker',
   workerFinished: "{{bot}}'s worker finished",
   accessAsked: '{{person}} asked to use {{bot}}',
+  answerNotSent: "{{bot}}'s answer didn't reach {{app}}",
+  answerRefused: '{{app}} refused it. The answer is in Topo.',
+  answerLate: '{{app}} is not taking it yet. Topo keeps trying for a day.',
+  answerTooOld: '{{app}} did not take it within a day. The answer is in Topo.',
+  answerMayMiss: "Part of {{bot}}'s answer may be missing in {{app}}",
+  answerUnsure: '{{app}} did not confirm this part:',
   webhookNeedsLook: "{{bot}}'s webhook needs a look",
   webhookRefusals:
     '"{{automation}}" refused {{refused}} calls in the last 10 minutes. If you don\'t expect them, pause it.',

@@ -146,7 +146,7 @@ function setupMain(callRuntimeControl = vi.fn().mockRejectedValue(new Error('dis
     topoProfileId: 'default',
     profileDirectory: '/tmp/topo-test/profiles/default',
     nativeSettings: settings,
-    backend: { callRuntimeControl }
+    backend: { callRuntimeControl, readRuntimeControl: callRuntimeControl }
   })
   const hub: Hub = {
     initializeBrowserSessionsForApp: vi.fn(async () => {}),
