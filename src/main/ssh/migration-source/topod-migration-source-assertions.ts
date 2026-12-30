@@ -4,10 +4,8 @@ import {
   type TopodMigrationManifest
 } from '#shared/topod-migration/topod-migration-manifest'
 import type { TopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
-import {
-  exportTopodMigrationManifest,
-  type TopodMigrationExportedBlob
-} from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
+import type { TopodMigrationExportedBlob } from '../../persistence/migrating-topod-catalog/source/automations/topod-automation-run-history-export'
+import { exportTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import { resolveTopodMigrationFence } from './topod-migration-source-fence'
 import { confirmTopodMigrationTerminalsUnderFence } from './topod-migration-terminal-gate'
 import { collectUntransferredDependentBlockers } from '../targets/ssh-target-topod-dependents'

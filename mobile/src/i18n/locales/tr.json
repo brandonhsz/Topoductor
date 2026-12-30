@@ -3580,8 +3580,9 @@
     }
   },
   "newWorkspace": {
-    "hostPicker": {
-      "startOn": "Başlatılacak yer"
+    "sent": {
+      "ready": "Hazır",
+      "unconfirmed": "Çalışma alanı doğrulanamadı"
     },
     "loadingDrawer": {
       "downloadProgress": "İndiriliyor… {{progress}}",
@@ -3591,12 +3592,25 @@
     "createdSetupReview": {
       "hostUnsupported": "Onaylandı. Mevcut çalışma alanında kurulumu çalıştırmak için alanın bulunduğu bilgisayarda Topo’yı güncelleyin.",
       "changedAgain": "Kurulum çalıştırılmadı: Bu çalışma alanının topo.yaml dosyası, siz inceledikten sonra yeniden değişti.",
+      "changedAfterClose": "Kurulum çalıştırılmadı: Bu çalışma alanının topo.yaml dosyası, onayladığınızdan farklı.",
       "runFailed": "Kurulum başlatılamadı."
     },
     "groupProjects_one": "Grup · {{count}} proje",
     "groupProjects_other": "Grup · {{count}} proje",
     "groupSetupSkipped": "Bu grubun kurulumu o bilgisayarda henüz onaylanmadığı için kurulum çalışmadı.",
     "groupCreateUnconfirmed": "Bilgisayar hangi çalışma alanını oluşturduğunu bildirmedi. Başka bir tane oluşturmadan önce çalışma alanlarınızı kontrol edin.",
+    "errors": {
+      "connectBeforeCreate": "Çalışma alanı oluşturmadan önce {{repo}} deposuna bağlanın.",
+      "sshConnectFailed": "SSH deposuna bağlanılamadı.",
+      "sshStateReadFailed": "SSH bağlantı durumu okunamadı.",
+      "chooseSetupScript": "Kurulum betiğinin çalıştırılıp çalıştırılmayacağını seçin.",
+      "projectUnavailableOnHost": "Bu öğenin projesi bu ana makinede kullanılamıyor.",
+      "searchFailed": "Arama başarısız oldu",
+      "selectedAgentDisabled": "Seçili ajan devre dışı. Oluşturmadan önce etkin bir ajan seçin."
+    },
+    "projectTargets": {
+      "hostsConfigured": "{{count}} ana makine yapılandırıldı"
+    },
     "launcher": {
       "draftLoadFailed": "Taslağınız yüklenemedi",
       "taskUnconfirmed": "Topo görevin gönderildiğini doğrulayamadı. Yeniden göndermeden önce çalışma alanını kontrol edin.",
@@ -3625,6 +3639,8 @@
       "gitlab": "GitLab issue'ları ve MR'ları",
       "branches": "Branch'ler",
       "attachmentHostChanged": "Bu dosyalar başka bir bilgisayarda. Önceki bilgisayara dönün veya ekleri kaldırıp yeniden ekleyin.",
+      "filesStayed": "Dosyalar hâlâ {{name}} üzerinde.",
+      "machine": "Bilgisayar: {{name}}",
       "agent": "Ajan ve model: {{name}}",
       "setupAsk": "Kurulum betiği çalıştırılsın mı?",
       "setupRun": "Çalıştır",
@@ -3643,7 +3659,12 @@
       "threadNeedsNewerTopo": "Mevcut bir çalışma alanında ajan başlatmak daha yeni bir sürüm gerektirir.",
       "botGone": "Bu bot artık kullanılamıyor. Bunu kimin yapacağını seçin.",
       "mayHaveOpened": "Açılmış olabilir. Yeniden denemeden önce o çalışma alanını kontrol edin.",
-      "start": "Başlat"
+      "start": "Başlat",
+      "noProject": "Proje yok",
+      "noProjectNeedsNewerTopo": "Projesiz başlamak için daha yeni bir sürüm gerekir.",
+      "noProjectNeedsUpdate": "Topo’yı güncelle",
+      "startWithoutProject": "Projesiz başla",
+      "updateForNoProject": "Projesiz başlamak için o bilgisayardaki Topo’yı güncelleyin."
     }
   },
   "notifications": {

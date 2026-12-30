@@ -1,27 +1,30 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import {
   getWorktreeRowIdentity,
   isSameWorktreeRow
 } from '../../worktree/row-presentation/worktree-host-row-identity'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
+import { worktreePinWrite } from '../host-screen-operations'
 import type { HostScreenState } from '../use-host-screen-state'
 import { worktreeReadStateWrite, worktreeStatusWrite } from './workspace-row-menu-operations'
 import { useHostWorktreeLineageWrite } from './use-host-worktree-lineage-write'
 
-type RowPatch = Partial<Pick<Worktree, 'unread' | 'workspaceStatus'>>
+type RowPatch = Partial<Pick<Worktree, 'isPinned' | 'unread' | 'workspaceStatus'>>
 
-/** Read state and status, written at the row's owner as desktop does, drawn before the host answers;
- *  lineage decisions write there too, then refetch. */
+/** Optimistic row edits written at the row's owner, drawn before the host answers; lineage
+ *  decisions write there too, then refetch. */
 export function useHostWorktreeRowWrites(args: {
   clientForRow: (item: Worktree) => RpcClient | null
   fetchWorktrees: () => Promise<void>
+  hostId: string | undefined
   state: Pick<
     HostScreenState,
     'setServerWorkspaces' | 'setWorktrees' | 'setLastKnownWorktrees' | 'setActionError'
   >
+  updateLocalPins: (worktreeId: string, pinned: boolean) => void
 }) {
-  const { clientForRow, state } = args
+  const { clientForRow, hostId, state, updateLocalPins } = args
   const { writeWorktreeLineage } = useHostWorktreeLineageWrite({
     clientForRow,
     fetchWorktrees: args.fetchWorktrees,
@@ -33,6 +36,10 @@ export function useHostWorktreeRowWrites(args: {
   const writesRef = useRef(
     new Map<string, { id: number; done: Promise<unknown>; committed: RowPatch }>()
   )
+  // The sidebar is reused across computers; the last one's late answers must not edit this one's rows.
+  useEffect(() => {
+    writesRef.current = new Map()
+  }, [hostId])
 
   const patchRow = useCallback(
     (item: Worktree, patch: RowPatch) => {
@@ -44,8 +51,11 @@ export function useHostWorktreeRowWrites(args: {
       }
       setWorktrees(apply)
       setLastKnownWorktrees(apply)
+      if (patch.isPinned !== undefined) {
+        updateLocalPins(item.worktreeId, patch.isPinned)
+      }
     },
-    [setServerWorkspaces, setWorktrees, setLastKnownWorktrees]
+    [setServerWorkspaces, setWorktrees, setLastKnownWorktrees, updateLocalPins]
   )
 
   const write = useCallback(
@@ -60,15 +70,16 @@ export function useHostWorktreeRowWrites(args: {
         return
       }
       const key = `${getWorktreeRowIdentity(item)}:${Object.keys(patch).join()}`
-      const before = writesRef.current.get(key)
+      const writes = writesRef.current
+      const before = writes.get(key)
       const id = (before?.id ?? 0) + 1
       patchRow(item, patch)
       const done = (before?.done ?? Promise.resolve())
         .then(() => send(rowClient))
         .catch(() => false)
         .then((accepted) => {
-          const entry = writesRef.current.get(key)
-          if (!entry) {
+          const entry = writes.get(key)
+          if (!entry || writes !== writesRef.current) {
             return
           }
           if (accepted) {
@@ -78,10 +89,10 @@ export function useHostWorktreeRowWrites(args: {
           }
           // Settled with nothing queued behind it: the next write starts from the row as then listed.
           if (entry.id === id) {
-            writesRef.current.delete(key)
+            writes.delete(key)
           }
         })
-      writesRef.current.set(key, { id, done, committed: before?.committed ?? previous })
+      writes.set(key, { id, done, committed: before?.committed ?? previous })
     },
     [clientForRow, patchRow]
   )
@@ -118,5 +129,17 @@ export function useHostWorktreeRowWrites(args: {
     [write]
   )
 
-  return { setWorktreeUnread, setWorktreeStatus, writeWorktreeLineage }
+  const setWorktreePin = useCallback(
+    (item: Worktree, isPinned: boolean, wasPinned: boolean) =>
+      write(item, { isPinned }, { isPinned: wasPinned }, async (client) => {
+        const reply = await worktreePinWrite.request(client, {
+          worktree: `id:${item.worktreeId}`,
+          isPinned
+        })
+        return worktreePinWrite.interpret(reply).accepted
+      }),
+    [write]
+  )
+
+  return { setWorktreePin, setWorktreeUnread, setWorktreeStatus, writeWorktreeLineage }
 }

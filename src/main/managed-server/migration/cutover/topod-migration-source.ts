@@ -5,10 +5,8 @@ import type {
   TopodMigrationManifest
 } from '#shared/topod-migration/topod-migration-manifest'
 import type { TopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
-import type {
-  TopodMigrationExportedBlob,
-  TopodMigrationManifestExportOptions
-} from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
+import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-topod-catalog/source/automations/topod-automation-run-history-export'
+import type { TopodMigrationManifestExportOptions } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import type {
   TopodMigrationFenceResult,
   TopodMigrationFenceState

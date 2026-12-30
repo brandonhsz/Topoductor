@@ -3,6 +3,7 @@ import { createProfileStateStoreForStartup } from '../../persistence/profile-sta
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
 import { ensureActiveTopoProfile } from '../../topo-profiles/profile-index-store'
 import { initializeTeamCapabilities } from '../../topo-profiles/cloud-auth/initialize-team-capabilities'
+import { recordSharingAtLaunch } from '../../telemetry/consent'
 import { initTopoProfilePaths } from '../../topo-profiles/profile-storage-paths'
 import { initSshHostKeyStoreFile } from '../../ssh/host-keys/ssh-host-key-store'
 import { initTopodHeldFenceTokenFile } from '../../managed-server/activation/topod-held-fence-tokens'
@@ -53,12 +54,8 @@ export async function createTopodProfileStateStartup(
   userDataPath: string,
   {
     onPersistenceSaveDelayChanged,
-    initializeHomeWorkspace = false,
     desktopProfile = false
-  }: Pick<
-    BackendCoreHost,
-    'onPersistenceSaveDelayChanged' | 'initializeHomeWorkspace' | 'desktopProfile'
-  > = {}
+  }: Pick<BackendCoreHost, 'onPersistenceSaveDelayChanged' | 'desktopProfile'> = {}
 ): Promise<TopodProfileStateStartup> {
   const wsl = desktopCoreWslStartup
   initTopoProfilePaths()
@@ -86,8 +83,8 @@ export async function createTopodProfileStateStartup(
     profileId: profile.profile.id,
     runtime: 'topod',
     storageAuthority: 'runtime',
-    initializeHomeWorkspace,
     leaveUsageSharingUnset: !desktopProfile,
+    serverProfile: !desktopProfile,
     writerIdleStopMs: topodProfileWriterIdleStopMs(),
     ...(onPersistenceSaveDelayChanged ? { onPersistenceSaveDelayChanged } : {})
   })
@@ -99,6 +96,10 @@ export async function createTopodProfileStateStartup(
     migrated: result.migrated
   }
   try {
+    // A paired client can change the desktop's pending sidebar choices while sharing is off.
+    if (!desktopProfile && result.store.getSettings().telemetry?.sidebarChoices) {
+      recordSharingAtLaunch(result.store)
+    }
     // Before any scan, sweep or restore reads a project's drive: only a known WSL letter is gated.
     await classifyProjectDrives(result.store)
     await wsl?.afterDrives(result.store)

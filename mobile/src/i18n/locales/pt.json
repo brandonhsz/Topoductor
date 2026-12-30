@@ -3743,8 +3743,9 @@
     }
   },
   "newWorkspace": {
-    "hostPicker": {
-      "startOn": "Iniciar em"
+    "sent": {
+      "ready": "Pronto",
+      "unconfirmed": "Não foi possível confirmar o espaço de trabalho"
     },
     "loadingDrawer": {
       "downloadProgress": "Baixando… {{progress}}",
@@ -3754,6 +3755,7 @@
     "createdSetupReview": {
       "hostUnsupported": "Aprovado. Atualize o Topo no host do espaço de trabalho para executar a configuração em um espaço de trabalho existente.",
       "changedAgain": "A configuração não foi executada: o topo.yaml deste espaço de trabalho mudou novamente desde a sua revisão.",
+      "changedAfterClose": "A configuração não foi executada: o topo.yaml deste espaço de trabalho é diferente do que você aprovou.",
       "runFailed": "Não foi possível iniciar a configuração."
     },
     "groupProjects_one": "Grupo · {{count}} projeto",
@@ -3761,6 +3763,18 @@
     "groupSetupSkipped": "A configuração não foi executada porque a deste grupo ainda não foi aprovada nesse computador.",
     "groupProjects_many": "Grupo · {{count}} projetos",
     "groupCreateUnconfirmed": "O computador não informou qual espaço de trabalho criou. Verifique seus espaços de trabalho antes de criar outro.",
+    "errors": {
+      "connectBeforeCreate": "Conecte {{repo}} antes de criar um espaço de trabalho.",
+      "sshConnectFailed": "Falha ao conectar ao repositório SSH.",
+      "sshStateReadFailed": "Falha ao ler o estado da conexão SSH.",
+      "chooseSetupScript": "Escolha se deseja executar o script de configuração.",
+      "projectUnavailableOnHost": "O projeto deste item não está disponível neste host.",
+      "searchFailed": "Falha na busca",
+      "selectedAgentDisabled": "O agente selecionado está desativado. Escolha um agente ativado antes de criar."
+    },
+    "projectTargets": {
+      "hostsConfigured": "{{count}} hosts configurados"
+    },
     "launcher": {
       "draftLoadFailed": "Não foi possível carregar seu rascunho",
       "taskUnconfirmed": "O Topo não conseguiu confirmar o envio da tarefa. Verifique o espaço de trabalho antes de enviá-la novamente.",
@@ -3789,6 +3803,8 @@
       "gitlab": "Issues e MRs do GitLab",
       "branches": "Branches",
       "attachmentHostChanged": "Estes arquivos estão em outro computador. Volte ao anterior ou remova os anexos e anexe-os novamente.",
+      "filesStayed": "Os arquivos continuam em {{name}}.",
+      "machine": "Computador: {{name}}",
       "agent": "Agente e modelo: {{name}}",
       "setupAsk": "Executar o script de configuração?",
       "setupRun": "Executar",
@@ -3807,7 +3823,12 @@
       "threadNeedsNewerTopo": "Iniciar um agente em um espaço de trabalho existente requer uma versão mais recente.",
       "botGone": "Esse bot não está mais disponível. Escolha quem deve fazer isso.",
       "mayHaveOpened": "Pode ter sido aberta. Verifique esse espaço de trabalho antes de tentar novamente.",
-      "start": "Iniciar"
+      "start": "Iniciar",
+      "noProject": "Sem projeto",
+      "noProjectNeedsNewerTopo": "Para começar sem projeto, é necessária uma versão mais recente.",
+      "noProjectNeedsUpdate": "Atualize o Topo",
+      "startWithoutProject": "Começar sem projeto",
+      "updateForNoProject": "Atualize o Topo nesse computador para começar sem projeto."
     }
   },
   "notifications": {

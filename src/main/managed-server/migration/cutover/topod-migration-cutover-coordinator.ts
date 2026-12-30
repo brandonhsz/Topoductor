@@ -24,7 +24,7 @@ import {
   exportedTopodMigrationBlobSource,
   transferTopodMigrationBlobs
 } from '../transfers/topod-migration-blob-coordinator'
-import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
+import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-topod-catalog/source/automations/topod-automation-run-history-export'
 import type { TopodMigrationPreflightStore } from '../../../ssh/targets/ssh-target-topod-preflight'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/topod-migration-ssh-relay-source'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'

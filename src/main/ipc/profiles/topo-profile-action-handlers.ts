@@ -146,7 +146,10 @@ export function registerTopoProfileActionHandlers(
 ): void {
   function initializeProfile(id: string): Promise<void> {
     const settings = store.getSettings()
-    return initializeNewTopoProfileState(id, settings.telemetry, getProfileUserDataPath(), settings)
+    return initializeNewTopoProfileState(id, settings.telemetry, getProfileUserDataPath(), {
+      ...settings,
+      groupBy: store.getUI().groupBy
+    })
   }
 
   ipc.handle(

@@ -145,7 +145,7 @@ describe.runIf(process.platform === 'win32')(
         expect(grandchildPid).toBeGreaterThan(0)
         await waitForPidExit(grandchildPid)
 
-        // No lingering grandchild holds heldDir as CWD; Windows may release the handle just after exit.
+        // Windows frees an exited process's CWD a moment later; a live grandchild outlasts the retries.
         await rm(heldDir, { recursive: true, maxRetries: 10, retryDelay: 50 })
       } finally {
         forceKillPid(grandchildPid)

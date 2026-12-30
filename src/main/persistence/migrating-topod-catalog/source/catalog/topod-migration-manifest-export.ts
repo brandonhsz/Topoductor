@@ -1,5 +1,5 @@
 import type { StorePartsPick } from '../../../loading-store/store-parts'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 
 import {
   TOPOD_MIGRATION_MANIFEST_VERSION,
@@ -11,16 +11,7 @@ import type {
   TopodMigrationManifest
 } from '#shared/topod-migration/topod-migration-manifest'
 
-import {
-  TOPOD_MIGRATION_BLOB_KIND_CONTRACTS,
-  type TopodMigrationBlobDescriptor
-} from '#shared/topod-migration/topod-migration-blob-transfer'
-
-import {
-  topodMigrationAutomationRunHistoryBlob,
-  serializeTopodMigrationAutomationRunHistory,
-  withTopodMigrationAutomationRunHistory
-} from '#shared/topod-migration/topod-migration-automation-run-history'
+import { withTopodMigrationAutomationRunHistory } from '#shared/topod-migration/topod-migration-automation-run-history'
 
 import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
@@ -40,6 +31,10 @@ import {
 import { formatFileSize } from '#shared/text/format-bytes'
 
 import { hasDormantState } from '../dormancy/topod-migration-dormant-state'
+import {
+  moveAutomationRunsToBlob,
+  type TopodMigrationExportedBlob
+} from '../automations/topod-automation-run-history-export'
 
 export type TopodMigrationExportStore = Pick<
   Store,
@@ -59,11 +54,6 @@ export type TopodMigrationManifestExportOptions = {
   rewrite?: TopodMigrationPathRewriter
   /** Re-export a journal written before run history moved out of the manifest, as it was signed. */
   inlineAutomationRuns?: boolean
-}
-
-export type TopodMigrationExportedBlob = {
-  descriptor: TopodMigrationBlobDescriptor
-  bytes: Buffer
 }
 
 export type TopodMigrationManifestExport = {
@@ -114,7 +104,7 @@ export function exportTopodMigrationManifest(
   )
   const { payload, runHistory } = options.inlineAutomationRuns
     ? { payload: rewritten, runHistory: null }
-    : moveAutomationRunsToBlob(rewritten)
+    : moveAutomationRunsToBlob(rewritten, runHistoryTooLarge)
   const unsigned = {
     version: TOPOD_MIGRATION_MANIFEST_VERSION,
     migrationId: options.migrationId ?? randomUUID(),
@@ -148,38 +138,14 @@ export function exportTopodMigrationManifest(
   }
 }
 
-/** Run history scales with every run ever kept, so it travels beside the manifest, never in it. */
-function moveAutomationRunsToBlob(payload: TopodMigrationCatalogPayload): {
-  payload: TopodMigrationCatalogPayload
-  runHistory: TopodMigrationExportedBlob | null
-} {
-  if (!payload.dormantState?.automationRuns?.length) {
-    return { payload, runHistory: null }
-  }
-  const { automationRuns, ...dormantState } = payload.dormantState
-  // The JSON round trip matches what the manifest's own normalization keeps.
-  const bytes = Buffer.from(
-    serializeTopodMigrationAutomationRunHistory(JSON.parse(JSON.stringify(automationRuns))),
-    'utf8'
+function runHistoryTooLarge(bytes: number, maxBytes: number): Error {
+  return new Error(
+    `This SSH host's automation run history is too large to move to its Topo server ` +
+      `(${formatFileSize(bytes, 'up')}, limit ${formatFileSize(maxBytes, 'down')}). ` +
+      `Delete automations you no longer need from this host's projects; their run history goes ` +
+      `with them. Then reconnect. ` +
+      `(topod_migration_automation_run_history_too_large)`
   )
-  const maxBytes = TOPOD_MIGRATION_BLOB_KIND_CONTRACTS['automation-run-history'].maxBytes
-  if (bytes.length > maxBytes) {
-    throw new Error(
-      `This SSH host's automation run history is too large to move to its Topo server ` +
-        `(${formatFileSize(bytes.length, 'up')}, limit ${formatFileSize(maxBytes, 'down')}). ` +
-        `Delete automations you no longer need from this host's projects; their run history goes ` +
-        `with them. Then reconnect. ` +
-        `(topod_migration_automation_run_history_too_large)`
-    )
-  }
-  const ref = { sha256: createHash('sha256').update(bytes).digest('hex'), byteLength: bytes.length }
-  return {
-    payload: {
-      ...payload,
-      dormantState: { ...dormantState, automationRunHistory: ref }
-    },
-    runHistory: { descriptor: topodMigrationAutomationRunHistoryBlob(ref), bytes }
-  }
 }
 
 const UNSIGNED_DIGEST = '0'.repeat(64)

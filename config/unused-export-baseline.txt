@@ -244,7 +244,6 @@ keyed-rebuild-plan.ts KeyedRebuildPlan
 kimi-generation-source-shaped.ts realKimiOccupiedOutput
 kimi-generation-source-shaped.ts sourceShapedKimiOutput
 label-colors.ts normalizeGitHubLabelList
-last-visited-worktree-by-host.ts lastVisitedHostId
 launch-place-session.ts recordHomeTab
 launch-place-session.ts takeLaunchHomeTab
 layout-apply-test-double.ts layoutCommandsOf
@@ -326,7 +325,6 @@ profile-state-recovery-crash-process.ts killRecoveryAt
 project-cloud-target-adapter.ts resolveCloudBotProjectPolicy
 project-config-resolution.ts resolveProjectConfig
 project-order-manual-default-notice-visibility.ts shouldShowProjectOrderManualDefaultNotice
-project-worktree-companion-members.ts assertCompanionMembersCleanForRemoval
 project-worktree-companion-members.ts assertStoredWorktreeCompanionsClean
 project-worktree-companion-members.ts cleanupStoredWorktreeCompanions
 pty-connection-test-pane-fixtures.ts MockPaneDisposable

@@ -1,4 +1,4 @@
-import { TransientToast } from '../components/feedback/TransientToast'
+import { HomeBottomNotices } from './HomeBottomNotices'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -370,7 +370,7 @@ export function MobileHomeScreen() {
           </HomeTabBarUnderKeyboard>
         </View>
         {agentActions.sheet}
-        <TransientToast message={agentActions.message} bottomInset={bottomCovered} />
+        <HomeBottomNotices message={agentActions.message} bottomInset={bottomCovered} />
         <HomeNewBotSheet
           visible={newBotOpen}
           bots={bots}
