@@ -33,7 +33,10 @@ export function bindTopodIdleShutdown(request: TopodShutdownTrigger): void {
 }
 
 type TopodIdleExitRuntimePorts = {
-  rpc: { readClientActivity(): RuntimeRpcClientActivity; fenceForIdleStop(): void }
+  rpc: {
+    readClientActivity(): RuntimeRpcClientActivity
+    fenceForIdleStop(terminalsGone: boolean): void
+  }
   agentStates: () => readonly { state: string }[]
   hasStagedMigration: () => boolean
   automationsBusy: () => boolean
@@ -137,7 +140,7 @@ async function startTopodManagedIdleExit(
         if (daemon === 'serving' || (await hasNonTerminalWork())) {
           return false
         }
-        commitIdleStop(input.rpc, idleRecord)
+        commitIdleStop(input.rpc, idleRecord, outcome.retirement === 'retired')
         return true
       }
       if (idleStopMayReleaseWslHolder(process.env, outcome)) {
@@ -148,7 +151,7 @@ async function startTopodManagedIdleExit(
         }
       }
       // Same turn as the check above: no request can slip in between and be lost to the exit.
-      commitIdleStop(input.rpc, idleRecord)
+      commitIdleStop(input.rpc, idleRecord, outcome.retirement === 'retired')
       return true
     }
   })
@@ -162,10 +165,11 @@ async function startTopodManagedIdleExit(
  *  this idle stop owns the stop: a SIGTERM stop already under way is no idle stop. */
 function commitIdleStop(
   rpc: TopodIdleExitRuntimePorts['rpc'],
-  idleRecord: ReturnType<typeof createIdleStopRecordOwnership>
+  idleRecord: ReturnType<typeof createIdleStopRecordOwnership>,
+  terminalsGone: boolean
 ): void {
   if (idleRecord.requestShutdown(requestIdleShutdown)) {
-    rpc.fenceForIdleStop()
+    rpc.fenceForIdleStop(terminalsGone)
   }
 }
 

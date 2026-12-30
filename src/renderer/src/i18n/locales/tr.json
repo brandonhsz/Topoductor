@@ -1883,7 +1883,9 @@
       "search": {
         "duration": "süre"
       },
-      "runtimeWhere": "Topo'nın ajanları nerede arayıp başlatacağını seçin."
+      "runtimeWhere": "Topo'nın ajanları nerede arayıp başlatacağını seçin.",
+      "readyCount": "hazır",
+      "otherBuiltInClis": "Algılanmayan diğer yerleşik CLI'lar"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "sembolik bağlantı",
@@ -4619,7 +4621,8 @@
       "composerCreateHandoff": {
         "reopen": "Yeniden aç",
         "preparationTimedOut": "Worktree hazırlığı zaman aşımına uğradı.",
-        "needsInput": "Ek bilgi gerektiği için worktree oluşturulmadı."
+        "needsInput": "Ek bilgi gerektiği için worktree oluşturulmadı.",
+        "needsSetupChoice": "{{project}} için çalışma alanı oluşturulmadı. Projeyi yeniden seçin ve kurulumun çalıştırılıp çalıştırılmayacağını belirleyin."
       },
       "pendingWorktreeCreation": {
         "checkingOutFiles": "Dosyalar çalışma dizinine alınıyor… {{percent}}%",
@@ -6875,6 +6878,13 @@
               "65a3dae41d": "Proje yok"
             }
           }
+        },
+        "sonner": {
+          "closeToast": "Bildirimi kapat",
+          "notifications": "Bildirimler"
+        },
+        "dialog-parts": {
+          "cancel": "İptal"
         }
       },
       "terminal": {
@@ -6987,6 +6997,7 @@
             "retrying": "Yeniden deneniyor…",
             "wslStartRetryHint": "WSL'nin yanıt vermesi çok uzun sürdü. WSL hazır olduğunda, Yeniden dene bu terminali yeniden başlatır ve hâlâ bekleyen komutu çalıştırır.",
             "retryUnavailable": "Yeniden deneme henüz bağlanamadı. Kısa süre sonra tekrar deneyin.",
+            "hostStoppedIdle": "Bu ana makine boştayken durduruldu. Yeniden başlatmak için çalışma alanını açın veya bir terminal başlatın.",
             "openNewTerminal": "Yeni terminal aç",
             "a7e2fd2699": "bir sorun bildirin",
             "5c8ce20be6": "Bu sorun devam ederse, lütfen",
@@ -10784,6 +10795,7 @@
         "AgentsPane": {
           "d83834f5e6": "Yüklü ajanlar algılanıyor…",
           "024bd95089": "ajan",
+          "e8da2af684": "Yüklenebilir",
           "ed3e110e61": "algılandı",
           "03e1a5081a": "{{value0}} üzerinde",
           "25a41a9aad": "Bu sunucuda yüklü ajanları yeniden algıla",
@@ -25526,9 +25538,14 @@
         "unread": "Okunması bekleniyor"
       },
       "mcpApp": {
+        "hide": "Uygulamayı gizle",
+        "hideServer": "{{server}} uygulamasını gizle",
+        "hideServerEverywhere": "{{server}} uygulamalarını tüm sohbetlerde gizle",
         "loading": "{{server}} uygulaması yükleniyor",
         "retry": "Yeniden dene",
-        "unavailable": "{{server}} uygulaması kullanılamıyor"
+        "unavailable": "{{server}} uygulaması kullanılamıyor",
+        "serverHidden": "{{server}} uygulamaları artık gizli kalıyor",
+        "showServer": "{{server}} uygulamasını göster"
       },
       "modelDescriptions": {
         "fable": "En zor ve en uzun süren görevler için en yetkin model",
@@ -26020,6 +26037,13 @@
         "usageLimitContinueUnsupported": "Bu ayarı orada değiştirmek için {{host}} üzerindeki Topo'yı güncelleyin.",
         "usageLimitContinueUpdateFailed": "{{host}} üzerindeki ayar güncellenemedi.",
         "openedPullRequestsSearchPr": "PR",
+        "hiddenMcpApp": "{{server}} uygulamaları gizli",
+        "mcpAppsCopy": "Bazı araçların döndürdüğü etkileşimli uygulamaları açın. Bu seçenek kapalıyken bir uygulamayı açmak için araç çağrısında Uygulamayı göster'i seçin.",
+        "mcpAppsSearchCard": "uygulama kartı",
+        "mcpAppsSearchMcp": "MCP Uygulamaları",
+        "mcpAppsTitle": "Araç uygulamaları",
+        "showMcpApp": "Göster",
+        "showMcpAppLabel": "{{server}} uygulamalarını göster",
         "ciResultLinesTitle": "CI sonuçları",
         "ciResultLinesCopy": "Ajanın açtığı veya push yaptığı pull request'ler için CI sonuçlarını gösterin.",
         "ciResultLinesSearchChecks": "kontroller",
@@ -28069,7 +28093,9 @@
     "save": "Kaydet",
     "undo": "Geri al",
     "deleteNamed": "“{{name}}” silinsin mi?",
-    "back": "Geri"
+    "back": "Geri",
+    "edit": "Düzenle",
+    "remove": "Kaldır"
   },
   "terminal": {
     "codexRestart": {
@@ -28616,6 +28642,9 @@
       "system": "Sistem varsayılanı",
       "remove": "Kaldır",
       "removeTitle": "Yönetilen hesap kaldırılsın mı?",
+      "removeFilesInUse": "Başka bir program hâlâ bu hesabın dosyalarını kullanıyor. Programı kapatıp tekrar deneyin.",
+      "removeOpenCode": "Bu hesapta çalışan OpenCode sohbetleri durur. Sohbetleriniz korunur ve başka bir oturumla devam eder.",
+      "systemHistory": "OpenCode bunları bu bilgisayarın kendi geçmişine kaydeder.",
       "removeDescription": "Önce bu profili kullanan ajanları durdurun. Kaldırma işlemi kayıtlı kimlik bilgilerini ve konuşma verilerini siler. Sistem oturumunuz değişmez.",
       "cancel": "İptal"
     },
@@ -30372,7 +30401,8 @@
       "tooLargeRunHistoryStep": "Bir seferde daha az proje taşıyın veya artık ihtiyaç duymadığınız otomasyonları silin: çalıştırma geçmişleri de silinir.",
       "tooLargeDetailsStep": "Bunun büyük kısmı notlar ve inceleme yorumları gibi çalışma alanı ayrıntıları. Bir seferde daha az proje taşıyın veya önce artık ihtiyaç duymadığınız çalışma alanlarını silin.",
       "tooLargeTabsStep": "Bir seferde daha az proje taşıyın veya önce kullanılmayan sekmeleri kapatıp eski terminal geçmişini temizleyin.",
-      "tooLargeStep": "Bir seferde daha az proje taşıyın."
+      "tooLargeStep": "Bir seferde daha az proje taşıyın.",
+      "notMainWindow": "WSL ana makinesine taşımalar Topo'nın ana penceresinde başlar. Bu proje kendi penceresinde açıksa önce onu ana pencereye geri taşıyın."
     },
     "step": {
       "preparing": "Hazırlanıyor",
@@ -30405,6 +30435,7 @@
     "blockerHint": {
       "chatWorking": "Bitmesini bekleyin veya sohbette durdurun, ardından yeniden kontrol edin.",
       "agentWorking": "Bitmesini bekleyin veya ajanı terminalinde durdurun, ardından yeniden kontrol edin.",
+      "openCodeService": "OpenCode hâlâ arka planda çalışıyor. Durdurmak için bu terminalde `opencode service stop` komutunu çalıştırın. Bu, OpenCode'un diğer terminallerdeki çalışmasını da durdurur.",
       "processRunning": "Programı (örneğin bir geliştirme sunucusunu veya düzenleyiciyi) durdurun, ardından yeniden kontrol edin.",
       "agentNotResumable": "Ajandan kendi terminalinde çıkın, ardından yeniden kontrol edin.",
       "unverifiable": "Biraz bekleyin, ardından yeniden kontrol edin. Taşıma için hiçbir şey durdurulmaz.",
@@ -30508,7 +30539,9 @@
       "autoMovedNoticeChats_one": "Açık sohbetiniz hâlâ bu bilgisayarda. Kenar çubuğunda WSL ana makinelerine taşınanlar altında bulabilirsiniz.",
       "showChats_one": "Sohbeti göster",
       "autoMovedNoticeChats_other": "Açık sohbetleriniz hâlâ bu bilgisayarda. Kenar çubuğunda WSL ana makinelerine taşınanlar altında bulabilirsiniz.",
-      "showChats_other": "Sohbetleri göster"
+      "showChats_other": "Sohbetleri göster",
+      "unlistedWorkspaces_one": "Git bu çalışma alanını artık listelemiyor, bu nedenle {{distro}} ana makinesi onu göstermiyor: {{names}}. Klasörü hâlâ dağıtım içinde.",
+      "unlistedWorkspaces_other": "Git bu çalışma alanlarını artık listelemiyor, bu nedenle {{distro}} ana makinesi onları göstermiyor: {{names}}. Klasörleri hâlâ dağıtım içinde."
     },
     "bridgePrompt": {
       "label": "Projeleri {{distro}} ana bilgisayarına taşı",
@@ -30579,7 +30612,13 @@
       "cannotMoveWhy": "Topo artık WSL projelerini Windows'tan açmıyor ve bu proje olduğu gibi {{distro}} ana makinesine taşınamıyor. Nedenini ve ne yapabileceğinizi görün veya Topo'dan kaldırın. Dosyalarınız olduğu yerde kalır.",
       "triesFailed": "Projeleri {{distro}} ana makinesine taşıma denemeleri sonuçsuz kaldı.",
       "moveToDrive": "Windows sürücünüze taşı…",
-      "workspaceMoveInSettings": "Topo artık WSL içindeki klasörleri Windows'tan açmıyor. Bu çalışma alanını kullanmaya devam etmek için proje ayarlarında “Proje çalışma zamanı” altında Windows sürücünüze taşıyın. Klasörü bir WSL terminalinde de açabilir veya Topo'dan kaldırabilirsiniz (dosyaları WSL'de kalır)."
+      "workspaceMoveInSettings": "Topo artık WSL içindeki klasörleri Windows'tan açmıyor. Bu çalışma alanını kullanmaya devam etmek için proje ayarlarında “Proje çalışma zamanı” altında Windows sürücünüze taşıyın. Klasörü bir WSL terminalinde de açabilir veya Topo'dan kaldırabilirsiniz (dosyaları WSL'de kalır).",
+      "mainWindowWhy": "Topo, WSL projelerini artık Windows'tan açmıyor ve {{distro}} ana makinesine taşımalar ana pencerede başlıyor. Önce “{{action}}” seçeneğini seçin. Dosyalarınız yerinde kalır.",
+      "notInstalledWhy": "WSL, {{distro}} dağıtımını artık yüklü olarak listelemiyor, bu nedenle Topo bu dağıtımdaki projeleri açamıyor. Aynı adla yeniden yüklerseniz Yeniden denetle'yi seçin. Aksi takdirde bunu Topo'dan kaldırabilirsiniz.",
+      "driveProjectRefusalPaired": "Bu çalışma alanı başka bir bilgisayardaki {{distro}} içinde ve Topo onu artık Windows'tan açmıyor. O bilgisayarda çalışma alanını Topo'dan kaldırın (dosyaları {{distro}} içinde kalır) veya bir WSL terminalinden açın.",
+      "driveRefusalPaired": "Başka bir bilgisayarda {{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. O bilgisayarda bunları Windows sürücüsü yolundan açın veya Topo'dan kaldırın.",
+      "refusalPaired": "Başka bir bilgisayarda Windows'tan açılan {{distro}} içindeki projeler çevrimdışı. O bilgisayarda bunları {{distro}} ana makinesine taşıyın veya Topo'dan kaldırın. {{distro}} WSL 1 kullanıyorsa önce orada dönüştürün: {{command}}",
+      "removeNotInstalled": "Bu yalnızca {{name}} öğesini Topo'dan kaldırır. Dosyaları, WSL'nin artık yüklü olarak listelemediği {{distro}} içindeydi."
     },
     "typingLock": {
       "title": "Proje taşıma işlemi tamamlanıyor…",
@@ -30751,6 +30790,7 @@
       "resultsToThreadUnsupported": "Olayın gerçekleştiği yazışma (Topo Cloud henüz desteklemiyor)",
       "resultsToNone": "Hiçbir yere",
       "channelPlaceholder": "#kanal veya Slack bağlantısı",
+      "anyChannelPlaceholder": "Kanal veya grup adı",
       "channelLabel": "Kanal",
       "prompt": "Ne yapmalı?",
       "when": "Ne zaman",

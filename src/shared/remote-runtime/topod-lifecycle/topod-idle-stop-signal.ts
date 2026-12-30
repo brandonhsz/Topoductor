@@ -3,6 +3,8 @@
 /** Sent after admission is fenced with no counted request in flight: nothing unanswered ran. */
 export const TOPOD_IDLE_STOP_CLOSE_CODE = 4410
 export const TOPOD_IDLE_STOP_CLOSE_REASON = 'topod stopped idle'
+/** The same close when the terminal daemon also retired: no terminal is left. */
+export const TOPOD_IDLE_STOP_TERMINALS_ENDED_REASON = 'topod stopped idle, terminals ended'
 /** The same idle stop with a counted request still running: that request may have run. */
 export const TOPOD_STOPPING_CLOSE_CODE = 1012
 export const TOPOD_STOPPING_CLOSE_REASON = 'topod stopping'
@@ -13,6 +15,11 @@ export function isTopodIdleStopClose(code: number | undefined, reason?: string):
     code === TOPOD_IDLE_STOP_CLOSE_CODE ||
     (code === TOPOD_STOPPING_CLOSE_CODE && reason === TOPOD_STOPPING_CLOSE_REASON)
   )
+}
+
+/** Whether an idle stop also proves that no terminal is left; older hosts never say so. */
+export function isTerminalsEndedClose(code: number | undefined, reason?: string): boolean {
+  return code === TOPOD_IDLE_STOP_CLOSE_CODE && reason === TOPOD_IDLE_STOP_TERMINALS_ENDED_REASON
 }
 
 /** A request refused, undispatched, because its host stopped idle (or is stopping). */

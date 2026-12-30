@@ -1,5 +1,9 @@
 import { agentCliPolicyModeSchema } from '../../../shared/topo-profiles/topo-cloud-team-policy-schema'
-import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
+import {
+  getSecretStore,
+  type SecretStore,
+  type SecretStoreFormat
+} from '../../../shared/secure-storage/secret-store'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { allowsPlaintextTopoCloudSession } from '../cloud-auth/profile-cloud-auth-config'
@@ -102,7 +106,33 @@ function isTopoCloudOrganizations(value: unknown): value is TopoCloudOrgSummary[
   })
 }
 
-export function decodeStoredTopoCloudSession(contents: string): TopoCloudSessionReadResult {
+function parseDecryptedTopoCloudSession(
+  decrypted: string,
+  translate: (key: string, fallback: string) => string
+): TopoCloudSessionReadResult {
+  const session: unknown = JSON.parse(decrypted)
+  if (!isTopoCloudSession(session)) {
+    return {
+      status: 'decrypt-failed',
+      persistence: 'none',
+      error: translate('topoProfiles.session.errors.invalidSavedSession', 'Invalid saved session.')
+    }
+  }
+  return { status: 'found', session, persistence: 'encrypted' }
+}
+
+function decodeStoredTopoCloudSessionWith<
+  R extends TopoCloudSessionReadResult | Promise<TopoCloudSessionReadResult>
+>(
+  contents: string,
+  allowAsync: boolean,
+  finish: (
+    secrets: SecretStore,
+    cipher: Buffer,
+    format: SecretStoreFormat | undefined,
+    translate: (key: string, fallback: string) => string
+  ) => R
+): TopoCloudSessionReadResult | R {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const parsed: unknown = JSON.parse(contents)
   if (!isPlainRecord(parsed) || parsed.version !== 1) {
@@ -133,7 +163,11 @@ export function decodeStoredTopoCloudSession(contents: string): TopoCloudSession
               )
       }
     }
-    if (!secrets.isEncryptionAvailable()) {
+    const format: SecretStoreFormat | undefined =
+      allowAsync && secrets.decryptStringAsync && parsed.format === 'electron-safe-storage-v1'
+        ? 'electron-sync'
+        : undefined
+    if (!secrets.isEncryptionAvailable(format)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
@@ -153,19 +187,7 @@ export function decodeStoredTopoCloudSession(contents: string): TopoCloudSession
         )
       }
     }
-    const decrypted = secrets.decryptString(Buffer.from(parsed.ciphertext, 'base64'))
-    const session: unknown = JSON.parse(decrypted)
-    if (!isTopoCloudSession(session)) {
-      return {
-        status: 'decrypt-failed',
-        persistence: 'none',
-        error: translate(
-          'topoProfiles.session.errors.invalidSavedSession',
-          'Invalid saved session.'
-        )
-      }
-    }
-    return { status: 'found', session, persistence: 'encrypted' }
+    return finish(secrets, Buffer.from(parsed.ciphertext, 'base64'), format, translate)
   }
   if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextTopoCloudSession()) {
     if (!isTopoCloudSession(parsed.session)) {
@@ -185,4 +207,23 @@ export function decodeStoredTopoCloudSession(contents: string): TopoCloudSession
     persistence: 'none',
     error: translate('topoProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
   }
+}
+
+export function decodeStoredTopoCloudSession(contents: string): TopoCloudSessionReadResult {
+  return decodeStoredTopoCloudSessionWith(contents, false, (secrets, cipher, _format, translate) =>
+    parseDecryptedTopoCloudSession(secrets.decryptString(cipher), translate)
+  )
+}
+
+/** Uses the secret store's async unseal when offered (desktop backend); normal mode stays synchronous. */
+export function decodeStoredTopoCloudSessionForRead(
+  contents: string
+): TopoCloudSessionReadResult | Promise<TopoCloudSessionReadResult> {
+  return decodeStoredTopoCloudSessionWith(contents, true, (secrets, cipher, format, translate) =>
+    secrets.decryptStringAsync
+      ? secrets
+          .decryptStringAsync(cipher, format)
+          .then((decrypted) => parseDecryptedTopoCloudSession(decrypted, translate))
+      : parseDecryptedTopoCloudSession(secrets.decryptString(cipher), translate)
+  )
 }

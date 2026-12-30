@@ -171,13 +171,15 @@ async function spawnWithRustHost(
   )
 }
 
+declare const __TOPO_BUN_AOT__: boolean | undefined
+
 /** Degraded daemon routing uses the thin Rust PTY bridge when available, avoiding node-pty under Bun. */
 export async function loadLocalPtyRuntimeSpawn(): Promise<LocalPtySpawn> {
   const rustHost = await getSharedRustPtyHostClient()
   if (rustHost) {
     return (params) => spawnWithRustHost(rustHost, params)
   }
-  if (isBunStandaloneRuntime()) {
+  if ((typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) || isBunStandaloneRuntime()) {
     throw new Error('topo-terminal-host binary is missing or failed to start under standalone Bun')
   }
   const nodePty = await import('node-pty').catch((error: unknown) => {

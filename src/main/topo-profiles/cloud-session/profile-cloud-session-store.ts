@@ -18,6 +18,7 @@ import { getTopoProfileDirectory } from '../profile-storage-paths'
 import { allowsPlaintextTopoCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import {
   decodeStoredTopoCloudSession,
+  decodeStoredTopoCloudSessionForRead,
   sealedSessionFormat,
   type PersistedEncryptedSession,
   type PersistedPlaintextSession
@@ -235,7 +236,8 @@ export async function readStoredTeamPolicySession(
 ): Promise<TopoCloudSession | undefined> {
   try {
     const contents = await readFile(getTopoCloudSessionPath(profileId, userDataPath), 'utf-8')
-    const result = decodeStoredTopoCloudSession(contents)
+    const decoded = decodeStoredTopoCloudSessionForRead(contents)
+    const result = decoded instanceof Promise ? await decoded : decoded
     return result.status === 'found' ? result.session : undefined
   } catch {
     return undefined

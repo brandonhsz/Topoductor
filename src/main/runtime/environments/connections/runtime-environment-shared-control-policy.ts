@@ -50,7 +50,7 @@ export function sharedControlEnvironmentPolicy(
     ...(isWslTopodEnvironmentId(environmentId)
       ? {
           isIdleStopped: () => isWslHostIdleStopped(environmentId),
-          onIdleStop: () => noteWslHostIdleStop(environmentId)
+          onIdleStop: (terminalsGone) => noteWslHostIdleStop(environmentId, terminalsGone)
         }
       : {}),
     prepareSleepCheck: () => prepareRecipeVmServerSleepCheck(environmentId),

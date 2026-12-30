@@ -60,13 +60,18 @@ const nativeLookupDirectory = compiledExecutable
         basename(__filename) === 'windows-security-addon.js')
     ? join(__dirname, '..')
     : __dirname
-const requireFromHere = createRequire(
-  compiledExecutable
-    ? join(nativeLookupDirectory, 'package.json')
-    : nativeLookupDirectory === __dirname
-      ? __filename
-      : new URL(`../${basename(__filename)}`, pathToFileURL(__filename))
-)
+let cachedRequireFromHere: NodeRequire | undefined
+
+function getRequireFromHere(): NodeRequire {
+  cachedRequireFromHere ??= createRequire(
+    compiledExecutable
+      ? join(nativeLookupDirectory, 'package.json')
+      : nativeLookupDirectory === __dirname
+        ? __filename
+        : new URL(`../${basename(__filename)}`, pathToFileURL(__filename))
+  )
+  return cachedRequireFromHere
+}
 
 let loaded: WindowsSecurity | { error: string } | null = null
 
@@ -97,18 +102,19 @@ async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
   if (process.platform !== 'win32') {
     return { error: `unsupported on ${process.platform}` }
   }
+  const req = getRequireFromHere()
   const failures: string[] = []
   const candidates = [
     () => join(nativeLookupDirectory, TOPOD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
       : [() => join(nativeLookupDirectory, '..', '..', TOPOD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePathAsync(requireFromHere.resolve('@topo/windows-security'), appRoots())
+    () => trustedPackagePathAsync(req.resolve('@topo/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
       const modulePath = await candidate()
-      return { ...prepare(requireFromHere(modulePath)), modulePath }
+      return { ...prepare(req(modulePath)), modulePath }
     } catch (error) {
       failures.push(errorMessage(error))
     }
@@ -133,19 +139,20 @@ function loadOnce(): WindowsSecurity | { error: string } {
   if (process.platform !== 'win32') {
     return { error: `unsupported on ${process.platform}` }
   }
+  const req = getRequireFromHere()
   const failures: string[] = []
   const candidates = [
     () => join(nativeLookupDirectory, TOPOD_WINDOWS_SECURITY_FILENAME),
     ...(compiledExecutable
       ? []
       : [() => join(nativeLookupDirectory, '..', '..', TOPOD_WINDOWS_SECURITY_FILENAME)]),
-    () => trustedPackagePath(requireFromHere.resolve('@topo/windows-security'), appRoots())
+    () => trustedPackagePath(req.resolve('@topo/windows-security'), appRoots())
   ]
   for (const candidate of candidates) {
     try {
       // Reading the SID is also what makes the package load its deferred .node binary.
       const modulePath = candidate()
-      return { ...prepare(requireFromHere(modulePath)), modulePath }
+      return { ...prepare(req(modulePath)), modulePath }
     } catch (error) {
       failures.push(errorMessage(error))
     }

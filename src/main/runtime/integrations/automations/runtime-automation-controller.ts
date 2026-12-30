@@ -33,6 +33,7 @@ import type {
   RuntimeAutomationUpdateInput
 } from './runtime-automation-run-context'
 import type { ConnectorRefResolver } from '../../../connector-cloud/connector-ref-resolution'
+import type { ResultPlaceLookup } from '../../../bots/runs/bot-result-place'
 import type { Bot } from '../../../../shared/bot-types'
 import type { LocalTriggerRefLookup } from '../../../local-connectors/message-trigger-refs'
 import type { TriggerPeopleSearch } from '../../../automations/bot-trigger-people'
@@ -50,6 +51,8 @@ export class RuntimeAutomationController {
   takesThreadReplies: () => boolean = () => false
   /** Looks places up as refs where this host's Topo Cloud takes them; set with the connector. */
   placeRefs: () => ConnectorRefResolver | null = () => null
+  /** The place a result's channel names, in any of the bot's chat apps; set with the runtime. */
+  resultPlaces: ResultPlaceLookup = async (_bot, _askers, _written, inSlack) => inSlack()
   /** Who a rule's from= names, where this host's Topo Cloud takes it; set with the connector. */
   triggerPeople: (bot: Bot) => TriggerPeopleSearch | null = () => null
   /** What rules on this host's own chat apps name; set with the runtime, which runs them. */

@@ -1,3 +1,4 @@
+import { defaultAgyUnifiedLogin } from '../antigravity/credentials/native-credential-slot'
 import { installElectronNativeServices } from '../host/electron-native-services'
 import { captureBackendBootstrap } from '../backend-desktop/backend-supervisor'
 import { app } from 'electron'
@@ -163,6 +164,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
   process.env.TOPO_APP_VERSION = app.getVersion()
+  defaultAgyUnifiedLogin(process.env)
   configureRemoteServerUpdater(
     {
       getSnapshot: async (runtimeId) =>
