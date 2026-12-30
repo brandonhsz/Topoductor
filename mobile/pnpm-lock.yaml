@@ -174,7 +174,7 @@ pnpmfileChecksum: sha256-hArnx56kGcxrsgESV+ySbk+vRjx/QYmdZj110Djgqmg=
 
 patchedDependencies:
   '@xterm/addon-webgl@0.20.0-beta.333': 5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938
-  '@xterm/xterm@6.1.0-beta.340': 19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe
+  '@xterm/xterm@6.1.0-beta.340': 07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4
   expo-router@58.1.0: fab44bb6bffb3c44f12f9d19c485cf36c740adffce5d8bcba0f265af042b2f82
   react-native-gesture-handler@3.4.0: 95cdc761c414c82017e83503b4529c11b96fd01560572189de12fc5bb5b41154
   react-native-libsodium@1.7.0: 8a09fbae1a4201691abcc36bd11b72fd2a8ee5b6b4b8d6e6ead528b8bd0f9003
@@ -220,13 +220,13 @@ importers:
         version: file:packages/expo-two-way-audio(@types/react@19.3.4)(expo-modules-core@58.2.2(1a2f9fe55e96e4b0f299a3c141a9daed))(expo@58.1.3)(react-native@0.88.2(patch_hash=ebdc8271ec9b237c70a06253ff23a71c0fe1c44d77fdc8721b7cc7680bce7458)(@babel/core@7.29.13(@types/babel__core@7.20.5)(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.13(@types/babel__core@7.20.5)(supports-color@8.1.1))(@types/babel__core@7.20.5)(supports-color@8.1.1))(@types/babel__core@7.20.5)(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       '@xterm/addon-unicode11':
         specifier: 0.10.0-beta.334
-        version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe))
+        version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))
       '@xterm/addon-webgl':
         specifier: 0.20.0-beta.333
-        version: 0.20.0-beta.333(patch_hash=5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938)(@xterm/xterm@6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe))
+        version: 0.20.0-beta.333(patch_hash=5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938)(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))
       '@xterm/xterm':
         specifier: 6.1.0-beta.340
-        version: 6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe)
+        version: 6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4)
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -15264,15 +15264,15 @@ snapshots:
 
   '@xmldom/xmldom@0.9.12': {}
 
-  '@xterm/addon-unicode11@0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe))':
+  '@xterm/addon-unicode11@0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4)
 
-  '@xterm/addon-webgl@0.20.0-beta.333(patch_hash=5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938)(@xterm/xterm@6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe))':
+  '@xterm/addon-webgl@0.20.0-beta.333(patch_hash=5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938)(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))':
     dependencies:
-      '@xterm/xterm': 6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe)
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4)
 
-  '@xterm/xterm@6.1.0-beta.340(patch_hash=19d053f6b570c281cc72f075b9190e7b97c862cf5305e67d40d98ffe4d691afe)': {}
+  '@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4)': {}
 
   abab@2.0.6: {}
 
