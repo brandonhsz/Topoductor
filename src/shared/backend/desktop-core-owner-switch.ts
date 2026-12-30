@@ -32,6 +32,7 @@ export function readDesktopCoreOwnerEnvOverride(
   return readDesktopCoreOwner(env, warn)
 }
 
+export const BACKEND_DOCUMENT_IPC_ARGUMENT = '--topo-backend-document-ipc'
 export const BACKEND_OWNER_ARGUMENT = '--topo-desktop-core-owner=backend'
 
 export const TOPO_DESKTOP_CORE_OWNER: DesktopCoreOwner =

@@ -1,4 +1,4 @@
-import { isTopodInstallDirLive } from '../../managed-server/install/topod-remote-gc'
+import { isTopodInstallDirLive } from '../../managed-server/install/cleanup/topod-remote-gc'
 import { slotsWithRunningProcesses } from '../../managed-server/install/topod-slot-processes'
 import { remoteBasename } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodSlotOptions } from '../../managed-server/activation/topod-recovery-slot'

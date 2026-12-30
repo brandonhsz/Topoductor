@@ -29,6 +29,7 @@ async function deviceLogin(home: string) {
   const onPrompt = vi.fn()
   await runCodexLoginSession(home, {
     wslCommand: 'wsl.exe',
+    proxyEnv: {},
     spawn: (request) => {
       requests.push(request)
       const child = Object.assign(new EventEmitter(), {

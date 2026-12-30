@@ -1,9 +1,10 @@
+import { writeSecureFileAsync } from '#shared/secure-storage/secure-file-async-write'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import { getSecretStore } from '../../../shared/secure-storage/secret-store'
+import { getSecretStore, hasSecretStore } from '../../../shared/secure-storage/secret-store'
 import {
   TopoCloudSessionStorageRefusedError,
   sealedStorageRefusal
@@ -49,15 +50,10 @@ export type TopoCloudSessionReadResult =
   /** Unlike decrypt-failed, unreadable proves nothing and must not authorize replacement. */
   | { status: 'unreadable'; persistence: 'none'; error: string }
 
-type CachedTopoCloudSession = {
-  session: TopoCloudSession
-  persistence: Exclude<TopoCloudSessionPersistence, 'none'>
-}
-
-const memorySessions = new Map<string, CachedTopoCloudSession>()
+const memorySessions = new Map<string, TopoCloudSessionReadResult>()
 export const MAX_MEMORY_CLOUD_SESSIONS = 64
 
-function rememberMemorySession(key: string, session: CachedTopoCloudSession): void {
+function rememberMemorySession(key: string, session: TopoCloudSessionReadResult): void {
   memorySessions.delete(key)
   memorySessions.set(key, session)
   while (memorySessions.size > MAX_MEMORY_CLOUD_SESSIONS) {
@@ -78,10 +74,93 @@ export function getTopoCloudSessionPath(profileId: string, userDataPath: string)
 }
 
 // Disk may hold spent tokens: retry unsaved rotations on reads/quit until saved or superseded.
-const unsavedRotations = new Map<
-  string,
-  { profileId: string; userDataPath: string; session: TopoCloudSession }
->()
+const unsavedRotations = new Map<string, { session: TopoCloudSession; retry: () => void }>()
+const saves = new Map<string, Promise<void>>()
+const loads = new Map<string, Promise<TopoCloudSessionReadResult | undefined>>()
+
+export function usesDesktopSessionPort(): boolean {
+  return hasSecretStore() && !!getSecretStore().encryptStringAsync
+}
+
+function encryptedSession(cipher: Buffer): PersistedEncryptedSession {
+  return {
+    version: 1,
+    format: sealedSessionFormat(getSecretStore()),
+    savedAt: Date.now(),
+    ciphertext: cipher.toString('base64')
+  }
+}
+
+// The pending entry is also the write fence. A replacement supersedes it and sign-out removes it.
+async function sealPendingSessions(key: string, path: string): Promise<void> {
+  try {
+    for (;;) {
+      const pending = unsavedRotations.get(key)
+      if (!pending) {
+        return
+      }
+      const { session } = pending
+      try {
+        const secrets = getSecretStore()
+        if (!secrets.encryptStringAsync || !secrets.isEncryptionAvailable('electron-sync')) {
+          return
+        }
+        const cipher = await secrets.encryptStringAsync(JSON.stringify(session), 'electron-sync')
+        const current = () => unsavedRotations.get(key) === pending
+        if (current()) {
+          await writeSecureFileAsync(path, JSON.stringify(encryptedSession(cipher), null, 2), {
+            durable: 'compatible',
+            shouldPublish: current,
+            onPublished: () => {
+              unsavedRotations.delete(key)
+              rememberMemorySession(key, { status: 'found', session, persistence: 'encrypted' })
+            }
+          })
+        }
+      } catch {
+        if (unsavedRotations.get(key) === pending) {
+          // Keep the newest tokens for retry. A lost port says nothing about the existing file.
+          return
+        }
+      }
+    }
+  } finally {
+    saves.delete(key)
+  }
+}
+
+export function currentDesktopSession(key: string): TopoCloudSession | undefined {
+  const cached = unsavedRotations.get(key) ?? memorySessions.get(key)
+  return cached && 'session' in cached ? cached.session : undefined
+}
+
+export function pendingSessionSave(key: string): Promise<void> | undefined {
+  return saves.get(key)
+}
+
+// A failed replacement never reached rename. Restore the original cache and any earlier retry.
+export function captureSessionBeforeSignIn(profileId: string, userDataPath: string): () => boolean {
+  const key = topoCloudSessionKey(profileId, userDataPath)
+  const pending = unsavedRotations.get(key)
+  return () => {
+    if (!unsavedRotations.delete(key)) {
+      return false
+    }
+    if (pending) {
+      unsavedRotations.set(key, pending)
+    }
+    observeActiveTeamSession(userDataPath, profileId, currentDesktopSession(key))
+    return true
+  }
+}
+
+export async function settleSessionSaves(): Promise<boolean> {
+  flushUnsavedTopoCloudSessions()
+  while (saves.size) {
+    await Promise.all(saves.values())
+  }
+  return unsavedRotations.size === 0
+}
 
 function writeTopoCloudSession(
   profileId: string,
@@ -96,19 +175,33 @@ function writeTopoCloudSession(
   if (refusal) {
     throw new TopoCloudSessionStorageRefusedError(refusal)
   }
-  if (secrets.isEncryptionAvailable()) {
-    const encrypted: PersistedEncryptedSession = {
-      version: 1,
-      format: sealedSessionFormat(secrets),
-      savedAt: Date.now(),
-      ciphertext: secrets.encryptString(JSON.stringify(session)).toString('base64')
+  if (secrets.encryptStringAsync) {
+    loads.delete(cacheKey)
+    if (secrets.isEncryptionAvailable('electron-sync')) {
+      // Pending entries take precedence on reads. Keep the previous cache intact until rename.
+      const retry = () => {
+        if (!saves.has(cacheKey)) {
+          const path = getTopoCloudSessionPath(profileId, userDataPath)
+          saves.set(
+            cacheKey,
+            Promise.resolve().then(() => sealPendingSessions(cacheKey, path))
+          )
+        }
+      }
+      unsavedRotations.set(cacheKey, { session, retry })
+      retry()
+      return 'encrypted'
     }
-    writeSecureJsonFile(getTopoCloudSessionPath(profileId, userDataPath), encrypted)
-    rememberMemorySession(cacheKey, { session, persistence: 'encrypted' })
+  } else if (secrets.isEncryptionAvailable()) {
+    writeSecureJsonFile(
+      getTopoCloudSessionPath(profileId, userDataPath),
+      encryptedSession(secrets.encryptString(JSON.stringify(session)))
+    )
+    rememberMemorySession(cacheKey, { status: 'found', session, persistence: 'encrypted' })
     return 'encrypted'
   }
 
-  if (allowsPlaintextTopoCloudSession()) {
+  if (!secrets.encryptStringAsync && allowsPlaintextTopoCloudSession()) {
     const plaintext: PersistedPlaintextSession = {
       version: 1,
       format: 'dev-plaintext-v1',
@@ -116,12 +209,12 @@ function writeTopoCloudSession(
       session
     }
     writeSecureJsonFile(getTopoCloudSessionPath(profileId, userDataPath), plaintext)
-    rememberMemorySession(cacheKey, { session, persistence: 'dev-plaintext' })
+    rememberMemorySession(cacheKey, { status: 'found', session, persistence: 'dev-plaintext' })
     return 'dev-plaintext'
   }
 
   // Production refresh tokens must not fall back to plaintext; retain them in memory until restart.
-  rememberMemorySession(cacheKey, { session, persistence: 'memory-only' })
+  rememberMemorySession(cacheKey, { status: 'found', session, persistence: 'memory-only' })
   return 'memory-only'
 }
 
@@ -139,7 +232,9 @@ export function saveTopoCloudSession(
       session,
       options.requireSealed
     )
-    unsavedRotations.delete(key)
+    if (!saves.has(key) || persistence === 'memory-only') {
+      unsavedRotations.delete(key)
+    }
     observeActiveTeamSession(userDataPath, profileId, session)
     return persistence
   } catch (error) {
@@ -147,7 +242,17 @@ export function saveTopoCloudSession(
       throw error
     }
     // Losing rotated tokens would replay spent disk tokens and risk revoking the family.
-    unsavedRotations.set(key, { profileId, userDataPath, session })
+    unsavedRotations.set(key, {
+      session,
+      retry: () => {
+        try {
+          writeTopoCloudSession(profileId, userDataPath, session)
+          unsavedRotations.delete(key)
+        } catch {
+          // Retry on the next read or quit flush.
+        }
+      }
+    })
     observeActiveTeamSession(userDataPath, profileId, session)
     try {
       rmSync(getTopoCloudSessionPath(profileId, userDataPath), { force: true })
@@ -158,22 +263,9 @@ export function saveTopoCloudSession(
   }
 }
 
-function retryUnsavedRotation(key: string): void {
-  const unsaved = unsavedRotations.get(key)
-  if (!unsaved) {
-    return
-  }
-  try {
-    writeTopoCloudSession(unsaved.profileId, unsaved.userDataPath, unsaved.session)
-    unsavedRotations.delete(key)
-  } catch {
-    // Retry unsaved rotation on the next read or quit flush.
-  }
-}
-
 export function flushUnsavedTopoCloudSessions(): void {
-  for (const key of unsavedRotations.keys()) {
-    retryUnsavedRotation(key)
+  for (const pending of unsavedRotations.values()) {
+    pending.retry()
   }
 }
 
@@ -182,20 +274,23 @@ export function readTopoCloudSession(
   userDataPath: string
 ): TopoCloudSessionReadResult {
   const cacheKey = topoCloudSessionKey(profileId, userDataPath)
-  retryUnsavedRotation(cacheKey)
+  unsavedRotations.get(cacheKey)?.retry()
   const unsaved = unsavedRotations.get(cacheKey)
   if (unsaved) {
-    return { status: 'found', session: unsaved.session, persistence: 'memory-only' }
+    return {
+      status: 'found',
+      session: unsaved.session,
+      persistence: saves.has(cacheKey) ? 'encrypted' : 'memory-only'
+    }
   }
   const memorySession = memorySessions.get(cacheKey)
   if (memorySession) {
     memorySessions.delete(cacheKey)
     memorySessions.set(cacheKey, memorySession)
-    return {
-      status: 'found',
-      session: memorySession.session,
-      persistence: memorySession.persistence
-    }
+    return memorySession
+  }
+  if (usesDesktopSessionPort()) {
+    return unreadableSession()
   }
 
   const path = getTopoCloudSessionPath(profileId, userDataPath)
@@ -206,48 +301,91 @@ export function readTopoCloudSession(
   try {
     const result = decodeStoredTopoCloudSession(readFileSync(path, 'utf-8'))
     if (result.status === 'found' && result.persistence !== 'none') {
-      rememberMemorySession(cacheKey, { session: result.session, persistence: result.persistence })
+      rememberMemorySession(cacheKey, result)
     }
     return result
   } catch (error) {
-    const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
-    if (isUnreadableError(error)) {
-      return {
-        status: 'unreadable',
-        persistence: 'none',
-        error: translate(
-          'topoProfiles.session.errors.readFailed',
-          'Cannot read the saved Topo account session: the read failed.'
-        )
-      }
-    }
-    return {
-      status: 'decrypt-failed',
-      persistence: 'none',
-      error: translate(
-        'topoProfiles.session.errors.decryptFailed',
-        'Could not decrypt saved Topo account session.'
-      )
-    }
+    return isUnreadableError(error) ? unreadableSession() : decryptFailed()
   }
+}
+
+function decryptFailed(): TopoCloudSessionReadResult {
+  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+  return {
+    status: 'decrypt-failed',
+    persistence: 'none',
+    error: translate(
+      'topoProfiles.session.errors.decryptFailed',
+      'Could not decrypt saved Topo account session.'
+    )
+  }
+}
+
+function unreadableSession(): TopoCloudSessionReadResult {
+  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+  return {
+    status: 'unreadable',
+    persistence: 'none',
+    error: translate(
+      'topoProfiles.session.errors.readFailed',
+      'Cannot read the saved Topo account session: the read failed.'
+    )
+  }
+}
+
+export function loadDesktopSession(
+  profileId: string,
+  userDataPath: string
+): Promise<TopoCloudSessionReadResult | undefined> | undefined {
+  const key = topoCloudSessionKey(profileId, userDataPath)
+  if (!usesDesktopSessionPort() || currentDesktopSession(key)) {
+    return
+  }
+  const loading = loads.get(key)
+  if (loading) {
+    return loading
+  }
+  const load = readStoredTeamPolicySession(profileId, userDataPath).then((result) => {
+    if (loads.get(key) !== load) {
+      return undefined
+    }
+    loads.delete(key)
+    rememberMemorySession(key, result)
+    if (result.status === 'found') {
+      observeActiveTeamSession(userDataPath, profileId, result.session)
+    }
+    return result
+  })
+  loads.set(key, load)
+  return load
 }
 
 export async function readStoredTeamPolicySession(
   profileId: string,
   userDataPath: string
-): Promise<TopoCloudSession | undefined> {
+): Promise<TopoCloudSessionReadResult> {
+  let contents: string
   try {
-    const contents = await readFile(getTopoCloudSessionPath(profileId, userDataPath), 'utf-8')
+    contents = await readFile(getTopoCloudSessionPath(profileId, userDataPath), 'utf-8')
+  } catch (error) {
+    return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+      ? { status: 'missing', persistence: 'none' }
+      : unreadableSession()
+  }
+  try {
     const decoded = decodeStoredTopoCloudSessionForRead(contents)
-    const result = decoded instanceof Promise ? await decoded : decoded
-    return result.status === 'found' ? result.session : undefined
-  } catch {
-    return undefined
+    return decoded instanceof Promise ? await decoded : decoded
+  } catch (error) {
+    return error instanceof SyntaxError ||
+      (error instanceof Error && error.message === 'secrets_unseal_failed')
+      ? decryptFailed()
+      : unreadableSession()
   }
 }
 
 export function clearTopoCloudSession(profileId: string, userDataPath: string): void {
   const key = topoCloudSessionKey(profileId, userDataPath)
+  loads.delete(key)
   unsavedRotations.delete(key)
   memorySessions.delete(key)
   observeActiveTeamSession(userDataPath, profileId, undefined)

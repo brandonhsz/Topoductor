@@ -7,7 +7,7 @@ import {
 } from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
-import { WslTopodNotInstalledError } from '../topod/wsl-topod-connection-errors'
+import { WslTopodNotInstalledError } from '../topod/connection/wsl-topod-connection-errors'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { isWslHostIdleStopped } from './wsl-host-idle-stop'
 

@@ -85,6 +85,12 @@ export async function activateBackendRuntime(
   const { collectTopodHealth } = await import('../topod/diagnostics/topod-health')
   const { agentHookServer } = await import('../agent-hooks/server/agent-hook-server')
   await import('../agent-hooks/installation/managed-agent-hook-controls')
+  const { ensureAgentHookBirthProof } =
+    await import('../agent-hooks/installation/agent-hook-birth-proof')
+  const { applyHookSettings, hookServerSettings, syncHookServerSettingsOnChange } =
+    await import('../agent-hooks/installation/agent-hook-host-settings')
+  const { bindFirstCliLaunch } =
+    await import('../agent-hooks/installation/first-cli-launch-hook-notice')
   const { installHookStatusSessionTabsRepublish } =
     await import('../agent-hooks/runtime/hook-status-session-tabs-republish')
   const { startTopodAgentHookServer, startTopodManagedAgentHooks, stopTopodAgentListeners } =
@@ -147,10 +153,19 @@ export async function activateBackendRuntime(
   } = await timed('profile', () => createTopodProfileStateStartup(runtimeUserDataPath, host))
   profileShutdown.store = profileStore
   setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
-  await host.prepareFirstRunEducation?.(profileStore, { teamCapabilitiesKnown })
+  await host.prepareFirstRunEducation?.(
+    profileStore,
+    { teamCapabilitiesKnown },
+    profileStateAuthority
+  )
   installTopodDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installTopodUsageService } = await import('../topod/host-runtime/topod-usage-service')
-  const usageClients = installTopodUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+  const usageClients = installTopodUsageService(
+    profileStore,
+    runtimeUserDataPath,
+    registerCleanup,
+    host.getUsageTelemetry?.()
+  )
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
@@ -158,11 +173,20 @@ export async function activateBackendRuntime(
   uninstallObservedStatusIdentity = observedStatusCapture.subscribe(agentHookServer)
   const { startTopodStats } = await import('../topod/host-runtime/topod-stats')
   const stats = startTopodStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
+  let activeRuntime: Parameters<NonNullable<BackendCoreHost['exposeRuntime']>>[0] | null = null
+  const isDesktop = Boolean(host.desktopProfile)
+  // Start the new-profile check before hook server or startup installs can read or write hooks.
+  const birthProof = isDesktop ? ensureAgentHookBirthProof(profileStore) : null
+  if (birthProof) {
+    void birthProof.then(() => applyHookSettings(agentHookServer, profileStore.getSettings()))
+  }
   await startTopodAgentHookServer(agentHookServer, {
+    ...(isDesktop
+      ? hookServerSettings(profileStore.getSettings(), () => activeRuntime)
+      : { statusHooksEnabled: isAgentStatusHooksEnabled(profileStore.getSettings()) }),
     env: host.agentHookEnv ?? 'production',
     userDataPath: runtimeUserDataPath,
     endpointNamespace: host.agentHookEndpointNamespace,
-    statusHooksEnabled: isAgentStatusHooksEnabled(profileStore.getSettings()),
     holdIngress: topodCandidateUncommitted()
   })
 
@@ -170,8 +194,15 @@ export async function activateBackendRuntime(
   await timed('login-env-wait', () => loginEnvironment)
   const managedAgentHooks = startTopodManagedAgentHooks(
     profileStore,
-    (enabled) => agentHookServer.setStatusHooksEnabled(enabled),
-    registerCleanup
+    isDesktop
+      ? (updates, settings) => syncHookServerSettingsOnChange(agentHookServer, updates, settings)
+      : (updates, settings) => {
+          if ('agentStatusHooksEnabled' in updates) {
+            agentHookServer.setStatusHooksEnabled(isAgentStatusHooksEnabled(settings))
+          }
+        },
+    registerCleanup,
+    { desktopProfile: isDesktop }
   )
 
   // Boots the chat writer during the daemon wait, after login env; restoration consumes this attempt.
@@ -239,6 +270,10 @@ export async function activateBackendRuntime(
       }
     }
   })
+  activeRuntime = runtime
+  if (isDesktop) {
+    bindFirstCliLaunch({ store: profileStore, sendToPty: runtime.parts.window.sendAgentHookNotice })
+  }
   bindTopodStopTerminalAdmission(runtime.parts.ptyHost.terminalUpdateAdmission)
   profileShutdown.paneGrids = runtime.parts.views
   profileShutdown.browserMetadata = runtime.parts.browser
@@ -345,7 +380,13 @@ export async function activateBackendRuntime(
   )
   worktreeRemovalLifetime.resume(() => runtime.parts.workspaces.finishInterruptedWorktreeRemovals())
   sweepTopodWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
-  const { automations } = startTopodSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startTopodSchedulers(
+    runtime,
+    profileStore,
+    usageClients,
+    registerCleanup,
+    host.getAutomationTelemetryTick?.()
+  )
   connector.connect()
   relay.start(rpc)
   startTopodDesktopPushService(runtime, rpc)

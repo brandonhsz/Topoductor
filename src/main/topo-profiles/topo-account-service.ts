@@ -13,6 +13,7 @@ import type {
   SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult
 } from '../../shared/topo-profiles/topo-profiles'
+import { loadCloudSessionOnMiss } from './cloud-session/profile-cloud-session-owner'
 import { getProfileUserDataPath } from './profile-storage-paths'
 import {
   connectCurrentTopoProfile,
@@ -97,6 +98,15 @@ export class TopoAccountService {
     return links.refusal(transition.nextUserId, transition.currentUserId)
   }
 
+  readAuthStatus(): TopoProfileAuthStatus | Promise<TopoProfileAuthStatus> {
+    const auth = this.getAuthStatus()
+    const load =
+      auth.cloud && auth.persistence === 'none'
+        ? loadCloudSessionOnMiss(auth.activeProfileId, this.userDataPath())
+        : undefined
+    return load ? load.then(() => this.getAuthStatus()) : auth
+  }
+
   getAuthStatus(): TopoProfileAuthStatus {
     return getCurrentTopoProfileAuthStatus(this.userDataPath())
   }
@@ -177,7 +187,8 @@ export class TopoAccountService {
   async refreshAuth(options?: {
     notifyUnchanged?: boolean
   }): Promise<RefreshCurrentTopoProfileAuthResult> {
-    const previous = options?.notifyUnchanged === false ? this.getAuthStatus() : undefined
+    const status = options?.notifyUnchanged === false ? this.readAuthStatus() : undefined
+    const previous = status instanceof Promise ? await status : status
     const result = await refreshCurrentTopoProfileAuth(this.userDataPath())
     const statusChanged =
       result.status === 'refreshed' ||

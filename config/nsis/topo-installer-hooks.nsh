@@ -5,6 +5,7 @@
 !include "${__FILEDIR__}\topo-other-install-check.nsh"
 !include "${__FILEDIR__}\topo-install-directory.nsh"
 !include "${__FILEDIR__}\topo-daemon-host-stop.nsh"
+!include "${__FILEDIR__}\topo-app-data-delete.nsh"
 
 !ifndef BUILD_UNINSTALLER
   Var /GLOBAL topoPreviousDisplayVersion
@@ -300,4 +301,5 @@
   !insertmacro TOPO_UNREGISTER_DOCUMENT_OPEN_WITH ".csv" "${TABULAR_PROGID}"
   !insertmacro TOPO_UNREGISTER_DOCUMENT_OPEN_WITH ".tsv" "${TABULAR_PROGID}"
   System::Call "shell32::SHChangeNotify(i,i,i,i) (0x08000000, 0x1000, 0, 0)"
+  !insertmacro TOPO_DELETE_APP_DATA
 !macroend

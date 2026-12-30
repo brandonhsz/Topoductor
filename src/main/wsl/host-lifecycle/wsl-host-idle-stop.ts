@@ -1,7 +1,7 @@
 /** WSL hosts whose topod said it stopped idle (#46567): held down until a user's wake. */
 import { clearRuntimeEnvironmentContactLoss } from '../../runtime/environments/status/runtime-environment-contact-loss'
-import type { WslTopodConnectionStatus } from '../topod/wsl-topod-connection-status'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnectionStatus } from '../topod/connection/wsl-topod-connection-status'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import { defaultWslTopodEnvironmentId } from '../topod/wsl-topod-environment-id'
 
 // topod arms its 15 s shutdown deadline before it sends the idle-stop close, so the old process

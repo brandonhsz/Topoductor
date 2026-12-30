@@ -6,11 +6,11 @@ import type {
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import type {
   WslTopodConnectIntent,
   WslTopodConnectionStatus
-} from '../topod/wsl-topod-connection-status'
+} from '../topod/connection/wsl-topod-connection-status'
 
 /** `stopped` and `unreachable` rest on a confirmed running list; `unavailable` could not read it. */
 export type WslHostReachability = 'available' | 'unreachable' | 'stopped' | 'unavailable'

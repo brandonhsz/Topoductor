@@ -185,7 +185,7 @@ function loadManagedServerStack() {
     import('../../../managed-server/lifecycle/topod-managed-serving-verify'),
     import('../../../managed-server/lifecycle/topod-managed-crash-loop'),
     import('../../../managed-server/lifecycle/topod-managed-serving'),
-    import('../../../managed-server/lifecycle/topod-managed-update-on-restore'),
+    import('../../../managed-server/lifecycle/updates/topod-managed-update-on-restore'),
     import('../../../ssh/host-server/managed-server-update-deps')
   ])
 }

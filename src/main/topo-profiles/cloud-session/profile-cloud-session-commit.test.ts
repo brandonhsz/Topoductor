@@ -1,8 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { setSecretStore, type SecretSealing } from '../../../shared/secure-storage/secret-store'
+import {
+  getSecretStore,
+  setSecretStore,
+  type SecretSealing
+} from '../../../shared/secure-storage/secret-store'
 import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import type { TopoCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import type { ActiveTopoProfileState } from '../profile-index-store'
@@ -75,9 +79,9 @@ import {
   signOutRevokedCloudSession,
   sessionFromExchange
 } from './profile-cloud-session-owner'
-import { readFreshTopoCloudSession } from './profile-cloud-session-refresh'
+import { readFreshTopoCloudSession, settleCloudSessions } from './profile-cloud-session-refresh'
 import { onTopoCloudSessionInvalidated } from './profile-cloud-session-invalidation'
-import { saveTopoCloudSession } from './profile-cloud-session-store'
+import { getTopoCloudSessionPath, saveTopoCloudSession } from './profile-cloud-session-store'
 import { getTopoProfileIndexPath } from '../profile-storage-paths'
 import { ensureActiveTopoProfile, readProfileIndex } from '../profile-index-store'
 import {
@@ -164,6 +168,54 @@ describe('commitExchangedCloudSession', () => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     rmSync(userDataPath, { recursive: true, force: true })
+  })
+
+  it('retains the rotation across a lost sealing reply without writing plaintext', async () => {
+    const path = getTopoCloudSessionPath(profileId, userDataPath)
+    const original = readFileSync(path, 'utf8')
+    setSecretStore({
+      ...getSecretStore(),
+      isEncryptionAvailable: (format) => format === 'electron-sync',
+      encryptStringAsync: async () => {
+        throw new Error('disconnected')
+      }
+    })
+    const rotated = sessionFromExchange(exchangeFor('user-a', 'rotated'))
+    saveTopoCloudSession(profileId, userDataPath, rotated, { spentOnFailure: true })
+    const active = ensureActiveTopoProfile(userDataPath)
+    expect(await readFreshTopoCloudSession(config, active, userDataPath)).toMatchObject({
+      status: 'found',
+      session: { refreshToken: 'rotated' }
+    })
+    expect(readFileSync(path, 'utf8')).toBe(original)
+    await expect(settleCloudSessions()).rejects.toThrow('topo_cloud_session_save_failed')
+    setSecretStore({ ...getSecretStore(), encryptStringAsync: async () => Buffer.from('sealed') })
+    await settleCloudSessions()
+    expect(storedRefreshToken()).toBe('rotated')
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toMatchObject({
+      format: 'electron-safe-storage-v1',
+      ciphertext: 'c2VhbGVk'
+    })
+  })
+
+  it('restores the previous sign-in when a bot link blocks replacement during sealing', async () => {
+    const path = getTopoCloudSessionPath(profileId, userDataPath)
+    let blocked = false
+    setSecretStore({
+      ...getSecretStore(),
+      encryptStringAsync: async (text) => {
+        blocked = true
+        return Buffer.from(text)
+      }
+    })
+    const result = await commit(exchangeFor('user-b', 'b-token'), {
+      mayCommit: () => (blocked ? 'linked' : null)
+    })
+    expect(result).toEqual({ status: 'refused', error: 'linked' })
+    expect(linkedUserId()).toBe('user-a')
+    expect(storedRefreshToken()).toBe('a-token')
+    const { ciphertext } = JSON.parse(readFileSync(path, 'utf8'))
+    expect(JSON.parse(Buffer.from(ciphertext, 'base64').toString()).refreshToken).toBe('a-token')
   })
 
   it.each([true, false])(

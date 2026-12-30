@@ -60,34 +60,49 @@ export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
     if (!Notification.isSupported()) {
       return false
     }
-    const clickTarget = resolveOwnerNoticeClickTarget({ worktreeId, paneKey, botId })
-    const show = ({ silent, play }: ChosenNotificationSound): void => {
-      if (target) {
+    const chosen = resolveChosenNotificationSound(sound)
+    if (target) {
+      const deliver = ({ silent, play }: ChosenNotificationSound): void => {
         // Reuse agent-alert click routing so the banner opens the run's session.
         void deliverNativeNotification(
           { source: 'agent-task-complete', ...target },
           { title, body, silent },
           getDefaultNotificationSettings()
         )
-      } else {
-        const itemPaneKey = botItemUidOfPaneKey(paneKey) ? paneKey : undefined
-        const notification = new Notification({
-          title,
-          body,
-          silent,
-          ...(itemPaneKey ? macosPaneNotificationGroup(itemPaneKey, id) : {})
-        })
-        if (clickTarget) {
-          const release = openOnClick(notification, clickTarget)
-          if (itemPaneKey) {
-            itemBanners.set(notification, { paneKey: itemPaneKey, release })
-          }
-        }
-        showDesktopNotification(notification)
+        play?.()
       }
+      if (chosen instanceof Promise) {
+        void chosen.then(deliver)
+      } else {
+        deliver(chosen)
+      }
+      return true
+    }
+    const clickTarget = resolveOwnerNoticeClickTarget({ worktreeId, paneKey, botId })
+    const itemPaneKey = botItemUidOfPaneKey(paneKey) ? paneKey : undefined
+    const notification = new Notification({
+      title,
+      body,
+      silent: chosen instanceof Promise || chosen.silent,
+      ...(itemPaneKey ? macosPaneNotificationGroup(itemPaneKey, id) : {})
+    })
+    if (clickTarget) {
+      const release = openOnClick(notification, clickTarget)
+      if (itemPaneKey) {
+        itemBanners.set(notification, { paneKey: itemPaneKey, release })
+      }
+    }
+    const show = ({ silent, play }: ChosenNotificationSound): void => {
+      // An answer can retire the item while macOS checks sound authorization.
+      if (clickTarget && itemPaneKey && !itemBanners.has(notification)) {
+        return
+      }
+      if (chosen instanceof Promise) {
+        notification.silent = silent
+      }
+      showDesktopNotification(notification)
       play?.()
     }
-    const chosen = resolveChosenNotificationSound(sound)
     if (chosen instanceof Promise) {
       void chosen.then(show)
     } else {

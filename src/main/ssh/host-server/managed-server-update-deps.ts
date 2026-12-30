@@ -9,7 +9,7 @@ import {
 import {
   topodUpdateFailedThisLaunch,
   recordTopodUpdateFailedThisLaunch
-} from '../../managed-server/lifecycle/topod-managed-update-failure-memory'
+} from '../../managed-server/lifecycle/updates/topod-managed-update-failure-memory'
 
 export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpdateDeps {
   const registry = requireManagedTopodTargetStore()
@@ -18,7 +18,7 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
     // Only managed topod hosts update; keep the deploy/install stack out of eager main.
     autoUpdate: async (environmentId, options) => {
       const { autoUpdateManagedTopodEnvironment } =
-        await import('../../managed-server/lifecycle/topod-managed-auto-update')
+        await import('../../managed-server/lifecycle/updates/topod-managed-auto-update')
       const outcome = await autoUpdateManagedTopodEnvironment(userDataPath, {
         environmentId,
         appVersion,
@@ -38,7 +38,7 @@ export function managedServerUpdateDeps(userDataPath: string): ManagedServerUpda
     },
     finishInterruptedUpdate: async (environmentId) => {
       const { finishAnsweringManagedTopodUpdate } =
-        await import('../../managed-server/lifecycle/topod-managed-update-finish')
+        await import('../../managed-server/lifecycle/updates/topod-managed-update-finish')
       await finishAnsweringManagedTopodUpdate(userDataPath, environmentId)
     },
     // Re-read the store: caller snapshots may predate an overlapping check's failure.

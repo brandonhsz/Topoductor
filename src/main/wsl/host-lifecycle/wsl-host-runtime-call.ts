@@ -12,7 +12,7 @@ import {
 import {
   WslDistroConfirmedStoppedError,
   WslDistroNotRunningError
-} from '../topod/wsl-topod-connection-errors'
+} from '../topod/connection/wsl-topod-connection-errors'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
 import {
@@ -24,7 +24,7 @@ import {
   takeWslHostSwitchOffStateRead,
   wslHostFirstConnectRefused
 } from './wsl-host-switch-off-gate'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import {
   idleStopEndedTerminals,
   isWslHostIdleStopped,

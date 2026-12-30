@@ -10,20 +10,20 @@ import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import { readTopodActivationRecord } from '../../managed-server/activation/topod-activation-record-store'
 import { readTopodActivationTransaction } from '../../managed-server/activation/topod-activation-transaction-store'
-import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/topod-managed-auto-update'
+import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/updates/topod-managed-auto-update'
 import {
   managedTopodUpdateForce,
   topodUpdateSkipRefusal,
   planTopodUpdateForIntent,
   type ManagedTopodAutoUpdatePlan,
   type TopodUpdateIntent
-} from '../../managed-server/lifecycle/topod-managed-update-decision'
+} from '../../managed-server/lifecycle/updates/topod-managed-update-decision'
 import {
   topodUpdateFailureThisLaunch,
   recordTopodUpdateFailedThisLaunch,
   type TopodUpdateFailure,
   type TopodUpdateFailureHost
-} from '../../managed-server/lifecycle/topod-managed-update-failure-memory'
+} from '../../managed-server/lifecycle/updates/topod-managed-update-failure-memory'
 import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/topod-installed-activation'
 import {
   topodSlotDir,

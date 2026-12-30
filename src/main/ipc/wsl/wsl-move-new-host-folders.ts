@@ -6,7 +6,7 @@ import { holdBackgroundStopFence } from '../../wsl/topod/wsl-topod-background-st
 import {
   fenceTransportOnStop,
   openWslConnectStopFence
-} from '../../wsl/topod/wsl-topod-connect-stop-fence'
+} from '../../wsl/topod/connection/wsl-topod-connect-stop-fence'
 import {
   createWslTopodHostTransport,
   type WslTopodHostTransport,

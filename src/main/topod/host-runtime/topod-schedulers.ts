@@ -16,9 +16,10 @@ export function startTopodSchedulers(
   runtime: TopoRuntimeService,
   store: Store,
   usage: TopodUsageClients,
-  registerCleanup: (cleanup: () => void) => void
+  registerCleanup: (cleanup: () => void) => void,
+  onTelemetryTick?: () => unknown
 ): { automations: AutomationService } {
-  const automations = startTopodAutomations(runtime, store, usage, registerCleanup)
+  const automations = startTopodAutomations(runtime, store, usage, registerCleanup, onTelemetryTick)
   const cleanupRunner = startWorkspaceCleanupRunner(runtime, store)
   registerCleanup(() => cleanupRunner?.stop())
   registerAgentCliConsent(runtime, store)

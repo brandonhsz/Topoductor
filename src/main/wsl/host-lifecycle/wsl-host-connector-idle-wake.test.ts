@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   WslTopodConnection,
   WslTopodConnectionDependencies
-} from '../topod/wsl-topod-connection-types'
+} from '../topod/connection/wsl-topod-connection-types'
 import type { WslTopodStdioBridgeOptions } from '../topod/wsl-topod-stdio-bridge'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 
@@ -13,7 +13,7 @@ const manager = vi.hoisted(() => ({
   ensure: vi.fn(),
   isConnecting: vi.fn(() => false)
 }))
-vi.mock('../topod/wsl-topod-connection', () => ({
+vi.mock('../topod/connection/wsl-topod-connection', () => ({
   WslTopodConnectionManager: class {
     get = manager.get
     ensure = manager.ensure
@@ -48,7 +48,7 @@ const liveness = vi.hoisted(() => ({
   noteBridgeRefused: vi.fn(),
   isSettling: () => false
 }))
-vi.mock('../topod/wsl-topod-liveness-wiring', () => ({
+vi.mock('../topod/liveness/wsl-topod-liveness-wiring', () => ({
   createWslTopodLivenessSupervisor: () => liveness
 }))
 vi.mock('../discovery/wsl-distro-holder', () => ({

@@ -36,4 +36,8 @@ export function desktopTopoEntryTraceInput(
   ]
 }
 
+export function adoptTopoRootTraceAtEntry(trace: TopoRootTrace): void {
+  traceAtEntry = trace
+}
+
 export const topoRootTraceAtEntry = (): TopoRootTrace => traceAtEntry

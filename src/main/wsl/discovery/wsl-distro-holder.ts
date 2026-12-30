@@ -5,7 +5,7 @@ import {
   listConfirmedRunningWslDistros,
   noteWslDistroMayHaveStopped
 } from './wsl-background-distro-gate'
-import { WslDistroNotRunningError } from '../topod/wsl-topod-connection-errors'
+import { WslDistroNotRunningError } from '../topod/connection/wsl-topod-connection-errors'
 import { spawnDetachedHolder } from './wsl-distro-holder-command'
 import { knownWslHostLinuxUser } from '../topod/wsl-topod-host-user'
 import {

@@ -19,7 +19,7 @@ import { abandonWslHostAdd, connectForWslHostAdd } from './wsl-host-first-connec
 import { noteWslHostSetupError } from './wsl-host-setup-failures'
 import type { WslHostConnector, WslHostServiceDependencies } from './wsl-host-connector-contract'
 import { wslHostSshManagedRefusal } from './wsl-host-ssh-topod-conflict'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type { WslTopodConnection } from '../topod/connection/wsl-topod-connection-types'
 import { defaultWslTopodEnvironmentId } from '../topod/wsl-topod-deploy'
 import { readdPendingWslHost } from './wsl-host-removal'
 import type { WslHostDistroCandidate } from './wsl-host-distro-list'

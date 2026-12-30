@@ -93,7 +93,7 @@ const SidebarNav = React.memo(function SidebarNav({
     }
     return findProjectWindowRepo(repos, projectClaim)?.displayName ?? projectClaim.repoId
   }, [projectClaim, projectScoped, repos])
-  const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
+  const [searchShortcut] = useShortcutKeyComboDetails('worktree.palette')
   const openAutomationsPage = appStoreActions.openAutomationsPage
   const openMobilePage = appStoreActions.openMobilePage
   const openHarnessPage = appStoreActions.openHarnessPage
@@ -164,38 +164,51 @@ const SidebarNav = React.memo(function SidebarNav({
       {topoTopBarShown && !searchAccessory && !unified ? null : (
         <div className="flex min-w-0 items-center gap-1">
           {topoTopBarShown ? null : (
-            <button
-              type="button"
-              onClick={() => openModal('worktree-palette')}
-              onPointerEnter={WorktreeJumpPalette.preload}
-              onFocus={WorktreeJumpPalette.preload}
-              aria-label={searchLabel}
-              className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
-            >
-              <Search
-                className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-                strokeWidth={1.75}
-              />
-              <span className="min-w-0 flex-1 truncate">
-                {projectName
-                  ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
-                      project: projectName
-                    })
-                  : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-              </span>
-              <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-visible:flex">
-                {worktreePaletteShortcutCombos.map((combo) => (
-                  <ShortcutKeyCombo
-                    key={combo.keys.join('-')}
-                    keys={combo.keys}
-                    doubleTap={combo.doubleTap}
-                    className="inline-flex gap-0.5"
-                    keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-                    separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => openModal('worktree-palette')}
+                  onPointerEnter={WorktreeJumpPalette.preload}
+                  onFocus={WorktreeJumpPalette.preload}
+                  aria-label={searchLabel}
+                  className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
+                >
+                  <Search
+                    className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+                    strokeWidth={1.75}
                   />
-                ))}
-              </span>
-            </button>
+                  <span className="min-w-0 flex-1 truncate">
+                    {projectName
+                      ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
+                          project: projectName
+                        })
+                      : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+                  </span>
+                  {searchShortcut && (
+                    <span className="hidden max-w-1/2 overflow-hidden group-hover:flex group-focus-visible:flex">
+                      <ShortcutKeyCombo
+                        keys={searchShortcut.keys}
+                        doubleTap={searchShortcut.doubleTap}
+                        size="chip"
+                      />
+                    </span>
+                  )}
+                </button>
+              </TooltipTrigger>
+              {searchShortcut && (
+                <TooltipContent side="bottom">
+                  <span className="flex items-center gap-2">
+                    {searchLabel}
+                    <ShortcutKeyCombo
+                      keys={searchShortcut.keys}
+                      doubleTap={searchShortcut.doubleTap}
+                      size="chip"
+                    />
+                  </span>
+                </TooltipContent>
+              )}
+            </Tooltip>
           )}
           {searchAccessory}
           {unified ? <UnifiedNewButton /> : null}

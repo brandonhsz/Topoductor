@@ -23,7 +23,7 @@ import {
   resolveLinkedTopodContext
 } from './topod-managed-runtime-context'
 import { closeTopodManagedTunnel, ensureTopodManagedTunnel } from './topod-managed-tunnel'
-import { clearManagedTopodUpdateDeferral } from './topod-managed-update-deferrals'
+import { clearManagedTopodUpdateDeferral } from './updates/topod-managed-update-deferrals'
 import { removeTopodMigrationJournalsForDestination } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { decommissionRemoteTopod } from '../install/topod-remote-decommission'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'

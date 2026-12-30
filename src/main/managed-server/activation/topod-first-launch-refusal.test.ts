@@ -8,7 +8,7 @@ import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-comma
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodHostTransport } from '../install/topod-host-transport'
-import { WslTopodLaunchDeferredError } from '../../wsl/topod/wsl-topod-connection-errors'
+import { WslTopodLaunchDeferredError } from '../../wsl/topod/connection/wsl-topod-connection-errors'
 import { offersSetAsideLeftovers } from '../../wsl/topod/wsl-topod-set-aside-leftovers'
 import { emptyTopodActivationRecord } from './topod-activation-record'
 import { FakeTopodHost, NEW } from './topod-activation-host-test-harness'

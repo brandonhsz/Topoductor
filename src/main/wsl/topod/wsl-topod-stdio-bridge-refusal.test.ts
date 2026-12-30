@@ -3,7 +3,7 @@ import { Duplex, PassThrough } from 'node:stream'
 import { expect, it, vi } from 'vitest'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import { TOPOD_STDIO_BRIDGE_REFUSED } from '../../managed-server/lifecycle/topod-stdio-bridge-script'
+import { TOPOD_STDIO_BRIDGE_REFUSED } from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-script'
 import { listenWslTopodStdioBridge } from './wsl-topod-stdio-bridge'
 
 vi.mock('../filesystem/wsl-unc-access-gate', async (original) => ({

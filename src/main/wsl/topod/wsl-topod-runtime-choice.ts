@@ -13,7 +13,7 @@ import {
   installedFormOfTopod
 } from '../../managed-server/lifecycle/topod-bun-deploy'
 import { topodForConnect } from '../../managed-server/lifecycle/topod-bun-offer'
-import { noteLeavesBun } from '../../managed-server/lifecycle/topod-managed-auto-update'
+import { noteLeavesBun } from '../../managed-server/lifecycle/updates/topod-managed-auto-update'
 import { getManagedTopodCrashLoopBrake } from '../../managed-server/lifecycle/topod-managed-crash-loop'
 import { leaveSilentBunServer } from '../../managed-server/lifecycle/topod-managed-serving'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'

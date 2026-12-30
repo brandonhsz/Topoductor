@@ -5,7 +5,7 @@ import { TOPOD_STOP_REQUESTS_CAPABILITY } from '../../../../src/shared/remote-ru
 import {
   TOPOD_STDIO_BRIDGE_READY,
   TOPOD_STDIO_BRIDGE_REFUSED
-} from '../../../../src/main/managed-server/lifecycle/topod-stdio-bridge-script'
+} from '../../../../src/main/managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-script'
 
 const OWNER_RECORD_MAX_BYTES = 64 * 1024
 const READINESS_MAX_BYTES = 256 * 1024

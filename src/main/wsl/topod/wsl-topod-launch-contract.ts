@@ -1,4 +1,4 @@
-import type { WslConnectStepReporter } from './wsl-topod-connect-step-times'
+import type { WslConnectStepReporter } from './connection/wsl-topod-connect-step-times'
 import type { RuntimeDownload } from '../../node-runtime/pinned-runtime-materializer'
 import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type {
@@ -9,7 +9,7 @@ import type {
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
-import type { TopodUpdateIntent } from '../../managed-server/lifecycle/topod-managed-update-decision'
+import type { TopodUpdateIntent } from '../../managed-server/lifecycle/updates/topod-managed-update-decision'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import type { readWslTopodIncumbent } from './wsl-topod-incumbent'

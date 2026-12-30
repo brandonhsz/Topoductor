@@ -10,7 +10,7 @@ import {
 import { onWslHostsNewWorkChanged } from '../../wsl/host-lifecycle/wsl-host-gate'
 import { onWslMoveAutoMoveChanged } from '../../wsl/host-lifecycle/wsl-move-auto-move-policy'
 import { onWslBridgeBackOnline } from '../../wsl/host-lifecycle/wsl-bridge-back-online'
-import type { WslTopodConnectionStatus } from '../../wsl/topod/wsl-topod-connection-status'
+import type { WslTopodConnectionStatus } from '../../wsl/topod/connection/wsl-topod-connection-status'
 import { wslHostAddProgress } from '../../wsl/host-lifecycle/wsl-host-connection-record'
 
 function broadcast(channel: string, payload: unknown): void {

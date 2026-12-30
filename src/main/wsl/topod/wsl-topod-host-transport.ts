@@ -40,7 +40,7 @@ import {
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
-import { isNoBootRefusal } from './wsl-topod-connection-errors'
+import { isNoBootRefusal } from './connection/wsl-topod-connection-errors'
 
 export type WslTopodHostTransport = TopodHostTransport & {
   getTarget(): WslTopodHostTarget

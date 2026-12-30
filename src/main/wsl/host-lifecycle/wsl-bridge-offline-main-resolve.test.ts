@@ -60,7 +60,7 @@ import {
 } from '../filesystem/wsl-mapped-drive-last-known'
 import { lastKnownWslMappedDrives } from '../filesystem/wsl-mapped-drive-last-known-read'
 import { WslDistroVersion1Error } from '../discovery/wsl-distro-unsupported'
-import { WslTopodConnectionSupersededError } from '../topod/wsl-topod-connection-errors'
+import { WslTopodConnectionSupersededError } from '../topod/connection/wsl-topod-connection-errors'
 import type * as RegistryId from '../discovery/wsl-distro-registry-id'
 import type * as DistroGate from '../discovery/wsl-background-distro-gate'
 import type * as FailuresFile from './wsl-host-setup-failures-file'

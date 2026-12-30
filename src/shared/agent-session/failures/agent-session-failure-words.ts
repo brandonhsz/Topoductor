@@ -171,6 +171,10 @@ const CLAUDE_COMPACTION_REASONS = new Map<string, AgentSessionFailureCopyId>([
   ['error', 'compactionFailed']
 ])
 
+export function isClaudeCompactionReason(text: string): boolean {
+  return CLAUDE_COMPACTION_REASONS.has(text)
+}
+
 const FAILURE_SENTENCES = {
   ...SETUP_REFUSAL_SENTENCES,
   providerStartFailed: (context, _fact, _surface, say) =>

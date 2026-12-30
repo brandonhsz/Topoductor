@@ -13,7 +13,7 @@ import { wakeAlreadyActiveTopod } from './topod-already-active-wake'
 import {
   clearManagedTopodUpdateDeferral,
   recordManagedTopodUpdateDeferral
-} from './topod-managed-update-deferrals'
+} from './updates/topod-managed-update-deferrals'
 
 import {
   isForceableTopodDeferral,
@@ -34,12 +34,12 @@ import {
 } from './topod-managed-version-gc'
 
 import { deployTopodForHost } from './topod-bun-deploy'
-import { clearTopodUpdateFailedThisLaunch } from './topod-managed-update-failure-memory'
+import { clearTopodUpdateFailedThisLaunch } from './updates/topod-managed-update-failure-memory'
 import {
   admitConfirmedIncumbent,
   admitTopodRecordForIntent,
   managedTopodUpdateForce
-} from './topod-managed-update-decision'
+} from './updates/topod-managed-update-decision'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { updateTerminalCounts } from '../activation/topod-fenced-stop'
 import { refreshMaintainedTopodPairing } from './topod-maintenance-pairing-refresh'

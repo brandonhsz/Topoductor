@@ -24,7 +24,7 @@ import {
   remoteNodeRuntimeDir
 } from './topod-remote-node-runtime'
 import { recordedRemoteNodeRuntimeProbeCommand } from './topod-remote-node-runtime-recorded-probe'
-import { relayGcClaimPath } from './remote-install-gc-claim'
+import { relayGcClaimPath } from './cleanup/remote-install-gc-claim'
 import { TOPOD_INSTALL_MODEL } from './remote-install-model'
 
 const SECTION_END = '__TOPO_CACHED_SLOT_PROBE_END__'

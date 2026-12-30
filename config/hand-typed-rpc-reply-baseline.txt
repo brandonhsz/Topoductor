@@ -9,12 +9,10 @@
 1 src/renderer/src/components/claude-artifact-panel/ClaudeArtifactChangesPoller.tsx # fork code that predates this ratchet
 1 src/renderer/src/components/claude-artifact-panel/ClaudeArtifactTerminalNotices.tsx # fork code that predates this ratchet
 2 src/renderer/src/components/claude-artifact-panel/use-claude-artifact-reads.ts # fork code that predates this ratchet
-1 src/renderer/src/components/native-chat/composer/pickers/use-native-chat-skills.ts # an older host omits the owner of a skill source
 1 src/renderer/src/components/native-chat/tools/claude-artifacts/register-pasted-claude-artifact.ts # fork code that predates this ratchet
 1 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/creation/pane-launch.ts # fork lacks the terminal.ensureAgentSession reply in the map
 1 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/remote-runtime-pty-transport.ts # fork lacks the terminal.recoverPane reply in the map
 2 src/renderer/src/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client.ts # builds the method name from an action, whose params differ
-1 src/renderer/src/runtime/skills/configuration/runtime-skills-client.ts # an older host omits the owner of a skill source
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
 3 src/renderer/src/store/slices/agent-inventory/runtime-detected-agents.ts # fork preflight agents reply is string[], not TuiAgent[]

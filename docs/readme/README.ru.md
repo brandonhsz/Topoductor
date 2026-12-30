@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <sub><a href="../../README.md">English</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt.md">Português</a> · <a href="README.tr.md">Türkçe</a></sub>
+  <sub><a href="../../README.md">English</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.pt.md">Português</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uk.md">Українська</a></sub>
 </p>
 
 <h2 align="center">Боты в вашей ADE</h2>
@@ -47,15 +47,85 @@
 <tr>
 <td width="50%" valign="middle">
 
+### Чат или терминал
+
+Запускайте любого агента в интерфейсе чата или напрямую через CLI в терминале. Переносите беседу из чата в терминал и обратно без потери контекста.
+
+[Документация →](https://orca.dev/docs/agents/native-chat)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/agents/native-chat"><picture><source srcset="../assets/readme-features/chat-or-terminal.webp" type="image/webp"><img src="../assets/readme-features/chat-or-terminal.poster.jpg" alt="Один и тот же разговор с агентом показан в двух панелях рядом: в интерфейсе чата и в терминале" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Оркестрация агентов
+
+Поручите большую задачу одному агенту. Он разделит работу, запустит агентов-исполнителей в отдельных рабочих пространствах и вернёт вам результаты.
+
+[Документация →](https://orca.dev/docs/cli/orchestration)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/cli/orchestration"><picture><source srcset="../assets/readme-features/orchestration.webp" type="image/webp"><img src="../assets/readme-features/orchestration.poster.jpg" alt="Агент-координатор делит задачу между двумя агентами-исполнителями и сообщает результаты" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Работа где угодно
+
+Подключите удалённый сервер Topo, работайте на любом SSH-хосте или выделите рабочему дереву собственную облачную ВМ. Агенты продолжают работать, даже когда ноутбук спит.
+
+[Документация →](https://orca.dev/docs/ways-to-run)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/ways-to-run"><picture><source srcset="../assets/readme-features/remote.webp" type="image/webp"><img src="../assets/readme-features/remote.poster.jpg" alt="Выбор машины для нового рабочего дерева: этот компьютер, SSH-хост или отдельное окружение рабочего пространства" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
 ### Мобильное приложение
 
-Следите за агентами и направляйте их работу с телефона — получайте уведомления о завершении задач и отправляйте дополнительные указания откуда угодно.
+Подключите к Topo мобильное приложение, чтобы получать уведомления, когда вы нужны агенту, отвечать в чате и продолжать работу на любой из своих машин вдали от рабочего стола.
 
 [App Store для iOS](https://apps.apple.com/us/app/topo-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [APK для Android](https://orca.dev/download/android) · [Документация →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Настольное и мобильное приложения Topo" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="В мобильном приложении Topo приходит уведомление о том, что Claude ждёт ответа. Пользователь открывает сессию и отвечает, после чего агент создаёт пул-реквест" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Проверка работы ИИ
+
+Просматривайте изменения, оставляйте заметки к конкретным изменённым строкам и отправляйте агенту замечания по этим строкам.
+
+[Документация →](https://orca.dev/docs/review/annotate-ai-diff)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="../assets/readme-features/annotate-ai-diffs.webp" type="image/webp"><img src="../assets/readme-features/annotate-ai-diffs.poster.jpg" alt="Заметка к изменённой строке в режиме сравнения, отправленная агенту" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Интеграция с Git
+
+Готовьте черновики сообщений коммитов и пул-реквестов на основе изменений. Передавайте агенту результаты проверок, которые не прошли, или замечания из ревью пул-реквеста, чтобы он устранил проблемы.
+
+[Документация →](https://orca.dev/docs/review/commit-push)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/review/commit-push"><picture><source srcset="../assets/readme-features/git-integration.webp" type="image/webp"><img src="../assets/readme-features/git-integration.poster.jpg" alt="Подготовка черновиков коммита и пул-реквеста с последующей отправкой комментария к ревью агенту" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -63,27 +133,13 @@
 
 ### Параллельные рабочие деревья
 
-Отправьте один запрос пяти агентам, каждый из которых работает в своём изолированном рабочем дереве Git, — сравните результаты и слейте лучший вариант.
+Быстро распределяйте задачи по изолированным окружениям, чтобы несколько агентов работали одновременно и не мешали друг другу.
 
 [Документация →](https://orca.dev/docs/model/worktrees)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="https://orca.dev/whats-new/tab-split.gif" type="image/gif"><img src="https://orca.dev/whats-new/posters/tab-split.jpg" alt="Управление параллельными рабочими деревьями" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Разделение терминала
-
-Терминалы уровня Ghostty с отрисовкой через WebGL, неограниченным разделением на панели и историей вывода, которая сохраняется после перезапуска.
-
-[Документация →](https://orca.dev/docs/terminal)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/terminal"><picture><source srcset="../../resources/onboarding/feature-wall/tile-02.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-02.poster.jpg" alt="Разделение терминала на панели" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="../assets/readme-features/parallel-worktrees.webp" type="image/webp"><img src="../assets/readme-features/parallel-worktrees.poster.jpg" alt="Создание нового рабочего дерева с собственным агентом рядом с другими рабочими деревьями, в которых уже идёт работа" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -91,7 +147,7 @@
 
 ### Режим дизайна
 
-Нажмите на любой элемент интерфейса в настоящем окне Chromium, чтобы отправить его HTML, CSS и снимок соответствующей области экрана прямо в запрос агенту.
+Нажмите на любой элемент в браузере Topo, чтобы скопировать его HTML, стили и селектор, а затем вставьте их в чат агента.
 
 [Документация →](https://orca.dev/docs/browser/design-mode)
 
@@ -103,57 +159,15 @@
 <tr>
 <td width="50%" valign="middle">
 
-### Встроенная поддержка GitHub и Linear
+### Встроенная поддержка GitHub, Linear и Jira
 
-Просматривайте пул-реквесты, задачи и доски проектов прямо в приложении — открывайте рабочее дерево из любой задачи и проверяйте код, не переключая контекст.
+Просматривайте задачи из GitHub, Linear и Jira в одном месте и создавайте рабочее пространство для каждой, когда будете готовы приступить.
 
-[Документация →](https://orca.dev/docs/review/linear)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../../resources/onboarding/feature-wall/tile-03.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-03.poster.jpg" alt="Работа с задачами GitHub и Linear в Topo" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Рабочие деревья по SSH
-
-Запускайте агентов на мощном удалённом сервере с полноценным редактированием файлов, работой с Git и терминалами — автоматическое переподключение и перенаправление портов уже предусмотрены.
-
-[Документация →](https://orca.dev/docs/ssh)
+[Документация Linear →](https://orca.dev/docs/review/linear) · [Документация Jira →](https://orca.dev/docs/review/jira)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/ssh"><picture><source srcset="../../resources/onboarding/feature-wall/tile-06.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-06.poster.jpg" alt="Удалённые рабочие деревья по SSH" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Комментарии к изменениям ИИ
-
-Оставляйте комментарии к любой строке в сравнении и отправляйте их агенту — проверяйте и редактируйте код, создавайте коммиты, не выходя из Topo.
-
-[Документация →](https://orca.dev/docs/review/annotate-ai-diff)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="https://orca.dev/whats-new/annotate-ai-diff.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-08.poster.jpg" alt="Комментирование изменений, созданных ИИ" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Перетаскивание файлов в запросы агентов
-
-Редактор VS Code с автоматическим сохранением всех изменений — перетаскивайте файлы или изображения прямо в запрос агенту.
-
-[Документация →](https://orca.dev/docs/editing/file-explorer)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/editing/file-explorer"><picture><source srcset="../../resources/onboarding/feature-wall/tile-07.gif" type="image/gif"><img src="../../resources/onboarding/feature-wall/tile-07.poster.jpg" alt="Перетаскивание файлов и изображений в запрос агенту" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Задачи GitHub и Linear в Topo и рабочее пространство, созданное из задачи Linear" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -161,13 +175,41 @@
 
 ### Topo CLI
 
-Агенты тоже управляют Topo — автоматизируйте любые рабочие процессы с помощью `topo worktree create`, `snapshot`, `click` и `fill`.
+Всё, что можете делать в Topo вы, могут и ваши агенты: создавать рабочие деревья, запускать исполнителей, управлять браузером и настольными приложениями, планировать автоматизации — и всё это из командной строки.
 
 [Документация →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../../resources/onboarding/feature-wall/tile-09.webp" type="image/webp"><img src="../../resources/onboarding/feature-wall/tile-09.poster.jpg" alt="Автоматизация Topo через CLI" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/topo-cli.webp" type="image/webp"><img src="../assets/readme-features/topo-cli.poster.jpg" alt="Агент выполняет topo worktree create, чтобы запустить исполнителя в новом рабочем дереве" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Плагины
+
+Темы, редакторы, языки и панели от сообщества устанавливаются одним щелчком.
+
+[Посмотреть плагины →](https://orca.dev/plugins)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Установка темы Topo Midnight из каталога плагинов" width="100%" /></picture></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="middle">
+
+### Разделение на панели
+
+Размещайте рядом агентов, терминалы, браузеры и вкладки с изменениями, настраивая разделение на панели под задачу.
+
+[Документация →](https://orca.dev/docs/model/tabs-panes-splits)
+
+</td>
+<td width="50%">
+  <a href="https://orca.dev/docs/model/tabs-panes-splits"><picture><source srcset="../assets/readme-features/split-anything.webp" type="image/webp"><img src="../assets/readme-features/split-anything.poster.jpg" alt="Перетаскивание вкладок на разделённые панели с агентом, браузером, терминалом и просмотром изменений" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
@@ -213,7 +255,7 @@
   <a href="https://github.com/autohandai/code-cli"><kbd><img src="https://www.google.com/s2/favicons?domain=autohand.ai&sz=64" alt="Логотип Autohand Code" width="16" valign="middle" /> Autohand Code</kbd></a> &nbsp;
   <a href="https://github.com/charmbracelet/crush"><kbd><img src="https://www.google.com/s2/favicons?domain=charm.sh&sz=64" alt="Логотип Charm" width="16" valign="middle" /> Charm</kbd></a> &nbsp;
   <a href="https://docs.cline.bot/cline-cli/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=cline.bot&sz=64" alt="Логотип Cline" width="16" valign="middle" /> Cline</kbd></a> &nbsp;
-  <a href="https://www.codebuddy.ai/cli"><kbd><img src="https://www.google.com/s2/favicons?domain=codebuddy.ai&sz=64" alt="Логотип CodeBuddy" width="16" valign="middle" /> CodeBuddy</kbd></a> &nbsp;
+  <a href="https://www.codebuddy.ai/cli"><kbd><img src="../../src/shared/agent-icons/codebuddy.png" alt="Логотип CodeBuddy" width="16" valign="middle" /> CodeBuddy</kbd></a> &nbsp;
   <a href="https://www.codebuff.com/docs/help/quick-start"><kbd><img src="https://www.google.com/s2/favicons?domain=codebuff.com&sz=64" alt="Логотип Codebuff" width="16" valign="middle" /> Codebuff</kbd></a> &nbsp;
   <a href="https://freebuff.com"><kbd><img src="../../src/shared/agent-icons/freebuff.png" alt="Логотип Freebuff" width="16" valign="middle" /> Freebuff</kbd></a> &nbsp;
   <a href="https://commandcode.ai/docs/quickstart"><kbd><img src="https://www.google.com/s2/favicons?domain=commandcode.ai&sz=64" alt="Логотип Command Code" width="16" valign="middle" /> Command Code</kbd></a> &nbsp;
@@ -226,6 +268,12 @@
   <a href="https://docs.qoder.com/cli/overview"><kbd><img src="../../src/shared/agent-icons/qoder.png" alt="Логотип Qoder" width="16" valign="middle" /> Qoder</kbd></a> &nbsp;
   <a href="https://github.com/QwenLM/qwen-code"><kbd><img src="https://www.google.com/s2/favicons?domain=qwenlm.github.io&sz=64" alt="Логотип Qwen Code" width="16" valign="middle" /> Qwen Code</kbd></a> &nbsp;
   <a href="https://support.atlassian.com/rovo/docs/install-and-run-rovo-dev-cli-on-your-device/"><kbd><img src="https://www.google.com/s2/favicons?domain=atlassian.com&sz=64" alt="Логотип Rovo Dev" width="16" valign="middle" /> Rovo Dev</kbd></a> &nbsp;
+  <a href="https://github.com/PrimeIntellect-ai/prime-agent"><kbd><img src="../../src/shared/agent-icons/prime-agent.png" alt="Логотип Prime Agent" width="16" valign="middle" /> Prime Agent</kbd></a> &nbsp;
+  <a href="https://github.com/AntigmaLabs/ante-preview"><kbd><img src="../../src/shared/agent-icons/ante.png" alt="Логотип Ante" width="16" valign="middle" /> Ante</kbd></a> &nbsp;
+  <a href="https://aider.chat/docs/"><kbd><img src="https://www.google.com/s2/favicons?domain=aider.chat&sz=64" alt="Логотип Aider" width="16" valign="middle" /> Aider</kbd></a> &nbsp;
+  <a href="https://github.com/esengine/DeepSeek-Reasonix"><kbd><img src="../../src/shared/agent-icons/reasonix.png" alt="Логотип Reasonix" width="16" valign="middle" /> Reasonix</kbd></a> &nbsp;
+  <a href="https://github.com/openclaw/openclaw"><kbd><img src="../../src/shared/agent-icons/openclaw.png" alt="Логотип OpenClaw" width="16" valign="middle" /> OpenClaw</kbd></a> &nbsp;
+  <a href="https://docs.trae.cn/cli_get-started-with-trae-cli"><kbd><img src="../../src/shared/agent-icons/trae.png" alt="Логотип Trae" width="16" valign="middle" /> Trae</kbd></a> &nbsp;
   <kbd>+ любой CLI-агент</kbd>
 </p>
 
@@ -273,10 +321,7 @@ yay -S topo-bin
 
 ## Разработка
 
-Хотите внести вклад в проект или запустить его локально? Загляните в наше руководство [CONTRIBUTING.md](../../.github/CONTRIBUTING.md).
-
-Сервис-посредник для подключения мобильного приложения к компьютеру тоже находится в этом репозитории —
-в [`cloud/`](../../cloud/README.md), с отдельным рабочим пространством pnpm и руководством по настройке.
+Хотите внести вклад в проект или запустить его локально? Загляните в наше руководство [CONTRIBUTING.md](../../.github/CONTRIBUTING.md). Обзор структуры кода есть в [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 <a href="https://github.com/brandonhsz/Topoductor/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=brandonhsz/Topoductor" alt="Участники проекта Topo" />

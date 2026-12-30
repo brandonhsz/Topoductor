@@ -47,8 +47,8 @@ vi.mock('../discovery/wsl-distro-stop-window', async (importOriginal) => ({
   }
 }))
 
-import { listenTopodStdioBridge } from '../../managed-server/lifecycle/topod-stdio-bridge-listener'
-import { TOPOD_STDIO_BRIDGE_READY } from '../../managed-server/lifecycle/topod-stdio-bridge-script'
+import { listenTopodStdioBridge } from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-listener'
+import { TOPOD_STDIO_BRIDGE_READY } from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-script'
 import {
   noteWslDistroMayHaveStopped,
   WSL_STOP_CONFIRM_MS
@@ -61,7 +61,10 @@ import {
   holdBackgroundStopFence,
   noteBackgroundSpawnDiedUnasked
 } from './wsl-topod-background-stop-fences'
-import { openWslConnectStopFence, wslConnectDeploySpawns } from './wsl-topod-connect-stop-fence'
+import {
+  openWslConnectStopFence,
+  wslConnectDeploySpawns
+} from './connection/wsl-topod-connect-stop-fence'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
@@ -71,9 +74,9 @@ import {
   WslDistroStoppedInSetUpError,
   WslDistroUnverifiableConnectError,
   WslTopodConnectionSupersededError
-} from './wsl-topod-connection-errors'
+} from './connection/wsl-topod-connection-errors'
 import { endWithWslSetUp } from './wsl-topod-set-up-stop-fence'
-import { WslTopodConnectionManager } from './wsl-topod-connection'
+import { WslTopodConnectionManager } from './connection/wsl-topod-connection'
 import { serverLaunch } from '../host-lifecycle/wsl-host-replaced-distro.test-support'
 
 function reset(states: ('running' | 'stopped' | 'unverifiable')[]): void {

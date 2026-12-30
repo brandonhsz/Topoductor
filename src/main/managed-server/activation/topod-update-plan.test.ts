@@ -3,7 +3,7 @@ import {
   topodUpdateConsent,
   readTopodUpdateConsent
 } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { managedTopodUpdateForce } from '../lifecycle/topod-managed-update-decision'
+import { managedTopodUpdateForce } from '../lifecycle/updates/topod-managed-update-decision'
 import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { emptyTopodActivationRecord } from './topod-activation-record'
 import {

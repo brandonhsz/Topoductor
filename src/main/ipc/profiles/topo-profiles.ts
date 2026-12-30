@@ -2,7 +2,6 @@ import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   TopoCloudSignInProgress,
-  TopoProfileAuthStatus,
   TopoProfileListResult
 } from '../../../shared/topo-profiles/topo-profiles'
 import { getTopoProfileListState } from '../../topo-profiles/profile-index-store'
@@ -58,9 +57,7 @@ export function registerTopoProfileHandlers(
     multiProfileUi: isMultiProfileUiEnabled()
   }))
 
-  ipcMain.handle('topoProfiles:authStatus', (): TopoProfileAuthStatus =>
-    topoAccount.getAuthStatus()
-  )
+  ipcMain.handle('topoProfiles:authStatus', () => topoAccount.readAuthStatus())
 
   ipcMain.handle('topoProfiles:signInProgress', (): TopoCloudSignInProgress | null =>
     getTopoCloudSignInProgress()

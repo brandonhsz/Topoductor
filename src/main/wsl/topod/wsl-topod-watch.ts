@@ -3,11 +3,11 @@ import type { TopodHostTransport } from '../../managed-server/install/topod-host
 import {
   openTopodStdioBridgeChannel,
   resolveTopodStdioBridge
-} from '../../managed-server/lifecycle/topod-stdio-bridge'
+} from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge'
 import {
   TopodStdioBridgeDecoder,
   type TopodStdioBridgeSignal
-} from '../../managed-server/lifecycle/topod-stdio-bridge-stream'
+} from '../../managed-server/lifecycle/stdio-bridge/topod-stdio-bridge-stream'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 
 export type WslTopodWatch = {

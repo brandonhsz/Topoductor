@@ -6,7 +6,7 @@ import {
   provenLiveDaemonVersion
 } from '../../managed-server/lifecycle/topod-managed-version-gc'
 import { withTopodActivationLock } from '../../managed-server/activation/topod-activation-lock'
-import { removeRemoteInstallVersionDir } from '../../managed-server/install/remote-install-gc'
+import { removeRemoteInstallVersionDir } from '../../managed-server/install/cleanup/remote-install-gc'
 import {
   TOPOD_INSTALL_MODEL,
   remoteInstallDirName
