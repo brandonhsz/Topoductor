@@ -40,7 +40,6 @@ export type WorkerThreadRole =
   | 'topo-warp-theme-parser'
   | 'topo-workspace-space-scan'
   | 'topo-worktree-catalog'
-  | 'topo-worktree-stat'
   | 'topod-event-loop-watchdog'
 
 // Linux comm cuts both journal SQL roles to "topo-journal-sq" after 15 bytes.

@@ -29,6 +29,8 @@ export type OrchestrationEnvironmentCallOptions = {
   signal?: AbortSignal
   /** Only send if this host already has a ready connection; never wake an idle or disconnected server. */
   readyOnly?: boolean
+  /** A phone's request: a phone decides for itself how old a server may be. */
+  relayed?: true
 }
 
 export type OrchestrationEnvironmentSendOptions = {
@@ -40,6 +42,8 @@ export type OrchestrationEnvironmentSendOptions = {
   signal?: AbortSignal
   /** Only send if this host already has a ready connection; never wake an idle or disconnected server. */
   readyOnly?: boolean
+  /** A phone's request: a phone decides for itself how old a server may be. */
+  relayed?: true
 }
 
 export type OrchestrationEnvironmentTransport = {

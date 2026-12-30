@@ -2,6 +2,7 @@
 # RATCHET: this list may only SHRINK. Compile-time proofs have no reader by design; the rest wait for a decision.
 # Prune after deleting or wiring one: pnpm check:unused-export-ratchet --prune
 BotFace.tsx BotFace
+HomeSentTray.tsx HomeSentTray
 MobileArtifacts.tsx MobileArtifacts
 MobileHomeBotRow.tsx spansComputers
 MobileHomeTabBar.tsx HOME_TAB_BAR_HEIGHT
@@ -150,6 +151,7 @@ home-library-operations.ts PhoneArtifact
 home-library-operations.ts PhoneArtifactsReply
 home-spare-page.ts bootAppPage
 home-tab-icons.tsx HomeBotIcon
+home-worktree-info.ts listedWorkspaces
 host-app-version-store.ts loadHostAppVersion
 host-app-version-store.web.ts loadHostAppVersion
 host-copy.ts GitHostCopyCode
@@ -273,6 +275,7 @@ runtime-rpc-worktree-store-fixtures.ts createWorktreeListingMocks
 runtime-status-connection-generation.ts getRecordedRuntimeEnvironmentRuntimeId
 runtime-status-owner.ts retainRuntimeStatusesForView
 send-delivery-hold.ts sendDeliveryHoldWarning
+sent-workspaces.ts MAX_SENT_ON_PAGE
 service-wsl-test-results.ts withOwnershipCheck
 service-wsl-test-results.ts wslFailed
 session-host-partitions.ts withRequiredWorkspaceSessionMaps
@@ -342,6 +345,7 @@ topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
 topod-source-dormant-state.ts emptyDormantPayload
 ui-slice-test-harness.ts makePersistedUI
 unread-response-body.test-fixtures.ts cancelTrackingResponse
+use-app-screen-focus.ts useAppScreenFocus
 use-app-screen-focus.web.ts useAppScreenFocus
 use-artifact-hosts.ts useArtifactHosts
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading

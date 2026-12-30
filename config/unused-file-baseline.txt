@@ -6,8 +6,9 @@
 1 mobile/src/artifacts/artifact-list.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
 1 mobile/src/artifacts/use-artifact-hosts.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
 1 mobile/src/artifacts/use-artifact-library.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
+1 mobile/src/home/HomeSentTray.tsx # Topo draws Home natively; upstream's page-drawn Home reaches it
 1 mobile/src/home/use-home-computer-actions.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
-1 mobile/src/navigation/use-app-screen-focus.web.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
+1 mobile/src/home/use-home-sent-workspaces.ts # Topo draws Home natively; upstream's page-drawn Home reaches it
 1 mobile/src/ui/components/ActionSheet.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Avatar.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Badge.tsx # new phone UI kit, no screen uses it yet

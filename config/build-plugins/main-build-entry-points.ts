@@ -117,9 +117,6 @@ export const MAIN_BUILD_ENTRY_POINTS: Record<string, string> = {
   'parcel-watcher-process-entry': resolve(
     'src/main/filesystem/watcher-process/parcel-watcher-process-entry.ts'
   ),
-  'worktree-stat-worker-entry': resolve(
-    'src/main/workspaces/watchers/stat-worker/worktree-stat-worker-entry.ts'
-  ),
   // Why: `topo serve` runs it under ELECTRON_RUN_AS_NODE so the CLI never bundles topod prep.
   [TOPOD_LOCAL_SERVE_SELECTION_ENTRY]: resolve(
     'src/main/topod/topod-local-serve-selection-entry.ts'

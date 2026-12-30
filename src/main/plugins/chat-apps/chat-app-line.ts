@@ -9,6 +9,8 @@ import { errorMessage } from '#shared/errors/error-message'
 import type {
   ChatIncoming,
   ChatLogin,
+  ChatPress,
+  ChatPressed,
   ChatRefusal,
   ChatSeen
 } from '#shared/plugins/workers/plugin-chat-protocol'
@@ -66,6 +68,7 @@ export type ChatAppLineDeps = {
   plugin: (pluginKey: string, app: string) => RunningChatApp | null
   botExists: (botId: string) => boolean
   received: (record: ChatAppAccount, message: ChatIncoming) => Promise<void>
+  pressed: (record: ChatAppAccount, press: ChatPress) => Promise<ChatPressed>
   /** What Topo has of the account from before. */
   seen: (record: ChatAppAccount) => Promise<ChatSeen | undefined>
   /** Everything kept for the account, except its login. */
@@ -74,8 +77,8 @@ export type ChatAppLineDeps = {
   updateBot: (botId: string) => Promise<void>
   log: (pluginKey: string, line: string) => void
   onStatus: () => void
-  /** The connection that answers go out on; null once it is over. */
-  onLive: (record: ChatAppAccount, connection: PluginChatConnection | null) => void
+  /** The connection that answers go out on; null once it is over, and then it closes after this. */
+  onLive: (record: ChatAppAccount, connection: PluginChatConnection | null) => Promise<void>
 }
 
 /**
@@ -228,6 +231,7 @@ export class ChatAppLine {
           signal,
           listener: {
             received: (message) => this.deps.received(this.record ?? record, message),
+            pressed: (press) => this.deps.pressed(this.record ?? record, press),
             refused: (refusal) => {
               const count = (this.shown.refused?.count ?? 0) + 1
               this.show({ ...this.shown, refused: { ...refusal, count } })
@@ -266,7 +270,7 @@ export class ChatAppLine {
       // What the plugin said while connecting still stands.
       this.show({ ...this.shown, state: 'connected' })
       connection.start()
-      this.deps.onLive(met, connection)
+      void this.deps.onLive(met, connection)
     }
     if (attempt && attempt !== this.attempt) {
       attempt.settle({ ok: true, account: record.account })
@@ -274,7 +278,7 @@ export class ChatAppLine {
     await over.promise
     if (this.live) {
       this.live = null
-      this.deps.onLive(met, null)
+      await this.deps.onLive(met, null)
     }
     const end = said.end ?? LOST
     if (end.state === 'disconnected') {
