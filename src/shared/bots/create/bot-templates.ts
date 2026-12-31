@@ -8,6 +8,7 @@ import type { BotPackageConnector } from '../sharing/bot-package'
 import { BOT_SHARED_SETUP_FILE } from '../sharing/bot-shared-from'
 import { BOT_TEMPLATES_CODING } from '../bot-template-catalog/coding'
 import { BOT_TEMPLATES_OPS, BOT_TEMPLATES_PERSONAL } from '../bot-template-catalog/ops-personal'
+import { BOT_TEMPLATES_PERSONAL_ASSISTANT } from '../bot-template-catalog/personal-assistant'
 import { BOT_TEMPLATES_PLANNING } from '../bot-template-catalog/planning'
 import { BOT_TEMPLATES_RELEASES } from '../bot-template-catalog/releases'
 import { BOT_TEMPLATES_SUPPORT } from '../bot-template-catalog/support'
@@ -37,6 +38,7 @@ const BOT_TEMPLATE_SKILLS = [
   'issue-triage',
   'feedback-themes',
   'status-brief',
+  'personal-brief',
   'spec-format',
   'incident-timeline',
   'workspace-hygiene'
@@ -102,6 +104,7 @@ export const BOT_TEMPLATES: readonly BotTemplate[] = [
   ...BOT_TEMPLATES_SUPPORT,
   ...BOT_TEMPLATES_PLANNING,
   ...BOT_TEMPLATES_OPS,
+  ...BOT_TEMPLATES_PERSONAL_ASSISTANT,
   ...BOT_TEMPLATES_PERSONAL
 ]
 

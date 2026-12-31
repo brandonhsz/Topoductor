@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { MobileNewBotSheet } from '../../bots/create/MobileNewBotSheet'
+import type { NewBotSeed } from '../../bots/create/MobileNewBotPickers'
+import type { PhoneBot } from '../../bots/core/host-bots-operations'
 import { botPlaceClient, useOpenBotHome } from '../../bots/chats/use-open-bot-home'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -12,6 +14,11 @@ export function HomeNewBotSheet(props: {
   bots: HomeBots
   clientOf: (pairedHostId: string) => RpcClient | null
   onClose: () => void
+  /** A filled-in form on the computer it names, such as Madriguera's template. */
+  seed?: NewBotSeed
+  computerId?: string
+  /** Runs before the new bot's Home opens, on the route to its computer. */
+  afterCreate?: (bot: PhoneBot, client: RpcClient | null) => Promise<void>
 }) {
   const [mounted, setMounted] = useState(props.visible)
   if (props.visible && !mounted) {
@@ -32,6 +39,9 @@ function OpenHomeNewBotSheet(props: {
   clientOf: (pairedHostId: string) => RpcClient | null
   onClose: () => void
   onAfterClose: () => void
+  seed?: NewBotSeed
+  computerId?: string
+  afterCreate?: (bot: PhoneBot, client: RpcClient | null) => Promise<void>
 }) {
   const openBotHome = useOpenBotHome({ standalone: true })
   const t = useMobileTranslation()
@@ -56,7 +66,8 @@ function OpenHomeNewBotSheet(props: {
   return (
     <MobileNewBotSheet
       visible={props.visible}
-      computerId={first?.id ?? null}
+      computerId={props.computerId ?? first?.id ?? null}
+      {...(props.seed ? { seed: props.seed } : {})}
       computers={computers}
       botsOn={botsOn}
       clientFor={clientFor}
@@ -73,8 +84,15 @@ function OpenHomeNewBotSheet(props: {
       onCreated={(bot, computer) => {
         props.onClose()
         const place = byId.get(computer.id)
-        if (place) {
-          openBotHome(place, bot)
+        const open = () => {
+          if (place) {
+            openBotHome(place, bot)
+          }
+        }
+        if (props.afterCreate) {
+          void props.afterCreate(bot, clientFor(computer.id)).finally(open)
+        } else {
+          open()
         }
       }}
     />

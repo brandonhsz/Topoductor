@@ -35,7 +35,18 @@ import { newWorkspaceOverlayHref } from '../new-workspace/new-workspace-overlay-
 import { handOffPastedPairingCode } from '../pairing/pasted-pairing-code'
 import { useMobileHomeData } from './use-mobile-home-data'
 import { useHomeSparePage } from './use-home-spare-page'
-import { HOME_TABS, type HomeMoreSectionId, type HomeTabId } from './tabs/home-tabs'
+import {
+  HOME_TABS,
+  MADRIGUERA_TABS,
+  type HomeBarTabId,
+  type HomeMoreSectionId,
+  type HomeTabId
+} from './tabs/home-tabs'
+import { MadrigueraHome } from '../madriguera/MadrigueraHome'
+import { MadrigueraModeSwitch } from '../madriguera/MadrigueraModeSwitch'
+import { useMadrigueraAssistant, type MadrigueraRow } from '../madriguera/madriguera-assistant'
+import { setHomeMode, useHomeMode } from '../madriguera/madriguera-preferences'
+import { isMadrigueraTab, useMadrigueraHomeTabs } from '../madriguera/use-madriguera-home-tabs'
 import { MobileHomeAgentsTab } from './tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
@@ -89,6 +100,9 @@ export function MobileHomeScreen() {
   const [agentsBarHeight, setAgentsBarHeight] = useState(0)
   const [botsBarHeight, setBotsBarHeight] = useState(0)
   const [focused, setFocused] = useState(true)
+  const mode = useHomeMode()
+  const madriguera = useMadrigueraAssistant(data.bots)
+  const madrigueraTabs = useMadrigueraHomeTabs(mode)
   // The newest bot tap: an older one, or one Home was left during, opens nothing once its store read lands.
   const botTap = useRef(0)
   useFocusEffect(
@@ -102,7 +116,14 @@ export function MobileHomeScreen() {
   )
   // What Home's bottom chrome covers: the tab bar, plus the Agents or Bots bar above it.
   const bottomCovered =
-    tabBarHeight + (tab === 'workspaces' ? agentsBarHeight : tab === 'bots' ? botsBarHeight : 0)
+    tabBarHeight +
+    (mode === 'madriguera'
+      ? 0
+      : tab === 'workspaces'
+        ? agentsBarHeight
+        : tab === 'bots'
+          ? botsBarHeight
+          : 0)
   // The pill floats over whatever screen is on top, so only a focused Home asks it to clear Home's bars.
   useMobileDictationClearance(focused && !atStart ? bottomCovered : 0)
   const agentActions = useAgentListRowActions(sortedHosts, applyAgentActivity)
@@ -116,7 +137,7 @@ export function MobileHomeScreen() {
   // Android Back leaves a More section for its list, then another tab for Activity, before it leaves the app.
   useFocusEffect(
     useCallback(() => {
-      if (tab === 'activity' || atStart) {
+      if (tab === 'activity' || atStart || mode === 'madriguera') {
         return undefined
       }
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -128,7 +149,7 @@ export function MobileHomeScreen() {
         return true
       })
       return () => subscription.remove()
-    }, [atStart, moreSection, selectTab, tab])
+    }, [atStart, mode, moreSection, selectTab, tab])
   )
 
   // Stable handlers keep the memoized Feed sections and desktop rows from redrawing on every Home update.
@@ -236,6 +257,17 @@ export function MobileHomeScreen() {
     },
     [openBotHome, router, t]
   )
+  const openMadrigueraItem = (row: MadrigueraRow, item: number) =>
+    row.offline ? void openBot(row) : openBotHome(row, row.bot, { item })
+  const selectBarTab = (next: HomeBarTabId) => {
+    if (!isMadrigueraTab(next)) {
+      selectTab(next)
+    } else if (next !== 'chat') {
+      madrigueraTabs.setTab(next)
+    } else if (madriguera.row) {
+      void openBot(madriguera.row)
+    }
+  }
   // + shows only when a connected computer takes a new bot; the tab's lines say why not.
   const canCreateBot = useMemo(
     () => homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined),
@@ -259,14 +291,16 @@ export function MobileHomeScreen() {
   const automationsHasFab = automationsHostId != null && automationsHostConnected
   // + shows only where it can work: Feed with a computer connected, Automations on a connected one.
   const fab =
-    tab === 'activity' && feedHasFab
-      ? { label: t('home.bottomBar.newWorkspace', 'New workspace'), onPress: newWorkspace }
-      : tab === 'more' && moreSection === 'automations' && automationsHasFab
-        ? {
-            label: t('home.automationsTab.newAutomation', 'New automation'),
-            onPress: () => openMobileAutomations(automationsHostId, { create: true })
-          }
-        : null
+    mode === 'madriguera'
+      ? null
+      : tab === 'activity' && feedHasFab
+        ? { label: t('home.bottomBar.newWorkspace', 'New workspace'), onPress: newWorkspace }
+        : tab === 'more' && moreSection === 'automations' && automationsHasFab
+          ? {
+              label: t('home.automationsTab.newAutomation', 'New automation'),
+              onPress: () => openMobileAutomations(automationsHostId, { create: true })
+            }
+          : null
   // Per-tab FAB clearance keeps scrolled controls clear without re-rendering other tabs on switch.
   const feedBottomInset = spacing.xl + (feedHasFab ? FAB_CLEARANCE : 0)
   const automationsBottomInset = spacing.xl + (automationsHasFab ? FAB_CLEARANCE : 0)
@@ -280,10 +314,30 @@ export function MobileHomeScreen() {
     // Agent rows swipe; no gesture root sits above Home.
     <AnnouncingHome data={data} focused={focused} onOpenTab={selectTab}>
       <SafeAreaView style={styles.container} edges={['top']}>
+        <MadrigueraModeSwitch mode={mode} onChange={setHomeMode} />
         <View style={styles.fill}>
+          {mode === 'madriguera' ? (
+            <MadrigueraHome
+              tab={madrigueraTabs.tab}
+              row={madriguera.row}
+              all={madriguera.all}
+              bots={bots}
+              connected={(hostId) => data.hostStates[hostId] === 'connected'}
+              clientOf={clientOf}
+              active={focused}
+              bottomInset={spacing.xl}
+              onOpenChat={(row) => void openBot(row)}
+              onOpenItem={openMadrigueraItem}
+              onPairDesktop={pairDesktop}
+            />
+          ) : null}
           {HOME_TABS.map((id) =>
             visitedTabs.has(id) ? (
-              <HomeTabPane key={id} visible={id === tab} spinnerActive={focused && id === tab}>
+              <HomeTabPane
+                key={id}
+                visible={mode === 'code' && id === tab}
+                spinnerActive={focused && mode === 'code' && id === tab}
+              >
                 {id === 'activity' ? (
                   <MobileHomeFeedTab
                     data={data}
@@ -362,13 +416,14 @@ export function MobileHomeScreen() {
         <View onLayout={(event) => setTabBarHeight(event.nativeEvent.layout.height)}>
           <HomeTabBarUnderKeyboard focused={focused}>
             <MobileHomeTabBar
-              tabs={HOME_TABS}
-              active={tab}
+              tabs={mode === 'madriguera' ? MADRIGUERA_TABS : HOME_TABS}
+              active={mode === 'madriguera' ? madrigueraTabs.tab : tab}
+              madrigueraBadge={madriguera.row?.needsYou ?? 0}
               bottomInset={insets.bottom}
               activityBadge={data.agentsNeedingYou.length + workflowRuns.waiting.length}
               botsBadge={data.bots.needsYou}
               workflowsBadge={workflowRuns.waiting.length}
-              onSelect={selectTab}
+              onSelect={selectBarTab}
             />
           </HomeTabBarUnderKeyboard>
         </View>

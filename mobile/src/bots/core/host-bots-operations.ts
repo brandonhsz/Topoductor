@@ -71,6 +71,10 @@ export const phoneBotSchema = z.looseObject({
   shareViewer: BotSchema.shape.shareViewer,
   // The link a bot was made from, so opening that link again offers it.
   sharedFrom: BotSchema.shape.sharedFrom,
+  // What it may do on its own; Madriguera's Settings holds back sending.
+  actionRules: BotSchema.shape.actionRules,
+  // The template it was made from: Madriguera finds its assistant by it.
+  templateId: BotSchema.shape.templateId,
   createdAt: salvagedOptional('createdAt', z.number()),
   // Most recent first where Connect Slack lists the host's other workspaces.
   updatedAt: salvagedOptional('updatedAt', z.number())

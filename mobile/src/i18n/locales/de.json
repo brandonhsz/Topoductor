@@ -8184,6 +8184,26 @@
           }
         }
       },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Dein persönlicher Assistent: morgens ein Überblick, sonst nur eine Nachricht, wenn etwas dich braucht.",
+        "firstChat": "Fragt, was dir wichtig ist und wann du nicht gestört werden willst, prüft Posteingang und Kalender und schreibt deinen ersten Überblick.",
+        "watches": "Dein Posteingang, dein Kalender und die Apps, die du verbindest",
+        "does": "Schreibt morgens einen Überblick, prüft alle zwei Stunden, entwirft Antworten und fragt, bevor es etwas sendet, bucht oder löscht.",
+        "reports": "Hier, jeden Morgen und sobald etwas dich braucht",
+        "example1": "Guten Morgen. 11:00 Call mit Ana; ich habe die Agenda entworfen. Die R2-Rechnung ist am Freitag fällig.",
+        "example2": "Braucht dein Okay: Antwort an Ana, die 11:00 bestätigt.",
+        "schedules": {
+          "brief": {
+            "when": "Täglich um 7:30 Uhr",
+            "what": "Morgenüberblick"
+          },
+          "check": {
+            "when": "Alle 2 Stunden, 9 bis 21 Uhr",
+            "what": "Prüfen, was dich braucht"
+          }
+        }
+      },
       "backToTemplates": "Zurück zu den Vorlagen",
       "category": {
         "coding": "Programmieren",
@@ -9687,6 +9707,7 @@
       "issueTriage": "Issues sichten",
       "feedbackThemes": "Feedback-Themen",
       "statusBrief": "Kurzer Statusbericht",
+      "personalBrief": "personal-brief",
       "specFormat": "Aufbau einer Spezifikation",
       "incidentTimeline": "Vorfallsablauf",
       "workspaceHygiene": "Arbeitsbereiche pflegen",
@@ -9701,6 +9722,7 @@
         "issue-triage": "Vergib Labels, finde Duplikate und frage in einem Kommentar nach fehlenden Angaben zum Nachstellen.",
         "feedback-themes": "Bündele Feedback nach Themen, ergänze Zahlen und kurze Zitate und verlinke vorhandene Issues.",
         "status-brief": "Was sich geändert hat, was blockiert ist und was entschieden werden muss. In weniger als zehn Zeilen.",
+        "personal-brief": "Ein Morgenüberblick über deinen Tag, Triage des Eingangs und Nachfragen vor dem Senden oder Buchen.",
         "spec-format": "Eine einseitige Spezifikation mit Problem, Entscheidung, Umfang und offenen Fragen.",
         "incident-timeline": "Halte Ereignisse mit Uhrzeit fest und entwirf danach einen Bericht ohne Schuldzuweisungen.",
         "workspace-hygiene": "Woran du abgeschlossene oder aufgegebene Arbeitsbereiche erkennst und was du vor dem Entfernen prüfst."
@@ -10682,5 +10704,73 @@
   "whatsNew": {
     "title": "Neuigkeiten",
     "page": "Seite {{number}} von {{count}}"
+  },
+  "madriguera": {
+    "mode": {
+      "code": "Code",
+      "madriguera": "Madriguera"
+    },
+    "tabs": {
+      "today": "Heute",
+      "chat": "Chat",
+      "journal": "Aktivität",
+      "settings": "Einstellungen"
+    },
+    "when": {
+      "tomorrow": "morgen {{time}}",
+      "yesterday": "gestern {{time}}"
+    },
+    "today": {
+      "morning": "Guten Morgen",
+      "afternoon": "Guten Tag",
+      "evening": "Guten Abend",
+      "onHostChecked": "Auf {{host}} · geprüft {{when}}",
+      "onHost": "Auf {{host}}",
+      "hostAway": "{{host}} antwortet nicht",
+      "latest": "Neueste",
+      "noMessages": "Noch nichts Neues",
+      "needsYou": "Braucht dein Okay",
+      "nothingWaits": "Nichts wartet auf dich",
+      "upNext": "Als Nächstes",
+      "ask": "Frag Madriguera…"
+    },
+    "away": {
+      "title": "Madriguera pausiert",
+      "line": "Es läuft auf {{host}} und kann nichts prüfen, bis dieser Computer zurück ist. Das ist der letzte Stand."
+    },
+    "journal": {
+      "needsYou": "Wartet auf dich",
+      "working": "In Arbeit",
+      "planned": "Geplant",
+      "done": "Diese Woche erledigt",
+      "failed": "Nicht abgeschlossen",
+      "loading": "Lese, was Madriguera getan hat…",
+      "empty": "Noch nichts. Der erste Überblick kommt morgen früh."
+    },
+    "settings": {
+      "saveFailed": "Konnte nicht speichern",
+      "where": "Wo es läuft",
+      "whereNote": "Madriguera läuft auf deinem Computer, nie in der Cloud. Solange dieser Computer aus ist oder schläft, kann es nichts prüfen.",
+      "away": "Antwortet nicht",
+      "elsewhere": "Auf einem anderen Computer einrichten",
+      "rhythm": "Rhythmus",
+      "rhythmNote": "Zwischen den Prüfungen schreibt es nur, wenn etwas dich braucht; der Rest wartet auf den Morgenüberblick.",
+      "reading": "Lese die Zeitpläne…",
+      "noSchedules": "Keine Zeitpläne",
+      "next": "Nächstes: {{when}}",
+      "off": "Aus",
+      "askFirst": "Erst fragen",
+      "askFirstNote": "Entwürfe macht es selbst; E-Mails senden oder deinen Kalender ändern wartet auf dein Okay.",
+      "send": "E-Mails senden und den Kalender ändern",
+      "more": "Connectoren, Gedächtnis und Hinweise",
+      "moreNote": "In den Einstellungen von Madrigueras Chat"
+    },
+    "setup": {
+      "origin": "Madriguera, dein persönlicher Assistent",
+      "lead": "Dein persönlicher Assistent. Jeden Morgen schreibt er dir einen Überblick über deinen Tag, prüft alle zwei Stunden Posteingang und Kalender und meldet sich nur, wenn etwas dich braucht. Entwürfe macht er selbst und fragt, bevor er etwas sendet oder bucht.",
+      "where": "Auf welchem Computer soll es laufen?",
+      "whereNote": "Es läuft dort, nicht in der Cloud: Wähle einen, der eingeschaltet bleibt. Google verbindest du im ersten Chat.",
+      "pair": "Computer verbinden"
+    }
   }
 }

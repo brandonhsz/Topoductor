@@ -8369,6 +8369,26 @@
           }
         }
       },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Votre assistant personnel : un point chaque matin, et un message seulement quand quelque chose vous attend.",
+        "firstChat": "Vous demande ce qui compte et quand ne pas vous déranger, vérifie votre boîte mail et votre agenda, puis rédige votre premier point.",
+        "watches": "Votre boîte mail, votre agenda et les apps que vous connectez",
+        "does": "Rédige un point le matin, vérifie toutes les deux heures, prépare des réponses et demande avant d’envoyer, de réserver ou de supprimer quoi que ce soit.",
+        "reports": "Ici, chaque matin, et dès que quelque chose vous attend",
+        "example1": "Bonjour. Appel avec Ana à 11 h ; j’ai préparé l’ordre du jour. La facture R2 est due vendredi.",
+        "example2": "Attend votre accord : répondre à Ana pour confirmer 11 h.",
+        "schedules": {
+          "brief": {
+            "when": "Tous les jours à 7 h 30",
+            "what": "Point du matin"
+          },
+          "check": {
+            "when": "Toutes les 2 heures, de 9 h à 21 h",
+            "what": "Vérifier ce qui vous attend"
+          }
+        }
+      },
       "backToTemplates": "Retour aux modèles",
       "category": {
         "coding": "Développement",
@@ -9892,6 +9912,7 @@
       "issueTriage": "Tri des issues",
       "feedbackThemes": "Thèmes des retours",
       "statusBrief": "Point d’avancement",
+      "personalBrief": "personal-brief",
       "specFormat": "Format de spécification",
       "incidentTimeline": "Chronologie d’incident",
       "workspaceHygiene": "Entretien des espaces de travail",
@@ -9906,6 +9927,7 @@
         "issue-triage": "Ajoutez les étiquettes, repérez les doublons et demandez les informations de reproduction manquantes en un seul commentaire.",
         "feedback-themes": "Regroupez les retours par thème avec des chiffres et de courtes citations, et indiquez les liens vers les issues existantes.",
         "status-brief": "Changements, blocages et décisions à prendre : un résumé en moins de dix lignes.",
+        "personal-brief": "Un point du matin sur votre journée, le tri de ce qui arrive, et une demande avant d’envoyer ou de réserver.",
         "spec-format": "Une spécification d’une page : problème, décision, périmètre et questions ouvertes.",
         "incident-timeline": "Tenez une chronologie horodatée, puis rédigez un compte rendu sans chercher de coupable.",
         "workspace-hygiene": "Comment reconnaître un espace de travail terminé ou abandonné et quoi vérifier avant de le supprimer."
@@ -10897,5 +10919,73 @@
   "whatsNew": {
     "title": "Nouveautés",
     "page": "Page {{number}} sur {{count}}"
+  },
+  "madriguera": {
+    "mode": {
+      "code": "Code",
+      "madriguera": "Madriguera"
+    },
+    "tabs": {
+      "today": "Aujourd’hui",
+      "chat": "Chat",
+      "journal": "Activité",
+      "settings": "Réglages"
+    },
+    "when": {
+      "tomorrow": "demain {{time}}",
+      "yesterday": "hier {{time}}"
+    },
+    "today": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir",
+      "onHostChecked": "Sur {{host}} · vérifié {{when}}",
+      "onHost": "Sur {{host}}",
+      "hostAway": "{{host}} ne répond pas",
+      "latest": "Dernier message",
+      "noMessages": "Rien de nouveau pour l’instant",
+      "needsYou": "Attend votre accord",
+      "nothingWaits": "Rien ne vous attend",
+      "upNext": "À venir",
+      "ask": "Demandez à Madriguera…"
+    },
+    "away": {
+      "title": "Madriguera est en pause",
+      "line": "Il tourne sur {{host}} et ne peut rien vérifier tant que cet ordinateur n’est pas de retour. Voici ce qu’il savait en dernier."
+    },
+    "journal": {
+      "needsYou": "Vous attend",
+      "working": "En cours",
+      "planned": "Prévu",
+      "done": "Fait cette semaine",
+      "failed": "Pas terminé",
+      "loading": "Lecture de ce qu’a fait Madriguera…",
+      "empty": "Rien pour l’instant. Son premier point arrive demain matin."
+    },
+    "settings": {
+      "saveFailed": "Impossible d’enregistrer",
+      "where": "Où il vit",
+      "whereNote": "Madriguera tourne sur votre ordinateur, jamais dans le cloud. Tant que cet ordinateur est éteint ou en veille, il ne peut rien vérifier.",
+      "away": "Ne répond pas",
+      "elsewhere": "Configurer sur un autre ordinateur",
+      "rhythm": "Rythme",
+      "rhythmNote": "Entre deux vérifications, il n’écrit que si quelque chose vous attend ; le reste attend le point du matin.",
+      "reading": "Lecture des horaires…",
+      "noSchedules": "Aucun horaire",
+      "next": "Prochain : {{when}}",
+      "off": "Désactivé",
+      "askFirst": "Me demander d’abord",
+      "askFirstNote": "Il rédige seul ; envoyer un e-mail ou modifier votre agenda attend votre accord.",
+      "send": "Envoyer des e-mails et modifier l’agenda",
+      "more": "Connecteurs, mémoire et alertes",
+      "moreNote": "Dans les réglages du chat de Madriguera"
+    },
+    "setup": {
+      "origin": "Madriguera, votre assistant personnel",
+      "lead": "Votre assistant personnel. Chaque matin, il vous écrit un point sur votre journée, vérifie votre boîte mail et votre agenda toutes les deux heures, et n’écrit que si quelque chose vous attend. Il rédige seul et demande avant d’envoyer ou de réserver quoi que ce soit.",
+      "where": "Sur quel ordinateur doit-il vivre ?",
+      "whereNote": "Il tourne là, pas dans le cloud : choisissez un ordinateur qui reste allumé. Vous connecterez Google dans son premier chat.",
+      "pair": "Connecter un ordinateur"
+    }
   }
 }

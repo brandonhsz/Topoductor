@@ -146,6 +146,8 @@ function translatedSkillName(skill: BotTemplateSkill, t: Translate): string {
       return t('bots.templateSkills.feedbackThemes', 'feedback-themes')
     case 'status-brief':
       return t('bots.templateSkills.statusBrief', 'status-brief')
+    case 'personal-brief':
+      return t('bots.templateSkills.personalBrief', 'personal-brief')
     case 'spec-format':
       return t('bots.templateSkills.specFormat', 'spec-format')
     case 'incident-timeline':

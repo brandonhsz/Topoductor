@@ -2943,6 +2943,8 @@
         "forcePushDetail": "git push --force, -f or +branch",
         "post": "Post messages and comments",
         "postDetail": "Replies in Slack and other connectors, and comments on GitHub issues and pull requests",
+        "send": "Send email and change the calendar",
+        "sendDetail": "topo gmail send, and creating, changing or answering calendar events",
         "allow": "On its own",
         "ask": "Ask me first",
         "never": "Never",
@@ -35487,6 +35489,26 @@
             "action": "Prep note"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Your personal assistant: a morning brief, and a message only when something needs you.",
+        "firstChat": "Asks what matters to you and when you don’t want to be disturbed, checks your inbox and calendar, and writes your first brief.",
+        "watches": "Your inbox, your calendar and the apps you connect",
+        "does": "Writes a morning brief, checks every two hours, drafts replies and asks before it sends, books or deletes anything.",
+        "reports": "Here, every morning, and as soon as something needs you",
+        "example1": "Good morning. 11:00 call with Ana; I drafted the agenda. The R2 invoice is due Friday.",
+        "example2": "Needs your ok: reply to Ana confirming 11:00.",
+        "schedules": {
+          "brief": {
+            "when": "Every day at 7:30 AM",
+            "what": "Morning brief"
+          },
+          "check": {
+            "when": "Every 2 hours, 9 AM to 9 PM",
+            "what": "Check for what needs you"
+          }
+        }
       }
     },
     "options": {
@@ -36693,6 +36715,7 @@
       "issueTriage": "issue-triage",
       "feedbackThemes": "feedback-themes",
       "statusBrief": "status-brief",
+      "personalBrief": "personal-brief",
       "specFormat": "spec-format",
       "incidentTimeline": "incident-timeline",
       "workspaceHygiene": "workspace-hygiene",
@@ -36707,6 +36730,7 @@
         "issue-triage": "Label, find duplicates, ask for missing repro details in one comment.",
         "feedback-themes": "Group feedback into themes with counts and short quotes; link existing issues.",
         "status-brief": "Changed, blocked, needs a decision: a brief in under ten lines.",
+        "personal-brief": "A morning brief of your day, triage of what comes in, and asking before sending or booking.",
         "spec-format": "A one-page spec: problem, decision, scope, open questions.",
         "incident-timeline": "Keep a timestamped timeline, then draft a blameless write-up.",
         "workspace-hygiene": "When a workspace is done or abandoned, and what to check before removing it."

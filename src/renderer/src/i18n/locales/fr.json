@@ -33227,6 +33227,26 @@
             "action": "Note de préparation"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Votre assistant personnel : un point chaque matin, et un message seulement quand quelque chose vous attend.",
+        "firstChat": "Vous demande ce qui compte et quand ne pas vous déranger, vérifie votre boîte mail et votre agenda, puis rédige votre premier point.",
+        "watches": "Votre boîte mail, votre agenda et les apps que vous connectez",
+        "does": "Rédige un point le matin, vérifie toutes les deux heures, prépare des réponses et demande avant d’envoyer, de réserver ou de supprimer quoi que ce soit.",
+        "reports": "Ici, chaque matin, et dès que quelque chose vous attend",
+        "example1": "Bonjour. Appel avec Ana à 11 h ; j’ai préparé l’ordre du jour. La facture R2 est due vendredi.",
+        "example2": "Attend votre accord : répondre à Ana pour confirmer 11 h.",
+        "schedules": {
+          "brief": {
+            "when": "Tous les jours à 7 h 30",
+            "what": "Point du matin"
+          },
+          "check": {
+            "when": "Toutes les 2 heures, de 9 h à 21 h",
+            "what": "Vérifier ce qui vous attend"
+          }
+        }
       }
     },
     "options": {
@@ -36071,6 +36091,7 @@
       "issueTriage": "Tri des issues",
       "feedbackThemes": "Thèmes des retours",
       "statusBrief": "Point d’avancement",
+      "personalBrief": "personal-brief",
       "specFormat": "Format de spécification",
       "incidentTimeline": "Chronologie d’incident",
       "workspaceHygiene": "Entretien des espaces de travail",
@@ -36085,6 +36106,7 @@
         "issue-triage": "Ajoutez les étiquettes, repérez les doublons et demandez les informations de reproduction manquantes en un seul commentaire.",
         "feedback-themes": "Regroupez les retours par thème avec des chiffres et de courtes citations, et indiquez les liens vers les issues existantes.",
         "status-brief": "Changements, blocages et décisions à prendre : un résumé en moins de dix lignes.",
+        "personal-brief": "Un point du matin sur votre journée, le tri de ce qui arrive, et une demande avant d’envoyer ou de réserver.",
         "spec-format": "Une spécification d’une page : problème, décision, périmètre et questions ouvertes.",
         "incident-timeline": "Tenez une chronologie horodatée, puis rédigez un compte rendu sans chercher de coupable.",
         "workspace-hygiene": "Comment reconnaître un espace de travail terminé ou abandonné et quoi vérifier avant de le supprimer."
