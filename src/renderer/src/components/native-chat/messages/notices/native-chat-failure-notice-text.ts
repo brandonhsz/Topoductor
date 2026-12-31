@@ -1,5 +1,6 @@
 import type { Translate } from '@/i18n/use-translate'
 import type { AgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import { commandUnavailableText } from '#shared/agent-session/failures/agent-session-command-refusal-words'
 import {
   agentCliInstallationFailureWords,
   sayAgentSessionFailureEnglish
@@ -51,6 +52,9 @@ export function nativeChatFailureNoticeText({
   wslDistro?: string | null
   t: Translate
 }): string {
+  if (failure?.kind === 'commandUnavailable') {
+    return commandUnavailableText(text, sayAgentSessionFailureTranslated)
+  }
   if (failure) {
     // Reword only text fully described by its fact; other host text may carry command advice.
     if (REWORDABLE_FAILURE_KINDS.has(failure.kind) || failure.startProblem) {

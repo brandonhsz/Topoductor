@@ -491,16 +491,14 @@ import {
   ScreencastUnsubscribe
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
+import { ChatMoveCheckParams } from './chat-move/chat-move-check'
 import {
   ChatMoveCreateParams,
-  ChatMoveDiscardParams,
   ChatMoveFinishParams,
   ChatMoveIdentity,
-  ChatMoveLockParams,
-  ChatMovePackParams,
-  ChatMoveReadParams,
-  ChatMoveStageParams
+  ChatMoveLockParams
 } from './chat-move/chat-move-params'
+import { ChatMoveTransferParams } from './chat-move/chat-move-transfer'
 import {
   ClaudeArtifactsChangesParams,
   ClaudeArtifactsDeleteParams,
@@ -524,6 +522,7 @@ import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notificat
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
 import { DesktopMirrorKeybindingSet, DesktopMirrorPatch } from './client-ui/desktop-mirror-params'
+import { MobileAnnouncementsSeenParams } from './client-ui/mobile-announcements-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
 import { WebSessionStart, WebSessionTarget } from './client-ui/web-session-params'
 import { ClientWriteAnswer } from './client-writes/client-write-params'
@@ -2067,14 +2066,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.wait': Wait,
   'browser.zoom': PageZoom,
   'chatMove.cancel': ChatMoveIdentity,
+  'chatMove.check': ChatMoveCheckParams,
   'chatMove.create': ChatMoveCreateParams,
   'chatMove.decision': ChatMoveIdentity,
-  'chatMove.discard': ChatMoveDiscardParams,
   'chatMove.finish': ChatMoveFinishParams,
   'chatMove.lock': ChatMoveLockParams,
-  'chatMove.pack': ChatMovePackParams,
-  'chatMove.readChunk': ChatMoveReadParams,
-  'chatMove.stageChunk': ChatMoveStageParams,
+  'chatMove.transfer': ChatMoveTransferParams,
   'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
@@ -2553,6 +2550,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.signIn.wait': McpServerSignInWait,
   'mcpServers.signOut': McpServerTarget,
   'mcpServers.update': McpServerUpdate,
+  'mobileAnnouncements.seen': MobileAnnouncementsSeenParams,
   'mobileRelay.hosts.list': null,
   'mobileRelay.hosts.unwatchRows': null,
   'mobileRelay.hosts.worktrees': MobileRelayHostWorktreesParamsSchema,

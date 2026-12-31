@@ -4,9 +4,9 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { TOPOD_WSL_HOLDER_RELEASE_FILENAME } from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
-import { writeSecureFile } from '../../../shared/secure-storage/secure-file'
-import { TOPOD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+import { TOPOD_WSL_HOLDER_RELEASE_FILENAME } from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+import { writeSecureFile } from '#shared/secure-storage/secure-file'
+import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import type { TopodDaemonRetirement } from '../daemon/topod-daemon-retirement'
 
 export function topodWslHolderReleasePath(userDataPath: string): string {

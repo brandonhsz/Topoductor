@@ -1,7 +1,7 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
 import { windowsRegisteredInstallDirectories } from '../windows/windows-registered-install-directories'
-import type { TopoUninstallInstallKind } from '../../shared/uninstall/topo-uninstall-types'
+import type { TopoUninstallInstallKind } from '#shared/uninstall/topo-uninstall-types'
 
 export type TopoInstallIdentity = {
   installKind: TopoUninstallInstallKind

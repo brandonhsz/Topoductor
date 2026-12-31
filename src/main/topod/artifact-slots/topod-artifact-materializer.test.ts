@@ -18,7 +18,7 @@ import { z } from 'zod'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
-} from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/node-runtime/node-runtime-pin'
 import {
   TOPOD_MOBILE_WEB_MANIFEST,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
@@ -28,13 +28,13 @@ import {
   TOPOD_VERSION_FILENAME,
   topodTemplateCommonFilenames,
   topodTemplateTargetFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   getAppEnvironment,
   hasAppEnvironment,
   setAppEnvironment,
   type AppEnvironment
-} from '../../../shared/app-lifecycle/app-environment'
+} from '#shared/app-lifecycle/app-environment'
 import {
   assembleTopodArtifact,
   materializeTopodArtifact,

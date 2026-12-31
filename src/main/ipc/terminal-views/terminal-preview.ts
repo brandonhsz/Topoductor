@@ -3,7 +3,7 @@ import {
   LOCAL_PREVIEW_CLIENT_PREFIX,
   type TerminalPreviewConnectResult,
   type TerminalPreviewSnapshot
-} from '../../../shared/terminal/replay/terminal-preview'
+} from '#shared/terminal/replay/terminal-preview'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import {
   TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES,

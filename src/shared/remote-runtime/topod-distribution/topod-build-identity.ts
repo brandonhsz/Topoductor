@@ -7,7 +7,7 @@ import {
   TOPOD_STANDALONE_WINDOWS_EXECUTABLE
 } from './topod-standalone-executable'
 
-export const TOPOD_BUILD_HASH_LENGTH = 16
+const TOPOD_BUILD_HASH_LENGTH = 16
 export const TOPOD_BUILD_HASH_FILENAME = '.build-hash'
 
 const BUILD_HASH_RE = /^[0-9a-f]{16}$/

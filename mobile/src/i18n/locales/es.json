@@ -137,6 +137,9 @@
       "enterCodeStep": "Introducir este código",
       "waitingForPage": "Esperando a que termines en la página",
       "signedInAs": "Sesión iniciada como {{email}}"
+    },
+    "cliLogin": {
+      "name": "Inicio de sesión de {{agent}} CLI"
     }
   },
   "agentHistory": {
@@ -706,6 +709,10 @@
       "contextCleared": "Contexto borrado",
       "plan": "Plan",
       "botCreated": "Bot creado",
+      "modelRequiresCliVersion": "{{model}} requiere {{cli}} {{minVersion}} o posterior.",
+      "modelRequiresNewerCli": "{{model}} requiere una versión más reciente de {{cli}}.",
+      "cliUpdatedSendAgain": "{{cli}} se actualizó. Envía el mensaje de nuevo.",
+      "cliUpdatedNewChat": "{{cli}} se actualizó. Inicia un chat nuevo para usar la nueva versión.",
       "stoppedManually": "Detenido manualmente",
       "permissionDenied": "{{agent}} denegó el permiso. Ver detalles.",
       "safetyReviewApproved": "{{agent}} aprobó esta acción. Ver detalles.",
@@ -3619,7 +3626,9 @@
         "runningInstancesCheckFailed": "No se pudo comprobar si hay otras instancias de Topo en ejecución. Topo permanece abierto. Inténtalo de nuevo. Si la comprobación sigue fallando, cierra las demás instancias de Topo y los servidores topo serve en segundo plano, y luego sal de Topo para que la actualización se instale al salir. Vuelve a abrir Topo después.",
         "serveRestartPrepareFailed": "No se pudo preparar el reinicio supervisado del servidor. Topo sigue en ejecución.",
         "serveNotSupervised": "Este proceso topo serve no fue iniciado por un supervisor compatible con actualizaciones. Déjalo en ejecución y actualiza Topo mediante su gestor de servicios.",
-        "serveUpdateIncomplete": "La actualización del servidor no se completó: {{reason}}"
+        "serveUpdateIncomplete": "La actualización del servidor no se completó: {{reason}}",
+        "updateServerUnreachable": "No se pudo contactar con el servidor de actualizaciones. Vuelve a intentarlo en unos minutos.",
+        "releaseNotReady": "Aún no hay una versión más reciente disponible para este dispositivo. Vuelve a comprobarlo más tarde."
       }
     },
     "updateNotice": {
@@ -4692,7 +4701,7 @@
       "startServiceRestarted": "El servicio en segundo plano de Topo se reinició mientras se iniciaba este chat.",
       "startServerLog": "El registro del servidor tiene más información: logs/topod.trace.ndjson en la carpeta de datos de Topo de ese equipo.",
       "mcpServerFailed": "El servidor MCP {{server}} no pudo conectarse. Vuelve a conectarlo o quítalo.",
-      "codexSystemHomeMissing": "Faltaba la carpeta predeterminada del sistema de Codex cuando este chat intentó iniciarse. En el equipo donde se ejecuta este chat, usa una terminal con el mismo HOME que este chat y ejecuta `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` con la misma instalación compatible de Codex. Cuando Codex haya creado ~/.codex, detén ese comando y reintenta el chat.",
+      "codexSystemHomeMissing": "Faltaba la carpeta del inicio de sesión de Codex CLI cuando este chat intentó iniciarse. En el equipo donde se ejecuta este chat, usa una terminal con el mismo HOME que este chat y ejecuta `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` con la misma instalación compatible de Codex. Cuando Codex haya creado ~/.codex, detén ese comando y reintenta el chat.",
       "conversationOpenElsewhere": "Otra ventana, terminal o chat de Codex tiene abierta esta conversación. Ciérrala allí e inténtalo de nuevo.",
       "conversationHeldByTopoServer": "El servidor de Codex propio de Topo aún tiene abierta esta conversación. Cierra tus otros chats de Codex, espera unos dos minutos e inténtalo de nuevo.",
       "permissionCheckUnavailable": "{{agent}} no pudo comprobar los permisos de las herramientas. Algunas acciones no se ejecutaron. Puedes continuar en este chat.",
@@ -7269,6 +7278,7 @@
       "botPaused": "{{bot}} está en pausa, así que Topo omitió esta ejecución.",
       "earlierRunQueued": "Una ejecución programada anterior aún esperaba para iniciarse, así que Topo omitió esta.",
       "mailSenderNotConfirmed": "Un correo nuevo coincidía con esta regla, pero Topo no pudo confirmar el remitente con las comprobaciones de Gmail, así que se omitió.",
+      "chatMoveInProgress": "Se está trasladando este chat. No se envió ningún mensaje.",
       "sessionBusy": "Sesión ocupada",
       "precheckDidNotExit": "La comprobación previa no terminó en {{seconds}} s.",
       "newWorkspaceDidNotStart": "El nuevo espacio de trabajo y su agente no se iniciaron en {{seconds}} s.",
@@ -10806,7 +10816,7 @@
     "codexLoginExited": "El inicio de sesión de Codex salió con el código {{code}}.",
     "codexLoginExitedWithoutCode": "El inicio de sesión de Codex salió con un código desconocido.",
     "codexLoginWithoutEmail": "El inicio de sesión de Codex se completó, pero Topo no pudo resolver el correo electrónico de la cuenta.",
-    "codexCustomProviderPinned": "Topo no puede añadir una cuenta de Codex OAuth mientras ~/.codex/config.toml fije el proveedor personalizado {{provider}}. Sigue usando la cuenta predeterminada del sistema para este proveedor, o elimina model_provider (o establécela en \"openai\") antes de añadir una cuenta OAuth. Topo dejó tu configuración sin cambios.",
+    "codexCustomProviderPinned": "Topo no puede añadir una cuenta de Codex OAuth mientras ~/.codex/config.toml fije el proveedor personalizado {{provider}}. Sigue usando el inicio de sesión de la CLI de Codex para este proveedor, o elimina model_provider (o establécela en \"openai\") antes de añadir una cuenta OAuth. Topo dejó tu configuración sin cambios.",
     "codexSignInTimedOut": "El inicio de sesión de Codex tardó demasiado en terminar. Vuelve a intentarlo.",
     "codexSignInClosedEarly": "No se completó el inicio de sesión de Codex",
     "claudeCliNotFound": "No se encontró Claude Code CLI. Instala Claude Code y asegúrate de que `claude` esté en tu PATH (reinicia Topo si acabas de instalarlo) y vuelve a intentarlo.",
@@ -11016,5 +11026,9 @@
       "update": "Requiere actualización",
       "waking": "Activándose"
     }
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "page": "Página {{number}} de {{count}}"
   }
 }

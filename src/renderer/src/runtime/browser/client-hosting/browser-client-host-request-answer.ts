@@ -1,4 +1,4 @@
-import { getTopodSshDeployment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { getTopodSshDeployment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { useAppStore } from '@/store/index'
 import { getRuntimeEnvironmentRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
 

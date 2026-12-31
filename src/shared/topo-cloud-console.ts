@@ -3,7 +3,7 @@
 import type { TopoProfileAuthStatus } from './topo-profiles/topo-profiles'
 
 /** The capability auth sets for accounts that can use the web console. */
-export const TOPO_CLOUD_CONSOLE_CAPABILITY = 'billing'
+const TOPO_CLOUD_CONSOLE_CAPABILITY = 'billing'
 
 const TOPO_CLOUD_CONSOLE_SECTIONS = ['home'] as const
 export type TopoCloudConsoleSection = (typeof TOPO_CLOUD_CONSOLE_SECTIONS)[number]

@@ -4,8 +4,8 @@ const ATOM = Symbol.for('orca.declarative.atom')
 
 /** Where a keyed atom's value survives: `memory` (this panel run), `plugin`, `workspace`, or
  *  `storage`: the plugin's own storage under the atom's key, shared with its worker. */
-export type TopoPersistScope = 'memory' | 'plugin' | 'workspace' | 'storage'
-export type TopoAtomOptions<T> = {
+type TopoPersistScope = 'memory' | 'plugin' | 'workspace' | 'storage'
+type TopoAtomOptions<T> = {
   persist?: TopoPersistScope
   /** Bump when the stored shape changes; `migrate` then receives the older value. */
   version?: number

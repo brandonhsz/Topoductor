@@ -87,7 +87,7 @@ vi.mock('../../../managed-server/activation/topod-active-readiness', async (orig
 // The guest's answer to the serving probe: alive, ready, its pid, and how it was started.
 vi.mock('../../../managed-server/install/topod-remote-runtime-control', async (original) => ({
   ...(await original<object>()),
-  execTopodRemote: async () => {
+  readTopodRemote: async () => {
     const end = '\n__TOPO_ACTIVE_PROBE_END__\n'
     const id = guest.serverId ? `TOPO_WSL_DISTRO_GUID=${guest.serverId}\n` : ''
     return `LIVE${end}{}${end}77\n__TOPO_WSL_HOST_LAUNCH__\n${id}`

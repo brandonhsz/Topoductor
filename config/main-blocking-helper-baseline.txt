@@ -224,10 +224,12 @@
 1 src/main/claude/transcripts/claude-transcript-catch-up.ts
 1 src/main/claude/transcripts/claude-transcript-recovery.ts
 10 src/main/cli/appimage/appimage-copy-pre-extraction.ts # one-shot AppImage pre-extraction opens O_NOFOLLOW descriptor before extracting (#17321)
+14 src/main/cli/appimage/appimage-descriptor.ts # one-shot AppImage O_NOFOLLOW descriptor helpers split out of appimage-runtime-identity.ts (#17321)
 4 src/main/cli/appimage/appimage-extract-runner.ts # one-shot AppImage extraction runner split out of appimage-extracted-root.ts (whose row shrank by 14, #17321)
 12 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-stable-launcher.ts
+10 src/main/cli/appimage/appimage-runtime-identity.ts
 4 src/main/cli/appimage/appimage-serve-preparation.ts # one-shot AppImage serve preparation opens O_NOFOLLOW descriptor before extracting (#17321)
 22 src/main/cli/appimage/appimage-stable-launcher.ts
 8 src/main/cli/appimage/cli-appimage.ts
@@ -1252,7 +1254,7 @@
 2 src/main/runtime/rpc/methods/bots-update.ts
 1 src/main/runtime/rpc/methods/bots-usage.ts # fork: the chat-tree host reads paired-server asks from SQLite
 1 src/main/runtime/rpc/methods/bots-versions.ts # restoring a tools version writes through the bot tools file and its synchronous credential store, once per press, as bots-tools.ts does; each turn's save reads the file as text instead
-3 src/main/runtime/rpc/methods/bots.ts
+2 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/bots/access/write-turn.ts
 2 src/main/runtime/rpc/methods/bots/chats/chat-tree.ts
 1 src/main/runtime/rpc/methods/bots/items/items-add.ts
@@ -1372,6 +1374,7 @@
 1 src/main/runtime/rpc/methods/terminal/session-terminal-scrollback.ts
 3 src/main/runtime/rpc/methods/terminal/terminal-lifecycle-methods.ts
 1 src/main/runtime/rpc/methods/topod/topod-migration.ts
+1 src/main/runtime/rpc/server/desktop-runtime-rpc-options.ts # existing one-time bundled web client lookup moved from main-process-runtime-launch.ts
 5 src/main/runtime/rpc/server/network-source-policy-store.ts
 3 src/main/runtime/rpc/server/pairing/bot-share-device-store.ts # startup load hardens and sets aside a corrupt file once; per share change writeSecureFileAsync keeps only its renameSync
 2 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
@@ -1482,7 +1485,7 @@
 1 src/main/startup/main-process-observers.ts # Topo addition (fan control, Claude artifacts, solo relay) raised this one-shot startup/auth path (re-sync grandfather)
 1 src/main/startup/main-process-preflight-failure.ts
 25 src/main/startup/main-process-preflight.ts # set Wayland GPU switches before app readiness using the i915 probe; +1 one-shot startup captureBackendBootstrap desktop-core-owner resolution; +1 one-shot pre-ready macOS update-restart sentinel
-10 src/main/startup/main-process-ready-backend.ts # one-shot startup foundation + linux realtime scheduling guard + desktop-core-owner ready/quit/unavailable lifecycle hooks for backend-owned desktop mode
+11 src/main/startup/main-process-ready-backend.ts # backend exit profile check before restart + one-shot startup foundation + linux realtime scheduling guard + desktop-core-owner ready/quit/unavailable lifecycle hooks for backend-owned desktop mode
 11 src/main/startup/main-process-ready-foundation.ts
 3 src/main/startup/main-process-ready-runtime.ts # Topo addition (fan control, Claude artifacts, solo relay) plus upstream linux realtime guard raised this one-shot startup path (re-sync grandfather)
 2 src/main/startup/main-process-ready.ts # one-shot startup dispatch to initializeBackendOwnedMainProcessReady, initializeMainProcessI18nAndMenu, and Windows signing-bridge one-hop startup (#66318)
@@ -1495,6 +1498,7 @@
 2 src/main/startup/orca-user-data-import-startup.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 1 src/main/startup/plugin-startup/lazy-main-process-plugins.ts # moved unchanged from desktop-core-composition.ts (one-shot lazy plugin startup)
 2 src/main/startup/plugin-startup/main-process-plugins.ts
+2 src/main/startup/profile-startup/backend-profile-recovery.ts # read index and move intents at core exit before a replacement writer can start
 2 src/main/startup/profile-startup/desktop-profile-instance-lock.ts
 5 src/main/startup/profile-startup/profile-state-recovery-preflight.ts
 2 src/main/startup/profile-startup/single-instance-lock.ts
@@ -1593,7 +1597,7 @@
 4 src/main/topod/host-lifecycle/topod-lifecycle.ts
 3 src/main/topod/host-runtime/topod-entry.ts
 5 src/main/topod/host-runtime/topod-host-adapters.ts
-2 src/main/topod/host-runtime/topod-runtime-rpc.ts
+3 src/main/topod/host-runtime/topod-runtime-rpc.ts # desktop backend checks the bundled web client once at startup instead of the server lookup
 2 src/main/topod/host-runtime/topod-session-scanner-idle.ts
 1 src/main/topod/host-runtime/topod-speech-services.ts
 2 src/main/topod/host-runtime/topod-wsl-host-login-environment.ts
@@ -1633,8 +1637,6 @@
 1 src/main/updater/lifecycle/updater-settings.ts # call moved unchanged from lifecycle/updater-remote-status.ts
 4 src/main/updater/lifecycle/updater-setup.ts
 1 src/main/updater/lifecycle/windows-update-install-directory.ts
-14 src/main/updater/linux-package/appimage-descriptor.ts # one-shot AppImage O_NOFOLLOW descriptor helpers split out of appimage-runtime-identity.ts (#17321)
-10 src/main/updater/linux-package/appimage-runtime-identity.ts
 2 src/main/updater/linux-package/linux-package-downloaded-status.ts
 2 src/main/updater/linux-package/linux-package-install-command.ts
 2 src/main/updater/linux-package/linux-package-update-recovery.ts

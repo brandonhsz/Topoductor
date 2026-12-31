@@ -2,8 +2,8 @@ import {
   teamDisablesUpdatesFor,
   teamRequiresMinimumUpdateFor,
   type TopoCloudTeamPolicy
-} from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
-import type { AutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
+} from '#shared/topo-profiles/topo-cloud-team-policy'
+import type { AutomaticUpdateMode } from '#shared/updater/automatic-update-mode'
 
 export type AutomaticUpdatesSettingState = {
   teamDisabled: boolean

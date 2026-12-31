@@ -1,4 +1,4 @@
-import type { StructuredAgentSessionCommandRefusalCause } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import type { StructuredAgentSessionCommandRefusalCause } from '#shared/agent-session/view/structured-agent-session-composer'
 
 export type NativeChatComposerErrorDetail = {
   /** Error text Topo did not write, shown apart and copyable. */

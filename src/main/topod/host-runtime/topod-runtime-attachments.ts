@@ -1,5 +1,7 @@
 import type { OpenAccountBrowser } from '../../topo-profiles/cloud-console/cloud-console-link'
 import { loadStoredBotGroups } from '../../bots/groups/bot-group-runtime-registry'
+import { startRemoteServerUpdaterBackgroundChecks } from '../../runtime/hosts/management/remote-server-updater'
+import { resolveAutomaticUpdateMode } from '#shared/updater/automatic-update-mode'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -52,6 +54,9 @@ export async function attachTopodRuntimeServices(args: {
   registerCleanup(installExternalWorktreeLineageAdoption(runtime, () => store))
 
   args.attachAccounts()
+  startRemoteServerUpdaterBackgroundChecks(
+    () => resolveAutomaticUpdateMode(store.getSettings()) !== 'off'
+  )
   // Desktop starts these with its window; without them Folder projects with a .git never upgrade here (#59360).
   const { setRepoRemoteClientNotifier } =
     await import('../../runtime/events/repos-changed-notification')

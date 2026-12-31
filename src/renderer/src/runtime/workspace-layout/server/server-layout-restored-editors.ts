@@ -9,8 +9,8 @@ import {
   findRuntimeWorkspaceFileRoute,
   type RuntimeWorkspaceFileRoute
 } from '@/lib/files/access/runtime-workspace-file-route'
-import { getManagedTopodSshTargetId } from '../../../../../shared/execution-host/managed-topod-execution-host'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { getManagedTopodSshTargetId } from '#shared/execution-host/managed-topod-execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 
 /** `route` is null until the server's workspace route is known. */
 export type RestoredEditorReown = { file: OpenFile; route: RuntimeWorkspaceFileRoute | null }

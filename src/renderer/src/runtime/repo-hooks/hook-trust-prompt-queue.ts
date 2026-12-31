@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedTopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import {
   capturePairedHookTrustPairing,
   isPairedRuntimeHostId,

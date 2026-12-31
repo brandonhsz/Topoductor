@@ -1,5 +1,5 @@
 /** Ends a cutover on one proven slot. */
-import type { TopodPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import type { TopodPendingActivationIntent } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationLockControl } from '../../../../main/managed-server/activation/topod-activation-lock'
 import type {
   TopodActivationRecord,

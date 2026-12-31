@@ -1,11 +1,9 @@
+import { chatMoveInstallHeld } from '../../updater/lifecycle/chat-move-install-hold'
 // The standalone server's updater: one host-owned controller admits check, download and install
 // one at a time under one abort lifetime, and host shutdown joins whatever is in flight.
 import { rm } from 'node:fs/promises'
 import process from 'node:process'
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
+import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   assertExpectedRemoteUpdateVersion,
@@ -14,10 +12,11 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import { topodUpdateNoticePath } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
-import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { configureRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import { runTopodBackgroundChecks } from './topod-background-release-checks'
+import { answerTopodReleaseCheck, type TopodReleaseCheckAnswer } from './topod-release-check'
 import {
   resolveTopodReleaseTarget,
   stagedTopodReleaseStands,
@@ -44,7 +43,6 @@ import {
   assertTopodPinnedVersionAllowed,
   topodPolicyErrorStatus,
   topodRemoteUpdateSupport,
-  resolveTopodPolicyCheckStatus,
   watchTopodEmergencyFloor
 } from './topod-update-team-policy'
 
@@ -129,71 +127,53 @@ export async function createTopodRemoteUpdaterController(
     }
   }
 
-  const runCheck = async (targetTag: string): Promise<void> => {
-    try {
-      await rm(topodUpdateNoticePath(userDataPath), { force: true }).catch(() => undefined)
-      await assertStoreWritable()
-      const policyStatus = await resolveTopodPolicyCheckStatus(
-        getAppVersion(),
-        targetTag,
-        options.fetch,
-        signal
-      )
-      if (policyStatus) {
-        checkedRelease = null
-        status = policyStatus
-        return
-      }
-      const resolved = await resolveRelease({ arch, targetTag, signal })
-      signal.throwIfAborted()
-      const currentVersion = getAppVersion()
-      if (!resolved.available) {
-        checkedRelease = null
-        const requestedVersion = normalizeTagToVersion(targetTag)
-        if (
-          (resolved.reason === 'not-published' || resolved.reason === 'asset-missing') &&
-          isValidAppVersion(requestedVersion) &&
-          isValidAppVersion(currentVersion) &&
-          compareAppVersions(requestedVersion, currentVersion) > 0
-        ) {
-          status = {
-            state: 'error',
-            ...updaterCodedMessage('releaseNotReady'),
-            retryable: true,
-            userInitiated: true
-          }
-          return
-        }
-        status = { state: 'not-available', userInitiated: true }
-        return
-      }
-      if (compareAppVersions(resolved.release.version, currentVersion) <= 0) {
-        checkedRelease = null
-        status = { state: 'not-available', userInitiated: true }
-        return
-      }
-      // A copy: the resolver's object is not ours to trust later.
-      checkedRelease = { ...resolved.release }
-      const stands = await stagedTopodReleaseStands(stagedCandidate, checkedRelease, isSlotComplete)
-      // A stop during the slot probe publishes no answer.
-      signal.throwIfAborted()
-      if (stagedCandidate && !stands) {
-        stagedCandidate = null
-        status = { state: 'available', version: checkedRelease.version, changelog: null }
-        collector.schedule()
-      } else {
-        status = stagedCandidate
-          ? { state: 'downloaded', version: stagedCandidate.appVersion }
-          : { state: 'available', version: checkedRelease.version, changelog: null }
-      }
-    } catch (error) {
-      status = {
-        state: 'error',
-        ...topodPolicyErrorStatus(errorMessage(error)),
-        userInitiated: true
-      }
+  const answerCheck = (targetTag: string | undefined): Promise<TopodReleaseCheckAnswer> =>
+    answerTopodReleaseCheck({
+      arch,
+      targetTag,
+      currentVersion: getAppVersion(),
+      signal,
+      fetch: options.fetch,
+      resolveRelease,
+      assertStoreWritable,
+      stagedStands: (release) => stagedTopodReleaseStands(stagedCandidate, release, isSlotComplete)
+    })
+  const showCheckAnswer = (answer: TopodReleaseCheckAnswer): void => {
+    checkedRelease = answer.release
+    if (stagedCandidate && answer.status.state === 'available') {
+      stagedCandidate = null
+      collector.schedule()
     }
+    status = answer.status
   }
+
+  const runCheck = async (targetTag: string | undefined): Promise<void> => {
+    await rm(topodUpdateNoticePath(userDataPath), { force: true }).catch(() => undefined)
+    showCheckAnswer(await answerCheck(targetTag))
+  }
+
+  /** Never claims the updater: anything a client did meanwhile wins, and a failure changes nothing. */
+  const checkInBackground = async (options: { keepFailure: boolean }): Promise<boolean> => {
+    const before = status
+    if (
+      operation ||
+      stagedCandidate ||
+      before.state === 'checking' ||
+      (options.keepFailure && before.state === 'error')
+    ) {
+      return true
+    }
+    const answer = await answerCheck(undefined)
+    if (operation || status !== before || signal.aborted) {
+      return true
+    }
+    if (answer.status.state === 'error') {
+      return false
+    }
+    showCheckAnswer(answer)
+    return true
+  }
+  let backgroundChecks: Promise<void> | null = null
 
   const runDownload = async (release: TopodReleaseTarget): Promise<void> => {
     try {
@@ -223,8 +203,7 @@ export async function createTopodRemoteUpdaterController(
         state: 'error',
         failurePhase: 'download',
         version: release.version,
-        message: errorMessage(error),
-        retryable: true
+        ...topodPolicyErrorStatus(errorMessage(error))
       }
     } finally {
       collector.resumeAfterStaging()
@@ -253,6 +232,9 @@ export async function createTopodRemoteUpdaterController(
         listDaemonGenerations: options.listDaemonGenerations
       })
       signal.throwIfAborted()
+      if (chatMoveInstallHeld()) {
+        throw new Error('remote_update_busy')
+      }
       status = { state: 'downloaded', version: candidate.appVersion, installing: true }
       await writeIntent(
         userDataPath,
@@ -285,12 +267,18 @@ export async function createTopodRemoteUpdaterController(
   return {
     getSnapshot,
     check: (runtimeId, checkOptions) => {
-      const targetTag = requireTopodUpdatePin(checkOptions?.targetTag)
+      // A phone names no version: it asks for the newest one.
+      const targetTag = checkOptions?.targetTag?.trim() || undefined
       assertIdle()
-      assertTopodPinnedVersionAllowed(getAppVersion(), targetTag)
+      if (targetTag) {
+        assertTopodPinnedVersionAllowed(getAppVersion(), targetTag)
+      }
       status = { state: 'checking', userInitiated: true }
       own('checking', runCheck(targetTag))
-      return { ...getSnapshot(runtimeId), pinnedVersion: normalizeTagToVersion(targetTag) }
+      return {
+        ...getSnapshot(runtimeId),
+        ...(targetTag ? { pinnedVersion: normalizeTagToVersion(targetTag) } : {})
+      }
     },
     download: (runtimeId) => {
       assertIdle()
@@ -329,10 +317,13 @@ export async function createTopodRemoteUpdaterController(
       timer.unref?.()
       return { accepted: true, fromVersion, targetVersion: candidate.appVersion, runtimeId }
     },
+    startBackgroundChecks: (isEnabled) => {
+      backgroundChecks ??= runTopodBackgroundChecks({ check: checkInBackground, isEnabled, signal })
+    },
     close: async () => {
       stopEmergencyFloorWatcher()
       lifetime.abort(new Error('This server is stopping.'))
-      await Promise.all([operation?.settled, collector.settled()])
+      await Promise.all([operation?.settled, collector.settled(), backgroundChecks])
     }
   }
 }

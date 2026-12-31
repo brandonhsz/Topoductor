@@ -1,7 +1,7 @@
 import type {
   TopoAccountApprovalPrompt,
   TopoAccountServerStatus
-} from '../../../shared/topo-account-server-sign-in'
+} from '#shared/topo-account-server-sign-in'
 
 /** The host's sign-in from this window: none, its page waiting on approval, or why it stopped. */
 export type BotHostSignInView =

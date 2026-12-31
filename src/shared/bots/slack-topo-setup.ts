@@ -18,7 +18,7 @@ type SlackTopoWorkspace = NonNullable<ConnectorBotSlackStateResponse['viaTopo']>
  * - declined: it ended without an approval.
  * - unopened: Slack's page is still to open for any other reason, or nothing here says it was opened.
  */
-export type SlackTopoScreen = 'first' | 'already' | 'waiting' | 'declined' | 'unopened'
+type SlackTopoScreen = 'first' | 'already' | 'waiting' | 'declined' | 'unopened'
 
 /** Slack asks about Topo, once for the workspace. */
 export type SlackTopoStep = {

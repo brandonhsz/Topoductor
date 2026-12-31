@@ -2,9 +2,9 @@ import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-befo
 import {
   formatTopoSessionAddress,
   isTopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /**
  * A chat's Topo session ID: its `/clear` root's, which the host derives from the session records.

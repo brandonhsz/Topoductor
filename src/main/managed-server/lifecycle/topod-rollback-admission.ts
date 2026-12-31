@@ -1,4 +1,4 @@
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { TopodRollbackResult } from '../install/topod-remote-rollback'
 
 export function rollbackLiveChatRefusal(

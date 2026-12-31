@@ -1,15 +1,15 @@
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   isTopodUncountedTerminalsDeferral,
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   TOPOD_UPDATE_TERMINALS_RUNNING_CODE
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   getTopodSshDeployment,
   type KnownRuntimeEnvironment,
   type TopodSshDeploymentLink
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { computeLocalTopodBuildHash } from '../install/topod-local-build-hash'
 
@@ -23,7 +23,7 @@ import {
 import {
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { probeActiveTopodReadiness } from '../activation/topod-active-readiness'
 import { resolveTopodRemoteContext, type TopodRemoteContext } from '../install/topod-remote-context'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'

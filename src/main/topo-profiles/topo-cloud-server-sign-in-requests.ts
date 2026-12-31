@@ -1,5 +1,5 @@
 import { mainSessionFetch } from '../network/main-session-fetch'
-import type { TopoAccountMachinePlatform } from '../../shared/topo-account-server-sign-in'
+import type { TopoAccountMachinePlatform } from '#shared/topo-account-server-sign-in'
 import type { TopoCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 import { isRecord } from '#shared/validation/record'
 

@@ -1,7 +1,7 @@
-import { managesUpdates } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { managesUpdates } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { isDeepStrictEqual } from 'node:util'
-import type { TopoCloudTeamPolicy } from '../../../shared/topo-profiles/topo-cloud-team-policy'
-import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
+import { isPerfPrereleaseAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import type { TopoCloudTeamPolicy } from '#shared/topo-profiles/topo-cloud-team-policy'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
@@ -9,7 +9,7 @@ import {
   hasDedicatedReleaseRepo,
   normalizeTagToVersion,
   type ReleaseChannel
-} from '../../../shared/updater/release-channel'
+} from '#shared/updater/release-channel'
 
 export type TeamUpdatePolicy = Pick<
   TopoCloudTeamPolicy,

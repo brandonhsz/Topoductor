@@ -10,24 +10,24 @@ import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../remote-r
 export const TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND = 'ssh-relay' as const
 
 /** Non-SSH kinds and the destination capability that proves a destination parses each one. */
-export const TOPOD_MIGRATION_SOURCE_KIND_CAPABILITIES = {
+const TOPOD_MIGRATION_SOURCE_KIND_CAPABILITIES = {
   'local-wsl': TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY
 } as const
 
-export type TopodMigrationNonSshSourceKind = keyof typeof TOPOD_MIGRATION_SOURCE_KIND_CAPABILITIES
+type TopodMigrationNonSshSourceKind = keyof typeof TOPOD_MIGRATION_SOURCE_KIND_CAPABILITIES
 export type TopodMigrationSourceKind =
   | typeof TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND
   | TopodMigrationNonSshSourceKind
 
-export const TOPOD_MIGRATION_SOURCE_KIND_UNKNOWN = 'topod_migration_source_kind_unknown'
+const TOPOD_MIGRATION_SOURCE_KIND_UNKNOWN = 'topod_migration_source_kind_unknown'
 
 /** A host that cannot prove it serves the manifest's own distro refuses to stage it. */
 export const TOPOD_MIGRATION_SOURCE_NOT_THIS_HOST = 'topod_migration_source_not_this_host'
 
 /** A manifest source as it travels: this build may not know every field a newer peer signed. */
-export type TopodMigrationWireSource = Readonly<Record<string, unknown>>
+type TopodMigrationWireSource = Readonly<Record<string, unknown>>
 
-export function topodMigrationManifestSourceKind(
+function topodMigrationManifestSourceKind(
   source: TopodMigrationWireSource
 ): TopodMigrationSourceKind {
   if (source.kind === undefined) {

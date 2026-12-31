@@ -18,7 +18,7 @@ import {
 import { planTopodUpdate } from '../../managed-server/activation/topod-update-plan'
 import { emptyTopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import { rollbackRecountRefusal } from '../../managed-server/lifecycle/topod-rollback-admission'
-import { countTopodTerminals } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { countTopodTerminals } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { retireTopodDaemonIfIdle } from '../daemon/topod-daemon-retirement'
 import type { ProviderRelayListResult } from '../../daemon/protocol/daemon-provider-relay-protocol'
 

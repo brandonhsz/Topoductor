@@ -1,6 +1,7 @@
 import { useBotUsage } from '@/components/bots/use-bot-usage'
 import { formatCost, formatTokens } from '@/components/stats/usage-formatters'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { getIntlLocale } from '@/i18n/i18n'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   addBotUsage,
@@ -11,7 +12,7 @@ import {
 import { SettingsRow, SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
 
 function costText(totals: BotUsageTotals): string {
-  return `${totals.costPartial ? '≥ ' : ''}${formatCost(totals.costUsd)}`
+  return `${totals.costPartial ? '≥ ' : ''}${formatCost(totals.costUsd, getIntlLocale())}`
 }
 
 function rangeLabel(range: BotUsageRange, t: Translate): string {
@@ -26,7 +27,7 @@ export function botUsageRowValue(usage: ReturnType<typeof useBotUsage>): string 
     return null
   }
   const week = usage.periods['7d']
-  return formatCost(addBotUsage(week.home, week.workers).costUsd)
+  return formatCost(addBotUsage(week.home, week.workers).costUsd, getIntlLocale())
 }
 
 /** Settings › Bots › Usage: what the bot and its workers spent, from this computer's usage logs. */

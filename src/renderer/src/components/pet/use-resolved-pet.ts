@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CustomPet } from '../../../../shared/pets/pet-types'
-import { applyCodexSpriteTimingDefaults } from '../../../../shared/pets/codex-pet-sprite-defaults'
+import type { CustomPet } from '#shared/pets/pet-types'
+import { applyCodexSpriteTimingDefaults } from '#shared/pets/codex-pet-sprite-defaults'
 import { DEFAULT_PET_ID, isBundledPetId } from '@/store/slices/ui/pet-model-ids'
 import { bundledPetSprite } from './pet-model-sprites'
 import { bundledPetUrl } from './pet-model-urls'

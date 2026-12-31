@@ -1,7 +1,7 @@
 import { createStoredPreference } from '../../storage/create-stored-preference'
 
 // Per device, like desktop's setting: one phone can fold package chains while another shows every level.
-export const FILE_EXPLORER_COMPACT_FOLDERS_KEY = 'topo:fileExplorerCompactFolders'
+const FILE_EXPLORER_COMPACT_FOLDERS_KEY = 'topo:fileExplorerCompactFolders'
 
 /** Whether this phone shows single-child folder chains as one row. Off until the user turns it on. */
 export const { useValue: useFileExplorerCompactFolders, setValue: setFileExplorerCompactFolders } =

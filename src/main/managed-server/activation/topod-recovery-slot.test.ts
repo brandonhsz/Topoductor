@@ -28,6 +28,7 @@ const host = vi.hoisted((): { exec: string[]; log: string } => ({ exec: [], log:
 vi.mock('../install/topod-remote-runtime-control', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeControl>()),
   execTopodRemote: async () => host.exec.shift() ?? 'UNKNOWN',
+  readTopodRemote: async () => host.exec.shift() ?? 'UNKNOWN',
   // The launched topod exits before readiness, as one refused the instance lock does.
   launchTopodAndAwaitReadiness: async () => ({ state: 'pending' })
 }))

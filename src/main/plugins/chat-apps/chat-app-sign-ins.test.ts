@@ -26,13 +26,13 @@ async function start() {
   const topo = await world.startTopo()
   const { ChatAppSignIns } = await import('./chat-app-sign-ins')
   const signIns = new ChatAppSignIns()
-  const begin = () => {
+  const begin = (accountId?: string) => {
     const { signIn } = signIns.begin(
-      INPUT,
+      { ...INPUT, accountId },
       { by: '', name: 'Scout' },
       ({ login, owner }, signal) =>
-        topo.keeper.connectListed({ ...BOT, login }, undefined, { by: owner, signal }),
-      (accountId) => void topo.keeper.disconnectListed('bot-1', accountId)
+        topo.keeper.connectListed({ ...BOT, login }, accountId, { by: owner, signal }),
+      (signal) => void topo.keeper.takeBack(signal)
     )!
     return { botId: 'bot-1', by: '', signIn }
   }
@@ -105,6 +105,71 @@ it('leaves no account behind when the window closes, however late', async () => 
   signIns.read(third)
   await expect.poll(() => saved().length).toBe(1)
   await world.passed(16 * 60_000)
+  await expect.poll(saved).toEqual([])
+})
+
+/** One that is connected, and whose window never heard of it. */
+async function startUnread() {
+  const topo = await start()
+  const unread = topo.begin()
+  topo.scan('one')
+  await world.passed(0)
+  topo.signIns.read(unread)
+  await expect.poll(() => topo.saved().length).toBe(1)
+  const { id } = topo.saved()[0]!
+  const signInAgain = async (token: string) => {
+    const again = topo.begin(id)
+    topo.scan(token)
+    await world.passed(0)
+    topo.signIns.read(again)
+    await expect.poll(() => topo.signIns.read(again)).toMatchObject({ status: 'claimed' })
+  }
+  const stays = async (token: string) => {
+    await realTime(100)
+    expect(topo.saved()).toMatchObject([{ id, state: 'connected' }])
+    expect(topo.keeper.loginOf('bot-1', id)).toEqual({ token })
+  }
+  return { ...topo, unread, id, signInAgain, stays }
+}
+
+// Else the account goes minutes after its new login, with every reply it still owes.
+it.each(['two', 'one'])(
+  'leaves an account alone that was signed in again with "%s"',
+  async (token) => {
+    const { signIns, unread, signInAgain, stays } = await startUnread()
+    await world.passed(0)
+    await signInAgain(token)
+    await world.passed(16 * 60_000)
+    signIns.stop(unread)
+    await stays(token)
+  }
+)
+
+it('leaves it alone also when the new login came before the first sign-in had ended', async () => {
+  const listing = Promise.withResolvers<void>()
+  world.listing = () => {
+    world.listing = () => undefined
+    return listing.promise
+  }
+  const { signIns, unread, signInAgain, stays } = await startUnread()
+  const again = signInAgain('two')
+  await realTime(50)
+  listing.resolve()
+  await again
+  signIns.stop(unread)
+  await world.passed(16 * 60_000)
+  await stays('two')
+})
+
+// Else a login stays connected that nobody took.
+it('still removes an unread account when signing in again came to nothing', async () => {
+  const { signIns, unread, begin, id, saved, stays } = await startUnread()
+  await world.passed(0)
+  signIns.stop(begin(id))
+  signIns.stop(begin(id))
+  await stays('one')
+  await world.passed(16 * 60_000)
+  signIns.stop(unread)
   await expect.poll(saved).toEqual([])
 })
 

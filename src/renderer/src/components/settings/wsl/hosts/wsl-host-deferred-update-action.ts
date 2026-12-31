@@ -4,12 +4,12 @@ import {
   topodUpdateConsent,
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   TOPOD_UPDATE_TERMINALS_RUNNING_CODE
-} from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   TOPOD_HOST_NEWER_DEFERRAL_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
-} from '../../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {

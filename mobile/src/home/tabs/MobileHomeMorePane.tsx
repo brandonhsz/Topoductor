@@ -6,7 +6,7 @@ import {
   HomeSkillsSection
 } from '../more/HomeLibrarySections'
 import type { MobileHomeData } from '../use-mobile-home-data'
-import type { HomeMoreSectionId } from './home-tabs'
+import type { HomeMoreSectionId, HomeTabId } from './home-tabs'
 import { MobileHomeAutomationsTab } from './MobileHomeAutomationsTab'
 import { MobileHomeMoreTab } from './MobileHomeMoreTab'
 import { HomeTabBackContext } from './MobileHomeTabHeader'
@@ -25,6 +25,7 @@ export function MobileHomeMorePane(props: {
   onAutomationsHostChange: (hostId: string | null) => void
   onOpenTasks: (hostId: string) => void
   onOpenSettings: () => void
+  onOpenTab: (tab: HomeTabId) => void
 }) {
   const { data } = props
   const hosts = {
@@ -72,6 +73,7 @@ export function MobileHomeMorePane(props: {
       onOpenSection={props.onOpenSection}
       onOpenTasks={firstConnectedHostId ? () => props.onOpenTasks(firstConnectedHostId) : undefined}
       onOpenSettings={props.onOpenSettings}
+      onOpenTab={props.onOpenTab}
     />
   )
 }

@@ -1,6 +1,6 @@
 // The top of a bot's Home: its last week in three numbers.
 import { formatCost } from '@/components/stats/usage-formatters'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotMetrics } from '../../../../shared/bots/bot-metrics'
@@ -43,6 +43,7 @@ export function BotMetricsStrip({
   spendUsd: number | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const intlLocale = useIntlLocale()
   const { runs, chats } = metrics
   return (
     <section aria-label={t('bots.metrics.title', 'Last 7 days')} className="space-y-1.5 px-2">
@@ -63,7 +64,7 @@ export function BotMetricsStrip({
         <Tile label={t('bots.metrics.chats', 'Active chats')} value={String(chats)} />
         <Tile
           label={t('bots.metrics.spend', 'Spend')}
-          value={spendUsd === null ? '—' : formatCost(spendUsd)}
+          value={spendUsd === null ? '—' : formatCost(spendUsd, intlLocale)}
           detail={spendUsd === null ? t('bots.metrics.untracked', 'Not tracked') : undefined}
         />
       </div>

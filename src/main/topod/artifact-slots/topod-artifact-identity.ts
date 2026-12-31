@@ -10,13 +10,10 @@ import {
   topodArtifactFilenames,
   topodIdentityFilenames,
   topodMobileWebAssetFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { topodStandaloneArtifactFilenames } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
-import {
-  COMPAT_SERVER_TARGETS,
-  SERVER_TARGETS
-} from '../../../shared/node-runtime/node-runtime-pin'
-import { topodAgentBrowserNativeName } from '../../../shared/remote-runtime/topod-distribution/topod-agent-browser-name'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { topodStandaloneArtifactFilenames } from '#shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
+import { COMPAT_SERVER_TARGETS, SERVER_TARGETS } from '#shared/node-runtime/node-runtime-pin'
+import { topodAgentBrowserNativeName } from '#shared/remote-runtime/topod-distribution/topod-agent-browser-name'
 
 /** Hash installed bytes in the build's order; a version marker is not proof of delivery. */
 export async function readTopodArtifactIdentity(directory: string): Promise<string> {

@@ -1,7 +1,7 @@
 import type {
   TransferTopoProfileProjectArgs,
   TransferTopoProfileProjectResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { getTopoProfileListState, readProfileIndex } from '../profile-index-store'
 import { getTopoProfileIndexPath } from '../profile-storage-paths'
 import {

@@ -1,9 +1,9 @@
-import { prepareRendererForAppRestart } from '../../../../shared/app-lifecycle/shutdown/renderer-restart-preparation'
-import { TOPO_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
+import { prepareRendererForAppRestart } from '#shared/app-lifecycle/shutdown/renderer-restart-preparation'
+import { TOPO_RENDERER_UNLOAD_PREVENTED_EVENT } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import {
   TOPO_APP_RESTART_ABORTED_EVENT,
   TOPO_APP_RESTART_STARTED_EVENT
-} from '../../../../shared/updater/updater-renderer-events'
+} from '#shared/updater/updater-renderer-events'
 import {
   isKnownDynamicImportFailure,
   markChunkRestartAttempted,

@@ -43,8 +43,8 @@ export const savedTopoProfileMarkers = (userDataPath: string): string[] =>
     join(userDataPath, name)
   )
 
-export const TOPO_FOLDER_NAMES = ['topo', 'Topo', 'topo-dev', 'topo-dev-wt']
-export const TOPO_FOLDER_PARENTS = ['.config', '.local/share', 'Library/Application Support']
+const TOPO_FOLDER_NAMES = ['topo', 'Topo', 'topo-dev', 'topo-dev-wt']
+const TOPO_FOLDER_PARENTS = ['.config', '.local/share', 'Library/Application Support']
 
 export function knownTopoAccountRoots(
   home: string,

@@ -1,4 +1,4 @@
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { DaemonPtyAdapter } from '../../daemon/providers/adapter/daemon-pty-adapter'
 import { PROVIDER_RELAY_PROTOCOL_VERSION } from '../../daemon/protocol/daemon-provider-relay-protocol'
 import {

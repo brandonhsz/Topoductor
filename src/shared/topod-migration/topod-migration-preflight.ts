@@ -27,9 +27,9 @@ export type TopodMigrationDependency = {
   names?: string[]
 }
 
-export type TopodMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
-export type TopodMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
-export type TopodMigrationTerminalLease = Pick<
+type TopodMigrationRepository = Pick<Repo, 'id' | 'path' | 'displayName' | 'kind'>
+type TopodMigrationFolderWorkspace = Pick<FolderWorkspace, 'id' | 'name' | 'folderPath'>
+type TopodMigrationTerminalLease = Pick<
   SshRemotePtyLease,
   'ptyId' | 'worktreeId' | 'tabId' | 'leafId' | 'state' | 'updatedAt'
 >

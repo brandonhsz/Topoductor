@@ -9,14 +9,11 @@ import {
   type AgentChatPermissionChoice,
   type AgentChatPermissionMode,
   type NewChatPermissionSettings
-} from '../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { chatAsksNoApprovals } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
-import type { Bot } from '../../../../../shared/bot-types'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { chatAsksNoApprovals } from '#shared/agent-launch/permissions/agent-chat-permission-support'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
+import type { Bot } from '#shared/bot-types'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 
 export type BotHostPermissionState =
   | { status: 'ready'; settings: NewChatPermissionSettings | null }

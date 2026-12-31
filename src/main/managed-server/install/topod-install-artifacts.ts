@@ -1,14 +1,14 @@
 import { lstat } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { topodAgentBrowserNativeName } from '../../../shared/remote-runtime/topod-distribution/topod-agent-browser-name'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
+import { topodAgentBrowserNativeName } from '#shared/remote-runtime/topod-distribution/topod-agent-browser-name'
 import {
   isTopodExecutableArtifact,
   topodArtifactFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { topodStandaloneArtifactFilenames } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
-import { topodStandaloneExecutable } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { topodStandaloneArtifactFilenames } from '#shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
+import { topodStandaloneExecutable } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {
   joinRemotePath,

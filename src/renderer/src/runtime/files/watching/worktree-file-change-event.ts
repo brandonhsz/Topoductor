@@ -1,4 +1,4 @@
-import type { FsChangedPayload } from '../../../../../shared/file-watch/filesystem-change-event'
+import type { FsChangedPayload } from '#shared/file-watch/filesystem-change-event'
 
 export const TOPO_WORKTREE_FILE_CHANGE_EVENT = 'topo:worktree-file-change'
 

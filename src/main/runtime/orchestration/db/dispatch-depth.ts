@@ -8,7 +8,7 @@ import type { BotRequestAsker } from '#shared/bots/access/bot-acts-for'
 import {
   isTopoSessionId,
   type TopoSessionId
-} from '../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from './orchestration-records'
 import { potentiallyLiveRemoteAttachmentSql } from './federation/remote-attachment-liveness'
 import {

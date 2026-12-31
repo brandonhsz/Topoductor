@@ -35,7 +35,9 @@ import {
 import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
 import { useHostServerUpdates } from './HostServerUpdateRows'
 import { offeredTopoVersion } from './host-topo-update-snapshot'
+import { hostTopoUpdateRowValue } from './host-topo-update-row-value'
 import {
+  checkHostTopoUpdate,
   discardHostTopoUpdate,
   downloadHostTopoUpdate,
   prepareHostTopoUpdateSheet,
@@ -112,11 +114,12 @@ export function HostUpdatesSection(props: {
       if (cliUpdates && online && client) {
         void checkHostAgentCliUpdates(hostId, client)
       }
-      // Reads the computer's own updater only: a check there would also start one on its screen.
       if (topoUpdates && online && client) {
-        void readHostTopoUpdate(client, hostId)
+        void readHostTopoUpdate(client, hostId).then((answered) =>
+          answered ? checkHostTopoUpdate(connections, hostId) : undefined
+        )
       }
-    }, [cliUpdates, topoUpdates, online, client, hostId])
+    }, [cliUpdates, topoUpdates, online, client, hostId, connections])
   )
   const updatedTo = topo.entry?.phase === 'updated' ? topo.entry.currentVersion : null
   const { showToast } = props
@@ -320,8 +323,7 @@ export function HostUpdatesSection(props: {
             }
             {...(topoDue && automatic
               ? {
-                  value: t('host.updates.update', 'Update'),
-                  valueColor: colors.accent,
+                  ...hostTopoUpdateRowValue(topo, t, colors),
                   onPress: openSheet
                 }
               : {})}

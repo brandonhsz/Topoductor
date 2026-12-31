@@ -1,4 +1,4 @@
-import type { TopoCloudSignInProgress } from '../../../shared/topo-profiles/topo-profiles'
+import type { TopoCloudSignInProgress } from '#shared/topo-profiles/topo-profiles'
 
 type ProgressListener = (progress: TopoCloudSignInProgress | null) => void
 

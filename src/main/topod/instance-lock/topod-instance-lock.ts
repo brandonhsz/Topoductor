@@ -21,10 +21,10 @@ import {
 import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { topodDataRootIsOnLocalDisk } from './topod-data-root-locality'
-import type { TopodReclaimHintRuntime } from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+import type { TopodReclaimHintRuntime } from '#shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import { reclaimedUnexpectedExit } from '../host-lifecycle/topod-unexpected-exit'
-import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { TopodUnexpectedExit } from '#shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   isSameBootForeignLinuxPidNamespace,
   topodLockHolderLocality,
@@ -53,7 +53,7 @@ import {
   pathIsOnRootDevice,
   type TopodEndedPidNamespaceHooks
 } from './topod-lock-ended-pid-namespace'
-import { hasErrorCode } from '../../../shared/errors/errno-code'
+import { hasErrorCode } from '#shared/errors/errno-code'
 
 export const TOPOD_LOCK_FILE_NAME = 'topod.lock'
 // Allow old torn writes time to complete before treating garbled records as abandoned.

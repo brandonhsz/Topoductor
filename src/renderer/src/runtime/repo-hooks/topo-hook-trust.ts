@@ -1,4 +1,4 @@
-import { bytesToHex, hashTopoHookContent } from '../../../../shared/hashing/topo-hook-content-hash'
+import { bytesToHex, hashTopoHookContent } from '#shared/hashing/topo-hook-content-hash'
 
 export async function hashTopoHookScript(content: string): Promise<string> {
   const normalized = content.trim()

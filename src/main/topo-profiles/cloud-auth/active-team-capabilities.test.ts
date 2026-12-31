@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalTopoProfile } from '../../../shared/topo-profiles/topo-profiles'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
 import {
   captureAgentCliPolicy,
   checkTeamPolicyExpiry,

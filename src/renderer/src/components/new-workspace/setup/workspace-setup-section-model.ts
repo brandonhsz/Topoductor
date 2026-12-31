@@ -1,4 +1,4 @@
-import type { SetupConfig } from '../../../../../shared/workspace-setup/hooks/topo-hook-setup-config'
+import type { SetupConfig } from '#shared/workspace-setup/hooks/topo-hook-setup-config'
 
 export type WorkspaceSetupKindCopy = {
   configLabel: string

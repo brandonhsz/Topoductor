@@ -1,13 +1,13 @@
-import { withTimeoutResult } from '../../shared/concurrency/promise-timeout-fallback'
+import { withTimeoutResult } from '#shared/concurrency/promise-timeout-fallback'
 import {
   getTopoUninstallStepStates,
   markTopoUninstallStepFailed
-} from '../../shared/uninstall/topo-uninstall-steps'
+} from '#shared/uninstall/topo-uninstall-steps'
 import {
   TOPO_UNINSTALL_STEPS,
   type TopoUninstallPlan,
   type TopoUninstallStep
-} from '../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import {
   areTerminalDaemonTargetsApproved,
   UnverifiedTerminalDaemonError

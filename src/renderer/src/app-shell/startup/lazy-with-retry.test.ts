@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { jsx } from 'react/jsx-runtime'
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { TOPO_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
-import { TOPO_APP_RESTART_ABORTED_EVENT } from '../../../../shared/updater/updater-renderer-events'
+import { TOPO_RENDERER_UNLOAD_PREVENTED_EVENT } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
+import { TOPO_APP_RESTART_ABORTED_EVENT } from '#shared/updater/updater-renderer-events'
 import { lazyWithPreload, type LazyChunkLoadError, type loadLazyWithRetry } from './lazy-with-retry'
 
 const RELOAD_GUARD_KEY = `topo:lazy-chunk-reload-attempted:${TOPO_BUILD_COMMIT}`

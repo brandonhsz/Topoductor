@@ -15,13 +15,13 @@ import {
   drawTabsFromMain,
   type TabsDrawnFromMain
 } from '@/store/slices/tabs/tabs-drawn-from-main.test-fixture'
-import { TOPO_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
+import { TOPO_BROWSER_BLANK_URL } from '#shared/browser/browser-blank-page'
 import type {
   BrowserPage,
   BrowserPageDocLocation,
   BrowserWorkspace
-} from '../../../../../../shared/browser/workspaces/browser-workspace-types'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/browser/workspaces/browser-workspace-types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
   (

@@ -2,7 +2,7 @@ import type {
   TopoCloudCapabilities,
   TopoCloudOrgSummary,
   TopoProfileCloudSummary
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 
 export type TopoCloudSessionExchangeResponse = {
   accessToken: string

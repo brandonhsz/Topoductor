@@ -17,7 +17,7 @@ import {
   isSshConnectInFlight,
   useSshConnectInFlight
 } from '@/ssh/ssh-connect-in-flight'
-import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
 import { RemoteDesktopStatusAction } from './RemoteDesktopStatusAction'
 import { appStoreActions } from '@/store/actions'
 

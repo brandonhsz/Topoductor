@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
+import { getDefaultSettings } from '#shared/topo-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getDeleteTopoChatsSearchEntry } from './behavior/delete-agent-history-search'

@@ -6,13 +6,13 @@ import {
   topodTemplateCommonFilenames,
   topodTemplatePackagedRipgrep,
   topodTemplateTargetFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   topodStandaloneArtifactFilenames,
   topodStandaloneTemplateCommonFilenames,
   topodStandaloneTemplateTargetFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import type { ArtifactSource, ExpectedSha256 } from './topod-artifact-source-verification'
 import {
   isStandaloneBunTemplateManifest,

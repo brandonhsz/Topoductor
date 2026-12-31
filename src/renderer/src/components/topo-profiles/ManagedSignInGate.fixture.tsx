@@ -1,6 +1,6 @@
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import { ManagedSignInGate } from './ManagedSignInGate'
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 

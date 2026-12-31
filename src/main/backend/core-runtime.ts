@@ -17,6 +17,7 @@ import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
 export type BackendExposedCoreServices = {
   topoAccount: TopoAccountService
+  fenceCloudForRelaunch: () => void
   stats: StatsCollector
   automations: AutomationService
   getAdditionalCodexHomePaths: () => readonly string[]

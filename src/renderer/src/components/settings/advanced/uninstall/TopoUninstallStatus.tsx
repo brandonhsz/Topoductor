@@ -1,6 +1,6 @@
 import type React from 'react'
 import { Check, CircleAlert, CircleMinus, Loader2 } from 'lucide-react'
-import type { TopoUninstallEntryState } from '../../../../../../shared/uninstall/topo-uninstall-types'
+import type { TopoUninstallEntryState } from '#shared/uninstall/topo-uninstall-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { isTopoUninstallProblem } from './topo-uninstall-plan-state'

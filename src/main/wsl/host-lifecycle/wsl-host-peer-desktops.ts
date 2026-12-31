@@ -1,11 +1,11 @@
 /** A WSL host's server lives in the Linux login's ~/.topo, so another Topo on this computer may share it. */
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
 import {
   TOPOD_PEER_DESKTOPS_METHOD,
   TopodPeerDesktopsResultSchema
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
+} from '#shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
 import { wslHostClientInstanceId } from './wsl-host-client-instance'
 
 export type WslHostPeerDesktops =

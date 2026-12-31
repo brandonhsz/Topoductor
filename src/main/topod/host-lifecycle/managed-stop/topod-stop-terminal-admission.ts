@@ -2,7 +2,7 @@ import {
   TerminalUpdateAdmissionClosedError,
   type TerminalUpdateAdmission
 } from '../../../runtime/terminal/stop/terminal-update-admission'
-import type { TopodManagedStopRequest } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopRequest } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 let runningTerminalAdmission: TerminalUpdateAdmission | null = null
 // Shutdown can begin before the runtime binds terminal admission.

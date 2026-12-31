@@ -1,15 +1,15 @@
 // Resume journaled migrations after lost contact; source rows stay authoritative until proven commit.
 // Retain source rows afterwards for downgrade compatibility.
 import { randomUUID } from 'node:crypto'
-import type { TopodManagedConversionResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import type { TopodMigrationSourceCutover } from '../../../shared/topod-migration/topod-migration-source-cutover'
-import { recordManagedTopodMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import type { TopodManagedConversionResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
+import { recordManagedTopodMigration } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   getTopodSshDeployment,
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { environmentMatchesManagedTopodCutover } from './topod-managed-migration-status'
 import { requireManagedTopodInfrastructure } from './topod-managed-runtime-context'
@@ -20,7 +20,7 @@ import {
   findTopodMigrationSourceCutoverForTarget,
   removeTopodMigrationJournalsForDestination
 } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { CensusHostRelayTerminals } from '../../ssh/migration-source/topod-migration-terminal-gate'
 import { createManagedTopodEnvironment } from './topod-runtime-deployment'
 import { createSshRelayMigrationSource } from '../../ssh/migration-source/topod-migration-ssh-relay-source'

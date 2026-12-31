@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../agent-accounts/automatic-switch-providers'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
@@ -49,6 +50,10 @@ const HOST_OWNED_SETTINGS = {
   codexTerminalServerIsolation: hostSwitch(true),
   providerAccountOrder: hostSetting(() => ProviderAccountOrderSchema, {}),
   automaticAccountSwitching: hostSwitch(false),
+  automaticAccountSwitchingByProvider: hostSetting(
+    () => z.partialRecord(z.enum(AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS), z.boolean()),
+    {}
+  ),
   pausedAccounts: hostSetting(() => PausedAccountsSchema, {}),
   deleteChatHistoryWithWorkspace: hostSwitch(false),
   deleteTopoChatsWithWorkspace: hostSwitch(false),

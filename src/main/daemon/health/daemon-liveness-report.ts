@@ -13,7 +13,7 @@ import {
 import {
   confirmPtyProcessCeiling,
   type PtyProcessCeilingState
-} from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+} from '#shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type TerminalDaemonLivenessReport = {
   verdict: 'live' | 'unverifiable' | 'exited'

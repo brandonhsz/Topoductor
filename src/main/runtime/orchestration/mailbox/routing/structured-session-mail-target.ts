@@ -4,10 +4,10 @@ import {
   formatTopoSessionAddress,
   isTopoSessionId,
   parseTopoSessionAddress
-} from '../../../../../shared/agent-session/identity/topo-session-address'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
-import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/agent-session/identity/topo-session-address'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
+import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
+import { errorMessage } from '#shared/errors/error-message'
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { dispatchReadsMail } from '../../db/dispatch-mailbox-selection'

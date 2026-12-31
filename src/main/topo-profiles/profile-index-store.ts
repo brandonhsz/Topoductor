@@ -46,7 +46,7 @@ export type ActiveTopoProfileState = {
   profileDirectory: string
 }
 
-function readProfileIndexFile(indexPath: string): TopoProfileIndex | null {
+export function readProfileIndexFile(indexPath: string): TopoProfileIndex | null {
   try {
     const index = normalizeProfileIndex(JSON.parse(readFileSync(indexPath, 'utf-8')))
     return index

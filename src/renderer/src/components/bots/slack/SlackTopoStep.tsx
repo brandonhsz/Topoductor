@@ -8,7 +8,7 @@ import type {
   SlackAdminPress,
   SlackAdminStep as SlackAdminStepState,
   SlackTopoStep as SlackTopoStepState
-} from '../../../../../shared/bots/slack-topo-setup'
+} from '#shared/bots/slack-topo-setup'
 
 export function SlackConnectOnlyButton({
   botName,

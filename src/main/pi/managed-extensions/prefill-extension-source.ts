@@ -1,4 +1,4 @@
-import type { PiAgentKind } from '../../../shared/agent-launch/catalog/pi-agent-kind'
+import type { PiAgentKind } from '#shared/agent-launch/catalog/pi-agent-kind'
 
 export const TOPO_PI_PREFILL_EXTENSION_FILE = 'topo-prefill.ts'
 

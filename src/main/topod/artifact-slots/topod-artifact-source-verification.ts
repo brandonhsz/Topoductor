@@ -7,7 +7,7 @@ import {
   TOPOD_VERSION,
   TOPOD_VERSION_FILENAME,
   topodIdentityFilenames
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   fileSignature,
   fileSignatureFromStat,

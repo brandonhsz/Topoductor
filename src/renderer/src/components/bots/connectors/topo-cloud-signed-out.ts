@@ -2,12 +2,12 @@
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotHostConnectorStatus } from '@/lib/bot-catalog'
-import { topoCloudNeedsSignIn } from '../../../../../shared/bots/hosts/host-topo-sign-in'
-import type { TopoProfileAuthStatus } from '../../../../../shared/topo-profiles/topo-profiles'
+import { topoCloudNeedsSignIn } from '#shared/bots/hosts/host-topo-sign-in'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 
 function signedOut(status: TopoProfileAuthStatus | null): boolean {
   return status?.state === 'local' || status?.state === 'reconnect-required'

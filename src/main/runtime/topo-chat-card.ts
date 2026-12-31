@@ -1,4 +1,4 @@
-import type { AgentJournalTopoCardItem } from '../../shared/agent-journal-topo-card-items'
+import type { AgentJournalTopoCardItem } from '#shared/agent-journal-topo-card-items'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 /** Writes one of Topo's cards into a chat this host runs; never fails what it reports. */

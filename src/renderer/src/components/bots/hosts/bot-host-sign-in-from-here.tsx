@@ -9,8 +9,8 @@ import {
   useBotHostTopoAccountSettled
 } from '@/lib/bot-host-topo-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { TOPO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '../../../../../shared/topo-account-runtime-capabilities'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { TOPO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY } from '#shared/topo-account-runtime-capabilities'
 
 /**
  * Whether Sign in on <server> can start here: 'start' only for a verified server that takes an

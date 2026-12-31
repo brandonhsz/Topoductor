@@ -1,20 +1,20 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
 import { topodRecoveryRefusalError } from '../activation/topod-launch-blocked'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { randomUUID } from 'node:crypto'
-import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { addManagedTopodEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { assertRuntimeEnvironmentNotReconciling } from '#shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { addManagedTopodEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
 import {
   getTopodSshDeployment,
   redactRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import {
   TOPOD_MANAGED_REMOTE_PORT,
   type TopodManagedDeferral,
   type TopodManagedDeployResult
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import {
@@ -44,8 +44,8 @@ import { deployTopodForHost } from './topod-bun-deploy'
 import { pruneManagedTopodVersions } from './topod-managed-version-gc'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 import { resolveTopodMigrationFence } from '../../ssh/migration-source/topod-migration-source-fence'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { findCollidingEnvironmentName } from '../../../shared/remote-runtime/host-catalog/runtime-environment-name-collision'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { findCollidingEnvironmentName } from '#shared/remote-runtime/host-catalog/runtime-environment-name-collision'
 import { deployedTopodTunnelChecks } from './topod-managed-tunnel-identity'
 import {
   isForceableTopodDeferral,

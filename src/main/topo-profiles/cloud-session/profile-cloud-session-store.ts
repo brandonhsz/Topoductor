@@ -134,6 +134,17 @@ export function currentDesktopSession(key: string): TopoCloudSession | undefined
   return cached && 'session' in cached ? cached.session : undefined
 }
 
+export async function awaitNewProfileSession(
+  profileId: string,
+  userDataPath: string
+): Promise<void> {
+  const key = topoCloudSessionKey(profileId, userDataPath)
+  await pendingSessionSave(key)
+  if (unsavedRotations.has(key)) {
+    throw new Error('topo_cloud_session_save_failed')
+  }
+}
+
 export function pendingSessionSave(key: string): Promise<void> | undefined {
   return saves.get(key)
 }

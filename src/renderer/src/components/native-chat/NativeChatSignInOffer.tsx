@@ -19,18 +19,18 @@ import {
   useBotHostTopoAccountSettled
 } from '@/lib/bot-host-topo-account'
 import { useBotHostOffline } from '@/lib/bot-host-views'
-import type { Bot } from '../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   CONNECTOR_OFFER_NAMES,
   type ConnectorOffer
-} from '../../../../shared/bots/connectors/bot-connector-offer'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+} from '#shared/bots/connectors/bot-connector-offer'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { TopoCloudSignInLine } from '../bots/connectors/topo-cloud-sign-in'
 import {
   readTopoCloudSignedOut,
   useTopoCloudNeedsSignIn
 } from '../bots/connectors/topo-cloud-signed-out'
-import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import {
   BotConnectorsHostNotice,
   useServerNoticeState

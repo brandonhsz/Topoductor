@@ -26,7 +26,10 @@ import {
   readTopodReadinessNowCommand
 } from '../../managed-server/install/topod-remote-readiness-wait'
 import { readBoundedTopodRemoteRecord } from '../../managed-server/install/topod-remote-record-file'
-import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
+import {
+  execTopodRemote,
+  readTopodRemote
+} from '../../managed-server/install/topod-remote-runtime-control'
 import {
   TOPOD_INSTALL_MODEL,
   remoteInstallDirName,
@@ -136,7 +139,7 @@ async function lockHolderLiveness(
 
 async function readSlotPid(slot: TopodSlotOptions, version: string): Promise<number | null> {
   const pidFile = joinRemotePath(slot.host, topodSlotDir(slot, version), TOPOD_PID_FILENAME)
-  const raw = await execTopodRemote(slot, `cat ${quotePosixShell(pidFile)} 2>/dev/null || true`)
+  const raw = await readTopodRemote(slot, `cat ${quotePosixShell(pidFile)} 2>/dev/null || true`)
   const pid = Number.parseInt(raw.trim(), 10)
   return Number.isSafeInteger(pid) && pid > 0 ? pid : null
 }
@@ -167,7 +170,7 @@ async function proveHolderServesItsSlot(
   const identity = await resolveTopodSlotIdentity(slot, holder.version)
   const readiness = parseTopodReadinessWaitOutput(
     slot.host,
-    await execTopodRemote(slot, readTopodReadinessNowCommand(slot.host, identity.remoteDir))
+    await readTopodRemote(slot, readTopodReadinessNowCommand(slot.host, identity.remoteDir))
   )
   const verdict = evaluateTopodActivation(
     readiness.state === 'ready' ? readiness.readiness : null,

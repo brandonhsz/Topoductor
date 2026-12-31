@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
-import type { TopoProfileAuthStatus } from '../../../../../shared/topo-profiles/topo-profiles'
-import type { TopoCloudTeamPolicy } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { getDefaultSettings } from '#shared/topo-profiles/constants'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
+import type { TopoCloudTeamPolicy } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { NEXT, about, narrow } from './general-update-settings-test-fixtures'
 
 /** Made-up team sign-in whose policy governs updates. */

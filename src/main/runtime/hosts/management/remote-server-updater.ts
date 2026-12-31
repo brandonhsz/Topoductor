@@ -25,6 +25,8 @@ type RemoteServerUpdaterAdapter = {
     runtimeId: string,
     options?: RemoteServerUpdateInstallOptions
   ) => MaybePromise<RemoteServerUpdateInstallResult>
+  /** Only a host with no update schedule of its own. */
+  startBackgroundChecks?: (isEnabled: () => boolean) => void
   /** Stops admitting operations, cancels the one in flight and resolves once its work has settled. */
   close?: () => Promise<void>
 }
@@ -93,6 +95,11 @@ export function configureRemoteServerUpdater(
   configuredInstallMode = installMode
   configured = advertisesCapability
   configuredFetch = fetchFn
+}
+
+/** A server with no window finds new releases by itself, so a client that only reads its status is offered them. */
+export function startRemoteServerUpdaterBackgroundChecks(isEnabled: () => boolean): void {
+  adapter.startBackgroundChecks?.(isEnabled)
 }
 
 /** Host shutdown joins the updater's in-flight work here; a host whose updater owns none resolves at once. */

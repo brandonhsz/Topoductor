@@ -4,15 +4,15 @@ import {
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   type TopodManagedPendingMigrationRow,
   type TopodManagedRuntimeStatus
-} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { countTopodTerminals } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import type { TopodMigrationBlocker } from '../../../../../shared/topod-migration/topod-migration-preflight'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { countTopodTerminals } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodMigrationBlocker } from '#shared/topod-migration/topod-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
   TOPOD_HOST_NEWER_DEFERRAL_CODE,
   TOPOD_UPDATE_WSL_MOVE_RUNNING_CODE
-} from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { dependencyKindLabel } from './managed-server-dependency-kinds'
 
 export function migrationPhaseLabel(

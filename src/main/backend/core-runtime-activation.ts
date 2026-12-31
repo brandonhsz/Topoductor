@@ -1,4 +1,5 @@
 import { recoverRestoredTerminals } from '../startup/pty-startup/reboot-recovery'
+import { stopQuitService } from '../startup/quit/quit-service-stop'
 import type { BackendCoreHost } from './core-runtime'
 import type { TopodHandle } from '../topod/serve-startup/topod-start-contract'
 import type { BackendCoreProfileShutdown } from './core-profile-shutdown'
@@ -345,10 +346,11 @@ export async function activateBackendRuntime(
     runtime,
     profileStore,
     pairedEnvironments.sharedHosts,
-    registerCleanup
+    registerCleanup,
+    host.desktopProfile ? 'desktop' : 'serve'
   )
 
-  const bindHost = resolveTopodBindHost(host.options.bind)
+  const bindHost = host.desktopProfile ? null : resolveTopodBindHost(host.options.bind)
   const rpc = createTopodRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.parts.tabs.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
@@ -394,7 +396,9 @@ export async function activateBackendRuntime(
   connector.connect()
   relay.start(rpc)
   startTopodDesktopPushService(runtime, rpc)
-  console.error(`[topod] ${describeTopodBindExposure(bindHost)}`)
+  if (bindHost !== null) {
+    console.error(`[topod] ${describeTopodBindExposure(bindHost)}`)
+  }
 
   const readiness = await buildTopodServeReadiness({
     options: host.options,
@@ -424,7 +428,17 @@ export async function activateBackendRuntime(
     registerCleanup
   })
   const codexRuntimeHome = accountLaunch?.codexRuntimeHome ?? null
-  const extra = { topoAccount, stats, automations, getAdditionalCodexHomePaths }
+  const fenceCloudForRelaunch = (): void => {
+    stopQuitService('connector', connector.fence)
+    stopQuitService('phone relay', relay.stop)
+  }
+  const extra = {
+    topoAccount,
+    stats,
+    automations,
+    getAdditionalCodexHomePaths,
+    fenceCloudForRelaunch
+  }
   host.exposeRuntime?.(runtime, profileStore, { ...extra, codexRuntimeHome })
   return { readiness }
 }

@@ -4,7 +4,7 @@ import type { NotificationSourceId } from '#shared/notifications/notification-se
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible'
 import { NotificationSettingToggle } from './NotificationSettingToggle'
 import { useNotificationSourceOptions } from './use-notification-source-options'
-import { pickerExecutionHosts } from '../../../../../shared/execution-host/managed-topod-execution-host'
+import { pickerExecutionHosts } from '#shared/execution-host/managed-topod-execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   translateExecutionHostDetail,

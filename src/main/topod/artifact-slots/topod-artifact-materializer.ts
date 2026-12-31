@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { access, chmod, copyFile, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
-import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
+import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import {
   TOPOD_MOBILE_WEB_DIR,
   TOPOD_MOBILE_WEB_MANIFEST,
@@ -16,11 +16,11 @@ import {
   TOPOD_VERSION_FILENAME,
   compareCodeUnits,
   isTopodMobileWebAssetPath
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
-} from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/node-runtime/node-runtime-pin'
 import { findTopodCachePath } from '../../node-runtime/topod-cache-path'
 import type { PinnedRuntimeMaterializeOptions } from '../../node-runtime/pinned-runtime-materializer'
 import {

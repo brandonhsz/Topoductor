@@ -932,8 +932,8 @@
     "followSymlinkedDirectories": "Seguir enlaces simbólicos a directorios",
     "followSymlinkedDirectoriesDescription": "Incluye carpetas enlazadas en Apertura rápida y expande enlaces locales en el Explorador de archivos.",
     "accounts": {
-      "codexRemoveHome": "Topo elimina la carpeta de Codex de esta cuenta en {{host}}, incluidos su inicio de sesión y los inicios de sesión de MCP. Esta acción no se puede deshacer. Si está seleccionada, el próximo Codex que inicies usará el valor predeterminado del sistema.",
-      "claudeRemoveProfile": "Topo elimina la carpeta de Claude propia de esta cuenta y el inicio de sesión guardado en ella en {{host}}. Tu inicio de sesión predeterminado del sistema y el historial de chat compartido con él se conservan. Si está seleccionada, el próximo Claude que inicies usará el valor predeterminado del sistema.",
+      "codexRemoveHome": "Topo elimina la carpeta de Codex de esta cuenta en {{host}}, incluidos su inicio de sesión y los inicios de sesión de MCP. Esta acción no se puede deshacer. Si está seleccionada, el próximo Codex que inicies usará el inicio de sesión de Codex CLI.",
+      "claudeRemoveProfile": "Topo elimina la carpeta de Claude propia de esta cuenta y el inicio de sesión guardado en ella en {{host}}. Tu inicio de sesión de Claude CLI y el historial de chat compartido con él se conservan. Si está seleccionada, el próximo Claude que inicies usará el inicio de sesión de Claude CLI.",
       "search": {
         "region": "región",
         "group": "grupo"
@@ -3741,7 +3741,6 @@
       "codex": {
         "session": {
           "restart": {
-            "4bd4a3a9c7": "Predeterminado del sistema",
             "9f0b1c2d3e": "Cuenta de Codex"
           }
         }
@@ -6592,7 +6591,7 @@
             "1611a1324b": "Cerrar",
             "5d6e89891f": "Duplicar",
             "911542656f": "Fijar",
-            "c5aaee8c39": "Desfijar"
+            "c5aaee8c39": "Desanclar"
           },
           "EditorFileTab": {
             "3da7445c84": "Cambiar el nombre del archivo {{value0}}"
@@ -10119,13 +10118,10 @@
           "973741a871": "Mantén disponibles las sesiones existentes de Gemini CLI. Las credenciales de Gemini no sirven para iniciar sesión en Antigravity.",
           "0c64dc2a64": "Gemini CLI (heredado)",
           "3d245ef7d9": "Codex informó que este inicio de sesión no está actualizado",
-          "589eba1eee": "Necesita volver a autenticarse",
-          "b4c9450319": "{{value0}} usa su inicio de sesión predeterminado de Codex hasta que añadas una cuenta aquí.",
-          "93c47b333a": "Necesita iniciar sesión",
-          "f2a265f8c7": "Predeterminado del sistema",
+          "b4c9450319": "{{value0}} usa el inicio de sesión de Codex CLI hasta que añadas una cuenta aquí.",
           "94d351af4a": "Cuentas de IA",
           "ef91cfa06b": "Codex",
-          "3fe7862418": "{{value0}} usa su inicio de sesión predeterminado de Claude hasta que añadas una cuenta aquí.",
+          "3fe7862418": "{{value0}} usa el inicio de sesión de Claude CLI hasta que añadas una cuenta aquí.",
           "fcc4093fc1": "Usar el inicio de sesión de Codex en {{value0}}.",
           "26ef4b55be": "Claude",
           "2743cdc0af": "Error al actualizar la cuenta de Claude.",
@@ -10139,10 +10135,7 @@
           "0b4591ff93": "Elige dónde ver y añadir cuentas de Claude y Codex.",
           "0c67a2a1aa": "WSL no está disponible en esta máquina.",
           "2cd197025c": "Consulta y añade cuentas en {{value0}} o WSL.",
-          "fd62f37c24": "El inicio de sesión de Codex en {{value0}} está desactualizado.",
           "e4a28e8894": "Vuelve a iniciar sesión en Codex en {{value0}} antes de iniciar nuevas sesiones.",
-          "75ca9b718e": "Codex informó que la cuenta activa requiere un inicio de sesión nuevo. Reautentícala antes de iniciar nuevas sesiones de Codex.",
-          "e05d0ff737": "Usar el inicio de sesión de Claude en {{value0}}.",
           "8e6f0cb1d8": "La cookie de MiniMax no se guardó.",
           "8d61637a77": "Cookie de MiniMax guardada.",
           "b43e761fe5": "No se pudo actualizar la cookie de MiniMax.",
@@ -10177,8 +10170,8 @@
           "remoteServerFallback": "el servidor remoto",
           "loadAccountsFailed": "No se pudieron cargar las cuentas de proveedor.",
           "accountScopeRemoteServerUnnamed": "Servidor remoto",
-          "remoteEmptyClaudeAccounts": "{{value0}} usa su inicio de sesión predeterminado de Claude. Añade cuentas en ese servidor.",
-          "remoteEmptyCodexAccounts": "{{value0}} usa su inicio de sesión predeterminado de Codex. Añade cuentas en ese servidor.",
+          "remoteEmptyClaudeAccounts": "{{value0}} usa el inicio de sesión de Claude CLI. Añade cuentas en ese servidor.",
+          "remoteEmptyCodexAccounts": "{{value0}} usa el inicio de sesión de Codex CLI. Añade cuentas en ese servidor.",
           "codexSystemDefaultCustomProvider": "Proveedor personalizado — no se registra el uso.",
           "codexSystemDefaultNeedsSignIn": "No se encontró ningún inicio de sesión de Codex para {{value0}}.",
           "codexConfigSyncMissingSource": "Codex todavía usa la configuración que sincronizó por última vez porque falta {{value0}}. Restaura ese archivo para reanudar la sincronización.",
@@ -18998,7 +18991,6 @@
               "usage": {
                 "tracking": {
                   "b94ec70eda": "Seguimiento no configurado",
-                  "cc39a87288": "Conectado · Predeterminado del sistema",
                   "00087eecb2": "Conectado · {{value0}}"
                 }
               },
@@ -20110,6 +20102,7 @@
           "stagedDiff": "{{name}} (diff de cambios preparados)",
           "branchDiff": "{{name}} (diff de rama)",
           "commitDiff": "{{name}} (diff de commit)",
+          "pullRequestDiff": "{{name}} (PR #{{number}})",
           "diff": "{{name}} (diff)",
           "preview": "{{name}} (vista previa)",
           "allChanges": "Todos los cambios",
@@ -22060,7 +22053,7 @@
           },
           "accounts": {
             "signInHostOnly": "Agregar una cuenta o volver a iniciar sesión en ella solo está disponible en la app de escritorio del equipo que ejecuta Topo.",
-            "claudeWslDefaultUnavailable": "Volver a cambiar una cuenta WSL al predeterminado del sistema solo está disponible en la app de escritorio."
+            "claudeWslDefaultUnavailable": "Volver a cambiar una cuenta WSL al inicio de sesión de Claude CLI solo está disponible en la app de escritorio."
           },
           "copilotAccounts": {
             "hostOnly": "Los detalles de inicio de sesión de Copilot CLI solo se pueden leer en el equipo que ejecuta Topo."
@@ -22877,7 +22870,7 @@
         "startServiceRestarted": "El servicio en segundo plano de Topo se reinició mientras se iniciaba este chat.",
         "startServerLog": "El registro del servidor tiene más información: logs/topod.trace.ndjson en la carpeta de datos de Topo de ese equipo.",
         "mcpServerFailed": "El servidor MCP {{server}} no pudo conectarse. Vuelve a conectarlo o quítalo.",
-        "codexSystemHomeMissing": "Faltaba la carpeta predeterminada del sistema de Codex cuando este chat intentó iniciarse. En el equipo donde se ejecuta este chat, usa una terminal con el mismo HOME que este chat y ejecuta `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` con la misma instalación compatible de Codex. Cuando Codex haya creado ~/.codex, detén ese comando y reintenta el chat.",
+        "codexSystemHomeMissing": "Faltaba la carpeta del inicio de sesión de Codex CLI cuando este chat intentó iniciarse. En el equipo donde se ejecuta este chat, usa una terminal con el mismo HOME que este chat y ejecuta `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` con la misma instalación compatible de Codex. Cuando Codex haya creado ~/.codex, detén ese comando y reintenta el chat.",
         "autoPermissionUnavailable": "{{agent}} no ofrece Aprobar por mí en este equipo o con esta cuenta. Elige otro permiso y vuelve a enviar tu mensaje.",
         "conversationOpenElsewhere": "Otra ventana, terminal o chat de Codex tiene abierta esta conversación. Ciérrala allí e inténtalo de nuevo.",
         "conversationHeldByTopoServer": "El servidor de Codex propio de Topo aún tiene abierta esta conversación. Cierra tus otros chats de Codex, espera unos dos minutos e inténtalo de nuevo.",
@@ -26304,7 +26297,7 @@
           "keptWithFolder": "Se conserva con la carpeta",
           "pinned": "Fijado",
           "short": "Fijar y conservar",
-          "description": "Los espacios de trabajo seleccionados se fijarán cuando confirmes. Los espacios de trabajo fijados quedan excluidos de la limpieza automática hasta que los desfijes.",
+          "description": "Los espacios de trabajo seleccionados se fijarán cuando confirmes. Los espacios de trabajo fijados quedan excluidos de la limpieza automática hasta que los desancles.",
           "named": "Fijar y conservar {{name}}"
         },
         "chatHistory": {
@@ -28145,6 +28138,7 @@
         "needJson": "Las cookies de {{browser}} requieren un archivo JSON.",
         "another": "Elegir otro archivo",
         "add": "Añadir un archivo exportado",
+        "cookiesExpired": "Estas cookies han caducado. Exporta un archivo nuevo y vuelve a intentarlo.",
         "expired": "Elige de nuevo el archivo exportado para continuar."
       },
       "historyShared": "Compartido por todos tus perfiles del navegador de Topo",
@@ -28711,7 +28705,6 @@
       "add": "Copiar comando de configuración",
       "refresh": "Actualizar cuentas",
       "upgrade": "Si las cuentas no aparecen, actualiza o reinicia el host de Topo.",
-      "system": "Predeterminada del sistema",
       "remove": "Eliminar",
       "removeTitle": "¿Eliminar la cuenta administrada?",
       "removeFilesInUse": "Otro programa sigue usando los archivos de esta cuenta. Ciérralo y vuelve a intentarlo.",
@@ -28719,7 +28712,8 @@
       "removeOpenCodeTerminalHistory": "Se eliminarán las conversaciones de las terminales de OpenCode de esta cuenta.",
       "systemHistory": "OpenCode los guardará entonces en el historial propio de este equipo.",
       "removeDescription": "Detén primero los agentes que usan este perfil. Al eliminarlo se borran sus credenciales y conversaciones guardadas. Tu inicio de sesión del sistema no cambia.",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "system": "Predeterminada del sistema"
     },
     "antigravity": {
       "chatCancel": "Cancelar",
@@ -28792,7 +28786,6 @@
       "adcTitle": "Credenciales de gcloud",
       "environment": "Entorno",
       "googleLogin": "Inicio de sesión de Google",
-      "expired": "Caducado",
       "expiredUnused": "Caducó el {{date}} · no guardado",
       "expiredOn": "Caducó el {{date}}",
       "signInAgain": "Volver a iniciar sesión",
@@ -28884,18 +28877,13 @@
     "claude": {
       "added": "Cuenta agregada. Selecciónala para usarla en el próximo Claude que inicies.",
       "nextLaunch": "{{value0}} → {{value1}}. El próximo terminal de Claude que inicies usará esta cuenta. Los terminales de Claude en ejecución conservan su cuenta.",
-      "systemDefault": "Predeterminado del sistema",
       "unnamedAccount": "Cuenta de Claude",
-      "systemDefaultNamed": "Predeterminado del sistema: {{value0}}",
-      "systemDefaultSignInHelp": "Abre una nueva terminal en {{value0}}, ejecuta claude auth login y luego actualiza el uso.",
-      "systemDefaultIsSaved": "Predeterminado del sistema ha iniciado sesión como {{value0}}, que también es una cuenta guardada. Puede que una versión anterior de Topo haya copiado ese inicio de sesión allí. Si no es tu propio inicio de sesión, selecciona Predeterminado del sistema y ejecuta claude /login.",
+      "systemDefaultIsSaved": "El inicio de sesión de Claude CLI corresponde a {{value0}}, que también es una cuenta guardada. Puede que una versión anterior de Topo haya copiado ese inicio de sesión allí. Si no es tu propio inicio de sesión, selecciona «Inicio de sesión de Claude CLI» y ejecuta claude /login.",
       "systemDefaultIsSavedDismiss": "Descartar",
       "signInRequired": "Inicia sesión de nuevo para usar esta cuenta",
-      "signInAgain": "Iniciar sesión de nuevo",
       "usageSignInLabel": "Iniciar sesión de nuevo",
       "usageSignInMessage": "Esta cuenta necesita que inicies sesión de nuevo.",
       "signIn": "Iniciar sesión",
-      "moreSignInOptions": "Más opciones de inicio de sesión",
       "copySignInLink": "Copiar el enlace de inicio de sesión en su lugar",
       "signInLinkCopyFailed": "No se pudo copiar el enlace.",
       "switchSessions": {
@@ -28972,14 +28960,15 @@
       "systemDefaultMissingSignIn": "No se encontró ningún inicio de sesión de Claude para {{value0}}.",
       "systemDefaultExpiredSignIn": "En {{value0}}, vuelve a iniciar sesión en Claude.",
       "signedInAsOther": "Se inició sesión como {{value0}} en su lugar. Inicia sesión de nuevo para usar esta cuenta",
-      "signedInAsOtherInfo": "Requiere atención · Se inició sesión como {{value0}} en su lugar",
-      "signedInAsOtherShort": "Se inició sesión como {{value0}} en su lugar"
+      "signedInAsOtherShort": "Se inició sesión como {{value0}} en su lugar",
+      "systemDefaultSignInSteps": "Ejecuta esto en una terminal nueva en {{value0}} y luego actualiza el uso."
     },
     "codex": {
       "usageSignInLabel": "Sesión cerrada",
       "usageSignInMessage": "Inicia sesión para ver el uso.",
       "usageSignInSettingsMessage": "Abre Ajustes → Cuentas para iniciar sesión.",
-      "signInAgain": "Volver a iniciar sesión"
+      "signInAgain": "Volver a iniciar sesión",
+      "signInBeforeSessions": "Vuelve a iniciar sesión antes de abrir nuevas sesiones de Codex."
     },
     "hostSignIn": {
       "continue": "Continuar",
@@ -29002,7 +28991,7 @@
     },
     "remoteCodexAddFailed": "No se pudo añadir una cuenta de Codex en {{value0}}.",
     "selection": {
-      "claudeRemoteWslDefaultUnavailable": "Todavía no se puede volver desde aquí a la cuenta predeterminada del sistema en el WSL de este host.",
+      "claudeRemoteWslDefaultUnavailable": "Todavía no se puede volver desde aquí al inicio de sesión de Claude CLI en el WSL de este host.",
       "claudeWslLanesNotReset": "Las cuentas de Claude en WSL aún no se pueden restablecer desde aquí.",
       "codexSystemDefaultIncludingWsl": "Usar el inicio de sesión de Codex en {{value0}}, incluido WSL.",
       "systemDefaultIncludingWsl": "{{value0}} · incluido WSL",
@@ -29025,11 +29014,11 @@
       "handle": "Reordenar {{account}}",
       "moveDown": "Bajar",
       "moveUp": "Subir",
-      "saveFailed": "No se pudo guardar el orden de las cuentas"
+      "saveFailed": "No se pudo guardar el orden de las cuentas",
+      "drag": "Arrastra para definir la prioridad"
     },
     "automaticSwitchReason": {
-      "noOtherAccount": "{{agent}} alcanzó su límite de uso. Solo tienes una cuenta de {{agent}} guardada, así que no hay otra a la que cambiar.",
-      "noOtherCodexAccount": "{{agent}} alcanzó su límite de uso y no hay otra cuenta de {{agent}} guardada a la que cambiar. El cambio automático solo pasa a cuentas guardadas en Topo, no a «Predeterminado del sistema».",
+      "noOtherAccount": "{{agent}} alcanzó su límite de uso. Topo no encontró otra cuenta de {{agent}} guardada a la que cambiar.",
       "allCoolingDown": "Todas las cuentas guardadas de {{agent}} alcanzaron su límite de uso. Este chat continuará cuando se reinicie el límite de una de ellas.",
       "allCoolingDownModel": "Todas las cuentas guardadas de {{agent}} alcanzaron su límite de uso de {{model}}. Este chat continuará cuando se reinicie el límite de una de ellas.",
       "allCoolingDownUnnamedModel": "Todas las cuentas guardadas de {{agent}} alcanzaron su límite de uso de este modelo. Este chat continuará cuando se reinicie el límite de una de ellas.",
@@ -29043,13 +29032,16 @@
     "automaticSwitch": {
       "saveFailed": "No se pudo guardar el cambio automático de cuentas",
       "title": "Cambiar de cuenta automáticamente",
-      "codexSystemDefaultNote": "El cambio automático solo pasa a cuentas guardadas en Topo."
+      "offForOne": "Desactivado para {{value0}}",
+      "offForTwo": "Desactivado para {{value0}} y {{value1}}",
+      "offForMany": "Desactivado para {{value0}} proveedores"
     },
     "pause": {
-      "pause": "Pausar cuenta del cambio automático",
-      "resume": "Reanudar cuenta para el cambio automático",
       "badge": "En pausa",
-      "badgeTooltip": "En pausa para el cambio automático"
+      "badgeTooltip": "En pausa para el cambio automático",
+      "pauseSwitching": "Pausar en el cambio automático",
+      "resumeSwitching": "Reanudar el cambio automático",
+      "inUse": "En uso, en pausa para el cambio automático"
     },
     "rowMenu": {
       "moreActions": "Más acciones",
@@ -29075,14 +29067,12 @@
       "codexSessions": "Solo las sesiones nuevas de Codex usan la cuenta seleccionada.",
       "details": "Detalles",
       "done": "Listo",
-      "include": "Incluir en el cambio automático",
       "keep": "Las sesiones en ejecución permanecen en la cuenta anterior.",
       "loadError": "No se pudieron cargar las cuentas",
       "loading": "Cargando cuentas…",
       "more": "Más proveedores",
       "multiple": "{{value0}} activas",
       "noWsl": "WSL no está disponible en este host.",
-      "order": "Arrastra para definir la prioridad cuando Claude, Codex o Antigravity tenga dos o más cuentas guardadas. Aún puedes cambiar a cuentas pausadas manualmente.",
       "pending": "Termina o cancela el inicio de sesión actual primero.",
       "refresh": "Actualizar uso de Claude y Codex",
       "restart": "Las sesiones elegibles se reinician con la nueva cuenta, interrumpiendo cualquier trabajo en curso.",
@@ -29126,6 +29116,13 @@
     },
     "usage": {
       "otherAccount": "Otra cuenta"
+    },
+    "cliLogin": {
+      "add": "Añadir a Topo",
+      "addHint": "Inicia sesión una vez más para que el cambio automático pueda usar esta cuenta.",
+      "name": "Inicio de sesión de {{agent}} CLI",
+      "foundHere": "La cuenta de {{agent}} CLI encontrada en tu sistema. El cambio automático solo usa cuentas guardadas en Topo.",
+      "foundOnHost": "La cuenta de {{agent}} CLI encontrada en {{host}}. El cambio automático solo usa cuentas guardadas en Topo."
     }
   },
   "osDocumentOpen": {
@@ -29276,7 +29273,9 @@
         "setAsideContainer": "Topo no pudo comprobar {{distro}}: Topo también se está ejecutando allí en un contenedor. No se cambió nada. Ciérralo en el contenedor e inténtalo de nuevo.",
         "setAsideUnanswered": "Topo no pudo comprobar {{distro}}: el servidor anterior no dio una respuesta clara. No se cambió nada. Cierra Topo en cualquier otro lugar donde esté conectado a {{distro}} e inténtalo de nuevo. Si sigue ocurriendo, ejecuta `wsl --shutdown` en Windows y vuelve a conectarte. Eso también detiene todas las demás distribuciones y Docker Desktop.",
         "setAsideMoveFailed": "Topo no pudo comprobar {{distro}}: no se pudieron mover los archivos antiguos. No se cambió nada. Asegúrate de que su disco no esté lleno ni sea de solo lectura e inténtalo de nuevo.",
-        "setAsideUnfinished": "Topo no pudo comprobar {{distro}}: algo cambió durante la comprobación. No se cambió nada. Inténtalo de nuevo."
+        "setAsideUnfinished": "Topo no pudo comprobar {{distro}}: algo cambió durante la comprobación. No se cambió nada. Inténtalo de nuevo.",
+        "unrecordedServer": "Hay otro servidor de Topo en ejecución en {{distro}} y Topo no puede confirmar que sea seguro usarlo. Si Topo está conectado a {{distro}} desde otro lugar, ciérralo allí e inténtalo de nuevo. Si eso no ayuda, guarda tu trabajo en {{distro}}, ejecuta `{{command}}` en PowerShell e inténtalo de nuevo. Esto detiene todo lo que se esté ejecutando en {{distro}}.",
+        "unrecordedServerBusy": "El servidor de Topo en {{distro}} estaba cambiando mientras Topo intentaba conectarse. Espera un momento e inténtalo de nuevo."
       },
       "setAside": {
         "button": "Apartar los archivos antiguos del servidor…",
@@ -29689,7 +29688,7 @@
     "cancel": "Cancelar",
     "unassigned": "Sin asignar",
     "copy": "Copiar",
-    "delete": "Borrar",
+    "delete": "Eliminar",
     "close": "Cerrar",
     "save": "Guardar",
     "undo": "Deshacer",
@@ -29787,10 +29786,10 @@
       "dismiss": "Descartar"
     },
     "claudeOldTerminalBanner": {
-      "title": "Esta terminal se abrió antes de la actualización de cuentas de Claude de Topo, así que claude usa aquí la cuenta «Predeterminado del sistema».",
+      "title": "Esta terminal se abrió antes de la actualización de cuentas de Claude de Topo, así que claude usa aquí el inicio de sesión de Claude CLI.",
       "dialogTitle": "Por qué claude aquí no usa la cuenta seleccionada",
       "dialogDescription": "Ahora Topo guarda cada cuenta de Claude en su propia carpeta, y claude en una terminal nueva sigue la cuenta que selecciones.",
-      "dialogCause": "Las terminales abiertas antes de esta actualización no lo hacen, así que claude usa aquí la cuenta «Predeterminado del sistema». Abre una terminal nueva para usar la cuenta seleccionada."
+      "dialogCause": "Las terminales abiertas antes de esta actualización no lo hacen, así que claude usa aquí el inicio de sesión de Claude CLI. Abre una terminal nueva para usar la cuenta seleccionada."
     },
     "fileDrop": {
       "copyUploadedPaths": "Copiar rutas",
@@ -32114,7 +32113,9 @@
       "counts": "Proyectos: {{projects}} · Espacios de trabajo: {{workspaces}} · Terminales: {{terminals}} · Chats: {{chats}}",
       "whatHappens": "Tus archivos se quedan donde están. Las terminales se reinician en la misma carpeta; se conservan su salida, el historial del shell y las conversaciones con agentes.",
       "whyHost": "El trabajo se ejecuta entonces dentro de Linux, junto a tus archivos, así que las terminales, Git y los cambios de archivos son más rápidos y fiables. Tus proyectos no cambian.",
+      "staysUsable": "Mientras tanto, puedes seguir usando estos proyectos desde Windows.",
       "projects": "Proyectos en {{distro}}",
+      "inParts": "Juntos, estos proyectos contienen demasiado para un solo traslado. Mueve primero los marcados y luego los demás.",
       "folderBadge": "Carpeta",
       "notMoving": "No se mueve",
       "checking": "Comprobando los proyectos seleccionados…",
@@ -32344,6 +32345,13 @@
       "pathConflictUnnamed": "El traslado de proyectos al host {{distro}} está en pausa: en el host, la carpeta de uno de los proyectos ya corresponde a otro proyecto. Quita uno de ellos y luego selecciona «Verificar de nuevo».",
       "autoMovedNotice": "Topo movió tus proyectos de {{distro}} a su host de WSL mientras no estabas.",
       "autoMovedNoticeDetail": "Ahora se abren desde el host. La barra lateral los muestra en Movidos a hosts de WSL.",
+      "autoMovedPartNotice": "Topo movió algunos de tus proyectos de {{distro}} a su host de WSL mientras no estabas.",
+      "autoMovedPartNoticeDetail": "Juntos contienen demasiado para un solo traslado.",
+      "autoMovedPartNoticeNext_one": "Topo lo intentará con el otro la próxima vez que no estés.",
+      "autoMovedPartNoticeNext_many": "Topo lo intentará con los otros {{count}} la próxima vez que no estés.",
+      "autoMovedPartNoticeNext_other": "Topo lo intentará con los otros {{count}} la próxima vez que no estés.",
+      "movedPartNotice": "Algunos de tus proyectos de {{distro}} se movieron a su host de WSL.",
+      "movedPartNoticeNext": "Para mover los demás, ve a Ajustes y elige Mover proyectos en el host {{distro}}.",
       "autoMovedNoticeOk": "Aceptar",
       "autoStoppedNotice": "Topo dejó de mover tus proyectos de {{distro}} por su cuenta.",
       "autoStoppedNoticeDetail": "Revisa el host {{distro}} en Ajustes y luego selecciona «Verificar de nuevo».",
@@ -32391,8 +32399,10 @@
       "titleOne": "1 proyecto de {{distro}} se abre desde Windows",
       "titleMany": "{{n}} proyectos de {{distro}} se abren desde Windows",
       "why": "Una futura actualización dejará de abrir proyectos de WSL desde Windows. Tus archivos se quedan donde están.",
-      "switchOff": "Activa los hosts de WSL y luego mueve los proyectos al host {{distro}}.",
-      "declined": "Mueve los proyectos al host {{distro}} para seguir usándolos en Topo.",
+      "turnOnThenMoveOne": "Activa los hosts de WSL y luego mueve el proyecto al host {{distro}}.",
+      "turnOnThenMoveMany": "Activa los hosts de WSL y luego mueve los proyectos al host {{distro}}.",
+      "moveOne": "Mueve el proyecto al host {{distro}} para seguir usándolo en Topo.",
+      "moveMany": "Mueve los proyectos al host {{distro}} para seguir usándolos en Topo.",
       "copyCommand": "Copiar comando",
       "copied": "Comando copiado",
       "turnOn": "Activar hosts de WSL",
@@ -32564,6 +32574,7 @@
       },
       "earlierRunQueued": "Una ejecución programada anterior aún esperaba para iniciarse, así que Topo omitió esta.",
       "mailSenderNotConfirmed": "Un correo nuevo coincidía con esta regla, pero Topo no pudo confirmar el remitente con las comprobaciones de Gmail, así que se omitió.",
+      "chatMoveInProgress": "Se está trasladando este chat. No se envió ningún mensaje.",
       "sessionBusy": "Sesión ocupada",
       "precheckDidNotExit": "La comprobación previa no terminó en {{seconds}} s.",
       "newWorkspaceDidNotStart": "El nuevo espacio de trabajo y su agente no se iniciaron en {{seconds}} s.",
@@ -38562,7 +38573,7 @@
     "codexAppServerTimedOut": "La sesión de codex app-server superó {{limit}}.",
     "codexNoSignInLink": "Codex no devolvió un enlace de inicio de sesión.",
     "codexLoginWithoutEmail": "El inicio de sesión de Codex se completó, pero Topo no pudo resolver el correo electrónico de la cuenta.",
-    "codexCustomProviderPinned": "Topo no puede añadir una cuenta de Codex OAuth mientras ~/.codex/config.toml fije el proveedor personalizado {{provider}}. Sigue usando la cuenta predeterminada del sistema para este proveedor, o elimina model_provider (o establécela en \"openai\") antes de añadir una cuenta OAuth. Topo dejó tu configuración sin cambios.",
+    "codexCustomProviderPinned": "Topo no puede añadir una cuenta de Codex OAuth mientras ~/.codex/config.toml fije el proveedor personalizado {{provider}}. Sigue usando el inicio de sesión de la CLI de Codex para este proveedor, o elimina model_provider (o establécela en \"openai\") antes de añadir una cuenta OAuth. Topo dejó tu configuración sin cambios.",
     "claudeCommandExited": "El comando de Claude salió con el código {{code}}.",
     "claudeCommandExitedWithoutCode": "El comando de Claude salió con un código desconocido.",
     "claudeSignInDenied": "Se denegó el inicio de sesión de Claude. Inténtalo de nuevo.",
@@ -38884,6 +38895,11 @@
     "undo": "Deshacer"
   },
   "wslDriveWorktreeMove": {
+    "offlineGit": {
+      "where": "Este espacio de trabajo está sin conexión, así que ejecuta Git en una terminal de {{distro}}, por ejemplo una del espacio de trabajo principal de este proyecto. Ve allí a la carpeta con:",
+      "keepWorking": "Puedes seguir trabajando en él en el host {{distro}}: abre este espacio de trabajo y elige «{{button}}». Eso no elimina nada. Sus pestañas y chats se quedan en la entrada anterior.",
+      "removeToGoOn": "Elimina este espacio de trabajo para continuar."
+    },
     "filesAndMore": "{{names}} y {{more}} más",
     "card": {
       "text": "{{count}} espacios de trabajo de este proyecto están dentro de {{distro}}, donde Git para Windows no puede usarlos. Topo puede recrearlos en tu unidad de Windows y cambiar este proyecto a Git para Windows. Las carpetas anteriores permanecen en el disco; Topo no elimina nada de ellas.",
@@ -38955,15 +38971,15 @@
       "unsavedCommits": "Su último commit no está en ninguna rama. Crea primero una rama para él.",
       "noCommit": "Todavía no tiene ningún commit.",
       "locked": "Bloqueado con git worktree lock. Desbloquéalo primero.",
-      "worktreeInside": "Hay otro espacio de trabajo dentro de su carpeta: {{path}}.",
+      "worktreeInside": "Hay otro espacio de trabajo dentro de su carpeta: {{path}}. Sácalo primero con git worktree move.",
       "folderMissing": "Su carpeta ya no existe.",
       "folderUnreadable": "Topo no pudo leer su carpeta.",
       "otherRepo": "Su carpeta pertenece a otro repositorio.",
-      "submodules": "Usa submódulos, que Topo aún no puede mover. Elimina este espacio de trabajo para continuar.",
-      "lfs": "Usa Git LFS, que Topo aún no puede mover. Elimina este espacio de trabajo para continuar.",
-      "contentFilter": "Usa un filtro de contenido de Git, que Topo aún no puede mover. Elimina este espacio de trabajo para continuar.",
-      "sparseCheckout": "Usa sparse checkout, que Topo aún no puede mover. Elimina este espacio de trabajo para continuar.",
-      "worktreeConfig": "Tiene su propia configuración de Git, que Topo aún no puede mover. Elimina este espacio de trabajo para continuar.",
+      "submodules": "Usa submódulos, que Topo aún no puede mover. {{next}}",
+      "lfs": "Usa Git LFS, que Topo aún no puede mover. {{next}}",
+      "contentFilter": "Usa un filtro de contenido de Git, que Topo aún no puede mover. {{next}}",
+      "sparseCheckout": "Usa sparse checkout, que Topo aún no puede mover. {{next}}",
+      "worktreeConfig": "Tiene su propia configuración de Git, que Topo aún no puede mover. {{next}}",
       "nameNotAllowed": "Windows no permite este nombre de archivo: {{path}}.",
       "namesDifferByCase": "Windows no puede conservar ambos: {{first}} y {{second}} solo difieren en mayúsculas y minúsculas.",
       "symlinks": "Git para Windows no puede crear enlaces simbólicos en este equipo: {{path}}.",
@@ -39155,5 +39171,12 @@
     "menuItem": "Mover a espacio de trabajo…",
     "title": "Mover pestaña a espacio de trabajo",
     "description": "Elige un espacio de trabajo del mismo host."
+  },
+  "pullRequestSidebar": {
+    "checksPassed": "Aprobados: {{count}}",
+    "couldNotLoadChecks": "No se pudieron cargar los checks",
+    "loadingChecks": "Cargando checks",
+    "noChecksYet": "Aún no hay checks",
+    "openOnProvider": "Abrir en {{provider}}"
   }
 }

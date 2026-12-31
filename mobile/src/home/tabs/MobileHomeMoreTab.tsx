@@ -3,12 +3,14 @@ import {
   FileText,
   Gauge,
   ListChecks,
+  Megaphone,
   Puzzle,
   Settings,
   Sparkles,
   Zap,
   type LucideIcon
 } from 'lucide-react-native'
+import { useState } from 'react'
 import { Animated as ScrollAnimated, View } from 'react-native'
 import { ListGroup, ListRow } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
@@ -17,7 +19,8 @@ import { useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { homeSectionStylesSheet } from '../more/home-section-styles'
 import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
-import type { HomeMoreSectionId } from './home-tabs'
+import { WhatsNewSheet } from '../../whats-new/WhatsNewSheet'
+import type { HomeMoreSectionId, HomeTabId } from './home-tabs'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 
 /** The desktop App Rail's other sections, as Settings-style rows; each opens in More's place. */
@@ -27,7 +30,9 @@ export function MobileHomeMoreTab(props: {
   /** Absent with no computer connected. */
   onOpenTasks?: () => void
   onOpenSettings: () => void
+  onOpenTab: (tab: HomeTabId) => void
 }) {
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false)
   const t = useMobileTranslation()
   const styles = useThemedStyles(homeSectionStylesSheet)
   const colors = useMobileColors()
@@ -83,10 +88,18 @@ export function MobileHomeMoreTab(props: {
           </ListGroup>
           <MobileHomeSectionHeading title={t('home.more.app', 'App')} first={false} />
           <ListGroup>
-            {[row(Settings, t('common.settings', 'Settings'), props.onOpenSettings)]}
+            {[
+              row(Megaphone, t('whatsNew.title', 'What’s new'), () => setWhatsNewOpen(true)),
+              row(Settings, t('common.settings', 'Settings'), props.onOpenSettings)
+            ]}
           </ListGroup>
         </View>
       </ScrollAnimated.ScrollView>
+      <WhatsNewSheet
+        visible={whatsNewOpen}
+        onClose={() => setWhatsNewOpen(false)}
+        onOpenTab={props.onOpenTab}
+      />
     </>
   )
 }

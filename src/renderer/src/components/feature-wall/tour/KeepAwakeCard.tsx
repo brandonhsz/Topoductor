@@ -4,14 +4,14 @@ import {
   getAgentAwakeDescription,
   getAgentAwakeTitle
 } from '../../settings/agents/behavior/agent-awake-copy'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode
-} from '../../../../../shared/app-lifecycle/computer-awake-mode'
+} from '#shared/app-lifecycle/computer-awake-mode'
 
 export function KeepAwakeCard(props: {
   settings: GlobalSettings

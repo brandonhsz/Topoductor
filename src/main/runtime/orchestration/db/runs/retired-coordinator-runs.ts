@@ -5,7 +5,7 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import type { OrchestrationCoordinatorKey } from '../../addressing/orchestration-caller-identity'
 import { runLifecycleWriteTransaction } from '../lifecycle-write-transaction-runner'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
 
 function retireCoordinatorRuns(

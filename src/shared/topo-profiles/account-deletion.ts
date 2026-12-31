@@ -1,6 +1,6 @@
 import type { TopoProfileAuthStatus } from './topo-profiles'
 
-export const TOPO_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
+const TOPO_CLOUD_ACCOUNT_SELF_DELETE_CAPABILITY = 'account.selfDelete'
 
 export type AccountDeletionTeamBlocker = {
   name: string | null

@@ -5,7 +5,7 @@ export function receiveBinaryAsBase64(socket: WebSocket): WebSocket {
   return Object.assign(socket, { topoBinaryAsBase64: true })
 }
 
-export function websocketPayloadToUint8Sync(value: unknown): Uint8Array | null | undefined {
+function websocketPayloadToUint8Sync(value: unknown): Uint8Array | null | undefined {
   if (isBase64Binary(value)) {
     return decodeMobileCanonicalBase64(value.base64)
   }

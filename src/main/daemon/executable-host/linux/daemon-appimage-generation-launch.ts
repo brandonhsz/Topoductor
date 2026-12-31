@@ -5,7 +5,7 @@ import { relativePathInsideRoot } from '#shared/file-access/cross-platform-path'
 import { APPIMAGE_NODE_RUNTIME_SEGMENTS } from '#shared/desktop-distribution/appimage/appimage-node-runtime'
 import { TOPO_APP_RESOURCES_PATH_ENV } from '#shared/runtime/desktop-bun-aot-runtime'
 import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
-import { openAppImageRuntimeIdentity } from '../../../updater/linux-package/appimage-runtime-identity'
+import { openAppImageRuntimeIdentity } from '../../../cli/appimage/appimage-runtime-identity'
 import {
   isAppImageExtractionComplete,
   resolveAppImageExtractedRoot

@@ -33,6 +33,7 @@ import {
   settleHostTopoUpdate,
   type HostTopoUpdate
 } from './host-topo-update'
+import { hostTopoUpdateRowValue } from './host-topo-update-row-value'
 import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
 import { hostTopoUpdateKey } from './host-topo-update-transport'
@@ -148,8 +149,7 @@ function RelayedServerRow(props: {
       title={props.host.label}
       leading={<Server size={18} color={colors.textPrimary} />}
       subtitle={t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest })}
-      value={t('host.updates.update', 'Update')}
-      valueColor={colors.accent}
+      {...hostTopoUpdateRowValue(props.update, t, colors)}
       disabled={!props.online}
       onPress={() => props.onOpenSheet(props.updateKey, props.host.label)}
     />

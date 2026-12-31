@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { TopodManagedStopRequestSchema } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { TopodManagedStopRequestSchema } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   TOPOD_INSTALL_MODEL,
   remoteInstallDirName,

@@ -1,9 +1,9 @@
 import type React from 'react'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { TopoUninstallStep } from '../../../../../../shared/uninstall/topo-uninstall-types'
+import type { TopoUninstallStep } from '#shared/uninstall/topo-uninstall-types'
 import { cn } from '@/lib/class-names'
-import { getTopoUninstallStepStates } from '../../../../../../shared/uninstall/topo-uninstall-steps'
+import { getTopoUninstallStepStates } from '#shared/uninstall/topo-uninstall-steps'
 import {
   getTopoUninstallSlotKind,
   TopoUninstallStatusIcon,

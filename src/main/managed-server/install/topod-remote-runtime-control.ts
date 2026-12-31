@@ -65,13 +65,15 @@ export async function execTopodRemote(
   target: TopodRemoteExecTarget,
   command: string,
   signal = target.signal,
-  beforeDispatch?: () => void
+  beforeDispatch?: () => void,
+  readOnly = false
 ): Promise<string> {
   const fence = currentTopodFence()
   const run = (line: string): Promise<string> =>
     execCommand(target.conn, line, {
       wrapCommand: target.host.commandDialect !== 'powershell',
-      signal
+      signal,
+      ...(readOnly ? { readOnly } : {})
     })
   try {
     if (!fence) {
@@ -94,6 +96,11 @@ export async function execTopodRemote(
     }
     throw isTopodFenceLost(error) ? new TopodFenceLostError() : error
   }
+}
+
+/** For a command that changes nothing on the host (see `readOnly`). */
+export function readTopodRemote(target: TopodRemoteExecTarget, command: string): Promise<string> {
+  return execTopodRemote(target, command, target.signal, undefined, true)
 }
 
 /** Only confirmed failures use fallback; unconfirmed failures and lost fences propagate. */

@@ -4,7 +4,7 @@
  */
 import type { TopodHostTarget } from '../../managed-server/install/topod-host-transport'
 import type { TopodRemoteContext } from '../../managed-server/install/topod-remote-context'
-import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
+import { readTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
 import { TOPOD_PID_FILENAME } from '../../managed-server/install/topod-remote-host-support'
 import { managedTopodInstallDir } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import {
@@ -87,7 +87,10 @@ export async function readWslTopodPid(
   signal?: AbortSignal
 ): Promise<number | null> {
   return parsePid(
-    await execCommand(context.connection, pidCommand(context, fullVersion), { signal })
+    await execCommand(context.connection, pidCommand(context, fullVersion), {
+      signal,
+      readOnly: true
+    })
   )
 }
 
@@ -106,7 +109,7 @@ export async function probeWslActiveTopod(
   fullVersion: string,
   signal?: AbortSignal
 ): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslTopodLaunchFacts }> {
-  const output = await execTopodRemote(
+  const output = await readTopodRemote(
     { conn: context.connection, host: context.host, signal },
     wslTopodActiveProbeCommand(context, fullVersion)
   )

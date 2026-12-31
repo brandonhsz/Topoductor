@@ -1,5 +1,5 @@
 import type { TopodActivationRecord } from './topod-activation-record'
-import type { TopodManagedStopContext } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopContext } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './topod-activation-transaction-schema'
 import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
 import type {

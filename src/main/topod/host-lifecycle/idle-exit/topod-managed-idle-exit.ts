@@ -1,21 +1,21 @@
 // Live terminals block idle exit; ordinary shutdown disconnects without killing their daemon.
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { RELAY_INSTALL_LOCK_NAME } from '../../../../shared/remote-runtime/relay/relay-install-lock-name'
+import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-install-lock-name'
 import type { RuntimeRpcClientActivity } from '../../../runtime/rpc/server/runtime-rpc'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import {
   TOPOD_IDLE_EXIT_TIMEOUT_MS,
   readTopodE2EIdleTimeoutMs,
   readTopodIdleTimeoutMs
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import {
   TopodIdleExitMonitor,
   type TopodIdleExitEvidence,
   type TopodIdleProbe,
   type TopodIdleVerdict
 } from './topod-idle-exit-monitor'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export type TopodManagedIdleExitConfig = { timeoutMs: number; activationRoot: string }
 

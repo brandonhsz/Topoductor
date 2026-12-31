@@ -57,7 +57,8 @@ export type RestartWorkerStopReportDeps = {
 const CUT_BY: Record<StructuredAgentSessionRestartCut['cause'], string> = {
   crash: 'Topo crashed during its turn',
   quit: 'Topo quit during its turn',
-  update: 'Topo restarted to update during its turn'
+  update: 'Topo restarted to update during its turn',
+  move: 'Topo stopped its turn to move the chat'
 }
 
 export function openDispatchIds(db: OrchestrationDb): string[] {

@@ -1,10 +1,10 @@
 export const TOPO_CLOUD_OIDC_ISSUER = 'https://cloud.topolabs.app/oidc'
 export const TOPO_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
-export const TOPO_CLOUD_OIDC_TTL_SECONDS = 300
+const TOPO_CLOUD_OIDC_TTL_SECONDS = 300
 
-export type ProjectOidcPrincipalKind = 'user-workspace' | 'bot' | 'snapshot-build'
+type ProjectOidcPrincipalKind = 'user-workspace' | 'bot' | 'snapshot-build'
 
-export type ProjectOidcClaims = {
+type ProjectOidcClaims = {
   iss: string
   aud: string
   sub: string
@@ -16,7 +16,7 @@ export type ProjectOidcClaims = {
   exp: number
 }
 
-export function buildProjectOidcSubject(args: {
+function buildProjectOidcSubject(args: {
   orgId: string
   projectId: string
   principalKind: ProjectOidcPrincipalKind

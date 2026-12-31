@@ -1,4 +1,4 @@
-import { createListenerSet } from '../../../../../../shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 
 /**
  * What each mounted plugin panel has drawn, so `topo plugin shot` can wait for the current guest

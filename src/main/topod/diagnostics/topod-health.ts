@@ -1,7 +1,7 @@
 // RPC readiness cannot prove terminal health; cross the daemon socket boundary for its own self-test.
-import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
-import { hashTopodLauncher } from '../../../shared/remote-runtime/topod-distribution/topod-build-identity'
-import { confirmPtyProcessCeiling } from '../../../shared/terminal/pty/native-process/pty-process-ceiling-state'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
+import { hashTopodLauncher } from '#shared/remote-runtime/topod-distribution/topod-build-identity'
+import { confirmPtyProcessCeiling } from '#shared/terminal/pty/native-process/pty-process-ceiling-state'
 import process from 'node:process'
 import { checkDaemonHealthWithCoverage, type DaemonHealth } from '../../daemon/health/daemon-health'
 import { ptySpawnHealthPlatformCoverage } from '../../daemon/health/daemon-health-identity'
@@ -11,13 +11,13 @@ import {
   readDaemonPidRecord
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import type { TopodProfileStateAuthoritySelection } from '../profile-state/topod-profile-state-telemetry'
-import { TOPOD_STOP_REQUESTS_CAPABILITY } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
-import type { TopodIdleStopRecord } from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+import { TOPOD_STOP_REQUESTS_CAPABILITY } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodIdleStopRecord } from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import { topodPreviousUnexpectedExit } from '../host-lifecycle/topod-unexpected-exit'
 import type {
   TopodHealth,
   TerminalDaemonHealth
-} from '../../../shared/remote-runtime/topod-distribution/topod-health-types'
+} from '#shared/remote-runtime/topod-distribution/topod-health-types'
 
 export type { TopodHealth }
 

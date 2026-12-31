@@ -8,7 +8,7 @@ import {
 import { CLEAN_DISCONNECT_PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { listTopodDaemonWork } from '../diagnostics/topod-terminal-census'
 import type { DaemonIdleRetirementResult } from '../../daemon/providers/adapter/daemon-pty-adapter-options'
-import type { TopodDaemonRetirementVerdict } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodDaemonRetirementVerdict } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { TOPOD_DAEMON_RETIREMENT_TIMEOUT_MS } from '../host-lifecycle/managed-stop/topod-stop-deadlines'
 
 export type TopodDaemonRetirement = {

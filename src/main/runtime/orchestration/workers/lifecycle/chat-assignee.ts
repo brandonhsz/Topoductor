@@ -1,9 +1,9 @@
 import type { SessionPartyReader } from '../../addressing/session-party-reader'
-import type { AgentSessionConversationView } from '../../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
+import type { AgentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { parseTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 
-import type { TopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import type { TopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { DISPATCH_CONTEXT_COLUMN_LIST } from '../../db/row-column-lists'
 import type { DispatchContextRow } from '../../db/orchestration-records'

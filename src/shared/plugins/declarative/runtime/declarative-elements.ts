@@ -3,10 +3,10 @@
 export const ORCA_ELEMENT = Symbol.for('orca.declarative.element')
 export const Fragment = Symbol.for('orca.declarative.fragment')
 
-export type TopoProps = Record<string, unknown>
+type TopoProps = Record<string, unknown>
 /** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
 export type OrcaComponent = (props: TopoProps) => unknown
-export type OrcaElementType = string | typeof Fragment | OrcaComponent
+type OrcaElementType = string | typeof Fragment | OrcaComponent
 
 export type OrcaElement = {
   readonly $$typeof: typeof ORCA_ELEMENT

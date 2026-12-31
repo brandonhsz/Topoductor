@@ -9,6 +9,7 @@ import { sendRemoteRuntimeRequestOnSocket } from '../../../../shared/remote-runt
 import { TopoRuntimeService } from '../../topo-runtime'
 import { STATUS_METHODS } from '../methods/host-management/status'
 import { requestMobilePairingOffer } from './pairing/pairing-offer-requests'
+import { desktopRuntimeRpcOptions } from './desktop-runtime-rpc-options'
 import { TopoRuntimeRpcServer } from './runtime-rpc'
 
 function createRelayServer(userDataPath: string, now?: () => number): TopoRuntimeRpcServer {
@@ -16,7 +17,7 @@ function createRelayServer(userDataPath: string, now?: () => number): TopoRuntim
     methods: STATUS_METHODS,
     runtime: new TopoRuntimeService(),
     userDataPath,
-    enableWebSocket: true,
+    ...desktopRuntimeRpcOptions(true, userDataPath, {}),
     wsPort: 0
   })
   server.setMobileRelayPairingProvider({
@@ -60,6 +61,7 @@ describe('Relay pairing without a direct address', () => {
     const server = createRelayServer(userDataPath)
     await server.start()
     try {
+      expect(server.getBoundWebSocketHost()).toBe('127.0.0.1')
       const offer = await requestMobilePairingOffer(server, {
         address: '192.168.1.24',
         localPath: false,

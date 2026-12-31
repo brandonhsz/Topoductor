@@ -5,17 +5,17 @@ import { MAX_PANE_KEY_LEN } from '../agent-hook-listener/listener-limits'
 import { TOPOD_MIGRATION_BLOB_KIND_CONTRACTS } from './topod-migration-blob-transfer'
 import { parsePaneKey } from '../workspace-layout/stable-pane-id'
 
-export const TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION = 1
+const TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION = 1
 export const TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY = 'migration'
 export const MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS = 8192
 // Linux PATH_MAX; a longer cwd cannot be a directory a shell could have been in.
-export const MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH = 4096
-export const MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES =
+const MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINT_CWD_LENGTH = 4096
+const MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_BYTES =
   TOPOD_MIGRATION_BLOB_KIND_CONTRACTS['terminal-restore-hints'].maxBytes
 
 export type TopodMigrationTerminalRestoreHint = { paneKey: string; cwd: string }
 
-export type TopodMigrationTerminalRestoreHintsDocument = {
+type TopodMigrationTerminalRestoreHintsDocument = {
   version: typeof TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION
   hints: TopodMigrationTerminalRestoreHint[]
 }
@@ -45,7 +45,7 @@ const HintSchema = lazyZodSchema(() =>
 )
 
 // Not strict: a same-version sender may add optional fields this build ignores.
-export const TopodMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(() =>
+const TopodMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(() =>
   z
     .object({
       version: z.literal(TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_VERSION),
@@ -66,7 +66,7 @@ export const TopodMigrationTerminalRestoreHintsDocumentSchema = lazyZodSchema(()
     })
 )
 
-export function parseTopodMigrationTerminalRestoreHintsDocument(
+function parseTopodMigrationTerminalRestoreHintsDocument(
   value: unknown
 ): TopodMigrationTerminalRestoreHintsDocument {
   const parsed = TopodMigrationTerminalRestoreHintsDocumentSchema.safeParse(value)

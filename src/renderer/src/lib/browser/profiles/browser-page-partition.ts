@@ -1,7 +1,7 @@
-import type { BrowserSessionProfile } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { TOPO_BROWSER_PARTITION } from '../../../../../shared/browser/browser-session-partition'
-import { getTopoProfileBrowserDefaultPartition } from '../../../../../shared/topo-profiles/topo-profiles'
-import { unadmittedBrowserPartition } from '../../../../../shared/browser/profiles/browser-profile-scope'
+import type { BrowserSessionProfile } from '#shared/browser/workspaces/browser-workspace-types'
+import { TOPO_BROWSER_PARTITION } from '#shared/browser/browser-session-partition'
+import { getTopoProfileBrowserDefaultPartition } from '#shared/topo-profiles/topo-profiles'
+import { unadmittedBrowserPartition } from '#shared/browser/profiles/browser-profile-scope'
 
 export function resolveBrowserPagePartition({
   sessionProfileId,
