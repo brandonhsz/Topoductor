@@ -111,6 +111,9 @@ function rowPullRequest({ linkedPR }: AgentWorkspace): HomeAgentEntry['pullReque
     : undefined
 }
 
+/** A sparse or faulty row can leave its words out, and lists read them as text. */
+const textOf = (value: unknown): string => (typeof value === 'string' ? value : '')
+
 export function appendHomeAgentEntries(
   entries: HomeAgentEntry[],
   worktree: AgentWorkspace,
@@ -128,10 +131,10 @@ export function appendHomeAgentEntries(
     const agent = agents[i]
     entries.push({
       worktreeId: worktree.worktreeId,
-      workspaceName: bot?.name || worktree.displayName || worktree.repo,
+      workspaceName: bot?.name || textOf(worktree.displayName) || textOf(worktree.repo),
       ...(worktree.repoId ? { repoId: worktree.repoId } : {}),
-      repo: worktree.repo,
-      branch: worktree.branch,
+      repo: textOf(worktree.repo),
+      branch: textOf(worktree.branch),
       agent,
       ...(pullRequest ? { pullRequest } : {}),
       ...(bot ? { bot } : {})

@@ -4,12 +4,16 @@ import type {
   EphemeralVmRecipeDoctorCheck,
   EphemeralVmRecipeDoctorResult
 } from './ephemeral-vm-recipes'
-import type { TopoVmRecipe } from '../../workspace-setup/topo-yaml-hook-types'
+import type {
+  TopoVmRecipe,
+  TopoVmRecipeDiagnostic
+} from '../../workspace-setup/topo-yaml-hook-types'
 
 export function doctorEphemeralVmRecipe(args: {
   repoPath: string
   recipeId: string
   recipes: readonly TopoVmRecipe[]
+  diagnostics?: readonly TopoVmRecipeDiagnostic[]
   localExecutionSupported?: boolean
 }): EphemeralVmRecipeDoctorResult {
   const checks: EphemeralVmRecipeDoctorCheck[] = []
@@ -30,6 +34,16 @@ export function doctorEphemeralVmRecipe(args: {
       remediation: 'Pass the local repo that contains topo.yaml.'
     })
     return buildDoctorResult(args.recipeId, args.repoPath, checks)
+  }
+
+  for (const diagnostic of args.diagnostics ?? []) {
+    if (diagnostic.recipeId === args.recipeId) {
+      checks.push({
+        id: `topo_yaml.recipe.${diagnostic.field ?? 'entry'}`,
+        status: 'warn',
+        message: diagnostic.message
+      })
+    }
   }
 
   const recipe = args.recipes.find((entry) => entry.id === args.recipeId)

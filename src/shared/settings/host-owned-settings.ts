@@ -60,6 +60,7 @@ const HOST_OWNED_SETTINGS = {
   deleteTopoChatsWithWorkspace: hostSwitch(false),
   deleteAgentTranscriptsWithWorkspace: hostSwitch(false),
   nativeChatAutoName: hostSwitch(true),
+  // On for new profiles only; a profile saved without a choice stays off (keepResumeOnRestartOffForExistingProfiles).
   nativeChatResumeWorkOnRestart: hostSwitch(false),
   antigravityChatNaming: hostSwitch(false),
   nativeChatAutoContinueAfterUsageLimit: hostSwitch(true),
@@ -93,6 +94,7 @@ const HOST_OWNED_SETTINGS = {
   // Retired with Topo's Antigravity server; still accepted so older clients' updates don't fail.
   antigravityGoogleSignIn: hostSetting(() => z.enum(['auto', 'agy', 'topo']), 'auto'),
   antigravityServerAutoUpdateEnabled: hostSwitch(true),
+  // On for new profiles only; a profile saved without a choice stays off (normalizeLoadedGlobalSettings).
   artifactSharingEnabled: hostSwitch(false),
   agentSkillSharingEnabled: hostSwitch(false),
   nestedWorkerMaxDepth: hostSetting(() => z.number().int().min(1), NESTED_WORKER_MAX_DEPTH_DEFAULT),

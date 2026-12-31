@@ -8,6 +8,7 @@ import type { HostStatusReply } from '../transport/hosts/host-status-reply-schem
 import { PairedE2EEAuthenticationError } from '#shared/remote-runtime/relay/client/paired-e2ee-v2-physical-channel'
 import { AUTH_REJECTED } from '../transport/rpc/rpc-client-authentication-retry'
 import type { RpcResponse } from '../transport/rpc/rpc-wire-types'
+import { isExplicitCredentialRejection } from '../transport/relay/relay-credential-eligibility'
 import {
   readDeviceApprovalRefusal,
   type DeviceApprovalRefusal
@@ -64,6 +65,9 @@ export type PairingCandidateWinner = PairingCandidate & {
   status: HostStatusReply | null
 }
 
+// The relay refuses a used code at once. A direct route gets this long to show the code still works.
+const DIRECT_AFTER_REFUSAL_MS = 8_000
+
 export function racePairingCandidates(
   candidates: readonly PairingCandidate[]
 ): Promise<PairingCandidateWinner> {
@@ -73,7 +77,9 @@ export function racePairingCandidates(
     let codeRejected = false
     let awaitingApproval: PairingApprovalPendingError | null = null
     let approvalRefused: PairingApprovalRefusedError | null = null
+    let relayRefused = false
     let settled = false
+    let lastWait: ReturnType<typeof setTimeout> | null = null
     let selectionQueued = false
     for (const candidate of candidates) {
       void hostStatusProbe.request(candidate.client).then(
@@ -102,6 +108,7 @@ export function racePairingCandidates(
               return
             }
             settled = true
+            clearLastWait()
             const winner = successes.find(({ path }) => path === 'direct') ?? successes[0]!
             for (const loser of candidates) {
               if (loser.client !== winner.client) {
@@ -114,14 +121,31 @@ export function racePairingCandidates(
         (error: unknown) => {
           failures++
           codeRejected ||= isRefusedError(error)
+          relayRefused ||= isExplicitCredentialRejection(error)
           rejectIfFinished()
+          if (relayRefused && !settled) {
+            lastWait ??= setTimeout(giveUp, DIRECT_AFTER_REFUSAL_MS)
+          }
         }
       )
     }
 
+    function clearLastWait(): void {
+      if (lastWait !== null) {
+        clearTimeout(lastWait)
+      }
+    }
+
     function rejectIfFinished(): void {
-      if (!settled && failures === candidates.length && successes.length === 0) {
+      if (failures === candidates.length) {
+        giveUp()
+      }
+    }
+
+    function giveUp(): void {
+      if (!settled && successes.length === 0) {
         settled = true
+        clearLastWait()
         reject(
           awaitingApproval ??
             approvalRefused ??

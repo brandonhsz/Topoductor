@@ -1,10 +1,10 @@
-import type { DesktopCore } from '../../core-desktop/desktop-core'
+import type { PluginStartupState } from './plugin-startup-state'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginService } from '../../plugins/plugin-service'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 
 export function createPluginAutoUpdateStartupController(input: {
-  core: DesktopCore
+  core: PluginStartupState
   pluginService: PluginService
   delayMs: number
   isAutoUpdateWanted: () => boolean
@@ -124,11 +124,8 @@ export function createPluginAutoUpdateStartupController(input: {
 
 export function createPluginEffectiveEnablementSync(input: {
   store: Store
-  isPackaged: boolean
   requestBundledPluginBootstrap: () => void
-  requestOfficialMarketplaceSeed: () => void
-  refreshKillList: () => void
-  syncKillListPeriodicRefresh: (enabled: boolean) => void
+  purgeLegacyOrcaCatalogs: () => void
   autoUpdateStartup: Pick<
     ReturnType<typeof createPluginAutoUpdateStartupController>,
     'onEnabled' | 'onUpdatePolicyChanged' | 'stopNow'
@@ -145,9 +142,6 @@ export function createPluginEffectiveEnablementSync(input: {
       const changed = allowed !== wasEffectivelyEnabled
       wasEffectivelyEnabled = allowed
       if (!allowed) {
-        if (input.isPackaged && changed) {
-          input.syncKillListPeriodicRefresh(false)
-        }
         if (changed || policyUpdate) {
           input.autoUpdateStartup.stopNow()
         }
@@ -156,11 +150,7 @@ export function createPluginEffectiveEnablementSync(input: {
       if (becameEnabled) {
         input.autoUpdateStartup.onEnabled()
         input.requestBundledPluginBootstrap()
-        input.requestOfficialMarketplaceSeed()
-        if (input.isPackaged) {
-          input.refreshKillList()
-          input.syncKillListPeriodicRefresh(true)
-        }
+        input.purgeLegacyOrcaCatalogs()
       } else if (policyUpdate) {
         input.autoUpdateStartup.onUpdatePolicyChanged()
       }

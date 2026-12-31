@@ -21,6 +21,7 @@ import type {
 import type { MobileDesktopRelayHosts } from '../../mobile-desktop-relay/mobile-desktop-relay-hosts'
 import type { PushUnregisterOutbox } from '../../push/push-unregister-outbox'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
+import type { UnpairedDeviceAuthNotice } from '../mobile/unpaired-device-auth-throttle'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { AccountPhone, DeviceTopoAccount, PairedDeviceTypist } from './pairing/device-entry'
 import type { DeviceRegistry } from './pairing/device-registry'
@@ -161,7 +162,7 @@ export class TopoRuntimeRpcServer implements BotShareDevices {
     this.parts.credentials.setOnPushUnregisterQueued(callback)
   }
 
-  setOnUnpairedDeviceAuthFailure(callback: (() => void) | null): void {
+  setOnUnpairedDeviceAuthFailure(callback: UnpairedDeviceAuthNotice | null): void {
     this.parts.sockets.setOnUnpairedDeviceAuthFailure(callback)
   }
 

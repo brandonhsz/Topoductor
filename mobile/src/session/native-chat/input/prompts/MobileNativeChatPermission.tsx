@@ -45,7 +45,7 @@ import {
 // Option sends are keyed by their payload; the cancel action by a key no payload can take.
 const CANCEL = '\0cancel'
 const CARD_PADDING = spacing.lg
-const BUTTON_MIN_HEIGHT = 46
+const BUTTON_MIN_HEIGHT = 48
 const MIN_TOUCH_TARGET = 44
 const MORE_ICON_SIZE = 18
 
@@ -382,7 +382,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
   options: { marginTop: spacing.sm, gap: spacing.sm },
   option: {
     minHeight: BUTTON_MIN_HEIGHT,
-    borderRadius: radii.control,
+    // A capsule on one line, and still round once a long label wraps.
+    borderRadius: radii.group,
     backgroundColor: colors.answerCardRow
   },
   // The answer that lets the agent go on takes the accent, as the composer's Send does.

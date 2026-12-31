@@ -239,6 +239,7 @@ export default function EditHostScreen() {
         trailing={
           <NavBarButton
             icon={Check}
+            prominent
             onPress={() => void handleSave()}
             disabled={!canSave}
             accessibilityLabel={t('host.edit.save', 'Save')}

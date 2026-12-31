@@ -4,6 +4,7 @@ import {
   type RequiredPluginRule
 } from '#shared/topo-profiles/topo-cloud-team-policy'
 import {
+  githubUrlFromSshOver443,
   isOfficialMarketplaceGitSource,
   isSameGitRepository,
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
@@ -61,7 +62,7 @@ export function getCatalogManagingTeams(
 export function isCommunityPluginChannel(source: CatalogSource): boolean {
   return (
     source.ref === COMMUNITY_MARKETPLACE_GIT_SOURCE.ref &&
-    isSameGitRepository(source.url, COMMUNITY_MARKETPLACE_GIT_SOURCE.url)
+    isSameGitRepository(githubUrlFromSshOver443(source.url), COMMUNITY_MARKETPLACE_GIT_SOURCE.url)
   )
 }
 

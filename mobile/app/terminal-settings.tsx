@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'expo-router'
 import { useMobileColors } from '../src/theme/use-mobile-color-scheme'
 import type { Translate } from '../src/i18n/mobile-i18n'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
 import { useShownHosts } from '../src/account/computers/use-account-computers'
 import type { HostProfile } from '../src/host-catalog/host-profile'
+import { HostUpdateNotice } from '../src/host-update-notice/HostUpdateNotice'
 import { useHostDisplay } from '../src/host-descriptors/use-host-display'
 import { MachineGlyph } from '../src/home/MobileHomeDesktopRow'
 import { useFocusedSettingsHostClients } from '../src/settings/settings-host-client-connections'
@@ -14,11 +14,13 @@ import { PickerModal, type PickerOption } from '../src/components/sheets/PickerM
 import {
   readTerminalAutoRestoreFitMs,
   saveTerminalAutoRestoreFitMs,
-  setTerminalAutoRestoreFitMsForHost
+  setTerminalAutoRestoreFitMsForHost,
+  TerminalAutoRestoreFitUnsupportedError
 } from '../src/terminal/viewport/terminal-auto-restore-fit-state'
 import { useTerminalFontSettings } from '../src/terminal/preferences/use-terminal-font-settings'
 import { useTerminalPredictiveEchoSettings } from '../src/terminal/preferences/use-terminal-predictive-echo-settings'
 import { useTerminalPredictiveEchoSettingsUi } from '../src/terminal/preferences/settings/TerminalPredictiveEchoSettingsSection'
+import { useRouter } from 'expo-router'
 import {
   terminalFontLabel,
   terminalPointsLabel
@@ -146,6 +148,7 @@ export default function TerminalSettingsScreen() {
 
   // Keep host values/picker at screen root: row-nested PickerModal clips drawer backdrop to ScrollView content.
   const [hostMs, setHostMs] = useState<Record<string, number | null | undefined>>({})
+  const [tooOld, setTooOld] = useState<Record<string, boolean>>({})
   const [pickerHostId, setPickerHostId] = useState<string | null>(null)
   // What was asked for when a save failed; the note goes once the row shows it after all.
   const [unsavedMs, setUnsavedMs] = useState<Record<string, number | null | undefined>>({})
@@ -174,10 +177,17 @@ export default function TerminalSettingsScreen() {
       if (!client) {
         continue
       }
+      let unsupported = false
       void readConfirmed(host.id, client)
-        .catch(() => confirmedMs.current.get(host.id) ?? null)
+        .catch((error) => {
+          unsupported = error instanceof TerminalAutoRestoreFitUnsupportedError
+          return confirmedMs.current.get(host.id) ?? null
+        })
         .then((value) => {
           if (!cancelled) {
+            setTooOld((prev) =>
+              (prev[host.id] ?? false) === unsupported ? prev : { ...prev, [host.id]: unsupported }
+            )
             // Preserve object identity on repeated reconnect/status values to avoid rerendering every row.
             setHostMs((prev) => setTerminalAutoRestoreFitMsForHost(prev, host.id, value))
           }
@@ -308,16 +318,29 @@ export default function TerminalSettingsScreen() {
             {t('app.terminalSettings.noComputers', 'No computers paired yet.')}
           </SettingsEmptyRow>
         ) : (
-          hosts.map((host) => (
-            <HostFitRow
-              key={host.id}
-              host={host}
-              connected={hostClientsById.has(host.id)}
-              offline={offline.has(host.id)}
-              ms={hostMs[host.id]}
-              onPress={() => setPickerHostId(host.id)}
-            />
-          ))
+          hosts.map((host) =>
+            tooOld[host.id] && hostClientsById.has(host.id) ? (
+              <HostUpdateNotice
+                key={host.id}
+                variant="row"
+                hostId={host.id}
+                hostName={host.name}
+                feature={t(
+                  'app.terminalSettings.leaveAppNeedsNewerTopo',
+                  'Changing this needs a newer version.'
+                )}
+              />
+            ) : (
+              <HostFitRow
+                key={host.id}
+                host={host}
+                connected={hostClientsById.has(host.id)}
+                offline={offline.has(host.id)}
+                ms={hostMs[host.id]}
+                onPress={() => setPickerHostId(host.id)}
+              />
+            )
+          )
         )}
       </SettingsSection>
     </SettingsScreen>

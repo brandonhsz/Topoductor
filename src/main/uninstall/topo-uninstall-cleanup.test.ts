@@ -1,5 +1,9 @@
 // @topo-isolated-worker -- Committing uninstall permanently blocks provider startup in this worker.
-import { expect, it, vi } from 'vitest'
+import { existsSync, mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { runTopoUninstallStep } from './topo-uninstall-cleanup'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { createBackendCoreIpcHost } from '../backend/backend-core-ipc-host'
 import { registerBackendUninstall } from '../backend/backend-uninstall-ipc-registration'
 import type { Store } from '../persistence/loading-store/store'
@@ -56,6 +60,32 @@ function daemonHost(): UninstallHost {
     stopTerminalDaemon: unexpected
   }
 }
+
+it('removes a shared Pi extension when uninstall disables hooks', async () => {
+  using home = mkdtempDisposableSync(join(tmpdir(), 'uninstall-pi-'))
+  const host = daemonHost()
+  host.homeDir = home.path
+  const dir = join(host.homeDir, '.pi', 'agent')
+  onTestFinished(() => void vi.unstubAllEnvs())
+  vi.stubEnv('PI_CODING_AGENT_DIR', dir)
+  vi.stubEnv('PI_CONFIG_DIR', '.omp')
+  vi.stubEnv('PRIME_AGENT_CODING_AGENT_DIR', join(home.path, '.prime', 'agent'))
+  vi.stubEnv('XDG_CONFIG_HOME', join(home.path, '.config'))
+  mkdirSync(join(dir, 'extensions'), { recursive: true })
+  const file = join(dir, 'extensions', 'topo-agent-status.ts')
+  writeFileSync(file, '// @topo-managed-pi-extension\n')
+  host.launchSettings = { agentDefaultEnv: { omp: { PI_CODING_AGENT_DIR: dir } } }
+  host.disableAgentStatusHooks = async () => {}
+  const plan: TopoUninstallPlan = {
+    ...empty,
+    agents: [
+      { agent: 'pi', paths: [{ path: file, topoData: null }], state: 'present', detail: null }
+    ]
+  }
+  const result = await runTopoUninstallStep(plan, 'agent-hooks', host)
+  expect(result.agents[0].state).toBe('removed')
+  expect(existsSync(file)).toBe(false)
+})
 
 it('rejects a destructive confirmation after the core that previewed it exits', async () => {
   const preview = vi

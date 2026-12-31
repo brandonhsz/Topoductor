@@ -38,7 +38,7 @@ import { LaunchPlaceRestore } from '../src/navigation/restore/LaunchPlaceRestore
 import { LAUNCH_PLACE_KEY, launchPlaceReady } from '../src/navigation/restore/launch-place-session'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
-import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
+import { takeLaunchNotification } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
 import { hotUpdater } from '../src/app-update/hot-updater-client'
@@ -251,9 +251,7 @@ function RootLayout() {
       }
     }
 
-    const initialResponse = consumeInitialLaunchIntent('notification')
-      ? getInitialNotificationResponse()
-      : null
+    const initialResponse = takeLaunchNotification() ? getInitialNotificationResponse() : null
     if (initialResponse) {
       void handleNotificationResponse(initialResponse)
     }

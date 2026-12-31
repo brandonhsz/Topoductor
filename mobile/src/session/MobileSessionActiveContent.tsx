@@ -123,7 +123,7 @@ export function MobileSessionActiveContent(props: {
   const { retryPendingTerminalRecovery } = controller.tabReconciliation
   const { showLoadingState, showEmptyState } = controller.presentation
   const { keyboard, keyboardLift, activeTerminalKeyboardLift } =
-    useMobileSessionContentKeyboardLift(controller)
+    useMobileSessionContentKeyboardLift(controller, terminalFrame.height)
   const openUrlInTopo = useOpenUrlInTopo(controller, true)
   const terminalLinks = useMobileTerminalLinkOpen(controller, openUrlInTopo)
   const hostProfile = useHostProfile(hostId)
