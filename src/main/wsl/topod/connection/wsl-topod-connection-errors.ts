@@ -4,6 +4,7 @@ import type { WslTopodLaunch } from '../wsl-topod-launch-contract'
 import { confirmsRunning } from '../liveness/wsl-topod-liveness-evidence'
 import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-topod-set-aside-leftovers'
 import { errorMessage } from '#shared/errors/error-message'
+import { WslTopodUnrecordedInstanceError } from '../wsl-topod-instance-adoption'
 import {
   wslConnectFailedStatus,
   type WslTopodConnectionStatus
@@ -27,11 +28,12 @@ export function wslConnectFailureStatus(
   error: unknown
 ): Extract<WslTopodConnectionStatus, { state: 'failed' }> {
   const refused = error instanceof WslSetAsideRefusedError ? error : null
+  const coded = error instanceof WslTopodUnrecordedInstanceError ? error.coded : refused?.coded
   const failure = refused ? refused.cause : error
   const deferral = failure instanceof WslTopodLaunchDeferredError ? failure.launch : null
   return {
     ...wslConnectFailedStatus(errorMessage(error), deferral),
-    ...(refused ? { reasonCode: refused.coded.code, reasonParams: refused.coded.params } : {}),
+    ...(coded ? { reasonCode: coded.code, reasonParams: coded.params } : {}),
     ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true as const } : {})
   }
 }

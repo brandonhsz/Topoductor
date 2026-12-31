@@ -5212,8 +5212,7 @@
         }
       },
       "workspacePorts": {
-        "targetUnavailable": "Bu yürütme ana makinesi için çalışma alanı bağlantı noktaları kullanılamıyor.",
-        "managementUnsupported": "Bağlı çalışma zamanı, çalışma alanı bağlantı noktası yönetimini henüz desteklemiyor."
+        "targetUnavailable": "Bu yürütme ana makinesi için çalışma alanı bağlantı noktaları kullanılamıyor."
       }
     },
     "hooks": {
@@ -9201,9 +9200,7 @@
           "confirmHost": "{{host}} üzerinde.",
           "confirmPermanent": "Bu işlem geri alınamaz.",
           "failed": "Beceriler silinemedi",
-          "hostUnavailable": "Seçili makineye ulaşılamadı. Yenileyin ve tekrar deneyin.",
           "hostUnresolved": "Bu becerilerin sahibi olan makine hala aranıyor.",
-          "hostUpdateRequired": "Becerileri silmek için seçili makinede Topo'yı güncelleyin.",
           "nothingOne": "Bu beceri buradan silinemez.",
           "placementSummaryParts": "{{roots}} genelinde {{parts}} kaldırır.",
           "placementJoin": " ve ",
@@ -12225,12 +12222,6 @@
           "ed3e3f069d": "Bu işlem, kayıtlı sunucuyu Topo'dan kaldırır. Yeni projeler için varsayılan ana makineyi değiştirmez.",
           "d25f0688b1": "Kaldır",
           "4b5c6d7e8f": "Bildirilen özellik yok",
-          "hostModelCapabilityUnknown": "Sunucu model desteği: sunucu özellikleri kontrol ediliyor",
-          "hostModelCapabilitySupported": "Sunucu model desteği: hazır",
-          "hostModelCapabilityMissing": "Sunucu model desteği: {{value0}} için sunucuyu güncelleyin",
-          "hostModelCapabilityProjectSetup": "proje kurulumu",
-          "hostModelCapabilityTaskSourceContext": "görev kaynağı bağlamı",
-          "hostModelCapabilityWorkspaceRunContext": "çalışma alanı çalıştırma bağlamı",
           "serverConnected": "Bağlandı",
           "serverWorkspaceWindowClosed": "Çalışma alanı penceresi kapalı",
           "serverRuntimeUnavailable": "Topo kullanılamıyor",
@@ -18814,6 +18805,13 @@
             "createInProgress": "PR oluşturuluyor...",
             "workspaceHostUnresolved": "Çalışma alanının sunucusu çözümlenemedi. Çalışma alanını yenileyip tekrar deneyin.",
             "branchDiscoveryFailed": "Branch'ler keşfedilemedi."
+          },
+          "PullRequestCreateForm": {
+            "baseBranch": "Temel branch, {{value0}}",
+            "pushAndCreateDraft": "Push Yap ve Taslak {{value0}} Oluştur",
+            "createDraft": "Taslak {{value0}} Oluştur",
+            "generate": "Başlık ve açıklama oluştur",
+            "stop": "Başlık ve açıklama oluşturmayı durdur"
           }
         }
       },
@@ -22356,7 +22354,6 @@
         "selectedProjectCount_one": "{{count}} seçili proje",
         "currentAccount": "Geçerli hesap",
         "statusCheckingCapabilities": "sunucu özellikleri kontrol ediliyor",
-        "statusServerUpdateForTaskSources": "görev kaynakları için sunucu güncellemesi gerekli",
         "statusProviderAuthNeeded": "sağlayıcı kimlik doğrulaması gerekli",
         "statusSourceToolUnavailable": "kaynak aracı kullanılamıyor",
         "statusProviderUnsupported": "sağlayıcı bu sunucuda desteklenmiyor",
@@ -23128,6 +23125,14 @@
       "jira": {
         "currentSprintNeedsUpdate": "Hazır filtrelerdeki iş kayıtlarını geçerli sprint’e göre süzmek için uzak Topo sunucusunu güncelleyin.",
         "transitionFieldsNeedsUpdate": "Durum geçişinin zorunlu alanlarını göndermek için uzak Topo sunucusunu güncelleyin veya geçişi Jira’da tamamlayın."
+      },
+      "errors": {
+        "hostChangedInFlight": "{{method}} işlenirken ana makine değişti; çalışıp çalışmadığını görmek için yenileyin.",
+        "linearFilterUpdateRequired": "Linear sorunlarını filtrelemek için bu uzak çalışma zamanının güncellenmesi gerekiyor."
+      },
+      "repoHooks": {
+        "candidateProvenanceMore": "{{first}} +{{count}} daha",
+        "candidateProvenanceTwo": "{{first}} ve {{second}}"
       }
     },
     "ssh": {
@@ -23651,6 +23656,7 @@
       },
       "notices": {
         "contextCleared": "Bağlam temizlendi",
+        "hook": "Kanca: {{reason}}",
         "compaction": "Bağlam sıkıştırıldı",
         "configurationWarning": "{{agent}}: Yapılandırma uyarısı. Ayrıntıları görüntüleyin.",
         "deprecationNotice": "{{agent}}: Kullanımdan kaldırma bildirimi. Ayrıntıları görüntüleyin.",
@@ -23716,7 +23722,11 @@
         "permissionOwnNextMessage": "{{agent}} ayarları sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
         "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}.",
         "topoStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
-        "topoStopUnnamedServer": "uzak sunucu"
+        "topoStopUnnamedServer": "uzak sunucu",
+        "modelRequiresCliVersion": "{{model}}, {{cli}} {{minVersion}} veya daha yeni bir sürüm gerektirir.",
+        "modelRequiresNewerCli": "{{model}}, daha yeni bir {{cli}} sürümü gerektirir.",
+        "cliUpdatedSendAgain": "{{cli}} güncellendi. Yeniden gönderin.",
+        "cliUpdatedNewChat": "{{cli}} güncellendi. Yeni sürümü kullanmak için yeni bir sohbet başlatın."
       },
       "composer": {
         "planMode": "Planla",
@@ -27385,6 +27395,7 @@
       "redoDeleteKeptChanges": "Geri alma ile geri yüklendikten sonra “{{name}}” değiştiği için yineleme sırasında korundu."
     },
     "agentNotes": {
+      "customCliUnavailable": "Notlarınız düzenlenebilir kalır. Varsa yerleşik bir ajan seçin.",
       "targetSelected": "seçili",
       "targetActive": "etkin",
       "empty": "Gönderilecek not yok.",
@@ -27469,6 +27480,10 @@
         "close": "Kapat",
         "closeAgent": "Ajanı kapat"
       }
+    },
+    "paneHeader": {
+      "split": "Böl",
+      "buttons": "Başlık düğmeleri"
     }
   },
   "dashboardPopout": {
@@ -31243,8 +31258,7 @@
         "jobProjectNotFound": "Bu işin GitLab projesi bulunamadı.",
         "jobLogFailed": "İş günlüğü yüklenemedi: {{detail}}",
         "issueSearchUpdateRequired": "Sorunları aramak için daha yeni bir Topo sunucusu gerekir. Sunucuyu güncelleyip yeniden deneyin.",
-        "mrInvolvementUpdateRequired": "Merge request’leri katılımınıza göre filtrelemek için daha yeni bir Topo sunucusu gerekir. Sunucuyu güncelleyip yeniden deneyin.",
-        "readyForReviewUpdateRequired": "Bir merge request’i hazır olarak işaretlemek için daha yeni bir Topo sunucusu gerekir. Sunucuyu güncelleyip yeniden deneyin."
+        "mrInvolvementUpdateRequired": "Merge request’leri katılımınıza göre filtrelemek için daha yeni bir Topo sunucusu gerekir. Sunucuyu güncelleyip yeniden deneyin."
       }
     },
     "startPoint": {
@@ -34131,6 +34145,8 @@
       "answerTooOld": "{{app}} yanıtı bir gün içinde kabul etmedi. Yanıt Topo’da.",
       "answerMayMiss": "{{bot}} yanıtının bir bölümü {{app}} uygulamasında eksik olabilir",
       "answerUnsure": "{{app}} şu bölümü onaylamadı:",
+      "chatClosed": "Sohbete biri katıldı, bu yüzden bot artık orada okumuyor ve yazmıyor. Birlikte devam etmek için botla yeni bir grup oluşturun.",
+      "chatStopped": "{{bot}}, {{app}} içindeki bir doğrudan sohbette durdu",
       "webhookNeedsLook": "{{bot}} webhook’unun kontrol edilmesi gerekiyor",
       "webhookRefusals": "\"{{automation}}\" son 10 dakikada {{refused}} çağrıyı reddetti. Beklemiyorsanız duraklatın.",
       "webhookHourlyCap": "\"{{automation}}\" saatte {{limit}} çalıştırma sınırına ulaştı; diğer çağrılar bekliyor. Durdurmak için duraklatın.",
@@ -35391,7 +35407,8 @@
       "loginLost": "Kayıtlı oturum bilgileri artık yok. Devam etmek için yeniden bağlan.",
       "credentialsUnreadable": "{{host}} üzerindeki eklenti sohbet uygulamalarının kayıtlı oturum bilgileri okunamadı. Başka bir Topo kopyası kaydetmiş olabilir. Yeniden kurarsan, bu bilgisayardaki her ajan için hepsinin yeniden girilmesi gerekir.",
       "howToAsk": "<code>{{handle}}</code> botuna doğrudan mesaj gönderin veya bir grupta etiketleyin. Devam etmek için mesajlarını yanıtlayın.",
-      "says": "{{app}} diyor ki: {{text}}"
+      "says": "{{app}} diyor ki: {{text}}",
+      "codeExpired": "Kodun süresi doldu."
     },
     "lark": {
       "setup": {
@@ -36720,6 +36737,8 @@
     "usage": {
       "blockedUntilReset": "Sınır ({{window}}) {{duration}} içinde sıfırlanana kadar engellendi",
       "blockedUntilResetUnknown": "Sınır ({{window}}) sıfırlanana kadar engellendi",
+      "limitReached": "Sınıra ({{limit}}) ulaşıldı · {{usage}}",
+      "modelWeekly": "{{model}} haftalık",
       "cursorModelsPool": "Cursor Modelleri"
     }
   },

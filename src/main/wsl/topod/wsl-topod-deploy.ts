@@ -128,6 +128,7 @@ async function launchOverTransport(
   // Adopt unrecorded topod before deploy/wake or its instance lock blocks launch.
   const adoption = await adoptUnrecordedWslTopod(
     slot,
+    name,
     context.activationRecord,
     undefined,
     hints.instanceLock(context.activationRecord)

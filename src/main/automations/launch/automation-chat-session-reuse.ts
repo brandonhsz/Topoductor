@@ -18,6 +18,7 @@ import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionSendBody
 } from '../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { AutomationRunLaunchError } from './automation-launch'
 import { automationRunAcceptedTarget } from './automation-agent-run-result'
 import {
   publishChatTabInBackground,
@@ -64,7 +65,11 @@ export async function reuseAutomationChat(
         throw preparationError?.error
       }
       const selected = store.selectWritableRecord(id)
-      if (selected.kind === 'missing' && !store.readOnly) {
+      const move = selected.kind === 'unreadable' ? store.chatMove(id) : undefined
+      if (move?.state === 'locked') {
+        throw new AutomationRunLaunchError('This chat is being moved. No message was sent.')
+      }
+      if ((selected.kind === 'missing' || move?.state === 'moved') && !store.readOnly) {
         continue
       }
       if (selected.kind !== 'writable' || store.isSessionUnreadable(id)) {
@@ -124,6 +129,9 @@ export async function reuseAutomationChat(
       throw new Error('send refused')
     } catch (error) {
       gate.check()
+      if (error instanceof AutomationRunLaunchError) {
+        throw error
+      }
       const accepted = await automationRunAcceptedTarget(
         runtime,
         run,

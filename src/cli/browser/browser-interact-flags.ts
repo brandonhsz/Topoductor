@@ -11,7 +11,7 @@ function serverSuffix(serverFlag: string | undefined): string {
   return serverFlag ? ` ${serverFlag}` : ''
 }
 
-export function positionedMouseButtonIncompatibleMessage(serverFlag?: string): string {
+function positionedMouseButtonIncompatibleMessage(serverFlag?: string): string {
   return `This Topo runtime is too old for positioned mouse down/up. Update Topo on it or run \`topo browser mouse move${serverSuffix(serverFlag)}\` first.`
 }
 

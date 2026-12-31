@@ -4,6 +4,11 @@ import {
   observeWslTopodBridgeChannel,
   type WslTopodBridgeChannelEvents
 } from './wsl-topod-bridge-activity'
+import {
+  noteWslTopodBridgeDrop,
+  timeWslTopodRunningCheck,
+  type WslTopodBridgeDrop
+} from './wsl-topod-bridge-drops'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 import {
@@ -20,6 +25,7 @@ import { settleQueuedWslExits } from '../execution/wsl-running-witness'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
 import {
   assertWslUncPathRunning,
+  WslDistroStoppedError,
   WslDistroUnverifiableError
 } from '../filesystem/wsl-unc-access-gate'
 
@@ -42,14 +48,20 @@ export type WslTopodStdioBridgeOptions = {
   onRefused?: (openedAt: number) => void
 }
 
-export function listenWslTopodStdioBridge(
+export async function listenWslTopodStdioBridge(
   transport: TopodHostTransport,
   options: WslTopodStdioBridgeOptions,
   dependencies: TopodStdioBridgeDependencies = TOPOD_STDIO_BRIDGE_DEPENDENCIES
 ): Promise<StartedPortForward> {
   const { distro, events, onRefused } = options
   const openedAt = new WeakMap<RemoteCommandChannel, number>()
-  return startTopodStdioBridge(
+  // A connect's own short-lived bridges have no events; their refusals say nothing about the host's.
+  const noteDrop = (drop: WslTopodBridgeDrop): void => {
+    if (events) {
+      noteWslTopodBridgeDrop(distro, drop)
+    }
+  }
+  const forward = await startTopodStdioBridge(
     transport,
     {
       id: `wsl-topod:${options.environmentId}`,
@@ -62,7 +74,10 @@ export function listenWslTopodStdioBridge(
     },
     {
       ...dependencies,
-      onRefused: (channel) => onRefused?.(openedAt.get(channel) ?? performance.now()),
+      onRefused: (channel) => {
+        noteDrop('server_not_listening')
+        onRefused?.(openedAt.get(channel) ?? performance.now())
+      },
       openChannel: async (conn, bridge) => {
         // Without a live bridge, an external stop can go unnoticed and the next spawn would boot WSL.
         const bridgeProvesRunning = (): boolean =>
@@ -77,10 +92,20 @@ export function listenWslTopodStdioBridge(
           trusted = bridgeProvesRunning()
         }
         if (!trusted) {
-          await assertRunningSinceLastDrop(distro, events)
+          await timeWslTopodRunningCheck(distro, () =>
+            assertRunningSinceLastDrop(distro, events)
+          ).catch((error: unknown) => {
+            noteDrop(
+              error instanceof WslDistroStoppedError ? 'distro_stopped' : 'distro_unverified'
+            )
+            throw error
+          })
         }
         const channel = noteWslTopodBridgeKilledUnasked(
-          await dependencies.openChannel(conn, bridge),
+          await dependencies.openChannel(conn, bridge).catch((error: unknown) => {
+            noteDrop('bridge_start_failed')
+            throw error
+          }),
           distro
         )
         openedAt.set(channel, performance.now())
@@ -89,6 +114,13 @@ export function listenWslTopodStdioBridge(
     },
     WSL_TOPOD_STDIO_BRIDGE_MAX_CHANNELS
   )
+  const close = (): Promise<void> => {
+    if (events?.proving()) {
+      noteDrop('closed_by_topo')
+    }
+    return forward.close()
+  }
+  return { ...forward, close, dispose: () => void close() }
 }
 
 /** Reads the running list until one that began after the last sign of a stop names the distro. */

@@ -139,14 +139,15 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
-  'runtime-environment-store-worker-entry': 1650 * 1024,
-  // Topo's bot versions, metrics, usage and brain add ~30 KiB to the upstream closure.
-  'bots-db-worker-entry': 1740 * 1024,
-  // Topo's journal and bot readers add ~12 KiB to the upstream closure.
-  'foreign-sqlite-reader-entry': 1930 * 1024,
-  'journal-sql-worker-entry': 2850 * 1024,
-  // Upstream's 2760 KiB plus Topo's journal readers (~10 KiB).
-  'journal-sql-reader-entry': 2770 * 1024,
+  // About 180 KB of room each: less than node-worker-zodfree, so an import that brings that chunk back fails.
+  'runtime-environment-store-worker-entry': 1250 * 1024,
+  // Topo's bot versions, metrics, usage and brain add ~40 KiB to the upstream closure.
+  'bots-db-worker-entry': 1390 * 1024,
+  // Topo's journal and bot readers add ~30 KiB to the upstream closure.
+  'foreign-sqlite-reader-entry': 1630 * 1024,
+  'journal-sql-worker-entry': 2650 * 1024,
+  // Topo's journal readers add ~10 KiB to the upstream closure.
+  'journal-sql-reader-entry': 2610 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'topo-profiles/profile-index-store': 2400 * 1024
 }

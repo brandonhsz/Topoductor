@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   TopodManagedConversionResult,
@@ -11,7 +10,7 @@ import { requiredString } from './topod-runtime-lifecycle-handlers'
 
 export function registerTopodRuntimeConversionHandlers(
   getUserDataPath: () => string,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   ipc.handle(
     'runtimeEnvironments:convertSshHostToManagedTopod',

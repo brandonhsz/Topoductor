@@ -259,6 +259,8 @@ import {
   BotPluginAccountRef,
   BotPluginConnect,
   BotPluginPeople,
+  BotPluginSignIn,
+  BotPluginSignInRef,
   BotResultPlacesAsk,
   BotSlackBot,
   BotSlackGrant,
@@ -674,6 +676,7 @@ import {
   PullRequestComments,
   PullRequestFileContents,
   PullRequestFileViewed,
+  RerunPullRequestCheck,
   RerunPullRequestChecks,
   ReviewThread
 } from './github/github-pull-request-params'
@@ -1190,7 +1193,8 @@ import {
   HostedReviewCreate,
   HostedReviewCreationEligibility,
   HostedReviewDetectProvider,
-  HostedReviewForBranch
+  HostedReviewForBranch,
+  HostedReviewProperties
 } from './source-control/hosted-review-params'
 import {
   DictationChunk,
@@ -1829,7 +1833,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.plugin.disconnect': BotPluginAccountRef,
   'bots.plugin.people': BotPluginPeople,
   'bots.plugin.retry': BotPluginAccountRef,
+  'bots.plugin.signIn': BotPluginSignIn,
   'bots.plugin.state': null,
+  'bots.plugin.stopSignIn': BotPluginSignInRef,
   'bots.request.outcome': BotRequestOutcomeParams,
   'bots.resultPlaces': BotResultPlacesAsk,
   'bots.roster': BotRoster,
@@ -2310,6 +2316,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.repoSlug': RepoIdentityRead,
   'github.repoUpstream': RepoIdentityRead,
   'github.requestPRReviewers': RequestPrReviewers,
+  'github.rerunPRCheck': RerunPullRequestCheck,
   'github.rerunPRChecks': RerunPullRequestChecks,
   'github.resolveReviewThread': ReviewThread,
   'github.setPRAutoMerge': SetPrAutoMerge,
@@ -2422,6 +2429,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'hostedReview.detectProvider': HostedReviewDetectProvider,
   'hostedReview.forBranch': HostedReviewForBranch,
   'hostedReview.getCreationEligibility': HostedReviewCreationEligibility,
+  'hostedReview.properties': HostedReviewProperties,
   'jira.addIssueComment': IssueCommentOfJiraParams,
   'jira.attachmentImage': AttachmentImage,
   'jira.cancelGenerateIssueSummary': CancelGenerateIssueSummary,

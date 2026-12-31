@@ -8,7 +8,7 @@ import {
 } from './google-scopes'
 import { TOPO_REPO_URL, topoDocsUrl } from '../topo-project-links'
 
-export const GOOGLE_CONSOLE_ORIGIN = 'https://console.cloud.google.com'
+const GOOGLE_CONSOLE_ORIGIN = 'https://console.cloud.google.com'
 
 /** `links`: Personal only; Google keeps Publish greyed until Branding has a home page, a privacy link and their domain. */
 export type GoogleConsoleStep = 'project' | 'apis' | 'branding' | 'links' | 'publish' | 'client'
@@ -21,7 +21,7 @@ export const GOOGLE_PERSONAL_APP_LINKS = {
 } as const
 
 /** The APIs to turn on for these choices; the People API (name lookup) always comes first. */
-export function googleConsoleApiIds(choices: readonly GoogleServiceChoice[]): string[] {
+function googleConsoleApiIds(choices: readonly GoogleServiceChoice[]): string[] {
   return [
     GOOGLE_SERVICE_INFO.contacts.api,
     ...googleChoices(choices).flatMap((choice) =>
@@ -41,7 +41,7 @@ function consoleUrl(path: string, params: Record<string, string | undefined>): s
 }
 
 /** Where a console link points: the project once Topo has read its id. */
-export type GoogleConsoleTarget = {
+type GoogleConsoleTarget = {
   projectId?: string
 }
 

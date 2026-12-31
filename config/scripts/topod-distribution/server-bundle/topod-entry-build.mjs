@@ -28,7 +28,7 @@ const {
 const {
   TOPOD_EXIT_CONFIGURATION
 } = require('../../../../src/main/topod/serve-startup/topod-configuration-exit.ts')
-const { darkBuildDefines } = require('../../../dark-build-switches.cjs')
+const { reusableBuildDefines } = require('../../../dark-build-switches.cjs')
 
 export const TOPOD_ENTRY_POINT = 'src/main/topod/main.ts'
 export const TOPOD_LAUNCHER_ENTRY_POINT = 'src/main/topod/launcher.cjs'
@@ -98,7 +98,7 @@ export const TOPOD_PRODUCTION_DEFINES = {
   // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
   'process.env.TOPO_TOPOD_SLOT_BUNDLE': JSON.stringify('1'),
   // Define every dark switch explicitly so shipped topod builds fold dark-switch branches to false.
-  ...darkBuildDefines()
+  ...reusableBuildDefines()
 }
 
 export const TOPOD_COMMONJS_MODULE_OPTIONS = {

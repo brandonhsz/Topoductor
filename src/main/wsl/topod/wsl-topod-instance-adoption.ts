@@ -32,6 +32,12 @@ import {
   remoteInstallDirName,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
+import {
+  wslHostUnrecordedServerText,
+  type WslHostCodedText
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import type { WslHostFailedStep } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-reason'
+import { noteWslHostFailedStep } from '../host-lifecycle/wsl-host-failure-note'
 import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
@@ -50,10 +56,31 @@ export type WslTopodAdoption =
 
 export class WslTopodUnrecordedInstanceError extends Error {
   readonly code = UNRECORDED_TOPOD_CODE
-  constructor(message: string) {
-    super(message)
+  readonly coded: WslHostCodedText
+  constructor(distro: string, step: AdoptionStep, detail: string) {
+    const coded = wslHostUnrecordedServerText(distro, PASSING_STEPS.has(step))
+    super(coded.text)
     this.name = 'WslTopodUnrecordedInstanceError'
+    this.coded = coded
+    noteWslHostFailedStep(this, step)
+    console.warn(`[wsl-topod] ${distro}: ${detail}`)
   }
+}
+
+type AdoptionStep = Extract<WslHostFailedStep, `adopt_${string}`>
+
+const PASSING_STEPS: ReadonlySet<AdoptionStep> = new Set([
+  'adopt_record_changed',
+  'adopt_pending',
+  'adopt_server_changed',
+  'adopt_locked'
+])
+
+function unidentifiedStep(code: string | null): AdoptionStep {
+  if (code === 'topod_managed_stop_readiness_unverifiable') {
+    return 'adopt_no_readiness'
+  }
+  return code === 'topod_managed_stop_unsupported' ? 'adopt_too_old' : 'adopt_other_process'
 }
 
 type LockHolder = { pid: number; version: string }
@@ -115,15 +142,25 @@ async function readSlotPid(slot: TopodSlotOptions, version: string): Promise<num
 }
 
 /** The holder's slot must publish readiness for this pid, from the build installed there. */
-async function proveHolderServesItsSlot(slot: TopodSlotOptions, holder: LockHolder): Promise<void> {
+async function proveHolderServesItsSlot(
+  slot: TopodSlotOptions,
+  distro: string,
+  holder: LockHolder
+): Promise<void> {
   const label = `An topod (pid ${holder.pid}, ${holder.version}) is running in this distro but is not the recorded one`
   const dirName = remoteInstallDirName(TOPOD_INSTALL_MODEL, holder.version)
   if (!remoteInstallVersionDirRegex(TOPOD_INSTALL_MODEL).test(dirName)) {
-    throw new WslTopodUnrecordedInstanceError(`${label}, and its version is not a slot name.`)
+    throw new WslTopodUnrecordedInstanceError(
+      distro,
+      'adopt_version',
+      `${label}, and its version is not a slot name.`
+    )
   }
   const target = await readRemoteTopodManagedStopTarget(slot, holder.version)
   if (target.state !== 'ready' || target.context.instance.pid !== holder.pid) {
     throw new WslTopodUnrecordedInstanceError(
+      distro,
+      unidentifiedStep(target.state === 'refused' ? target.code : null),
       `${label}, and it cannot be identified: ${target.state === 'refused' ? target.reason : 'its readiness names another process.'}`
     )
   }
@@ -140,7 +177,11 @@ async function proveHolderServesItsSlot(slot: TopodSlotOptions, holder: LockHold
     }
   )
   if (verdict.decision === 'reject') {
-    throw new WslTopodUnrecordedInstanceError(`${label}, and ${verdict.reason}`)
+    throw new WslTopodUnrecordedInstanceError(
+      distro,
+      verdict.code === 'topod_activation_build_mismatch' ? 'adopt_build' : 'adopt_unhealthy',
+      `${label}, and ${verdict.reason}`
+    )
   }
 }
 
@@ -167,6 +208,7 @@ function adoptedRecord(
 /** Adopt lock owners missing from record/pid file only with proof; otherwise refuse rather than launch into an occupied instance lock. */
 export async function adoptUnrecordedWslTopod(
   slot: TopodSlotOptions,
+  distro: string,
   record: TopodActivationRecord,
   now: () => Date = () => new Date(),
   /** This connect's snapshot of the lock; the fenced re-check below always reads the host. */
@@ -182,24 +224,30 @@ export async function adoptUnrecordedWslTopod(
   ) {
     return { outcome: 'none' }
   }
-  await proveHolderServesItsSlot(slot, holder)
+  await proveHolderServesItsSlot(slot, distro, holder)
   return withTopodActivationLock(
     slot,
     async () => {
       const current = await readTopodActivationRecord(slot)
       if (!sameTopodActivationRecord(current, record)) {
         throw new WslTopodUnrecordedInstanceError(
+          distro,
+          'adopt_record_changed',
           'The activation record changed while an unrecorded topod was being adopted. Retry.'
         )
       }
       if (await readTopodActivationTransaction(slot)) {
         throw new WslTopodUnrecordedInstanceError(
+          distro,
+          'adopt_pending',
           'An interrupted activation is pending, so an unrecorded topod cannot be adopted yet.'
         )
       }
       const again = await readLiveLockHolder(slot)
       if (again?.pid !== holder.pid || again.version !== holder.version) {
         throw new WslTopodUnrecordedInstanceError(
+          distro,
+          'adopt_server_changed',
           'The unrecorded topod changed while it was being adopted. Retry.'
         )
       }
@@ -225,6 +273,8 @@ export async function adoptUnrecordedWslTopod(
     },
     () => {
       throw new WslTopodUnrecordedInstanceError(
+        distro,
+        'adopt_locked',
         'Another Topo is changing this distro’s server, so an unrecorded topod cannot be adopted now.'
       )
     }

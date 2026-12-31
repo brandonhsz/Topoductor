@@ -3942,8 +3942,7 @@
         }
       },
       "workspacePorts": {
-        "targetUnavailable": "이 실행 호스트에서는 워크스페이스 포트를 사용할 수 없습니다.",
-        "managementUnsupported": "연결된 런타임은 아직 워크스페이스 포트 관리를 지원하지 않습니다."
+        "targetUnavailable": "이 실행 호스트에서는 워크스페이스 포트를 사용할 수 없습니다."
       }
     },
     "hooks": {
@@ -7917,9 +7916,7 @@
           "confirmHost": "{{host}}에서 삭제합니다.",
           "confirmPermanent": "이 작업은 취소할 수 없습니다.",
           "failed": "스킬을 삭제할 수 없습니다.",
-          "hostUnavailable": "선택한 시스템에 연결할 수 없습니다. 새로고침하고 다시 시도하세요.",
           "hostUnresolved": "이 스킬이 있는 컴퓨터를 아직 찾고 있습니다.",
-          "hostUpdateRequired": "스킬을 삭제하려면 선택한 컴퓨터에서 Topo를 업데이트하세요.",
           "nothingOne": "해당 스킬은 여기에서 삭제할 수 없습니다.",
           "placementSummaryParts": "{{roots}}에서 {{parts}}를 제거합니다.",
           "placementJoin": "와 ",
@@ -10878,12 +10875,6 @@
           "ed3e3f069d": "저장된 서버를 Topo에서 제거합니다. 새 프로젝트의 기본 호스트는 바뀌지 않습니다.",
           "d25f0688b1": "제거",
           "4b5c6d7e8f": "보고된 기능 없음",
-          "hostModelCapabilityUnknown": "호스트 모델 지원: 서버 기능 확인 중",
-          "hostModelCapabilitySupported": "호스트 모델 지원: 준비됨",
-          "hostModelCapabilityMissing": "호스트 모델 지원: {{value0}}을(를) 사용하려면 서버 업데이트 필요",
-          "hostModelCapabilityProjectSetup": "프로젝트 설정",
-          "hostModelCapabilityTaskSourceContext": "작업 소스 컨텍스트",
-          "hostModelCapabilityWorkspaceRunContext": "워크스페이스 실행 컨텍스트",
           "serverConnected": "연결됨",
           "serverChecking": "확인 중…",
           "serverDisconnected": "연결 해제됨",
@@ -17538,6 +17529,13 @@
             "createInProgress": "PR 생성 중...",
             "workspaceHostUnresolved": "워크스페이스 호스트를 확인할 수 없습니다. 워크스페이스를 새로고침한 후 다시 시도하세요.",
             "branchDiscoveryFailed": "브랜치를 감지하지 못했습니다."
+          },
+          "PullRequestCreateForm": {
+            "baseBranch": "기준 브랜치, {{value0}}",
+            "pushAndCreateDraft": "푸시 및 초안 {{value0}} 만들기",
+            "createDraft": "초안 {{value0}} 만들기",
+            "generate": "제목 및 설명 생성",
+            "stop": "제목 및 설명 생성 중지"
           }
         }
       },
@@ -21103,7 +21101,6 @@
         "selectedProjectCount_other": "선택한 프로젝트 {{count}}개",
         "currentAccount": "현재 계정",
         "statusCheckingCapabilities": "서버 기능 확인 중",
-        "statusServerUpdateForTaskSources": "작업 소스에 서버 업데이트 필요",
         "statusProviderAuthNeeded": "공급자 인증 필요",
         "statusSourceToolUnavailable": "소스 도구 사용 불가",
         "statusProviderUnsupported": "이 호스트에서 공급자 미지원",
@@ -21892,6 +21889,14 @@
       },
       "bitbucket": {
         "credentialsNeedNewerServer": "Bitbucket 자격 증명을 원격 Topo 서버에 저장하려면 해당 서버를 업데이트하세요."
+      },
+      "errors": {
+        "hostChangedInFlight": "{{method}} 실행 중에 호스트가 변경되었습니다. 실행 여부를 확인하려면 새로고침하세요.",
+        "linearFilterUpdateRequired": "Linear 이슈를 필터링하려면 이 원격 런타임을 업데이트해야 합니다."
+      },
+      "repoHooks": {
+        "candidateProvenanceMore": "{{first}} 외 {{count}}개",
+        "candidateProvenanceTwo": "{{first}} 및 {{second}}"
       }
     },
     "ssh": {
@@ -22924,6 +22929,7 @@
       },
       "notices": {
         "contextCleared": "컨텍스트 지워짐",
+        "hook": "훅: {{reason}}",
         "compaction": "컨텍스트가 압축됨",
         "details": "세부",
         "configurationWarning": "{{agent}} 설정 경고. 세부 정보 보기.",
@@ -22989,7 +22995,11 @@
         "codexModelRerouted": "Codex가 모델을 전환했습니다: {{from}} → {{to}}.",
         "topoStopCanContinue": "이 대화에서 계속할 수 있습니다.",
         "topoStopUnnamedServer": "원격 서버",
-        "dshSandboxKept": "이 채팅은 DeepSeek Harness 샌드박스가 켜진 상태로 저장되었으므로 명령과 파일 변경이 샌드박스에서 시작됩니다. 전체 액세스 모드에서는 샌드박스 밖에서 실행하는 요청이 자동으로 승인됩니다. 샌드박스 없이 작업하려면 새 채팅을 시작하세요."
+        "dshSandboxKept": "이 채팅은 DeepSeek Harness 샌드박스가 켜진 상태로 저장되었으므로 명령과 파일 변경이 샌드박스에서 시작됩니다. 전체 액세스 모드에서는 샌드박스 밖에서 실행하는 요청이 자동으로 승인됩니다. 샌드박스 없이 작업하려면 새 채팅을 시작하세요.",
+        "modelRequiresCliVersion": "{{model}}에는 {{cli}} {{minVersion}} 이상이 필요합니다.",
+        "modelRequiresNewerCli": "{{model}}에는 더 새로운 버전의 {{cli}}가 필요합니다.",
+        "cliUpdatedSendAgain": "{{cli}}가 업데이트되었습니다. 다시 보내세요.",
+        "cliUpdatedNewChat": "{{cli}}가 업데이트되었습니다. 새 버전을 사용하려면 새 채팅을 시작하세요."
       },
       "providerFrame": {
         "byteCount_one": "{{count}}바이트",
@@ -25997,6 +26007,7 @@
       "redoDeleteKeptChanges": "실행 취소로 복원한 뒤 '{{name}}' 항목이 변경되어 다시 실행할 때 삭제하지 않고 유지했습니다."
     },
     "agentNotes": {
+      "customCliUnavailable": "메모는 계속 편집할 수 있습니다. 가능한 경우 내장 에이전트를 선택하세요.",
       "targetSelected": "선택된",
       "targetActive": "활성",
       "empty": "보낼 메모가 없습니다.",
@@ -26240,6 +26251,10 @@
         "close": "닫기",
         "closeAgent": "에이전트 닫기"
       }
+    },
+    "paneHeader": {
+      "split": "분할",
+      "buttons": "헤더 버튼"
     }
   },
   "dashboardPopout": {
@@ -31460,8 +31475,7 @@
         "jobProjectNotFound": "이 작업의 GitLab 프로젝트를 찾을 수 없습니다.",
         "jobLogFailed": "작업 로그를 불러오지 못했습니다: {{detail}}",
         "issueSearchUpdateRequired": "이슈를 검색하려면 더 새로운 Topo 서버가 필요합니다. 서버를 업데이트한 뒤 다시 시도하세요.",
-        "mrInvolvementUpdateRequired": "내가 참여한 MR로 필터링하려면 더 새로운 Topo 서버가 필요합니다. 서버를 업데이트한 뒤 다시 시도하세요.",
-        "readyForReviewUpdateRequired": "MR을 검토 준비 완료로 표시하려면 더 새로운 Topo 서버가 필요합니다. 서버를 업데이트한 뒤 다시 시도하세요."
+        "mrInvolvementUpdateRequired": "내가 참여한 MR로 필터링하려면 더 새로운 Topo 서버가 필요합니다. 서버를 업데이트한 뒤 다시 시도하세요."
       }
     },
     "startPoint": {
@@ -35365,6 +35379,8 @@
       "answerTooOld": "{{app}}에서 하루 안에 받지 않았습니다. 답변은 Topo에 있습니다.",
       "answerMayMiss": "{{app}}에서 {{bot}} 답변의 일부가 빠졌을 수 있습니다",
       "answerUnsure": "{{app}}에서 다음 부분을 확인하지 않았습니다:",
+      "chatClosed": "다른 사람이 참여해 봇이 더 이상 그곳에서 읽거나 쓰지 않습니다. 함께 계속하려면 봇과 새 그룹을 만드세요.",
+      "chatStopped": "{{app}}의 1:1 채팅에서 {{bot}}이(가) 멈췄습니다",
       "webhookNeedsLook": "{{bot}}의 웹훅을 확인해야 합니다",
       "webhookRefusals": "\"{{automation}}\"이(가) 최근 10분 동안 호출 {{refused}}건을 거부했습니다. 예상하지 못한 호출이라면 일시 중지하세요.",
       "webhookHourlyCap": "\"{{automation}}\"이(가) 시간당 실행 한도 {{limit}}회에 도달해 이후 호출은 대기합니다. 멈추려면 일시 중지하세요.",
@@ -35699,7 +35715,8 @@
       "loginLost": "저장된 로그인 정보가 없습니다. 계속하려면 다시 연결하세요.",
       "credentialsUnreadable": "{{host}}에 저장된 플러그인 채팅 앱의 로그인 정보를 읽을 수 없습니다. 다른 Topo에서 저장했을 수 있습니다. 다시 설정하면 이 컴퓨터의 모든 에이전트에 대해 로그인 정보를 전부 다시 입력해야 합니다.",
       "howToAsk": "<code>{{handle}}</code>에 다이렉트 메시지를 보내거나 그룹에서 멘션하세요. 계속하려면 메시지에 답장하세요.",
-      "says": "{{app}} 메시지: {{text}}"
+      "says": "{{app}} 메시지: {{text}}",
+      "codeExpired": "코드가 만료되었습니다."
     },
     "lark": {
       "setup": {
@@ -36773,6 +36790,8 @@
     "usage": {
       "blockedUntilReset": "{{window}} 한도가 {{duration}} 후 재설정될 때까지 차단됨",
       "blockedUntilResetUnknown": "{{window}} 한도가 재설정될 때까지 차단됨",
+      "limitReached": "{{limit}} 한도 도달 · {{usage}}",
+      "modelWeekly": "{{model}} 주간",
       "cursorModelsPool": "Cursor 모델"
     }
   },

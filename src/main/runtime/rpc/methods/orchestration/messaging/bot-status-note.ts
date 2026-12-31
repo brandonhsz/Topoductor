@@ -15,7 +15,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import type { RpcContext } from '../../../core'
 import { assertNoWaitingAsk, itemUidOfRequest } from './bot-status-waiting-ask'
-import { resolveItem } from '../../bots/items/write-support'
+import { findItem, resolveItem } from '../../bots/items/write-support'
 import {
   creatorSession,
   refuse,
@@ -183,12 +183,11 @@ async function statusItem(
       limit
     })
   if (named !== undefined) {
-    const trimmed = named.trim()
-    const item = /^\d+$/.test(trimmed) ? await store.byNumber(Number(trimmed)) : undefined
+    const item = await findItem(store, named)
     if (!item) {
       throw new OrchestrationError(
         'not_found',
-        `No item ${trimmed} on this computer, so nothing was recorded. \`topo bot item list\` lists yours.`
+        `No item ${named.trim()} on this computer, so nothing was recorded. \`topo bot item list\` lists yours.`
       )
     }
     if (!isOpenBotItemStatus(item.status)) {

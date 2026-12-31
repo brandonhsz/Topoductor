@@ -1,3 +1,4 @@
+import { chatMoveNotice } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { createHash } from 'node:crypto'
 import {
   AGENT_CONVERSATION_REFUSAL_CODES as CODES,
@@ -171,6 +172,12 @@ async function admitTarget(
     throw new AgentConversationRefusal(
       CODES.unavailable,
       `Topo can't verify agent ${topoSessionId}'s current conversation after /clear. Open the agent in Topo and try again. Nothing was sent.`
+    )
+  }
+  if (running.record.chatMove) {
+    throw new AgentConversationRefusal(
+      CODES.unavailable,
+      `${chatMoveNotice(running.record.chatMove)} No message was sent.`
     )
   }
   const { sessionId } = running

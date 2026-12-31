@@ -13,7 +13,7 @@ import type { RuntimeClient } from '../runtime/client'
 import { getOptionalWorktreeSelector } from './workspace-selector'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 
-export type FolderWorkspaceRepoChoice = {
+type FolderWorkspaceRepoChoice = {
   repo: string
   name: string
   path: string

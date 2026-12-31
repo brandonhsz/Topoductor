@@ -2048,6 +2048,8 @@
       "answerTooOld": "{{app}} did not take it within a day. The answer is in Topo.",
       "answerUnsure": "{{app}} did not confirm this part:",
       "askedYou": "{{bot}} asked you",
+      "chatClosed": "Somebody joined it, so the bot no longer reads or writes there. To go on together, make a new group with the bot.",
+      "chatStopped": "{{bot}} stopped in a direct chat in {{app}}",
       "couldNotFinish": "{{bot}} couldn't finish",
       "folderMissing": "\"{{automation}}\" couldn't start because the bot's folder is missing.",
       "notDelivered": "\"{{automation}}\" couldn't deliver its result.",
@@ -2364,7 +2366,6 @@
         "mrInvolvementUpdateRequired": "Filtering merge requests by you requires a newer Topo server. Update the server and try again.",
         "projectUnresolved": "Could not resolve GitLab project for this repository",
         "rateLimited": "GitLab rate limit hit. Try again in a few minutes.",
-        "readyForReviewUpdateRequired": "Marking a merge request ready requires a newer Topo server. Update the server and try again.",
         "readyTitleConflict": "Cannot update the title while marking a merge request ready",
         "unexpectedResponse": "Unexpected response from GitLab"
       },
@@ -4238,7 +4239,9 @@
         "setAsideServerRunning": "A Topo server is still running in {{distro}} (process {{pid}}). Close Topo anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.",
         "setAsideUnanswered": "Topo couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Topo anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.",
         "setAsideUnfinished": "Topo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.",
-        "topodUnanswered": "Topo’s server in the distro didn’t answer."
+        "topodUnanswered": "Topo’s server in the distro didn’t answer.",
+        "unrecordedServer": "Another Topo server is running in {{distro}}, and Topo can’t confirm it’s safe to use. If Topo is connected to {{distro}} from somewhere else, close it there and try again. If that doesn’t help, save your work in {{distro}}, run `{{command}}` in PowerShell, then try again. This ends everything running in {{distro}}.",
+        "unrecordedServerBusy": "The Topo server in {{distro}} was changing while Topo tried to connect. Wait a moment, then try again."
       }
     }
   },
