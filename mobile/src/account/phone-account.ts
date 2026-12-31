@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartResult
-} from '../../../src/shared/topo-profiles/account-deletion'
+} from '#shared/topo-profiles/account-deletion'
 import { noAccountDeletion } from './phone-account-deletion'
 import type { PhoneSession } from './phone-account-store'
 import { createServicePhoneAccount } from './service-phone-account'

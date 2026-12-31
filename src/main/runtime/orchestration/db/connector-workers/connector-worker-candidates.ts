@@ -14,7 +14,7 @@ import type { FederatedDispatchRow } from '../orchestration-records'
 import { readSessionPartyRows, type SessionPartyRows } from '../worker-terminal/session-party-rows'
 import { parseTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
 
-export type ConnectorWorkerRow = ReturnType<typeof listWorkerTerminalResources>[number]
+type ConnectorWorkerRow = ReturnType<typeof listWorkerTerminalResources>[number]
 
 const LISTING_CHUNK = 500
 

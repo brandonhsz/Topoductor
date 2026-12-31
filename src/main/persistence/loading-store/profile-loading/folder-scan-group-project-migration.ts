@@ -55,7 +55,7 @@ export type FolderScanGroupUpgradeResult = {
  * Returns true if the folder-scan group has user-authored setup/archive hooks
  * in persisted hookSettings or has trusted topo.yaml hooks recorded on this host.
  */
-export function folderScanGroupHasCustomHooks(
+function folderScanGroupHasCustomHooks(
   group: ProjectGroup,
   trustedTopoHooks?: PersistedState['ui']['trustedTopoHooks']
 ): boolean {

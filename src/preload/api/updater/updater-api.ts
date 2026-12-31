@@ -19,7 +19,8 @@ export type UpdaterApi = {
   getReleaseNotes: (request: ReleaseNotesRequest) => Promise<VersionReleaseNotes[]>
   check: (options?: UpdateCheckOptions) => Promise<void>
   download: () => Promise<void>
-  quitAndInstall: () => Promise<QuitAndInstallAdmission>
+  /** `afterDownload` waits when the restart would cut running work. */
+  quitAndInstall: (options?: { afterDownload: true }) => Promise<QuitAndInstallAdmission>
   /** Desktop-only. Read-only preview of a manual restart for `expectedVersion`. */
   getInstallReadiness: (expectedVersion?: string) => Promise<InstallReadiness>
   dismissNudge: () => Promise<void>

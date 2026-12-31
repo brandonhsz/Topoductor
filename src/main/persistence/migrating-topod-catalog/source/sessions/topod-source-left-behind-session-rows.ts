@@ -180,7 +180,7 @@ function withoutTabs(group: TabGroup, tabIds: ReadonlySet<string>): TabGroup {
   return { ...group, tabOrder, ...(recentTabIds ? { recentTabIds } : {}), activeTabId }
 }
 
-export function isTopoProfileBrowserDefaultPartition(partition: string): boolean {
+function isTopoProfileBrowserDefaultPartition(partition: string): boolean {
   return (
     partition === TOPO_BROWSER_PARTITION ||
     (partition.startsWith('persist:topo-profile-') &&

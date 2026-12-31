@@ -28,7 +28,7 @@ import { withoutTopodMigrationDrafts } from '../source/worktrees/topod-source-dr
 import { withFreeGroupIds } from './topod-stayed-tab-group-ids'
 import { hasTabs } from './topod-stayed-tabs-merge'
 
-export type StayedTabsIntake = {
+type StayedTabsIntake = {
   session: WorkspaceSessionState
   notTaken: TopodStayedTabNotTaken[]
 }

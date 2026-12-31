@@ -12,6 +12,16 @@ export function canStartTopoServer(env: NodeJS.ProcessEnv): boolean {
   )
 }
 
+/** True only in the server download: desktop launchers use Electron as Node, or name the app. */
+export function isServerOnlyInstall(env: NodeJS.ProcessEnv): boolean {
+  return (
+    env.ELECTRON_RUN_AS_NODE === '1' &&
+    !process.versions.electron &&
+    !env.TOPO_APP_EXECUTABLE?.trim() &&
+    !env.TOPO_OPEN_COMMAND?.trim()
+  )
+}
+
 /** Linux installs the app's CLI as `topo-ide`: a bare `topo` there is often the screen reader. */
 export function appCliName(platform: NodeJS.Platform): string {
   return platform === 'linux' ? 'topo-ide' : 'topo'

@@ -29,7 +29,7 @@ const OTHER_LAUNCH = '__TOPO_OTHER_LAUNCH__'
  * How the serving topod was started: by a WSL host (it carries the marker), some other way
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
-export type WslTopodLaunchMode = 'wsl-host' | 'other' | 'unknown'
+type WslTopodLaunchMode = 'wsl-host' | 'other' | 'unknown'
 
 export type WslTopodLaunchFacts = {
   mode: WslTopodLaunchMode
@@ -94,7 +94,7 @@ export async function readWslTopodPid(
   )
 }
 
-export function wslTopodActiveProbeCommand(context: WslContext, fullVersion: string): string {
+function wslTopodActiveProbeCommand(context: WslContext, fullVersion: string): string {
   return topodActiveProbeCommand(
     context.host,
     managedTopodInstallDir(context, fullVersion),

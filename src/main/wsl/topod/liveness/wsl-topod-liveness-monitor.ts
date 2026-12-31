@@ -80,7 +80,7 @@ export function livenessRunningTarget(
 }
 
 /** While no watch proves topod (no desktop socket open), a full verify runs this often instead. */
-export const WSL_TOPOD_IDLE_VERIFY_MS = 30_000
+const WSL_TOPOD_IDLE_VERIFY_MS = 30_000
 
 /** The next liveness tick: the heartbeat while a watch proves topod, a sooner full verify while none does. */
 export function scheduleSupervisedHeartbeat(

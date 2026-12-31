@@ -1,7 +1,7 @@
-import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
-import { projectGroupIdFromRepoId } from '../../../../src/shared/folder-workspaces/folder-workspace-worktree'
-import { projectGroupHookTrustKey } from '../../../../src/shared/workspace-setup/hooks/workspace-hook-owner'
-import { isFolderWorkspaceInstanceId } from '../../../../src/shared/worktree/id'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { projectGroupHookTrustKey } from '#shared/workspace-setup/hooks/workspace-hook-owner'
+import { isFolderWorkspaceInstanceId } from '#shared/worktree/id'
 import type { TopoHookTrustPrompt } from '../../components/hook-trust/TopoHookTrustDrawer'
 import { newWorkspaceUiStateRead } from '../../new-workspace/creation/runtime/new-workspace-operations'
 import {

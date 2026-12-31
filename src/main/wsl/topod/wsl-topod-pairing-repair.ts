@@ -26,7 +26,7 @@ import {
 
 type WslTopodHostAccess = { target: WslTopodHostTarget; connection: WslTopodHostTransport }
 
-export function liveWslTopodPairingRepairDeps(
+function liveWslTopodPairingRepairDeps(
   userDataPath: string
 ): ManagedTopodPairingRepairDeps<WslTopodHostAccess> {
   const record = async (environmentId: string) => {

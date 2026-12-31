@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { isTopoCloudSignInPage } from '../../../../src/shared/topo-account-server-sign-in'
+import { isTopoCloudSignInPage } from '#shared/topo-account-server-sign-in'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'

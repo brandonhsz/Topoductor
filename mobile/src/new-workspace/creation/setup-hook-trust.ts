@@ -1,5 +1,5 @@
 import { hostRepoId } from '../../tasks/repositories/twin-repo-ids'
-import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import {
   canUseRepoWideTrust,
   isTopoHookContentApproved,
@@ -7,9 +7,9 @@ import {
   type TopoHookTrustKind,
   withTopoHookRepoAlwaysTrusted,
   withTopoHookScriptConfirmed
-} from '../../../../src/shared/workspace-setup/hooks/topo-hook-trust-entries'
-import { EMPTY_TOPO_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/topo-hook-content-hash'
-import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
+} from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { EMPTY_TOPO_HOOK_CONTENT_HASH } from '#shared/hashing/topo-hook-content-hash'
+import type { SetupHooksCreateSource } from '#shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
 import type { SendRequestOptions } from '../../transport/rpc/unvalidated-rpc-request-port'

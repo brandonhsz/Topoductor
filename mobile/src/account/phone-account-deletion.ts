@@ -3,9 +3,9 @@ import {
   trimTypedEmail,
   type AccountDeletionPreview,
   type AccountDeletionStartResult
-} from '../../../src/shared/topo-profiles/account-deletion'
-import { normalizeAccountDeletionPreview } from '../../../src/shared/topo-profiles/account-deletion-preview'
-import { lazyZodSchema } from '../../../src/shared/schema/lazy-zod-schema'
+} from '#shared/topo-profiles/account-deletion'
+import { normalizeAccountDeletionPreview } from '#shared/topo-profiles/account-deletion-preview'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { PhoneAccount } from './phone-account'
 import type { PhoneAccountStore, PhoneSession } from './phone-account-store'
 import type { ServiceAnswer } from './service-request'

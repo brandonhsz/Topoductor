@@ -17,14 +17,14 @@ const STORE_VERSION = 2
 const INSTALLED_DIRECTORY = 'installed'
 const STORE_FILE = 'terminal-restore-hints.json'
 // Bound retention for panes never reopened after migration.
-export const TOPOD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const TOPOD_TERMINAL_RESTORE_HINT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const MAX_INSTALLED_MIGRATIONS = 256
 
 export type TopodTerminalRestoreHintPlacement = TopodMigrationTerminalRestoreHint & {
   worktreeId: string
 }
 
-export type TopodTerminalRestoreHintMigration = {
+type TopodTerminalRestoreHintMigration = {
   migrationKey: string
   migrationId: string
 }

@@ -18,16 +18,16 @@ import { join } from 'node:path'
 import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 
-export const TOPOD_MIGRATION_STAGING_DIRECTORY = '.topod-migration-staging'
+const TOPOD_MIGRATION_STAGING_DIRECTORY = '.topod-migration-staging'
 
 /** Selects error codes such as topod_migration_<channel>_offset_invalid. */
-export type TopodMigrationStagingChannel = 'snapshot' | 'blob'
+type TopodMigrationStagingChannel = 'snapshot' | 'blob'
 
 export type TopodMigrationRequestIdentity = { migrationId: string; manifestSha256: string }
 
-export type TopodMigrationStagedContent = { sha256: string; byteLength: number }
+type TopodMigrationStagedContent = { sha256: string; byteLength: number }
 
-export type TopodMigrationStagedChunk = {
+type TopodMigrationStagedChunk = {
   channel: TopodMigrationStagingChannel
   path: string
   offset: number

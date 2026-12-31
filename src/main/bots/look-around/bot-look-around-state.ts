@@ -2,7 +2,7 @@
 import type { BotTidyUpState } from '../soul-memory/bot-memory-tidy-up'
 import type { AutomationPreview } from '../bot-automation-previews'
 import { randomUUID } from 'node:crypto'
-import { containsSecretLike } from '#shared/crash-reporting/crash-report-redaction'
+import { containsSecretLike } from '#shared/crash-reporting/contains-secret-like'
 import {
   SUGGESTION_LIMITS,
   suggestionSource,

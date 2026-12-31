@@ -64,7 +64,7 @@ export function assertTopodMigrationTerminalHistoryValid(
   }
 }
 
-export type TopodMigrationTerminalHistoryInstall = {
+type TopodMigrationTerminalHistoryInstall = {
   migration: TopodMigrationRequestIdentity
   root: string
   /** This host's daemon history folder (`getDaemonHistoryDir()`). */

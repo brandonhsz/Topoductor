@@ -14,7 +14,7 @@ export function isRpcMethodAllowedUnderManagedGate(methodName: string): boolean 
   return MANAGED_GATE_ALLOWED_PREFIXES.some((prefix) => methodName.startsWith(prefix))
 }
 
-export function managedAuthGateErrorMessage(gate: TopoManagedAuthGateState): string {
+function managedAuthGateErrorMessage(gate: TopoManagedAuthGateState): string {
   switch (gate.reason) {
     case 'policy-invalid':
       return `Topo is locked because the device's organization policy is invalid (${gate.error ?? 'unknown error'}). Contact your IT administrator.`

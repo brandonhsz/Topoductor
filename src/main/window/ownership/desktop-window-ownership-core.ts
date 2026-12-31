@@ -60,7 +60,7 @@ export type DesktopWindowOwnershipCore = {
   describeClaimsTitle?(claims: readonly WindowClaim[]): string | null
 }
 
-export type InProcessDesktopWindowOwnershipCoreDeps = {
+type InProcessDesktopWindowOwnershipCoreDeps = {
   readonly runtime: TopoRuntimeService
   readonly movePtyToOwnerKey: (
     ptyId: string,

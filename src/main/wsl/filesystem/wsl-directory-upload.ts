@@ -19,8 +19,8 @@ import {
   ustarPaddingBytes
 } from '../../archive/ustar-entry-header'
 
-export const WSL_GUEST_SOURCE_UNAVAILABLE = 'TOPO_WSL_GUEST_SOURCE_UNAVAILABLE'
-export const WSL_UPLOAD_PROMOTED = 'TOPO_WSL_UPLOAD_PROMOTED'
+const WSL_GUEST_SOURCE_UNAVAILABLE = 'TOPO_WSL_GUEST_SOURCE_UNAVAILABLE'
+const WSL_UPLOAD_PROMOTED = 'TOPO_WSL_UPLOAD_PROMOTED'
 
 type UploadOptions = { signal?: AbortSignal; privatePayload?: boolean }
 

@@ -11,7 +11,7 @@ export function registerWslTopodHostEnvironment(environmentId: string, distro: s
   capabilitiesByEnvironment.delete(environmentId)
 }
 
-export function unregisterWslTopodHostEnvironment(environmentId: string, distro: string): void {
+function unregisterWslTopodHostEnvironment(environmentId: string, distro: string): void {
   if (distrosByEnvironment.get(environmentId) === distro) {
     distrosByEnvironment.delete(environmentId)
     capabilitiesByEnvironment.delete(environmentId)

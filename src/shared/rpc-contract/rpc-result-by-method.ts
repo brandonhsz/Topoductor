@@ -1,6 +1,7 @@
 import type { AccountRpcResults } from './accounts/account-rpc-results'
 import type { TopoAccountRpcResults } from './accounts/topo-account-rpc-results'
 import type { NotificationRpcResults } from './notifications/notifications-params'
+import type { ThreadRpcResults } from './threads/threads-params'
 import type { AgentActivityRpcResults } from './agent-activity/agent-activity-rpc-results'
 import type { AgentTeamsRpcResults } from './agent-launch/agent-teams-rpc-results'
 import type { AiVaultRpcResults } from './ai-vault/ai-vault-rpc-results'
@@ -105,6 +106,7 @@ export type RpcResultByMethod = AgentHookRpcResults &
   ManagedServerRpcResults &
   McpServerRpcResults &
   NotificationRpcResults &
+  ThreadRpcResults &
   TopoAccountRpcResults &
   OrchestrationRpcResults &
   PairedServerAskRpcResults &

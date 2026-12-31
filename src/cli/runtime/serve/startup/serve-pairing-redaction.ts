@@ -1,10 +1,10 @@
 import type { ProcessSpec } from '@topo/process-host/process-spec'
 import type { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { createInterface } from 'node:readline'
+import { appCliName } from '../../app-launch/serve-app-launcher'
 import { windowsServiceStderr } from '../supervision/serve-windows-supervision'
 
-export const PAIRING_HIDDEN_LINE =
-  'Pairing URL: hidden because this supervised server is not writing to a terminal. Pair from the desktop app, or run `topo serve` in a terminal.'
+export const PAIRING_HIDDEN_LINE = `Pairing URL: hidden because this supervised server is not writing to a terminal. Pair clients with \`${appCliName(process.platform)} pair\` while it runs, or from the desktop app.`
 
 /** Remove readiness pairing secrets, retaining state for multiline QR output. */
 export function createPairingRedactor(): (line: string) => string | null {

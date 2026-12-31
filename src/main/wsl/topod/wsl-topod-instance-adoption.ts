@@ -53,7 +53,7 @@ import type { WslTopodInstanceLockRead } from './connection/wsl-topod-connect-st
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
 const UNRECORDED_TOPOD_CODE = 'wsl_topod_unrecorded_instance_unverifiable'
 
-export type WslTopodAdoption =
+type WslTopodAdoption =
   | { outcome: 'none' }
   | { outcome: 'adopted'; version: string; pid: number; record: TopodActivationRecord }
 

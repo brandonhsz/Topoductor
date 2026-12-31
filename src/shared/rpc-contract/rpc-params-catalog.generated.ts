@@ -1348,7 +1348,7 @@ import {
   TerminalUnsubscribe,
   TerminalUpdateViewport
 } from './terminal/terminal-viewport-schemas-params'
-import { ThreadsChangeParams, ThreadsListParams } from './threads/threads-params'
+import { ThreadsChangeParams, ThreadsListParams, ThreadsSyncParams } from './threads/threads-params'
 import {
   TopoAccountSelectOrgParams,
   TopoAccountSignInCompleteParams,
@@ -2904,6 +2904,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminalDaemon.severedStatus': null,
   'threads.change': ThreadsChangeParams,
   'threads.list': ThreadsListParams,
+  'threads.sync': ThreadsSyncParams,
   'topoAccount.selectOrg': TopoAccountSelectOrgParams,
   'topoAccount.signIn.cancel': TopoAccountSignInFlowParams,
   'topoAccount.signIn.complete': TopoAccountSignInCompleteParams,

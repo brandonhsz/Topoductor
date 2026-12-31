@@ -12,11 +12,6 @@ export const mobileTasksDetailStylesSheet = themedStyleSheet((colors, scheme) =>
   },
   // Between a sheet's action group and the group under it.
   groupGap: { height: spacing.lg },
-  sheetTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm
-  },
   sheetTitle: {
     flex: 1,
     minWidth: 0,
@@ -29,17 +24,6 @@ export const mobileTasksDetailStylesSheet = themedStyleSheet((colors, scheme) =>
     fontSize: 12,
     color: colors.textMuted,
     marginTop: 2
-  },
-  detailGroup: {
-    backgroundColor: colors.sheetGroup,
-    borderRadius: radii.surface,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    gap: spacing.md
-  },
-  detailLoading: {
-    paddingVertical: spacing.lg,
-    alignItems: 'center'
   },
   detailLoadingInline: {
     flexDirection: 'row',

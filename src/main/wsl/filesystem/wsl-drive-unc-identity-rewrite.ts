@@ -24,7 +24,7 @@ import {
 import { rewriteTopodMigrationPathValue } from '../../persistence/migrating-topod-catalog/path-rewrite/topod-migration-path-rewrite'
 import type { RekeyPathMap } from './rekey-path-map'
 
-export type WslDriveUncRewriteScope = {
+type WslDriveUncRewriteScope = {
   repoIds: ReadonlySet<string>
   folderWorkspaceIds: ReadonlySet<string>
   paths: RekeyPathMap

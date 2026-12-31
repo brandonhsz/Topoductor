@@ -7,7 +7,7 @@ import {
 } from '../../federation/peer-mail/peer-mail-sender-snapshot'
 
 /** Mail a paired Topo sent here, by the queue item kind it arrived as. */
-export type ImportedPeerItem =
+type ImportedPeerItem =
   /** A reply in a peer-mail conversation this Topo opened. */
   | ({ kind: 'peer_mail' } & Omit<
       Pick<z.infer<typeof PeerMailRelayPayload>, 'senderLabel' | 'body' | 'sender' | 'botAnswer'>,

@@ -234,10 +234,8 @@ export async function serveSelectedTopodRuntime(options: {
         options.args.recipeJson !== true && getMacAppBundlePath(options.executable) !== null
     }))
   if (selection.kind === 'topod') {
-    // Exit 3 waits for the profile owner; topod’s exit 78 would count against the crash brake.
-    const refusal = options.args.supervise
-      ? await refuseIfProfileServed(options.args, options.userDataPath)
-      : null
+    // Refuse before spawning; topod’s own exit 3 has no --json envelope.
+    const refusal = await refuseIfProfileServed(options.args, options.userDataPath)
     if (refusal !== null) {
       return refusal
     }

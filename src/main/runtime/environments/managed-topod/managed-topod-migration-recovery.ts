@@ -14,7 +14,7 @@ import {
 } from '../../../persistence/migrating-topod-catalog/retained-source/topod-migration-moved-automations'
 import type { TopodManagedServing } from '../../../managed-server/lifecycle/topod-managed-serving'
 
-export type ManagedTopodMigrationRecoveryHost = {
+type ManagedTopodMigrationRecoveryHost = {
   hasLegacyRelayBridgedLeases: (targetId: string) => boolean
   isLegacyRelayBridgeRunning: (targetId: string) => boolean
   startLegacyRelayBridge: (targetId: string) => Promise<void>

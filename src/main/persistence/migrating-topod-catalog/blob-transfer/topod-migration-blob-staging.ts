@@ -70,7 +70,7 @@ export function listTopodMigrationReceivedBlobNames(
   return readDirectory(join(receivedBlobsDirectory(root, manifest), blobKind))
 }
 
-export type TopodMigrationBlobChunkStaging = {
+type TopodMigrationBlobChunkStaging = {
   stagedManifest: TopodMigrationManifest | null
   root: string
   request: TopodMigrationBlobChunkRequest

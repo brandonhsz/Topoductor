@@ -28,7 +28,7 @@ import {
 } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 /** What the connect serves after checking how its server was started. */
-export type WslTopodHostRelaunch =
+type WslTopodHostRelaunch =
   | {
       ready: true
       /** Set when the server restarted and was probed again. */

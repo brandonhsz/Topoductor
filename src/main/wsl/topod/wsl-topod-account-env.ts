@@ -16,7 +16,7 @@ import {
 } from './wsl-topod-host-environments'
 import { isPlainRecord } from '#shared/validation/plain-record'
 
-export type WslAccountTarget = { runtime: 'wsl'; wslDistro: string }
+type WslAccountTarget = { runtime: 'wsl'; wslDistro: string }
 
 export type WslTopodAccountEnvDependencies = {
   /** `ClaudeRuntimeAuthService.prepareForClaudeLaunch`: waits for a first account setup. */
@@ -46,7 +46,7 @@ export function getWslTopodAccountEnvDependencies(): WslTopodAccountEnvDependenc
   return installed
 }
 
-export class WslTopodAccountEnvError extends Error {
+class WslTopodAccountEnvError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'WslTopodAccountEnvError'
@@ -161,11 +161,9 @@ function envPatchPlan(method: string, params: Record<string, unknown>): EnvPatch
   return callerBuiltLaunch || plainShell ? { field: 'env', agent: launchAgent } : null
 }
 
-export type WslTopodAccountEnvResult =
-  | { ok: true; params: unknown }
-  | { ok: false; message: string }
+type WslTopodAccountEnvResult = { ok: true; params: unknown } | { ok: false; message: string }
 
-export type WslTopodAccountEnvCall = {
+type WslTopodAccountEnvCall = {
   environmentId: string
   method: string
   params: unknown

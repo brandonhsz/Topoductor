@@ -17,7 +17,7 @@ const CHECKPOINT_REF_PREFIX = `${CHECKPOINT_REFS_PREFIX}/`
 const DANGLING_CHECKPOINT_REF_PATTERN = /^fatal: bad object refs\/topo\/checkpoints\//m
 
 /** Whether Git refused an operation because a Topo checkpoint ref points at a missing object. */
-export function isDanglingCheckpointRefFailure(error: unknown): boolean {
+function isDanglingCheckpointRefFailure(error: unknown): boolean {
   return DANGLING_CHECKPOINT_REF_PATTERN.test(errorMessage(error))
 }
 

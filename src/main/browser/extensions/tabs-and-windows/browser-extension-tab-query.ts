@@ -21,7 +21,7 @@ export type TopoTabQuery = {
 
 type TabUrlTarget = { url: URL; path: string; decodedPath: () => string }
 
-export type TabUrlMatcher = (target: TabUrlTarget) => boolean
+type TabUrlMatcher = (target: TabUrlTarget) => boolean
 
 export type TopoTabQueryContext = {
   callerWindowId: number | null

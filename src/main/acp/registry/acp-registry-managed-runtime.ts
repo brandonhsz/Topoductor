@@ -18,7 +18,7 @@ import {
 } from './acp-registry-archive'
 import { acpRegistryAgent, acpRegistryTarget, knownAcpRegistryAgent } from './acp-registry-catalog'
 
-export type AcpRegistryManagedAgent = {
+type AcpRegistryManagedAgent = {
   label: string
   /** The folder under Topo's agent runtimes. */
   agent: string

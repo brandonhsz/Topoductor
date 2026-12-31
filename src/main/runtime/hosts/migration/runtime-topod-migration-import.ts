@@ -29,7 +29,7 @@ import type { RuntimeStore, RuntimeStoreParts } from '../../construction/runtime
 
 type MigrationImport = NonNullable<RuntimeStoreParts['topodCatalogImports']>
 
-export type RuntimeTopodMigrationImportHost = {
+type RuntimeTopodMigrationImportHost = {
   getStore(): RuntimeStore | null
   requireStore(): RuntimeStore
   catalogCommitted(): void

@@ -35,7 +35,7 @@ type TopodMigrationScopeRows = {
 }
 
 /** A relay-era SSH target: its rows name the target, and live on the target's host id. */
-export type TopodMigrationSshSourceScope = TopodMigrationScopeRows & {
+type TopodMigrationSshSourceScope = TopodMigrationScopeRows & {
   kind: 'ssh-relay'
   targetId: string
   targetGeneration: number | null
@@ -43,7 +43,7 @@ export type TopodMigrationSshSourceScope = TopodMigrationScopeRows & {
 }
 
 /** Local projects inside one WSL distro: rows live on host `local`, and no SSH target is involved. */
-export type TopodMigrationLocalWslSourceScope = TopodMigrationScopeRows & {
+type TopodMigrationLocalWslSourceScope = TopodMigrationScopeRows & {
   kind: 'local-wsl'
   targetId: null
   targetGeneration: null

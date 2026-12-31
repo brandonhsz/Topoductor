@@ -19,7 +19,7 @@ function ownDescription(chatOwnSupported: boolean, t: Translate = translate): st
   if (!chatOwnSupported) {
     return t(
       'settings.agents.permissionOwnLegacyDescription',
-      'Topo adds no permission flag in terminals; chats use Settings → Chat.'
+      'Topo adds no permission flag in terminals; chats use Settings → Chat & voice → Chat UI.'
     )
   }
   return t(

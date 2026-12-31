@@ -1,3 +1,4 @@
+import { finishDesktopRuntime } from './desktop-runtime-shutdown'
 import { recoverRestoredTerminals } from '../startup/pty-startup/reboot-recovery'
 import { stopQuitService } from '../startup/quit/quit-service-stop'
 import type { BackendCoreHost } from './core-runtime'
@@ -64,8 +65,13 @@ export async function activateBackendRuntime(
   const { ready: daemonStartup } = await prepareBackendDaemon(
     loginEnvironment,
     timed,
-    registerCleanup
+    registerCleanup,
+    host.helperRuntime?.beforeDaemonSpawn
   )
+  // A failed profile open must release a pending cold launch before daemon cleanup waits for it.
+  if (host.helperRuntime) {
+    registerCleanup(host.helperRuntime.cancel)
+  }
   const { attachSharedRuntimeHostPorts, bindSharedRuntimeAgentHooks, createSharedTopoRuntime } =
     await import('./shared-runtime-construction')
   const { createTopodRuntimeRpcServer } = await import('../topod/host-runtime/topod-runtime-rpc')
@@ -116,11 +122,11 @@ export async function activateBackendRuntime(
   registerCleanup(() => uninstallHookStatusRepublish())
   registerCleanup(() => uninstallObservedStatusIdentity())
   registerCleanup(profileShutdown.finalize)
-  registerCleanup(async () => {
+  registerCleanup(async ({ reason }) => {
     // Disposal fences subscriptions synchronously. Let chats stop while watcher children exit.
     const results = await Promise.allSettled([
       disposeWatcherProcessAndWait(),
-      stopTopodStructuredAgentSessions()
+      stopTopodStructuredAgentSessions(reason)
     ])
     const failures = results.flatMap((result) =>
       result.status === 'rejected' ? [result.reason] : []
@@ -154,6 +160,7 @@ export async function activateBackendRuntime(
   profileShutdown.store = profileStore
   setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
   await host.prepareFirstRunEducation?.(profileStore, profileStateAuthority)
+  await host.helperRuntime?.prepare(profileStore)
   installTopodDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installTopodUsageService } = await import('../topod/host-runtime/topod-usage-service')
   const usageClients = installTopodUsageService(
@@ -245,7 +252,8 @@ export async function activateBackendRuntime(
   const { createTopodPairedEnvironmentOptions } =
     await import('../topod/host-runtime/topod-paired-environment-options')
   const pairedEnvironments = createTopodPairedEnvironmentOptions(
-    host.desktopProfile ? null : { userDataPath: runtimeUserDataPath, store: profileStore }
+    host.desktopProfile ? null : { userDataPath: runtimeUserDataPath, store: profileStore },
+    host.desktopPairing?.onEnvironmentVerified
   )
   // A headless host runs its connectors and automations from startup.
   await (await import('../runtime/construction/bot-subsystems-slot')).loadBotSubsystems()
@@ -280,6 +288,7 @@ export async function activateBackendRuntime(
   })
   activeRuntime = runtime
   if (isDesktop) {
+    profileShutdown.finishDesktopRuntime = () => finishDesktopRuntime(runtime)
     bindFirstCliLaunch({ store: profileStore, sendToPty: runtime.parts.window.sendAgentHookNotice })
   }
   bindTopodStopTerminalAdmission(runtime.parts.ptyHost.terminalUpdateAdmission)
@@ -366,12 +375,13 @@ export async function activateBackendRuntime(
   const bindHost = host.desktopProfile ? null : resolveTopodBindHost(host.options.bind)
   const rpc = createTopodRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
+  host.desktopPairing?.bindDesktopPairing(runtime, profileStore, rpc)
   runtime.parts.tabs.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   clearRuntimeMetadataAtStop(runtimeUserDataPath, runtime.parts.host.getRuntimeId())
-  if (host.startDesktopSsh) {
-    await host.startDesktopSsh(runtime, profileStore)
+  if (host.startDesktopConnections) {
+    await host.startDesktopConnections(runtime, profileStore, connector.lifetime)
   }
   if (host.hasSavedTabWindows) {
     runtime.parts.window.windowOwnership.expectInitialRestore()
@@ -408,7 +418,7 @@ export async function activateBackendRuntime(
   )
   connector.connect()
   relay.start(rpc, host.relayNetwork?.())
-  startTopodDesktopPushService(runtime, rpc)
+  startTopodDesktopPushService(runtime, rpc, host.desktopPairing?.executionHostPushCoverage)
   if (bindHost !== null) {
     console.error(`[topod] ${describeTopodBindExposure(bindHost)}`)
   }

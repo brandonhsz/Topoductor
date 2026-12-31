@@ -7,7 +7,7 @@ import { waitForStartupPhases } from './startup-phase-wait'
  */
 export type TopodFeature = 'accounts' | 'sessionSearch' | 'orchestration' | 'unshownPlacement'
 
-export const TOPOD_FEATURES: readonly TopodFeature[] = [
+const TOPOD_FEATURES: readonly TopodFeature[] = [
   'accounts',
   'sessionSearch',
   'orchestration',
@@ -15,7 +15,7 @@ export const TOPOD_FEATURES: readonly TopodFeature[] = [
 ]
 
 // Long enough to ride out a cold start; short enough that a caller's own retry takes over.
-export const TOPOD_FEATURE_WAIT_MS = 10_000
+const TOPOD_FEATURE_WAIT_MS = 10_000
 
 export class TopodFeatureReadiness {
   private readonly pending = new Map<TopodFeature, { opened: Promise<void>; open: () => void }>()

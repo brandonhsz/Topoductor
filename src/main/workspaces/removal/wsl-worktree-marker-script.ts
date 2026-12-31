@@ -165,7 +165,7 @@ const VERIFY_ADMIN_BACKLINK = [
 ]
 
 // An archive hook can restore a git-annex symlink. Only this checkout's own admin directory qualifies.
-export const wslArchiveSymlinkMarker = [
+const wslArchiveSymlinkMarker = [
   "'symbolic link#'*)",
   'topo_admin=$(CDPATH= cd -P -- "$topo_git" && pwd -P) &&',
   'topo_id=$(stat -c "%d:%i" -- "$topo_admin") &&',

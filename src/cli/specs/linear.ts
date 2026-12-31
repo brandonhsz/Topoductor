@@ -41,7 +41,7 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'topo linear issue ENG-123',
-      'topo linear issue --current --comments',
+      'topo linear issue --current --comments --json',
       'topo linear issue https://linear.app/acme/issue/ENG-123 --full --json'
     ]
   },

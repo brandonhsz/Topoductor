@@ -31,7 +31,7 @@ export type WslTopodHostAccountPush = {
 }
 
 /** The settings whose change can move a distro's selected Claude or Codex account. */
-export const WSL_HOST_ACCOUNT_SETTING_KEYS = [
+const WSL_HOST_ACCOUNT_SETTING_KEYS = [
   'activeClaudeManagedAccountId',
   'activeClaudeManagedAccountIdsByRuntime',
   'claudeManagedAccounts',
@@ -44,7 +44,7 @@ export function changesWslHostAccounts(updates: Partial<GlobalSettings>): boolea
   return WSL_HOST_ACCOUNT_SETTING_KEYS.some((key) => key in updates)
 }
 
-export async function prepareWslTopodHostLaunchEnv(
+async function prepareWslTopodHostLaunchEnv(
   distro: string,
   dependencies: WslTopodAccountEnvDependencies
 ): Promise<HostAccountLaunchEnv> {

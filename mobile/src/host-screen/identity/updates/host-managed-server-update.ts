@@ -3,10 +3,10 @@ import {
   topodUpdateAnywayConfirmation,
   topodUpdateConsent,
   type TopodManagedPastLiveTerminals
-} from '../../../../../src/shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
-import { errorMessage } from '../../../../../src/shared/errors/error-message'
+import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   managedServerStatusRead,
   managedServerUpdate,

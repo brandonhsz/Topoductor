@@ -1,7 +1,7 @@
 import type {
   AccountDeletionPreview,
   AccountDeletionStartResult
-} from '../../../../src/shared/topo-profiles/account-deletion'
+} from '#shared/topo-profiles/account-deletion'
 import type { Translate } from '../../i18n/mobile-i18n'
 
 export type AccountNotice = { title: string; message: string }

@@ -321,6 +321,7 @@
         "moveCount_other": "Move {{count}} items to"
       },
       "snooze": {
+        "inHours": "In {{count}} hours",
         "inHours_one": "In {{count}} hour",
         "inHours_other": "In {{count}} hours"
       },
@@ -1151,23 +1152,11 @@
       "teams_one": "{{count}} team",
       "teams_other": "{{count}} teams"
     },
-    "filterSheet": {
-      "done": "Done",
-      "title": "Filter & display"
-    },
-    "githubProjectList": {
-      "moreFields_one": "+{{count}} field",
-      "moreFields_other": "+{{count}} fields"
-    },
     "pickerProjection": {
       "repos_one": "{{count}} repo",
       "repos_other": "{{count}} repos",
       "sources_one": "{{count}} source",
       "sources_other": "{{count}} sources"
-    },
-    "projectComments": {
-      "comments_one": "{{count}} comment",
-      "comments_other": "{{count}} comments"
     },
     "providerViewProjection": {
       "teams_one": "{{count}} team",

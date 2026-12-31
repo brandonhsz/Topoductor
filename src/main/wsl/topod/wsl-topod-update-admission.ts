@@ -44,7 +44,7 @@ import {
 
 type WslTopodReadyLaunch = Extract<WslTopodLaunch, { outcome: 'ready' }>
 
-export type WslTopodUpdateAdmission =
+type WslTopodUpdateAdmission =
   | {
       action: 'serve'
       version: string
@@ -56,7 +56,7 @@ export type WslTopodUpdateAdmission =
   /** Deploy this app's build on this record. */
   | { action: 'deploy'; record: TopodActivationRecord }
 
-export async function admitWslTopodUpdate(args: {
+async function admitWslTopodUpdate(args: {
   slot: TopodSlotOptions
   record: TopodActivationRecord
   candidateVersion: string
@@ -198,7 +198,7 @@ export function wslTopodDeferralFailure(deployed: {
 }
 
 /** A policy refusal over a host a newer Topo runs gets its own code: an Update cannot pass it. */
-export async function wslTopodDeferralCode(
+async function wslTopodDeferralCode(
   slot: TopodSlotOptions,
   deployed: { code: string; fullVersion: string },
   appVersion: string
