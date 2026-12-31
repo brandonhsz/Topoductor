@@ -19,11 +19,10 @@ import type { FederationAttachStartInput } from '../../../../../../../../shared/
 import {
   assertWorkerLaunchPreferencesCreateTerminal,
   createWorkerLaunchReceipt,
-  resolveWorkerLaunchPreferences
+  resolveWorkerLaunchPreferences,
+  type ResolvedWorkerLaunch
 } from './worker-launch-preferences'
 import type { WorkerStartInput } from '../worker-start-input'
-
-type WorkerStartLaunch = ReturnType<typeof resolveWorkerLaunchPreferences>
 
 const inFlightMissingAgentDetection = new Map<string, Promise<string[] | null>>()
 
@@ -134,7 +133,7 @@ export async function prepareLocalWorkerStart(args: {
   runtime: TopoRuntimeService
   openCodeModelLaunchSupported?: boolean
   listedEfforts?: readonly string[] | null
-}): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
+}): Promise<{ agent: TuiAgent | undefined; launch: ResolvedWorkerLaunch }> {
   const { params, createsWorktree, runtime } = args
   assertWorkerLaunchPreferencesCreateTerminal(params)
   if (params.terminal && params.agent) {
@@ -171,7 +170,7 @@ export async function prepareFederationAttachmentWorkerStart(args: {
   createsWorktree: boolean
   runtime: TopoRuntimeService
   openCodeModelLaunchSupported?: boolean
-}): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
+}): Promise<{ agent: TuiAgent | undefined; launch: ResolvedWorkerLaunch }> {
   const { params, createsWorktree, runtime } = args
   assertWorkerLaunchPreferencesCreateTerminal(params)
   if (createsWorktree && !params.repo) {
@@ -218,7 +217,7 @@ async function resolveWorkerStartAgent(args: {
   listedEfforts?: readonly string[] | null
   inheritedLaunchPreferences?: boolean
   missingAgentMessage: string
-}): Promise<{ agent: TuiAgent | undefined; launch: WorkerStartLaunch }> {
+}): Promise<{ agent: TuiAgent | undefined; launch: ResolvedWorkerLaunch }> {
   const agent = args.agent
     ? isTuiAgent(args.agent)
       ? args.agent

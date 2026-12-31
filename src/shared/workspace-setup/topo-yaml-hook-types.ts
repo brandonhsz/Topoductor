@@ -68,6 +68,7 @@ export type TopoVmRecipeTimeoutSeconds = Partial<Record<TopoVmRecipeLifecycleMod
 
 export type TopoVmRecipeDiagnostic = {
   index: number
+  recipeId?: string
   field?: string
   message: string
 }

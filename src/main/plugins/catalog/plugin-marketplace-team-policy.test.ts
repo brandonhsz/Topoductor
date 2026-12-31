@@ -59,6 +59,12 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
     ])
     capabilities.flags['plugins.community'] = false
     capabilities.flags['plugins.memberSources'] = true
+    expect(
+      marketplace.allowsSource({
+        ...community,
+        url: 'ssh://git@ssh.github.com:22/stablyai/orca-community-plugins.git'
+      })
+    ).toBe(true)
     expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
       member.url,
       internal.url,

@@ -102,6 +102,8 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
             payload
           ),
         emit: withClaudeFrameObservers(input, (session, _ev, event) => this.emit(session, event)),
+        recordExitEnding: (sessionId, attempt, error) =>
+          claudeExit.recordClaudeExitEnding(this.exitLifecycle, sessionId, attempt, error),
         handleExit: (sessionId, attempt, error) =>
           claudeExit.observeClaudeSessionExit(this.exitLifecycle, sessionId, attempt, error),
         finishClose: (sessionId, attempt) =>

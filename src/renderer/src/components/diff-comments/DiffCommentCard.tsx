@@ -10,7 +10,10 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useActiveEditorTransientDraft } from './active-diff-comment-drafts'
 import { DiffCommentQuote } from './DiffCommentQuote'
-import { useUnsentReviewText } from '@/lib/source-control/review/comments/use-unsent-review-text'
+import {
+  hasUnsentReviewText,
+  useUnsentReviewText
+} from '@/lib/source-control/review/comments/use-unsent-review-text'
 import { takeInterruptedNoteEditCaret, trackNoteEditFocus } from './note-edit-focus'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { gitHubEmojiMarkdown } from '@/components/github/github-emoji-shortcodes'
@@ -75,7 +78,7 @@ export function DiffCommentCard({
     setBody: setUnsentEdit,
     send,
     discard: discardEdit
-  } = useUnsentReviewText(`note-edit:${editKey}`)
+  } = useUnsentReviewText(editKey)
   const editing = startedEdit || edited
   const draft = edited ? unsentEdit : body
   const cardRef = useRef<HTMLDivElement | null>(null)
@@ -170,7 +173,14 @@ export function DiffCommentCard({
       settleRestoredEdit()
     }
     onContentResizeRef.current?.()
-    return trackNoteEditFocus(el, editKey)
+    const stopTracking = trackNoteEditFocus(el, editKey)
+    return () => {
+      stopTracking()
+      // Saved, cancelled or unchanged: no edit is left to come back to.
+      if (!hasUnsentReviewText(editKey)) {
+        takeInterruptedNoteEditCaret(editKey)
+      }
+    }
   }, [editKey, editing, settleRestoredEdit])
 
   const handleCancel = (): void => {

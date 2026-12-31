@@ -1,5 +1,7 @@
 import type * as desktopPairing from './backend-desktop-pairing'
 import type { RelayNetwork } from '../topod/topod-relay'
+import type { MobileRelayStatusPublisher } from '#shared/remote-runtime/relay/mobile-relay-status'
+import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { OpenAccountBrowser } from '../topo-profiles/cloud-console/cloud-console-link'
 import type { TopoAccountService } from '../topo-profiles/topo-account-service'
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
@@ -20,6 +22,7 @@ import { activateBackendServices, type BackendServiceCleanup } from './service-c
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
 export type BackendExposedCoreServices = {
+  rpc: TopoRuntimeRpcServer
   topoAccount: TopoAccountService
   fenceCloudForRelaunch: () => void
   stats: StatsCollector
@@ -37,6 +40,8 @@ export type BackendCoreHost = {
   startedByTopoServe?: boolean
   /** The desktop's own profile, which keeps the desktop's defaults; a server's does not get them. */
   desktopProfile?: boolean
+  installMobileListeners?(rpc: TopoRuntimeRpcServer): void
+  publishRelayStatus?: MobileRelayStatusPublisher
   windowRestoresTerminals?: boolean
   onRuntimeRpcStartFailure?(failure: { message: string; code: string | null }): void
   elevatedTerminalRestart?: { signal: AbortSignal; confirm: () => Promise<boolean> }

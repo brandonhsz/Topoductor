@@ -1,3 +1,4 @@
+import { withPiDraftExtension } from './pi-draft-extension'
 import { applyAgyTerminalLogin } from '../../../antigravity/credentials/native-credential-slot'
 import { suppressDeniedDaemonExtensions } from '../../../agent-hooks/installation/agent-hook-host-settings'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
@@ -147,9 +148,14 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     shell,
     connectionId
   })
+  const hasPiDraft = env.TOPO_PI_PREFILL || env.TOPO_OMP_PREFILL
+  const draftCommand =
+    !connectionId && !input.preAdoptedStablePane && mcp.command && hasPiDraft
+      ? await withPiDraftExtension(input, mcp.command, env, shell, settings)
+      : mcp.command
   const viewedCommand = await withSpawnWorkspaceExtras(input, {
     launchAgent,
-    command: mcp.command,
+    command: draftCommand,
     pluginDir: !connectionId ? env.TOPO_CLAUDE_AGENT_VIEW_PLUGIN_DIR : undefined,
     env,
     shell

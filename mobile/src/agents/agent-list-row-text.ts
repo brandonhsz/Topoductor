@@ -76,5 +76,7 @@ export function agentListEntryMatches(entry: HomeAgentEntry, query: ComposedSear
     formatAgentTypeLabel(agent.agentType),
     agent.prompt,
     agent.lastAssistantMessage
-  ].some((field) => field != null && includesComposedSearchText(foldSearchText(field), query))
+  ].some(
+    (field) => typeof field === 'string' && includesComposedSearchText(foldSearchText(field), query)
+  )
 }

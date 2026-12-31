@@ -158,6 +158,12 @@ export async function activateBackendRuntime(
     createTopodProfileStateStartup(runtimeUserDataPath, host)
   )
   profileShutdown.store = profileStore
+  const updateWslHookSettings =
+    host.desktopProfile && process.platform === 'win32'
+      ? await (
+          await import('./core-desktop-wsl-hook-settings')
+        ).prepareDesktopWslHookSettings(profileStore, agentHookServer)
+      : undefined
   setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
   await host.prepareFirstRunEducation?.(profileStore, profileStateAuthority)
   await host.helperRuntime?.prepare(profileStore)
@@ -199,7 +205,9 @@ export async function activateBackendRuntime(
   const managedAgentHooks = startTopodManagedAgentHooks(
     profileStore,
     isDesktop
-      ? (updates, settings) => syncHookServerSettingsOnChange(agentHookServer, updates, settings)
+      ? (updateWslHookSettings ??
+          ((updates, settings) =>
+            syncHookServerSettingsOnChange(agentHookServer, updates, settings)))
       : (updates, settings) => {
           if ('agentStatusHooksEnabled' in updates) {
             agentHookServer.setStatusHooksEnabled(isAgentStatusHooksEnabled(settings))
@@ -239,14 +247,26 @@ export async function activateBackendRuntime(
   const featureReadiness = installTopodFeatureReadiness()
   const { createTopodAccountServices } =
     await import('../topod/account-launch/topod-account-services')
-  const accountLaunch = createTopodAccountServices({
-    store: profileStore,
-    setClaudeStatusLineListener: (listener) =>
-      agentHookServer.setClaudeStatusLineListener(listener),
-    registerCleanup,
-    clientCodexHomes: codexAccountHomes,
-    statusBarVisibility: host.statusBarVisibility
-  })
+  const createAccounts = (
+    desktopOptions?: Parameters<typeof createTopodAccountServices>[0]['desktopOptions']
+  ) =>
+    createTopodAccountServices({
+      desktopOptions,
+      store: profileStore,
+      setClaudeStatusLineListener: (listener) =>
+        agentHookServer.setClaudeStatusLineListener(listener),
+      registerCleanup,
+      clientCodexHomes: codexAccountHomes,
+      statusBarVisibility: host.statusBarVisibility
+    })
+  const { accountLaunch, desktopTerminal } = host.desktopProfile
+    ? await (
+        await import('./desktop-account-startup')
+      ).startDesktopAccounts(profileStore, registerCleanup, createAccounts, host.desktopTerminal)
+    : {
+        accountLaunch: createAccounts(),
+        desktopTerminal: host.desktopTerminal
+      }
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createTopodPairedEnvironmentOptions } =
@@ -335,11 +355,11 @@ export async function activateBackendRuntime(
     accountLaunch?.prepareClaudeAuth,
     profileStore,
     accountLaunch?.prepareCodexSessionResume,
-    host.desktopTerminal
+    desktopTerminal
   )
 
   // Recover browser/orchestration authority before clients attach to the runtime graph.
-  attachSharedRuntimeHostPorts(runtime, {})
+  attachSharedRuntimeHostPorts(runtime, { desktopHost: host.desktopTerminal })
 
   await restoreTopodTerminalAuthority(
     runtime,
@@ -374,6 +394,7 @@ export async function activateBackendRuntime(
 
   const bindHost = host.desktopProfile ? null : resolveTopodBindHost(host.options.bind)
   const rpc = createTopodRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
+  host.installMobileListeners?.(rpc)
   pairedEnvironments.bindRpc(rpc)
   host.desktopPairing?.bindDesktopPairing(runtime, profileStore, rpc)
   runtime.parts.tabs.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
@@ -417,7 +438,7 @@ export async function activateBackendRuntime(
     host.getAutomationTelemetryTick?.()
   )
   connector.connect()
-  relay.start(rpc, host.relayNetwork?.())
+  relay.start(rpc, host.relayNetwork?.(), host.publishRelayStatus)
   startTopodDesktopPushService(runtime, rpc, host.desktopPairing?.executionHostPushCoverage)
   if (bindHost !== null) {
     console.error(`[topod] ${describeTopodBindExposure(bindHost)}`)
@@ -466,6 +487,6 @@ export async function activateBackendRuntime(
     getAdditionalCodexHomePaths,
     fenceCloudForRelaunch
   }
-  host.exposeRuntime?.(runtime, profileStore, { ...extra, codexRuntimeHome, accountServices })
+  host.exposeRuntime?.(runtime, profileStore, { ...extra, codexRuntimeHome, accountServices, rpc })
   return { readiness }
 }

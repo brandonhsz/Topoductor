@@ -155,7 +155,7 @@ export async function composeDesktopCore(
   })
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installExternalWorktreeLineageAdoption(runtime, () => store)
-  await setupMainProcessPlugins(core, store)
+  await setupMainProcessPlugins(core, store, native.loadPluginStartupHost)
   startBrowserAutomation(core, runtime, native, paths.userData)
   const { promise: providerMaintenanceReady, resolve: releaseProviderMaintenance } =
     Promise.withResolvers<void>()

@@ -321,13 +321,15 @@
       "denied": "Your computer didn’t give Topo permission for this.",
       "exists": "Something with this name already exists.",
       "missing": "This is no longer on your computer.",
-      "diskFull": "Your computer’s disk is full."
+      "diskFull": "Your computer’s disk is full.",
+      "needsUpdate": "Update Topo on your computer to use this."
     },
     "offline": {
       "waitingFor": "Waiting for {{host}}",
       "waiting": "Waiting for your computer",
       "reconnect": "Reconnect",
-      "nothingChanged": "Can’t reach your computer. Nothing was changed."
+      "nothingChanged": "Can’t reach your computer. Nothing was changed.",
+      "mayHaveGoneThrough": "The connection dropped. This may still have gone through, so check before you try again."
     },
     "noMatch": {
       "title": "No matches",
@@ -533,6 +535,7 @@
       "fontAndSize": "Font and size",
       "keyRow": "Key row",
       "leaveAppFooter": "When terminals go back to your computer’s size. “Never” keeps the phone size.",
+      "leaveAppNeedsNewerTopo": "Changing this needs a newer version.",
       "noComputers": "No computers paired yet.",
       "pinchFooter": "Pinch in a terminal to change the size.",
       "reorderKeys": "Reorder keys",
@@ -6294,6 +6297,7 @@
     "sent": {
       "ready": "Ready",
       "unconfirmed": "Couldn’t confirm the workspace",
+      "unconfirmedStart": "Couldn’t confirm it started",
       "title": "New workspaces",
       "creatingSeveral_one": "Creating {{count}} workspace…",
       "creatingSeveral_other": "Creating {{count}} workspaces…",
@@ -6450,7 +6454,7 @@
       "changeStatus": "Change Status",
       "loadingStates": "Loading states...",
       "noStates": "No states available",
-      "statesFailed": "Couldn't load states. Reopen to try again."
+      "statesFailed": "Couldn't load states."
     },
     "githubProjectList": {
       "chooseProject": "Choose a GitHub project",
@@ -9671,7 +9675,6 @@
       "backToBots": "Back to bots",
       "newChat": "New chat",
       "yourChats": "Your chats",
-      "backLabel": "Bots",
       "reconnecting": "Reconnecting to {{owner}}’s computer…"
     },
     "upcoming": {

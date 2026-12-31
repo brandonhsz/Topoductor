@@ -228,7 +228,6 @@ plugin-install-stats.ts parsePluginInstallStats
 plugin-kill-list.ts findKilledPlugin
 plugin-kill-list.ts isPluginKillListTooFarInFuture
 plugin-monaco-token-rules.ts MARKDOWN_THEMABLE_SCOPES
-plugin-startup-background-tasks.ts createPluginEffectiveEnablementSync
 popup-identity-electron-probe.ts createPopupIdentityProbeRoot
 popup-identity-electron-probe.ts launchPopupIdentityProbe
 primary-state-writes.ts MAX_DURABLE_MUTATION_BATCH_APPLY_MS

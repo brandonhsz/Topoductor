@@ -105,7 +105,7 @@ export function HostTopoUpdateSheet(props: {
         <SheetHeader
           title={t('host.updates.updateTopo', 'Update Topo')}
           subtitle={props.hostName}
-          leading={{ label: leading, onPress: props.onClose }}
+          leading={{ label: leading, symbol: 'close', onPress: props.onClose }}
         />
         {restarting ? (
           <MobileStateView

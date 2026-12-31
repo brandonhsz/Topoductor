@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState } from 'react'
-import { View, BackHandler, ScrollView, Text, type HostInstance } from 'react-native'
+import { useCallback, useState, useRef } from 'react'
+import { StyleSheet, View, BackHandler, Text, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
 import { ChevronLeft, CircleAlert, Laptop } from 'lucide-react-native'
@@ -9,13 +9,13 @@ import {
   resolvePairConfirmRouteState,
   type PairConfirmRouteState
 } from '../src/pairing/pair-confirm-state'
+import { radii, spacing, typography, type } from '../src/theme/mobile-theme'
 import {
   startPreProfilePairing,
   type PreProfilePairingAttempt
 } from '../src/pairing/pre-profile-pairing-coordinator'
 import type { ConnectionLogEntry } from '../src/diagnostics/connection/connection-log-types'
 import { useRefreshHostClient } from '../src/transport/connection/host-client-hooks'
-import { radii, spacing, typography } from '../src/theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
 import { formatConnectionLogHistory } from '../src/diagnostics/connection-diagnostics-report'
@@ -34,6 +34,7 @@ import { getPairingFailureMessage } from '../src/pairing/pairing-failure-message
 import { PairingProgressOrApproval } from '../src/pairing/pairing-approval-waiting'
 import { usePairBringServers } from '../src/pairing/bring-servers/use-pair-bring-servers'
 import { PairBringServersPanel } from '../src/pairing/bring-servers/PairBringServersPanel'
+import type { HostInstance } from 'react-native'
 
 type Status = 'awaiting-confirm' | 'connecting' | 'error'
 
@@ -332,10 +333,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     marginTop: spacing.lg
   },
   identityCard: {
-    backgroundColor: colors.bgPanel,
-    borderColor: colors.borderSubtle,
-    borderRadius: radii.control,
-    borderWidth: 1,
+    backgroundColor: colors.translucentFill,
+    borderRadius: radii.group,
     overflow: 'hidden'
   },
   identityRow: {
@@ -343,17 +342,15 @@ const stylesSheet = themedStyleSheet((colors) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    paddingHorizontal: spacing.md,
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm
   },
   identityRowSeparated: {
     borderTopColor: colors.separator,
-    borderTopWidth: 1
+    borderTopWidth: StyleSheet.hairlineWidth
   },
-  identityLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.metaSize
-  },
+  identityLabel: { ...type.rowSubtitle, color: colors.textSecondary },
   identityValue: {
     color: colors.textPrimary,
     flexShrink: 1,

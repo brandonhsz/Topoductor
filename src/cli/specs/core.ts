@@ -75,15 +75,16 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['worktree', 'activate'],
-    summary: 'Ask its host to open a worktree, waking a sleeping recipe VM behind it',
+    summary: 'Ask Topo to open a worktree, waking a sleeping recipe VM behind it',
     rootHelp: {
       section: 'Worktrees',
-      summary: 'Ask its host to open a worktree, waking a sleeping recipe VM'
+      summary: 'Ask Topo to open a worktree, waking a sleeping recipe VM'
     },
     usage: 'topo worktree activate --worktree <selector> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree'],
     notes: [
       'With --environment naming a recipe VM that is asleep, Topo on this computer wakes the VM first and waits for it.',
+      "With --environment, Topo asks this machine's desktop app first, then that server's window if the worktree was not shown here.",
       'Folder workspaces cannot be activated from the CLI yet; open them from the Topo sidebar.'
     ],
     examples: ['topo worktree activate --worktree branch:fix-login --environment sandbox']

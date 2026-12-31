@@ -21,15 +21,16 @@ export function renderMobileTasksProjectMissingRepoDrawer(
   // Only an item whose repository is known can be cloned or matched to a folder; older hosts can't add one.
   const addHere = projectRepoNotInTopo?.row ? addProject.hostLabel : null
   const adding = addProject.flow.page !== null
+  const close = () => {
+    setProjectRepoNotInTopo(null)
+    if (adding) {
+      addProject.flow.exit()
+    }
+  }
   return (
     <BottomDrawer
       visible={taskUiReady && (projectRepoNotInTopo != null || adding)}
-      onClose={() => {
-        setProjectRepoNotInTopo(null)
-        if (adding) {
-          addProject.flow.exit()
-        }
-      }}
+      onClose={close}
       // Layer above the project detail rendered later in the shared host.
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX}
       // Clone and Choose its folder are this drawer's own views, never a sheet over it.
@@ -64,18 +65,19 @@ export function renderMobileTasksProjectMissingRepoDrawer(
               <View style={styles.groupGap} />
             </>
           ) : (
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>
-                {t('tasks.projectDetailDrawer.repositoryNotInTopo', 'Repository not in Topo')}
-              </Text>
-              <Text style={styles.sheetSubtitle}>
+            <>
+              <SheetHeader
+                title={t('tasks.projectDetailDrawer.repositoryNotInTopo', 'Repository not in Topo')}
+                onClose={close}
+              />
+              <Text style={styles.sheetNote}>
                 {t(
                   'tasks.projectDetailDrawer.addRepositoryFromDesktop',
                   '{{repository}} is not added to Topo. Add this repository from the desktop app, then refresh mobile Tasks.',
                   { repository: `${projectRepoNotInTopo.owner}/${projectRepoNotInTopo.repo}` }
                 )}
               </Text>
-            </View>
+            </>
           )}
 
           <ListGroup separatorInset={LIST_LEADING_INSET}>
