@@ -41,6 +41,7 @@ export async function fetchAllGitLabPages<T>(
 }
 
 /** Consume and release each raw page before requesting the next one. */
+// oxlint-disable-next-line max-params -- upstream Orca's signature; kept to ease syncs
 export async function consumeGitLabPages<T>(
   repoPath: string,
   projectRef: ProjectRef,
