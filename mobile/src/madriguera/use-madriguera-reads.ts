@@ -24,7 +24,7 @@ export function useMadrigueraReads(
 ): MadrigueraReads {
   const [activity, setActivity] = useState<SheetActivity | null>(null)
   const [items, setItems] = useState<readonly BotItem[] | null>(null)
-  const [stale, setStale] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [tick, setTick] = useState(0)
   const [shownBot, setShownBot] = useState(botId)
   if (shownBot !== botId) {
@@ -36,7 +36,6 @@ export function useMadrigueraReads(
 
   useEffect(() => {
     if (!active || !client || !botId) {
-      setStale(client === null)
       return undefined
     }
     let current = true
@@ -57,7 +56,7 @@ export function useMadrigueraReads(
       if (itemsReply.kind === 'read') {
         setItems(itemsReply.value.items)
       }
-      setStale(activityReply.kind !== 'answered' || itemsReply.kind !== 'read')
+      setFailed(activityReply.kind !== 'answered' || itemsReply.kind !== 'read')
     }
     void read()
     const timer = setInterval(() => void read(), REFRESH_MS)
@@ -68,5 +67,5 @@ export function useMadrigueraReads(
   }, [active, client, botId, tick])
 
   const refresh = useCallback(() => setTick((count) => count + 1), [])
-  return { activity, items, stale, refresh }
+  return { activity, items, stale: client === null || failed, refresh }
 }

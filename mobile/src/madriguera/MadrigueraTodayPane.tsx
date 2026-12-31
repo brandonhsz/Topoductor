@@ -5,8 +5,8 @@ import { ListGroup } from '../components/list/ListGroup'
 import { ListRow } from '../components/list/ListRow'
 import { RefreshControl } from '../components/list/RefreshControl'
 import { useNow } from '../hooks/use-now'
-import { getUiIntlLocale } from '../i18n/ui-intl-locale'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { homeSectionStylesSheet } from '../home/more/home-section-styles'
 import { MobileHomeSectionHeading } from '../home/MobileHomeSectionHeading'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from '../home/tabs/MobileHomeTabHeader'
@@ -37,7 +37,7 @@ export function MadrigueraTodayPane(props: {
   const colors = useMobileColors()
   const tabTitle = useMobileHomeTabTitle()
   const now = useNow(60_000, props.active)
-  const intlLocale = getUiIntlLocale()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { row, reads } = props
   const timeline = useMemo(
     () => madrigueraTimeline(reads.activity, reads.items, now),

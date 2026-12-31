@@ -3,9 +3,6 @@ import type { BotTemplate } from '../create/bot-templates'
 /** The phone's Madriguera mode finds its assistant by this template id. */
 export const MADRIGUERA_TEMPLATE_ID = 'madriguera'
 
-/** Schedule ids the phone turns on right after creating the assistant. */
-export const MADRIGUERA_SCHEDULE_IDS = ['brief', 'check'] as const
-
 export const BOT_TEMPLATES_PERSONAL_ASSISTANT: readonly BotTemplate[] = [
   {
     id: MADRIGUERA_TEMPLATE_ID,

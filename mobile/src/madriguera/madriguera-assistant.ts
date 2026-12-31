@@ -33,15 +33,20 @@ export function useMadrigueraAssistant(bots: HomeBots): {
   }, [bots, picked])
 }
 
-/** The route to the computer the assistant runs on, or null while its paired computer is away. */
-export function madrigueraClient(
-  place: BotHomePlace,
+/** The route to the computer the assistant runs on, kept while that route is the same, so its
+ *  reads don't restart on every render; null while its paired computer is away. */
+export function useMadrigueraClient(
+  place: BotHomePlace | null,
   clientOf: (pairedHostId: string) => RpcClient | null
 ): RpcClient | null {
-  const paired = clientOf(place.pairedHostId)
-  if (!paired) {
-    return null
-  }
-  const server = botPlaceClient(paired, place)
-  return place.peer ? peerBoundRpcClient(server, place.peer) : server
+  const paired = place ? clientOf(place.pairedHostId) : null
+  const executionHost = place?.executionHost
+  const peer = place?.peer
+  return useMemo(() => {
+    if (!paired || !executionHost) {
+      return null
+    }
+    const server = botPlaceClient(paired, { pairedHostId: '', executionHost })
+    return peer ? peerBoundRpcClient(server, peer) : server
+  }, [paired, executionHost, peer])
 }

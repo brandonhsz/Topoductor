@@ -3,50 +3,49 @@ import { homeNewBotComputers, type HomeBots } from '../home/bots/home-bot-rows'
 import { HomeNewBotSheet } from '../home/bots/HomeNewBotSheet'
 import { HomeTabPane } from '../home/tabs/HomeTabPane'
 import { HomeTabBackContext } from '../home/tabs/MobileHomeTabHeader'
-import type { MadrigueraTabId } from '../home/tabs/home-tabs'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MadrigueraJournalPane } from './MadrigueraJournalPane'
 import { MadrigueraSettingsPane } from './MadrigueraSettingsPane'
 import { MadrigueraSetupPane } from './MadrigueraSetupPane'
 import { MadrigueraTodayPane } from './MadrigueraTodayPane'
-import { madrigueraClient, type MadrigueraRow } from './madriguera-assistant'
+import { useMadrigueraClient } from './madriguera-assistant'
+import type { MadrigueraHomeTabs } from './use-madriguera-home-tabs'
+import { spacing } from '../theme/mobile-theme'
 import { setMadrigueraBotKey } from './madriguera-preferences'
 import { finishMadrigueraSetup, madrigueraSeed } from './madriguera-setup'
 import { useMadrigueraReads } from './use-madriguera-reads'
 
 /** Home in Madriguera mode: its panes over one assistant, or the setup when there is none. */
 export function MadrigueraHome(props: {
-  tab: MadrigueraTabId
-  row: MadrigueraRow | null
-  all: readonly MadrigueraRow[]
+  home: MadrigueraHomeTabs
   bots: HomeBots
-  /** Whether each paired computer answers, by its id. */
-  connected: (pairedHostId: string) => boolean
+  /** Each paired computer's connection, by its id. */
+  hostStates: Readonly<Record<string, string | undefined>>
   clientOf: (pairedHostId: string) => RpcClient | null
   active: boolean
-  bottomInset: number
-  onOpenChat: (row: MadrigueraRow) => void
-  onOpenItem: (row: MadrigueraRow, item: number) => void
   onPairDesktop: () => void
 }) {
   const t = useMobileTranslation()
-  const { row } = props
+  const { home } = props
+  const { row, all } = home.assistant
+  const { tab } = home
+  const bottomInset = spacing.xl
   const [setupOn, setSetupOn] = useState<string | null>(null)
   const [settingUpElsewhere, setSettingUpElsewhere] = useState(false)
   // Another tab leaves the setup for another computer.
-  const [setupTab, setSetupTab] = useState(props.tab)
-  if (setupTab !== props.tab) {
-    setSetupTab(props.tab)
+  const [setupTab, setSetupTab] = useState(tab)
+  if (setupTab !== tab) {
+    setSetupTab(tab)
     setSettingUpElsewhere(false)
   }
-  const live = row !== null && !row.offline && props.connected(row.pairedHostId)
-  const client = row && live ? madrigueraClient(row, props.clientOf) : null
+  const live = row !== null && !row.offline && props.hostStates[row.pairedHostId] === 'connected'
+  const client = useMadrigueraClient(live ? row : null, props.clientOf)
   const reads = useMadrigueraReads(client, row?.bot.id ?? null, props.active && live)
   const computers = useMemo(() => homeNewBotComputers(props.bots, t), [props.bots, t])
   const seed = useMemo(() => madrigueraSeed(t), [t])
   const elsewhere = computers.filter(
-    (computer) => !props.all.some((entry) => entry.computerKey === computer.id)
+    (computer) => !all.some((entry) => entry.computerKey === computer.id)
   )
 
   const setup = (
@@ -72,7 +71,7 @@ export function MadrigueraHome(props: {
         <HomeTabBackContext value={row === null ? null : () => setSettingUpElsewhere(false)}>
           <MadrigueraSetupPane
             computers={row === null ? computers : elsewhere}
-            bottomInset={props.bottomInset}
+            bottomInset={bottomInset}
             onPick={setSetupOn}
             onPairDesktop={props.onPairDesktop}
           />
@@ -83,38 +82,35 @@ export function MadrigueraHome(props: {
   }
   return (
     <>
-      <HomeTabPane
-        visible={props.tab !== 'journal' && props.tab !== 'settings'}
-        spinnerActive={props.active}
-      >
+      <HomeTabPane visible={tab !== 'journal' && tab !== 'settings'} spinnerActive={props.active}>
         <MadrigueraTodayPane
           row={row}
           reads={reads}
           live={live}
           active={props.active}
-          bottomInset={props.bottomInset}
-          onOpenChat={() => props.onOpenChat(row)}
-          onOpenItem={(item) => props.onOpenItem(row, item)}
+          bottomInset={bottomInset}
+          onOpenChat={() => home.openChat(row)}
+          onOpenItem={(item) => home.openItem(row, item)}
         />
       </HomeTabPane>
-      <HomeTabPane visible={props.tab === 'journal'} spinnerActive={props.active}>
+      <HomeTabPane visible={tab === 'journal'} spinnerActive={props.active}>
         <MadrigueraJournalPane
           reads={reads}
-          active={props.active && props.tab === 'journal'}
-          bottomInset={props.bottomInset}
-          onOpenItem={(item) => props.onOpenItem(row, item)}
+          active={props.active && tab === 'journal'}
+          bottomInset={bottomInset}
+          onOpenItem={(item) => home.openItem(row, item)}
         />
       </HomeTabPane>
-      <HomeTabPane visible={props.tab === 'settings'} spinnerActive={props.active}>
+      <HomeTabPane visible={tab === 'settings'} spinnerActive={props.active}>
         <MadrigueraSettingsPane
           row={row}
-          all={props.all}
+          all={all}
           client={client}
           reads={reads}
-          active={props.active && props.tab === 'settings'}
-          bottomInset={props.bottomInset}
+          active={props.active && tab === 'settings'}
+          bottomInset={bottomInset}
           onSetUpElsewhere={() => setSettingUpElsewhere(true)}
-          onOpenChat={() => props.onOpenChat(row)}
+          onOpenChat={() => home.openChat(row)}
         />
       </HomeTabPane>
       {setup}

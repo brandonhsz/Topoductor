@@ -7,8 +7,8 @@ import { ListRow } from '../components/list/ListRow'
 import { MobileSwitch } from '../components/controls/MobileSwitch'
 import { TransientToast, useTransientToast } from '../components/feedback/TransientToast'
 import { useNow } from '../hooks/use-now'
-import { getUiIntlLocale } from '../i18n/ui-intl-locale'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { intlLocaleFor } from '../i18n/ui-intl-locale'
+import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { homeSectionStylesSheet } from '../home/more/home-section-styles'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from '../home/tabs/MobileHomeTabHeader'
 import { SettingsSection } from '../settings/settings-screen-frame'
@@ -36,7 +36,7 @@ export function MadrigueraSettingsPane(props: {
   const tabTitle = useMobileHomeTabTitle()
   const toast = useTransientToast()
   const now = useNow(60_000, props.active)
-  const intlLocale = getUiIntlLocale()
+  const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { row, client, reads } = props
   // Writes shown before the host's next read confirms them.
   const [enabled, setEnabled] = useState<ReadonlyMap<string, boolean>>(new Map())
