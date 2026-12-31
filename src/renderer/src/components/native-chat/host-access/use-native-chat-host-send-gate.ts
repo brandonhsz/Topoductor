@@ -6,7 +6,12 @@ import {
   useNativeChatHostPermissionGate,
   type NativeChatHostPermissionGate
 } from './use-native-chat-host-permission-gate'
-import { useNativeChatHostOutage, type NativeChatHostOutage } from './use-native-chat-host-outage'
+import { useTopoAway } from '@/runtime/topo-away/topo-away-status'
+import {
+  TOPO_AWAY_OUTAGE,
+  useNativeChatHostOutage,
+  type NativeChatHostOutage
+} from './use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from './use-native-chat-host-outage-notice'
 
 /** Why Send waits on the chat's host: a stopped WSL distro only Start may boot, or a host that is reconnecting or offline. */
@@ -37,9 +42,13 @@ export function useNativeChatHostOutageTexts(target: RuntimeClientTarget | null)
   noticeText: string | null
 } {
   const outage = useNativeChatHostOutage(target)
+  const topoAway = useTopoAway()
   const noticeText = useNativeChatHostOutageNotice(outage)?.text ?? null
   return {
-    sendBlockedReason: nativeChatHostOutageSendBlockedReason(outage, useTranslate()),
+    sendBlockedReason: nativeChatHostOutageSendBlockedReason(
+      topoAway ? TOPO_AWAY_OUTAGE : outage,
+      useTranslate()
+    ),
     noticeText
   }
 }
@@ -57,7 +66,11 @@ export function useNativeChatHostSendGate(
     structuredAgentLabel(agent),
     outage !== null && outage.kind !== 'reconnecting'
   )
-  const outageReason = nativeChatHostOutageSendBlockedReason(outage, t)
+  const topoAway = useTopoAway()
+  const outageReason = nativeChatHostOutageSendBlockedReason(
+    topoAway ? TOPO_AWAY_OUTAGE : outage,
+    t
+  )
   if (permission.sendBlockedReason !== null || outageReason === null) {
     return permission
   }

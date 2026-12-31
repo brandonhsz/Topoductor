@@ -17,6 +17,9 @@ import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
 import { useMobileWorkerLabelPlace } from './tabs/mobile-worker-auto-close'
 import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
+import { isPendingTabListed } from './tabs/pending-new-tab'
+import { usePrimedNeighbourChats } from './tabs/use-primed-neighbour-chats'
+import type { SessionPageMotion } from './motion/use-session-page-motion'
 import {
   useMobileSessionTabSummaries,
   usePublishTabSummaries,
@@ -41,11 +44,13 @@ export function MobileSessionHeader({
   controller,
   summaries,
   sidebar,
+  motion,
   connectionIssue
 }: {
   controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
+  motion: SessionPageMotion
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
   connectionIssue: boolean
 }) {
@@ -56,7 +61,7 @@ export function MobileSessionHeader({
   const { worktreeName } = controller.workspace
   const { setHeaderMoreActionsTarget } = controller.sheets
   const { canReturnToChat, handleBack } = controller.fileActions
-  const { showConnectionRetry, terminalSummary, statusDot } = controller.presentation
+  const { showConnectionRetry, terminalSummary, statusDot, pendingTab } = controller.presentation
   const { routeBot, botStatus, itemsOnPhone, openBotPanel } = controller.bot
   const { activePanel } = controller.screenLayout
   const { handlePanelTap } = controller.panelRoutes
@@ -99,10 +104,12 @@ export function MobileSessionHeader({
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
   const workerLabel = useMobileWorkerLabelPlace(active?.tab)
   const swipe = useMobileSessionTabSwipe(
+    motion,
     tabs,
     activeSessionTabId,
     controller.tabSwitching.switchSessionTab
   )
+  usePrimedNeighbourChats(hostId, worktreeId, [swipe.previous?.tab, swipe.next?.tab])
   // On the web a drag's release also clicks the bar control it ended over; that click is the drag's.
   const press = (action: () => void) => () => {
     if (!swipe.tapIsDragEnd()) {
@@ -204,6 +211,7 @@ export function MobileSessionHeader({
         tabs={tabs}
         loaded={tabs.length > 0 || controller.terminalState.terminalsLoaded}
         activeTabId={activeSessionTabId}
+        opening={pendingTab !== null && !isPendingTabListed(pendingTab, tabs)}
         active={sidebar.docked && sidebar.open}
         onPress={press(sidebar.toggle)}
       />
@@ -248,6 +256,7 @@ export function MobileSessionHeader({
       </View>
       <MobileSessionHeaderMoreMenu
         controller={controller}
+        tabs={tabs}
         anchorRef={botItems ? titleRef : moreRef}
         align={botItems ? 'center' : 'end'}
       />

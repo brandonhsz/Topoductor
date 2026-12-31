@@ -8,7 +8,7 @@ import type {
   NotificationDispatchResult
 } from '#shared/notifications/notification-settings-types'
 
-export type AgentAttentionNotificationSound = {
+type AgentAttentionNotificationSound = {
   customSoundId: string
   customSoundVolume: number | null
 }

@@ -24,7 +24,7 @@ import {
 
 type OperationRouteState = Parameters<typeof resolveWorktreeOperationRoute>[0]
 
-export type WorktreeOperationGenerationGuard = {
+type WorktreeOperationGenerationGuard = {
   /** `provenRuntimeId`: the runtime this operation's own call proved; a move to it is held to. */
   assertCurrent: (provenRuntimeId?: string) => WorktreeOperationRoute
 }

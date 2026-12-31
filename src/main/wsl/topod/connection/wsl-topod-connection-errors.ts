@@ -1,6 +1,7 @@
 import type { WslRunningDistrosRead } from '../../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../../discovery/wsl-distro-holder-record'
 import type { WslTopodLaunch } from '../wsl-topod-launch-contract'
+import { noteQuotedError } from '../../../managed-server/activation/topod-quoted-error'
 import { confirmsRunning } from '../liveness/wsl-topod-liveness-evidence'
 import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-topod-set-aside-leftovers'
 import { errorMessage } from '#shared/errors/error-message'
@@ -21,6 +22,7 @@ export class WslTopodLaunchDeferredError extends Error {
   constructor(readonly launch: WslTopodDeferredLaunch) {
     super(launch.reason, launch.launchBlocked ? { cause: launch.launchBlocked } : undefined)
     this.name = 'WslTopodLaunchDeferredError'
+    noteQuotedError(this, launch.quotedError)
   }
 }
 

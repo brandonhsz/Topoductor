@@ -3,7 +3,6 @@
 # Prune after deleting or wiring one: pnpm check:unused-export-ratchet --prune
 BotFace.tsx BotFace
 HomeSentTray.tsx HomeSentTray
-MobileArtifacts.tsx MobileArtifacts
 MobileHomeBotRow.tsx spansComputers
 MobileHomeTabBar.tsx HOME_TAB_BAR_HEIGHT
 NativeChatStructuredSession.test-composer.tsx createStructuredSessionComposerMock

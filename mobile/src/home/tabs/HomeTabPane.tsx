@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 import { AgentSpinnerActiveContext } from '../../agents/presentation/agent-spinner-visibility'
-import { useSoftKeyboard } from '../../platform/keyboard/keyboard-occlusion'
+import { useKeyboardOcclusion } from '../../platform/keyboard/keyboard-occlusion'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 
 /** A Home tab, kept mounted once visited: hidden tabs keep their scroll and data. */
@@ -23,7 +23,7 @@ export function HomeTabPane(props: {
 // The keyboard covers the tab bar, so it steps out and a tab's bottom search bar sits right on the keyboard.
 export function HomeTabBarUnderKeyboard(props: { focused: boolean; children: ReactNode }) {
   const styles = useThemedStyles(stylesSheet)
-  const keyboardUp = useSoftKeyboard().visible
+  const keyboardUp = useKeyboardOcclusion() > 0
   // Hidden, not unmounted, so its badges don't replay their entrance; a keyboard above Home leaves it be.
   return <View style={props.focused && keyboardUp && styles.hidden}>{props.children}</View>
 }

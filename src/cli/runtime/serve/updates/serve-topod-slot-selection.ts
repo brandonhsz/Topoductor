@@ -36,7 +36,7 @@ import {
   reportInterruptedTopodUpdate
 } from './serve-topod-pending-intent'
 
-export type SupervisedTopodBoot =
+type SupervisedTopodBoot =
   | {
       kind: 'base'
       reason:

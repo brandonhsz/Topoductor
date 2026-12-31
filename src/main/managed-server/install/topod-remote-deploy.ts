@@ -90,6 +90,8 @@ export type TopodDeployResult =
       startCheckFailed?: true
       /** The slot guard refused a first server's launch, so nothing runs. */
       launchBlocked?: TopodLaunchBlockedError
+      /** `reason` quotes this error. */
+      quotedError?: Error
       /** This deploy uploaded the slot rather than finding it already installed. */
       freshlyInstalled?: true
       /** Full force may pass this uncounted-census deferral once the candidate proves no daemon. */

@@ -50,6 +50,7 @@ import {
   startTopodManagedRuntimeReleases,
   sweepTopodWorktreeTrash
 } from '../topod/host-runtime/topod-runtime-attachments'
+import { startBackendRuntimeRpc } from './backend-runtime-rpc-startup'
 
 export async function activateBackendRuntime(
   host: BackendCoreHost,
@@ -71,7 +72,7 @@ export async function activateBackendRuntime(
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
   const { getLocalPtyProvider } = await import('../providers/pty/registry')
   const { installTopodObservability } = await import('../topod/diagnostics/topod-observability')
-  setObservabilityCleanup(installTopodObservability())
+  setObservabilityCleanup(installTopodObservability(host.desktopProfile))
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
   const { markProfileServedByTopoServe } =
@@ -375,7 +376,7 @@ export async function activateBackendRuntime(
   if (host.hasSavedTabWindows) {
     runtime.parts.window.windowOwnership.expectInitialRestore()
   }
-  await timed('rpc', () => rpc.start())
+  await timed('rpc', () => startBackendRuntimeRpc(rpc, host.onRuntimeRpcStartFailure))
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
   const collectHealth = await commitTopodCandidateWithHealth(
     () =>

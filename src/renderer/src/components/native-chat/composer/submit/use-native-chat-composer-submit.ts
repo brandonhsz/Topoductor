@@ -21,6 +21,7 @@ import type { NativeChatComposerSendIntent } from './native-chat-composer-send-i
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import type { NativeChatStructuredComposerSend } from './use-native-chat-structured-composer-send'
 import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
+import { showTopoAwayNow } from '@/runtime/topo-away/topo-away-status'
 import { nativeChatImagesHoldSend } from '../../attachments/chips/native-chat-image-reattach'
 import {
   clearNativeChatComposerDraftIfUnchanged,
@@ -310,7 +311,11 @@ export function useNativeChatComposerSubmit(args: {
   const send = useCallback(
     (intent?: NativeChatComposerSendIntent) => {
       // Even /btw must see the pending chips before deciding whether the draft is text-only.
-      if (preparingDrop || topoCommands?.consume(draft)) {
+      if (preparingDrop) {
+        return
+      }
+      const away = (draft.trim() !== '' || imageAttachments.length > 0) && showTopoAwayNow()
+      if (away ? topoCommands?.matchesDraft(draft) : topoCommands?.consume(draft)) {
         return
       }
       if (held) {

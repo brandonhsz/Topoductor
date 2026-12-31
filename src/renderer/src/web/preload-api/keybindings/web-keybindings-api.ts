@@ -106,7 +106,7 @@ function getWebDefaultOverrides(): KeybindingOverrides {
   return getLegacySearchBindings(isChromeOs() ? 'darwin' : getWebKeybindingPlatform())
 }
 
-export function createEmptyWebKeybindingDocument(): WebKeybindingDocument {
+function createEmptyWebKeybindingDocument(): WebKeybindingDocument {
   return {
     version: 1,
     keybindings: {},
@@ -118,11 +118,11 @@ export function createEmptyWebKeybindingDocument(): WebKeybindingDocument {
   }
 }
 
-export function getWebKeybindingPlatform(): KeybindingPlatform {
+function getWebKeybindingPlatform(): KeybindingPlatform {
   return getKeybindingPlatform(getBrowserPlatform())
 }
 
-export function readWebKeybindingDocument(): WebKeybindingDocument {
+function readWebKeybindingDocument(): WebKeybindingDocument {
   const document = readJson(KEYBINDINGS_STORAGE_KEY, createEmptyWebKeybindingDocument())
   return {
     version: 1,
@@ -279,7 +279,7 @@ export function writeWebKeybindingAction(
   return snapshot
 }
 
-export function notifyWebKeybindingListeners(snapshot: KeybindingFileSnapshot): void {
+function notifyWebKeybindingListeners(snapshot: KeybindingFileSnapshot): void {
   for (const listener of webKeybindingListeners) {
     listener(snapshot)
   }

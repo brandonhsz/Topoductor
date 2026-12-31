@@ -48,6 +48,8 @@ export const WSL_HOST_STATUS_DETAIL_COPY = {
   serviceUnconfirmed: 'The WSL service did not confirm whether the distro runs.',
   distroStoppedMeanwhile:
     '{{distro}} stopped before Topo was done. Topo starts it again only when you ask it to.',
+  removeCommandFailed: 'Topo couldn’t confirm that its server in {{distro}} stopped.',
+  removeCommandUnanswered: '{{distro}} didn’t answer in time while Topo was stopping its server.',
   peerCheckFailed:
     'Topo couldn’t ask the WSL host whether another Topo on this computer still uses it: {{detail}}',
   removalUnrecorded: 'Topo couldn’t record what this Remove left running: {{detail}}',

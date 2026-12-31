@@ -1,5 +1,7 @@
 ; electron-builder accepts one nsis.include; keep every customInstall/customUnInstall hook here.
 
+!include "${__FILEDIR__}\topo-command-line-flags.nsh"
+!define TOPO_OLD_VERSION_REMOVAL "${__FILEDIR__}\topo-old-version-removal.nsh"
 !include "${__FILEDIR__}\topo-process-check.nsh"
 !include "${__FILEDIR__}\topo-user-path-cleanup.nsh"
 !include "${__FILEDIR__}\topo-other-install-check.nsh"

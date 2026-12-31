@@ -33,6 +33,7 @@ import { resumeInterruptedTopodCandidate } from './topod-interrupted-candidate-r
 import { errorMessage } from '#shared/errors/error-message'
 import { noteTopodFailedStart } from './topod-failed-starts'
 import { isTopodLaunchFailure } from './topod-launch-failure'
+import { asQuotedError } from './topod-quoted-error'
 import { noteTopodBunFailure } from './topod-runtime-fallback-store'
 import {
   clearTopodActivationFailure,
@@ -59,6 +60,8 @@ export type TopodActivationRecoveryResult =
   /** A launch failure behind an unverifiable refusal still ended a run. */
   | (TopodManagedRefusal & {
       launchFailure?: Error
+      /** `reason` quotes this error. */
+      quotedError?: Error
       /** The slot guard's refusal, so callers' retry ladders read its verdict instead of retrying it. */
       launchBlocked?: TopodLaunchBlockedError
     })
@@ -162,6 +165,7 @@ async function recoverOnce(
       reason:
         `The interrupted activation could not be reconciled safely: ${errorMessage(error)} ` +
         'The host remains fenced.',
+      ...asQuotedError(error),
       ...(isTopodLaunchFailure(error) ? { launchFailure: error } : {})
     }
   }

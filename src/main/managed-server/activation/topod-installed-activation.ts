@@ -35,6 +35,7 @@ import { captureTopodActivationSnapshot } from './topod-activation-snapshot-capt
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { computeLocalTopodBuildHash } from '../install/topod-local-build-hash'
 import { preflightTopodCandidate } from './topod-candidate-preflight'
+import { asQuotedError } from './topod-quoted-error'
 import type { TopodActivationLockControl } from './topod-activation-lock'
 import type { TopodActivateTransaction } from './topod-activation-transaction'
 import {
@@ -120,7 +121,10 @@ export async function activateInstalledTopod(
     asksCandidate
   )
   if ('failure' in preflight) {
-    return notActivated(preflight.code, preflight.failure, { startCheckFailed: true })
+    return notActivated(preflight.code, preflight.failure, {
+      startCheckFailed: true,
+      ...asQuotedError(preflight.quotedError)
+    })
   }
   const { hostDaemonProtocols } = preflight
   plan = planFor(census, hostDaemonProtocols)
@@ -331,6 +335,8 @@ export async function activateInstalledTopod(
     }
     return notActivated(code, explained, {
       startCheckFailed: true,
+      // The server's own last words stay in view.
+      ...(explained === located ? asQuotedError(launchError) : {}),
       ...(launchError instanceof TopodLaunchBlockedError && !incumbent
         ? { launchBlocked: launchError }
         : {})

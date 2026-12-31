@@ -1,5 +1,8 @@
 import { once } from 'node:events'
-import { MOBILE_WEB_PAGE_ROUTES } from '../../build/mobile-web-app/mobile-web-page-routes.mjs'
+import {
+  MOBILE_WEB_APP_PAGE_ROUTES,
+  MOBILE_WEB_PAGE_ROUTES
+} from '../../build/mobile-web-app/mobile-web-page-routes.mjs'
 import { outageReasonScenario } from './mobile-web-session-outage-scenario.mjs'
 
 const DEFAULT_WORKTREE_ID = 'repo-1::/tmp/topo-mobile-repro/topo/worktrees/manta-1'
@@ -312,7 +315,7 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
     }
   },
   {
-    // An item's chat replaces the bot's chat in place, so only a saved step leads Back to the item.
+    // An item's chat is a second screen of the same session, so each Back must uncover what it was opened over.
     id: 'session-item-chat-back',
     routes: ['/h/[hostId]', '/h/[hostId]/session/[worktreeId]', '/h/[hostId]/items/[worktreeId]'],
     initialRoute: {
@@ -323,6 +326,7 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
     mockOptions: { forkedChats: true, botItems: true },
     allowedUnknownMethods: [
       'agentSession.commands',
+      'agentSession.history',
       'agentSession.modelCatalog',
       'agentSession.options',
       'bots.access.list',
@@ -440,7 +444,7 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
       })
       await ctx.settle()
       await press('Delete')
-      const unreachable = visible(page.getByText("Couldn't reach the desktop. Try again."))
+      const unreachable = visible(page.getByText("Couldn't reach your computer. Try again."))
       await unreachable.waitFor()
       await press('OK')
       await unreachable.waitFor({ state: 'detached' })
@@ -478,7 +482,8 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
       await searchInput.fill('401')
       await searchInput.press('Enter')
       await page.getByText('Add offline retry notice').waitFor({ state: 'hidden' })
-      await page.getByText('Fix mobile bundle boot').waitFor()
+      // The full list waits hidden behind its results, with the same row in it.
+      await page.getByText('Fix mobile bundle boot').filter({ visible: true }).waitFor()
       await searchInput.fill('')
       await searchInput.press('Enter')
       await page.getByText('Add offline retry notice').waitFor()
@@ -573,7 +578,9 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
 ]
 
 export function assertRouteCoverageCompleteness() {
-  const declared = new Set(MOBILE_WEB_PAGE_ROUTES.map((route) => route.pathname))
+  const declared = new Set(
+    [...MOBILE_WEB_PAGE_ROUTES, ...MOBILE_WEB_APP_PAGE_ROUTES].map((route) => route.pathname)
+  )
   const covered = new Set(MOBILE_WEB_SESSION_SCENARIOS.flatMap((scenario) => scenario.routes))
   const waived = new Set(MOBILE_WEB_SESSION_WAIVERS.keys())
   const problems = []

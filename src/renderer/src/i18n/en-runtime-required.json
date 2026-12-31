@@ -4225,6 +4225,8 @@
         "installLockWait_other": "Waiting for another Topo install in this distro to finish. If it doesn’t, Topo takes over in about {{count}} minutes.",
         "peerCheckFailed": "Topo couldn’t ask the WSL host whether another Topo on this computer still uses it: {{detail}}",
         "removalUnrecorded": "Topo couldn’t record what this Remove left running: {{detail}}",
+        "removeCommandFailed": "Topo couldn’t confirm that its server in {{distro}} stopped.",
+        "removeCommandUnanswered": "{{distro}} didn’t answer in time while Topo was stopping its server.",
         "restartGaveUp_one": "Could not restart the Topo server in {{distro}} after {{count}} attempt",
         "restartGaveUp_other": "Could not restart the Topo server in {{distro}} after {{count}} attempts",
         "runningListUnavailable": "Windows didn’t report whether the distro is running.",

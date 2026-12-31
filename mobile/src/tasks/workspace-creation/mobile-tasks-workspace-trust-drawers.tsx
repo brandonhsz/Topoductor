@@ -225,9 +225,8 @@ export function renderMobileTasksTopoYamlTrustDrawer(model: WorkspaceCreationShe
           notice = createdSetupRunFailed()
           return
         }
-        // The prompt stays up after a failed save, so it may be approved again.
-        actedPrompts.delete(prompt)
-        setTopoYamlTrustPrompt(prompt)
+        // The reason shows in the sheet under this question, whose Create asks it again.
+        setTopoYamlTrustPrompt(null)
         setError(
           err instanceof Error
             ? err.message

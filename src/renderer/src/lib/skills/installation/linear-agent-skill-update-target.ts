@@ -8,7 +8,7 @@ import {
   TOPO_LINEAR_SKILL_NAME
 } from '@/lib/skills/installation/agent-feature-skill-names'
 
-export type LinearAgentSkillUpdateTarget = {
+type LinearAgentSkillUpdateTarget = {
   skillName: typeof TOPO_LINEAR_SKILL_NAME | typeof LINEAR_TICKETS_SKILL_NAME
 }
 

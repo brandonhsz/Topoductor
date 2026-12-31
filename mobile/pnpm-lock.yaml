@@ -220,6 +220,9 @@ importers:
       '@topo/expo-two-way-audio':
         specifier: file:./packages/expo-two-way-audio
         version: file:packages/expo-two-way-audio(@types/react@19.3.4)(expo-modules-core@58.2.2(3d1f583ff032192a6b57f2fbcfc98908))(expo@58.1.3)(react-native@0.88.2(patch_hash=992460f41ecb2e702f51a02021d68e54f163d404ca585ea27aa65accf1195d7c)(@babel/core@7.29.13(@types/babel__core@7.20.5)(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.13(@types/babel__core@7.20.5)(supports-color@8.1.1))(@types/babel__core@7.20.5)(supports-color@8.1.1))(@types/babel__core@7.20.5)(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      '@xterm/addon-serialize':
+        specifier: 0.15.0-beta.334
+        version: 0.15.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))
       '@xterm/addon-unicode11':
         specifier: 0.10.0-beta.334
         version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))
@@ -4707,6 +4710,15 @@ packages:
   '@xmldom/xmldom@0.9.12':
     resolution: {integrity: sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==}
     engines: {node: '>=14.6'}
+
+  '@xterm/addon-serialize@0.15.0-beta.334':
+    resolution: {integrity: sha512-3h9JG/MS4WljK8dDK7C/sQPDCq4SpYL2qVTYxm20Bd1NwFDFrRrgRVe7NGORrvA2miJh4nDI2gNzN1qXrAj3tw==}
+    peerDependencies:
+      '@types/xterm__xterm': '*'
+      '@xterm/xterm': ^6.1.0-beta.340
+    peerDependenciesMeta:
+      '@types/xterm__xterm':
+        optional: true
 
   '@xterm/addon-unicode11@0.10.0-beta.334':
     resolution: {integrity: sha512-fTuRLTlQkjLWQ/csZCgC5W+W8HmfT12bg+6oiQySTyPLmfqVWd0I1I9WIYcB24YKAsY6CjfBExPz/VSwe1OTaw==}
@@ -15265,6 +15277,10 @@ snapshots:
   '@xmldom/xmldom@0.8.15': {}
 
   '@xmldom/xmldom@0.9.12': {}
+
+  '@xterm/addon-serialize@0.15.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))':
+    dependencies:
+      '@xterm/xterm': 6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4)
 
   '@xterm/addon-unicode11@0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=07e5b4af5481944ce3dc97a8eba59e291fe63e863c638e018841fb64c0ea8eb4))':
     dependencies:

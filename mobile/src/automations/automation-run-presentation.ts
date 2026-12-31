@@ -16,7 +16,7 @@ export function automationRunStatusLabel(status: string, t: Translate): string {
   const runStatusLabels: Record<string, string> = {
     pending: t('automations.mobile.pending', 'Pending'),
     dispatching: t('automations.mobile.starting', 'Starting'),
-    dispatched: t('automations.mobile.dispatched', 'Dispatched'),
+    dispatched: t('automations.mobile.inProgress', 'In progress'),
     waiting_for_input: t('automations.mobile.waitingForInput', 'Needs your input'),
     completed: t('automations.mobile.completed', 'Completed'),
     skipped_precheck: t('automations.mobile.skippedPrecheck', 'Skipped · precheck'),
@@ -68,6 +68,10 @@ export function runMatchesOutcome(run: MobileAutomationRun, outcome: string): bo
     )
   }
   return run.status === outcome
+}
+
+export function automationRunStartedAt(run: MobileAutomationRun): number | null {
+  return run.trigger === 'scheduled' && runMatchesOutcome(run, 'skipped') ? null : run.startedAt
 }
 
 // One whole sentence per non-ready setup state; unknown states keep the stored English.

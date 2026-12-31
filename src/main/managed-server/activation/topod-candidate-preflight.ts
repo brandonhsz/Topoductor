@@ -3,11 +3,13 @@ import {
   TopodPreflightUnansweredError,
   preflightInstalledTopod
 } from '../install/topod-remote-preflight'
+import { asQuotedError } from './topod-quoted-error'
 
 type TopodCandidatePreflightFailure = {
   // A failed preflight is remembered as host incompatibility; an unanswered one is retried next connect.
   code: 'topod_candidate_preflight_failed' | 'topod_candidate_preflight_unanswered'
   failure: string
+  quotedError?: Error
 }
 
 /** Preflight before any stop; asked to, the candidate also names the daemon generations under the served data root. */
@@ -32,7 +34,8 @@ export async function preflightTopodCandidate(
         error instanceof TopodPreflightUnansweredError
           ? 'topod_candidate_preflight_unanswered'
           : 'topod_candidate_preflight_failed',
-      failure: `Candidate profile preflight failed; the incumbent was not stopped: ${errorMessage(error)}`
+      failure: `Candidate profile preflight failed; the incumbent was not stopped: ${errorMessage(error)}`,
+      ...asQuotedError(error)
     }
   }
 }

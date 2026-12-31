@@ -30,7 +30,7 @@ const MAX_WAIT_FAILURES = 3
 // Local elapsed ceiling for following a sign-in flow; avoids comparing against remote host clocks.
 export const MAX_SIGN_IN_FOLLOW_MS = 15 * 60_000
 
-export type OpenApprovalPageResult = { ok: true } | { ok: false; error: string | null }
+type OpenApprovalPageResult = { ok: true } | { ok: false; error: string | null }
 
 /** Only Topo Cloud's own page may open in this computer's default browser for a remote host. */
 export function validateBotHostApprovalUrl(
@@ -82,7 +82,7 @@ export async function openBotHostApprovalPage(url: string): Promise<OpenApproval
 }
 
 /** Validates a waiting approval URL on every revision, and opens the browser on the first. */
-export async function ensureBotHostApprovalPrompt(
+async function ensureBotHostApprovalPrompt(
   url: string,
   opened: boolean
 ): Promise<OpenApprovalPageResult> {
@@ -91,7 +91,7 @@ export async function ensureBotHostApprovalPrompt(
 }
 
 /** Message shown when a host returns a sign-in prompt older than approve-in-browser. */
-export function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
+function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
   const host = selectExecutionHostDisplayLabel(useAppStore.getState(), hostId)
   return translate(
     'bots.host.signIn.updateFirst',
@@ -100,7 +100,7 @@ export function botHostUpdateRequiredError(hostId: ExecutionHostId): string {
   )
 }
 
-export type WaitingPromptAction =
+type WaitingPromptAction =
   | { kind: 'ignore' }
   | { kind: 'fail'; error: string | null }
   | { kind: 'show'; prompt: TopoAccountApprovalPrompt }
@@ -147,7 +147,7 @@ export function signInWaitRetryDelayMs(consecutiveFailures: number): number | nu
     : BASE_WAIT_RETRY_MS * 2 ** (consecutiveFailures - 1)
 }
 
-export type WaitSignInStepResult =
+type WaitSignInStepResult =
   | { ok: true; flow: TopoAccountSignInStatus }
   | { ok: false; error: string }
   | { ok: 'expired' }

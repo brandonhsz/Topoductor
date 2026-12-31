@@ -270,7 +270,7 @@ export async function cleanupEphemeralVmRuntimeForFailedCreate(
   settleVmCreateCheckoutAfterCleanup(creationId, cleanedUp)
 }
 
-export function getProvisionedRootSparseCheckoutError(): string {
+function getProvisionedRootSparseCheckoutError(): string {
   return translate(
     'auto.lib.ephemeralVmWorktreeCreation.sparseCheckoutUnsupported',
     'Provisioned-root recipes do not support sparse checkout.'

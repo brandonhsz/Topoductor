@@ -424,6 +424,7 @@ describe('generateMainCompileCache', () => {
     writeFileSync(join(chunksDir, 'main-lazy-alpha.js'), '')
     writeFileSync(join(chunksDir, 'main-startup-abc.js'), '')
     writeFileSync(join(chunksDir, 'node-core-abc.js'), '')
+    writeFileSync(join(chunksDir, 'packed-backend-runtime-abc.js'), '')
 
     const events: string[] = []
     const count = await generateMainCompileCache({
@@ -444,6 +445,7 @@ describe('generateMainCompileCache', () => {
       'v8-flags',
       `load:${join(chunksDir, 'main-lazy-alpha.js')}`,
       `load:${join(chunksDir, 'main-lazy-zeta.js')}`,
+      `load:${join(chunksDir, 'packed-backend-runtime-abc.js')}`,
       'flush'
     ])
     expect(readFileSync(join(cacheDir, MAIN_COMPILE_CACHE_READY_MARKER), 'utf8')).toBe('')
@@ -454,6 +456,7 @@ describe('generateMainCompileCache', () => {
     const activeDir = join(cacheDir, `${process.version}-${process.arch}-540de6a9`)
     mkdirSync(activeDir, { recursive: true })
     writeFileSync(join(mainDir, 'chunks', 'main-lazy-alpha.js'), '')
+    writeFileSync(join(mainDir, 'chunks', 'packed-backend-runtime-abc.js'), '')
 
     await expect(
       generateMainCompileCache({

@@ -60,12 +60,15 @@ export function ScanReticle({ size, decoded }: { size: number; decoded: boolean 
 /** The spinner and its label while pairing connects; both turn to Connected, with a check, once the desktop accepts. */
 export function PairingProgress({
   succeeded,
-  connectingLabel,
-  labelStyle
+  connectingLabel = '',
+  labelStyle,
+  doneLabel
 }: {
   succeeded: boolean
-  connectingLabel: string
-  labelStyle: StyleProp<TextStyle>
+  connectingLabel?: string
+  labelStyle?: StyleProp<TextStyle>
+  /** "Connected" unless something else was finished. */
+  doneLabel?: string
 }) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
@@ -97,7 +100,9 @@ export function PairingProgress({
         <ActivityIndicator size="large" color={colors.textSecondary} />
       )}
       <Text style={labelStyle}>
-        {succeeded ? t('connection.connectionHealth.connected', 'Connected') : connectingLabel}
+        {succeeded
+          ? (doneLabel ?? t('connection.connectionHealth.connected', 'Connected'))
+          : connectingLabel}
       </Text>
     </>
   )

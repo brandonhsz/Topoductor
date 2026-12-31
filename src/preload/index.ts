@@ -81,6 +81,8 @@ import { fsApi } from './api/filesystem/fs-bridge'
 import { gitApi } from './api/source-control/git-bridge'
 import { uiApi } from './api/window-ui/ui-bridge'
 import { ownershipApi } from './api/window-ui/ownership-bridge'
+import { topoAwayApi } from './api/window-ui/topo-away-bridge'
+import { TOPO_DESKTOP_CORE_OWNER_IS_BACKEND } from '#shared/backend/desktop-core-owner-switch'
 import { memoryApi } from './api/diagnostics/memory-bridge'
 import { claudeUsageApi } from './api/agent-usage/claude-usage-bridge'
 import { codexUsageApi } from './api/agent-usage/codex-usage-bridge'
@@ -211,6 +213,7 @@ const api = {
   git: gitApi,
   ui: uiApi,
   ownership: ownershipApi,
+  ...(TOPO_DESKTOP_CORE_OWNER_IS_BACKEND ? { topoAway: topoAwayApi } : {}),
   memory: memoryApi,
   claudeUsage: claudeUsageApi,
   codexUsage: codexUsageApi,

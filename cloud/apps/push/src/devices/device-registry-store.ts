@@ -13,7 +13,7 @@ import type {
 
 const DEVICE_CAP_LOCK_PREFIX = 'topo-push-device-cap:'
 
-type PushDeviceRegistration = {
+export type PushDeviceRegistration = {
   registrationId: string
   hostFingerprint: string
   deviceId: string

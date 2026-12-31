@@ -141,9 +141,11 @@ function contextPart(
   asker: ConnectorAsker,
   item: ConnectorContextItem
 ): string {
+  // A chain of quotes in a group's stream starts from what the whole group said last.
+  const where = source === 'lark' && asker.place.kind === 'group_message' ? 'group' : 'thread'
   switch (item.kind) {
     case 'earlier':
-      return `[Topo: earlier in the thread, from ${personText(source, item)} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Topo: earlier in the ${where}, from ${personText(source, item)} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'no_access':
       return `[Topo: from ${personText(source, item)}, who does not have access ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'issue':
@@ -157,7 +159,7 @@ function contextPart(
       return `[Topo: the message being replied to${author ? `, from ${author}` : ''}${item.noAccess ? ', who does not have access' : ''} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     }
     case 'bot':
-      return `[Topo: posted in the thread by ${shownName(item.name) ? `the bot ${shownName(item.name)}` : 'a bot'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Topo: posted in the ${where} by ${shownName(item.name) ? `the bot ${shownName(item.name)}` : 'a bot'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'more': {
       const read = threadReadCommand(source, asker)
       if (source === 'telegram' || (source === 'teams' && !read)) {

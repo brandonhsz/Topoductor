@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { useRouter } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { TransientToast, useTransientToast } from '../src/components/feedback/TransientToast'
+import { Presence } from '../src/components/motion/AutoHeight'
 import { spacing } from '../src/theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { useMobileTranslation } from '../src/i18n/use-mobile-translation'
+import { useRouter } from 'expo-router'
 import { ListRow } from '../src/components/list/ListGroup'
 import { useTerminalFontSettings } from '../src/terminal/preferences/use-terminal-font-settings'
 import {
@@ -26,6 +29,8 @@ export default function TerminalFontSettingsScreen() {
   const fontSettings = useTerminalFontSettings()
   const [fontPickerOpen, setFontPickerOpen] = useState(false)
   const window = useWindowDimensions()
+  const insets = useSafeAreaInsets()
+  const { message, action, showActionToast } = useTransientToast()
 
   // The slider's gesture needs a root here, as Chat settings has.
   return (
@@ -34,11 +39,14 @@ export default function TerminalFontSettingsScreen() {
         title={t('app.terminalSettings.fontAndSize', 'Font and size')}
         onBack={() => router.back()}
         overlays={
-          <TerminalFontPicker
-            visible={fontPickerOpen}
-            settings={fontSettings}
-            onClose={() => setFontPickerOpen(false)}
-          />
+          <>
+            <TerminalFontPicker
+              visible={fontPickerOpen}
+              settings={fontSettings}
+              onClose={() => setFontPickerOpen(false)}
+            />
+            <TransientToast message={message} action={action} bottomInset={insets.bottom} />
+          </>
         }
       >
         <View style={styles.preview}>
@@ -53,13 +61,22 @@ export default function TerminalFontSettingsScreen() {
           settings={fontSettings}
           onOpenFontPicker={() => setFontPickerOpen(true)}
         />
-        <SettingsSection>
-          <ListRow
-            key="reset"
-            title={t('app.terminalSettings.resetFont', 'Reset font settings')}
-            onPress={fontSettings.reset}
-          />
-        </SettingsSection>
+        <Presence>
+          {fontSettings.isDefault ? null : (
+            <SettingsSection>
+              <ListRow
+                key="reset"
+                title={t('app.terminalSettings.resetFont', 'Reset font settings')}
+                onPress={() =>
+                  showActionToast(t('app.terminalSettings.fontReset', 'Font settings reset'), {
+                    label: t('common.undo', 'Undo'),
+                    onPress: fontSettings.reset()
+                  })
+                }
+              />
+            </SettingsSection>
+          )}
+        </Presence>
       </SettingsScreen>
     </GestureHandlerRootView>
   )

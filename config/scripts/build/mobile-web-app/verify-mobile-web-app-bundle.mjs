@@ -71,8 +71,10 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +32 KiB for Topo's native screens, at 13,136,047 after the batch 103 upstream sync (2026-12-30);
 // +32 KiB at 13,162,982 after the batch 107 upstream sync (2026-12-30);
 // +32 KiB at 13,190,456 after the batch 112 upstream sync, upstream's +64 KiB having covered its own growth (2026-12-30).
-// Upstream +256 KiB at 13,191,402 with ~35 phone fixes in review; Topo keeps its +32 KiB on top (2026-12-31).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 880 * 1024
+// +256 KiB when main crossed it at 13,191,402, with ~35 phone fixes of ~4 KB each in review (2026-12-30).
+// +96 KiB at 13,395,633 for the last ~15 of those fixes; to come back down to the real size after them.
+// Topo keeps its +32 KiB on top (2026-12-31).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 976 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
