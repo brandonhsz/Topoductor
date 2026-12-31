@@ -1,9 +1,9 @@
-import { isTopoJournalSessionPath } from '../../../shared/ai-vault/session-display/topo-journal-session-path'
+import { isTopoJournalSessionPath } from '#shared/ai-vault/session-display/topo-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan
 } from '../scan-lifecycle/ai-vault-scan-cancellation'
-import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
 import { inSessionParseFileLane } from './session-parse-file-lane'
 import {
   activeAntigravityScanTitle,

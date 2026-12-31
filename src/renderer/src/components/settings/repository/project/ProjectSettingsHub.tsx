@@ -10,10 +10,10 @@ import {
   ShieldCheck,
   Terminal
 } from 'lucide-react'
-import type { Project } from '../../../../../../shared/project/project-types'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { TopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import type { Project } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import { isCloudAccountRepo } from '../../../../../../shared/cloud-accounts/cloud-account-repo-scope'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'

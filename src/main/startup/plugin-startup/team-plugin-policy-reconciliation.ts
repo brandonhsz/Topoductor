@@ -5,7 +5,7 @@ import {
   onTeamCapabilitiesInvalidated
 } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import type { PluginService } from '../../plugins/plugin-service'
-import type { PluginLockEntry } from '../../../shared/plugins/installation/plugin-install-lockfile'
+import type { PluginLockEntry } from '#shared/plugins/installation/plugin-install-lockfile'
 import type {
   PluginMarketplaceInstallPreview,
   PluginMarketplacePreviewIdentity
@@ -14,7 +14,7 @@ import { BrowserWindow } from 'electron'
 import { recordRequiredPluginFailures } from '../../plugins/catalog/required-plugin-failures'
 import * as teamPolicy from '../../plugins/installation/plugin-team-install-policy'
 import type { Store } from '../../persistence/loading-store/store'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS as flags } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 import type { PluginMarketplaceServicesPair } from './lazy-plugin-marketplace-services'
 

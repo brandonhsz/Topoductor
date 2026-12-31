@@ -2,7 +2,7 @@
 import type { BotTidyUpState } from '../soul-memory/bot-memory-tidy-up'
 import type { AutomationPreview } from '../bot-automation-previews'
 import { randomUUID } from 'node:crypto'
-import { containsSecretLike } from '../../../shared/crash-reporting/crash-report-redaction'
+import { containsSecretLike } from '#shared/crash-reporting/crash-report-redaction'
 import {
   SUGGESTION_LIMITS,
   suggestionSource,
@@ -10,7 +10,7 @@ import {
   suggestionTitleKey,
   linkCarriesCredential,
   type Suggestion
-} from '../../../shared/bots/look-around/bot-look-around'
+} from '#shared/bots/look-around/bot-look-around'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 /** A dismissed title is refused this long. */

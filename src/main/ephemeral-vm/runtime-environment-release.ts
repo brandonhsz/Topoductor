@@ -1,6 +1,6 @@
-import type { EphemeralVmRuntimeRecord } from '../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
-import { removeManagedTopodEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { removeEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-store'
+import type { EphemeralVmRuntimeRecord } from '#shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
+import { removeManagedTopodEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { removeEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { listVmRuntimeEnvironments } from './vm-runtime-environments'
 
 /** Remove destroyed VM servers so managed tunnels stop reconnecting. */

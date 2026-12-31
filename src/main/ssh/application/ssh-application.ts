@@ -36,7 +36,7 @@ import { installManagedTopodStartStatus } from '../../runtime/environments/manag
 import { retainUnretainedTopodMigrationSources } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'
 import { reconcileManagedTopodSshTargets } from '../../persistence/migrating-topod-catalog/retained-source/topod-retained-source'
 import { installTopodMigrationScrollbackRetention } from '../../persistence/migrating-topod-catalog/terminal-history/topod-migration-scrollback-retention-wiring'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { RegisterSshRequest } from './ssh-application-requests'
 
 /**

@@ -19,7 +19,7 @@ export const RuntimeAccessEndpointSchema = lazyZodSchema(() =>
   })
 )
 
-export const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
+const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
   RuntimeAccessEndpointSchema.omit({
     deviceToken: true,
     publicKeyB64: true
@@ -28,9 +28,7 @@ export const PublicRuntimeAccessEndpointSchema = lazyZodSchema(() =>
 
 export type PublicRuntimeAccessEndpoint = z.infer<typeof PublicRuntimeAccessEndpointSchema>
 
-export const RuntimeEnvironmentSourceSchema = lazyZodSchema(() =>
-  z.enum(['manual', 'ephemeral-vm'])
-)
+const RuntimeEnvironmentSourceSchema = lazyZodSchema(() => z.enum(['manual', 'ephemeral-vm']))
 export type RuntimeEnvironmentSource = z.infer<typeof RuntimeEnvironmentSourceSchema>
 
 export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
@@ -45,7 +43,7 @@ export const RuntimeSshTunnelLinkSchema = lazyZodSchema(() =>
 export type RuntimeSshTunnelLink = z.infer<typeof RuntimeSshTunnelLinkSchema>
 
 /** A server Topo deployed and owns over SSH; unlike sshAccess, it grants lifecycle ownership. */
-export const TopodSshDeploymentLinkSchema = lazyZodSchema(() =>
+const TopodSshDeploymentLinkSchema = lazyZodSchema(() =>
   RuntimeSshTunnelLinkSchema.extend({
     // Absent on disk: the sidecar persists SSH links without it, so older builds read them unchanged.
     kind: z.literal('ssh').optional()
@@ -54,7 +52,7 @@ export const TopodSshDeploymentLinkSchema = lazyZodSchema(() =>
 export type TopodSshDeploymentLink = z.infer<typeof TopodSshDeploymentLinkSchema>
 
 /** A server Topo deployed and owns; the WSL kind is persisted only in wsl-host-deployment-store. */
-export const TopodDeploymentLinkSchema = lazyZodSchema(() =>
+const TopodDeploymentLinkSchema = lazyZodSchema(() =>
   z.union([TopodSshDeploymentLinkSchema, TopodWslDeploymentLinkSchema])
 )
 export type TopodDeploymentLink = z.infer<typeof TopodDeploymentLinkSchema>

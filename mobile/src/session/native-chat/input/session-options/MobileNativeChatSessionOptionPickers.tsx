@@ -295,7 +295,7 @@ function PickersBody(
         }}
       >
         {sheetVisible ? (
-          <View style={[styles.sheet, searchSheet && styles.sheetFill]}>
+          <View key={presentation?.page} style={[styles.sheet, searchSheet && styles.sheetFill]}>
             <View style={styles.header}>
               <SheetHeader
                 title={

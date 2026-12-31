@@ -7,7 +7,7 @@ import {
   getSecretStore,
   setSecretStore,
   type SecretStore
-} from '../../../shared/secure-storage/secret-store'
+} from '#shared/secure-storage/secret-store'
 import { createEncryptedAntigravityAccountStore } from './native-account-store'
 import { AntigravityAccountService } from './native-account-service'
 import { credential, harness, refreshedWithoutIdToken } from './native-account-test-fixtures'
@@ -23,7 +23,7 @@ import { openTopodSecret, sealTopodSecret } from '../../topod/credentials/topod-
 import {
   resetWindowsSecurityLoadForTests,
   setWindowsSecurityForTests
-} from '../../../shared/secure-storage/windows-security-addon'
+} from '#shared/secure-storage/windows-security-addon'
 
 let dir: string
 beforeEach(() => {

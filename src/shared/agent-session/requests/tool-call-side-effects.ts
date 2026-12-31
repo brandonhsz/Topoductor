@@ -247,7 +247,7 @@ function unwrapShell(command: string): string {
 }
 
 /** Whether every command in a shell line only reads. Anything this can't read plainly acts. */
-export function shellCommandOnlyReads(command: string, allowChatOpenClose = false): boolean {
+function shellCommandOnlyReads(command: string, allowChatOpenClose = false): boolean {
   const line = unwrapShell(command)
     .replaceAll(TOPO_CLI_SHELL_LAUNCHER, 'topo')
     .replace(/\s2>&1(?=\s|$)/g, ' ')

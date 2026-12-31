@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import {
   MAX_MANAGED_OFFLINE_GRACE_HOURS,
   type TopoManagedAuthGateState
-} from '../../../../shared/topo-profiles/topo-managed-policy'
+} from '#shared/topo-profiles/topo-managed-policy'
 
 /** The policy error in the UI language; read failures carry no code and keep the English. */
 export function managedPolicyErrorText(

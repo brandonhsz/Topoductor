@@ -3,7 +3,7 @@ import {
   TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
   TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
   type TopoCloudSignInProgress
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import {
   getActiveAgentCliPolicy,
   getActiveManagedAuthGate,

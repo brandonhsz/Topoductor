@@ -1,4 +1,4 @@
-import type { AutomationUpdateInput } from '../../shared/automations/automation-definition'
+import type { AutomationUpdateInput } from '#shared/automations/automation-definition'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   formatAutomationList,

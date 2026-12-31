@@ -1,13 +1,13 @@
-import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
+import type { WorkerSelection } from '#shared/orchestration/workers/worker-settings'
 import { agentTopoCli, type TopoCliName } from './orchestration-cli-command'
 import {
   AGENT_MAIL_ANSWER_RULE,
   AGENT_MAIL_QUOTING_RULE
-} from '../../../../../shared/orchestration/mailbox/agent-status-rule'
+} from '#shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
-import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/topo-dispatch-status-prompt'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
-import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
+import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '#shared/orchestration/workers/topo-dispatch-status-prompt'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
+import { windowsSandboxCliEscalationRule } from '#shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
   configured?: WorkerSelection

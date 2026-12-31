@@ -6,8 +6,8 @@ import { startTopodChildProcessHelper } from './topod-child-process-helper'
 import { installTopodHostAdapters, runTopodQuitHandlers } from './topod-host-adapters'
 import { prepareTopodSecretStoreAndMigrate } from '../credentials/topod-secret-store-startup'
 import type { TopodHandle, TopodOptions } from '../serve-startup/topod-start-contract'
-import { stampRuntimeSourceEnv } from '../../../shared/remote-runtime/host-catalog/runtime-source-env'
-import { TOPO_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { stampRuntimeSourceEnv } from '#shared/remote-runtime/host-catalog/runtime-source-env'
+import { TOPO_SERVE_SUPERVISED_ENV } from '#shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 import { trackManagedProviderRelayOwnership } from '../../provider-relay/provider-relay-ownership'
 
 /** Resolve after transport readiness publishes the desktop-compatible serve payload. */

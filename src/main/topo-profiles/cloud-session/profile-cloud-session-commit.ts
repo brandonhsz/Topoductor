@@ -2,10 +2,10 @@ import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialize
 import type {
   TopoProfileCloudSummary,
   TopoProfileListState
-} from '../../../shared/topo-profiles/topo-profiles'
-import { hasAllowedOrgMembership } from '../../../shared/topo-profiles/topo-managed-auth-gate'
-import { hostCopyEnglish, type HostCopyCode } from '../../../shared/host-copy/host-copy'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/topo-profiles/topo-profiles'
+import { hasAllowedOrgMembership } from '#shared/topo-profiles/topo-managed-auth-gate'
+import { hostCopyEnglish, type HostCopyCode } from '#shared/host-copy/host-copy'
+import { errorMessage } from '#shared/errors/error-message'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 import { leaveAccount } from '../../phone-account-access/leave-account'
 import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'

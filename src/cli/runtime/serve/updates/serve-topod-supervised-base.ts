@@ -1,23 +1,23 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isValidAppVersion } from '../../../../shared/app-lifecycle/identity/app-version'
-import { TOPOD_TEMPLATE_MANIFEST_FILENAME } from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
+import { TOPOD_TEMPLATE_MANIFEST_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   TOPOD_ACTIVATION_FILENAME,
   TOPOD_ACTIVATION_TRANSACTION_DIRNAME
 } from '../../../../main/managed-server/topod-serve-update-runtime'
-import { SERVE_RUNTIME_ENV } from '../../../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+import { SERVE_RUNTIME_ENV } from '#shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
 import {
   TOPOD_REMOTE_DIRNAME,
   parseTopodServerTarballManifest,
   type TopodServerTarballManifest
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { resolveForegroundTopoExecutable } from '../../topo-app-executable'
 import { resolveLocalServeRuntime } from '../startup/serve-topod-launch'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { PACKAGED_APP_ROOT_NAME } from '../supervision/serve-supervisor-relocation'
 import type { SupervisedTopodBootBlocked } from './serve-topod-slot-resolution'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 /** The build a supervised server falls back to: a server tarball, or the Linux desktop package that started it. */
 export type SupervisedTopodBase = {

@@ -9,11 +9,8 @@ import {
   automationLaunchWorkspace
 } from './automation-launch-surface'
 import { showAutomationValidationError } from './automation-validation'
-import type {
-  Automation,
-  AutomationUpdateInput
-} from '../../../../../shared/automations/automation-definition'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { Automation, AutomationUpdateInput } from '#shared/automations/automation-definition'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { listAutomationsForTarget } from '../hosts/automation-host-client'

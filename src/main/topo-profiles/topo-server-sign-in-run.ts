@@ -5,8 +5,8 @@ import {
   type TopoAccountServerStatus,
   type TopoAccountSignInIntent,
   type TopoAccountSignInPrompt
-} from '../../shared/topo-account-server-sign-in'
-import { HostCopyError } from '../../shared/host-copy/host-copy-error'
+} from '#shared/topo-account-server-sign-in'
+import { HostCopyError } from '#shared/host-copy/host-copy-error'
 import type { CallerOwnedSignInChannel } from '../runtime/caller-owned-sign-in-contract'
 import type { TopoAccountService } from './topo-account-service'
 import {

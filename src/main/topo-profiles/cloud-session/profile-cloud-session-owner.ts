@@ -3,7 +3,7 @@ import type {
   TopoCloudOrgSummary,
   TopoProfileCloudSummary,
   TopoProfileListState
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { linkTopoProfileToCloud } from '../cloud-auth/profile-cloud-index'
 import { loadOrCreateProfileIndex } from '../profile-index-store'
 import type { TopoCloudSessionExchangeResponse } from './profile-cloud-session-exchange'

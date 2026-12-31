@@ -1,7 +1,56 @@
+import { isPlainRecord } from '../../../validation/plain-record'
+
+/** What Topo writes for itself: the fields that show it, then what may stand beside them. A notice is
+ *  here only where its text tells people all of it but Topo's ids. */
+const TOPOS_OWN: readonly (readonly [readonly string[], readonly string[]])[] = [
+  [['aboutRequest'], []],
+  [['botAnswer', 'requestId'], ['aboutRequest']],
+  [['botRequestNotice'], ['aboutRequest']],
+  [['botItems'], ['itemOwner', 'ownerSourced', 'images', 'askedInConversation', 'isFor']],
+  [['workerSettings'], []],
+  [
+    ['sideChatHandover', 'botId', 'reason'],
+    [
+      'runIds',
+      'dispatchIds',
+      'itemNumbers',
+      'automationIds',
+      'questionMessageIds',
+      'incomingRequestIds'
+    ]
+  ],
+  [
+    ['automationId', 'runId', 'notice', 'promptId'],
+    ['chatSessionId', 'what']
+  ],
+  [['automationId', 'runId', 'notice', 'turnItemId', 'waitedMs'], ['chatSessionId']],
+  [
+    ['automationId', 'runId', 'notice', 'blockedReason'],
+    ['terminalPaneKey', 'what']
+  ]
+]
+
+/** Whether a complete payload holds nothing but such fields; one with anything else is shown whole. */
+function isToposOwn(payload: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(payload)
+    return (
+      isPlainRecord(parsed) &&
+      TOPOS_OWN.some(
+        ([own, beside]) =>
+          own.every((field) => field in parsed) &&
+          Object.keys(parsed).every((field) => own.includes(field) || beside.includes(field))
+      )
+    )
+  } catch {
+    return false
+  }
+}
+
 /** Topo's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
 function payloadForPeople(payload: string): string | null {
   if (!payload.startsWith('{"botRequest":')) {
-    return payload
+    return isToposOwn(payload) ? null : payload
   }
   try {
     const request: { senderPayload?: unknown } = JSON.parse(payload)

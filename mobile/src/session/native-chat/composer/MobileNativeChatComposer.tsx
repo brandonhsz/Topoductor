@@ -311,7 +311,13 @@ export function MobileNativeChatComposer({
         {topo.usageSheet}
         {goal.strip}
         {readOnly ? null : (
-          <MobileNativeChatEdgeTabs {...{ value, onChangeText, fieldRef, hidden, editSession }} />
+          <MobileNativeChatEdgeTabs
+            {...{ value, fieldRef, hidden, editSession }}
+            onChangeText={(text) => {
+              onChangeText(text)
+              menu.placeCaret(text.length)
+            }}
+          />
         )}
         <Animated.View style={[styles.bar, collapse.frame]} testID="native-chat-composer">
           <View

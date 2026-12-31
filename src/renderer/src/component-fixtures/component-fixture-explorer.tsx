@@ -1,8 +1,8 @@
 import '../assets/main.css'
 
 import ReactDOM from 'react-dom/client'
-import { getDefaultSettings } from '../../../shared/topo-profiles/constants'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { getDefaultSettings } from '#shared/topo-profiles/constants'
+import { errorMessage } from '#shared/errors/error-message'
 import { applyDocumentTheme } from '../app-shell/appearance/document-theme'
 import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
 import { useAppStore } from '../store/index'

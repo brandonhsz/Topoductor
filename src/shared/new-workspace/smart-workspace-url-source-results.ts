@@ -14,7 +14,7 @@ export type SmartWorkspaceGitLabUrlIntent = NonNullable<ReturnType<typeof parseG
 
 type SmartWorkspaceUrlSourceMode = SmartNameMode
 
-export type SmartWorkspaceUrlSourceRow =
+type SmartWorkspaceUrlSourceRow =
   | { kind: 'use-name'; value: 'use-name'; name: string }
   | { kind: 'github'; value: string; item: GitHubWorkItem }
   | { kind: 'gitlab'; value: string; item: GitLabWorkItem }

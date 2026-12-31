@@ -7,7 +7,7 @@ import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { isPairedRuntimeHostId } from '@/runtime/repo-hooks/remote-topo-hook-trust'
 import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 
-export type SettingsRepoHooksEntry = {
+type SettingsRepoHooksEntry = {
   hasHooks: boolean
   hooks: TopoHooks | null
   mayNeedUpdate: boolean

@@ -92,7 +92,6 @@
       "antigravityChanged": "Die Anmeldung in agy hat sich geändert. Wähle vor dem Start von agy erneut ein gespeichertes Konto aus.",
       "antigravitySwitched": "Zu {{account}} gewechselt. Neue Chats verwenden ab jetzt dieses Konto. Chats mit laufendem Durchgang wechseln bei ihrer nächsten Nachricht.",
       "antigravitySwitchFailed": "Antigravity-Konto konnte nicht aktualisiert werden.",
-      "pairingInvalidMessage": "Dieses Smartphone erneut mit dem Desktop koppeln, um dessen Konten anzuzeigen.",
       "weeklyWindow": "7 Tage",
       "signedOut": "Abgemeldet",
       "addAccount": "Konto hinzufügen",
@@ -316,17 +315,17 @@
       "doneReordering": "Neuanordnung abschließen",
       "title": "Terminal",
       "predictiveEchoOff": "Aus",
-      "predictiveEchoOffDetail": "Auf das Echo des Hosts für jeden Tastendruck warten.",
+      "predictiveEchoOffDetail": "Buchstaben erscheinen, sobald dein Computer antwortet.",
       "predictiveEchoAuto": "Automatisch",
-      "predictiveEchoAutoDetail": "Eingaben bei Verbindungen mit hoher Latenz automatisch voraussagen.",
+      "predictiveEchoAutoDetail": "Nur bei langsamen Verbindungen.",
       "predictiveEchoAlways": "Immer",
-      "predictiveEchoAlwaysDetail": "Eingaben voraussagen, sobald der Prompt Echo bestätigt.",
+      "predictiveEchoAlwaysDetail": "Bei jeder Verbindung, sobald der Prompt deine Eingaben anzeigt.",
       "predictiveEchoStyleUnderline": "Unterstrichen",
       "predictiveEchoStyleDim": "Abgedunkelt",
       "predictiveEchoStyleNone": "Keine",
       "typingHeading": "Eingabe",
-      "predictiveEchoFooter": "Vorausschauendes lokales Echo zeigt getippte Zeichen bei langsamen Verbindungen sofort an. Passwörter und Ansichten mit ausgeblendetem Cursor bleiben verborgen.",
-      "predictiveEcho": "Vorausschauendes lokales Echo",
+      "predictiveEchoFooter": "Buchstaben erscheinen, bevor dein Computer antwortet.",
+      "predictiveEcho": "Eingaben sofort zeigen",
       "predictiveEchoStyle": "Stil für vorausgesagten Text"
     },
     "pairing": {
@@ -367,9 +366,6 @@
       "openOn": "Wird auf einem anderen Computer angezeigt",
       "offlineNamed": "{{device}} ist offline",
       "offline": "Der Computer, der diese Seite anzeigt, ist offline"
-    },
-    "addressField": {
-      "urlPlaceholder": "URL"
     },
     "bottomBar": {
       "typeOnPage": "Auf der Seite tippen",
@@ -1923,8 +1919,7 @@
     },
     "offline": {
       "waitingFor": "Warten auf {{host}}",
-      "waiting": "Warten auf Host",
-      "message": "Prüfen, ob der Host nicht im Ruhezustand ist und Topo läuft.",
+      "waiting": "Warten auf deinen Computer",
       "reconnect": "Erneut verbinden"
     },
     "noMatch": {
@@ -2843,7 +2838,7 @@
       "connected": "Verbunden",
       "hostDataFailed": "Host-Daten konnten nicht gelesen werden",
       "hostTestFailed": "Test nicht möglich",
-      "hosts": "Hosts",
+      "hosts": "Computer",
       "internet": "Internet",
       "noConnection": "Keine Verbindung",
       "noPairedHosts": "Keine – zum Koppeln einen QR-Code scannen",
@@ -2956,7 +2951,7 @@
       "openAiCompatibleLabel": "OpenAI-kompatibel",
       "inUseNeedsUpdate": "Auf einem anderen Gerät wird bereits diktiert. {{update}}, um auf beiden Geräten zu diktieren.",
       "deleteFailed": "Modell konnte nicht gelöscht werden",
-      "desktopUpdateRequired": "Die gekoppelte Topo-Desktop-App aktualisieren, um die Einstellungen für die Spracheingabe auf dem Smartphone zu nutzen.",
+      "desktopUpdateRequired": "Topo auf deinem Computer aktualisieren, um die Spracheinstellungen auf diesem Smartphone zu ändern.",
       "downloadFailed": "Download konnte nicht gestartet werden",
       "loadFailed": "Diktatmodelle konnten nicht geladen werden",
       "modelBusy": "Ein anderes Gerät diktiert mit einem anderen Spracherkennungsmodell. Erneut versuchen, sobald es fertig ist.",
@@ -3440,6 +3435,10 @@
       "terminals_one": "{{count}} Terminal",
       "terminals_other": "{{count}} Terminals",
       "upToDate": "Aktuell",
+      "automatic": "Automatisch aktualisieren",
+      "automaticOnNote": "Startet nur neu, wenn dort nichts läuft.",
+      "automaticOffNote": "Neue Versionen erscheinen hier zum Installieren.",
+      "automaticNotSaved": "Einstellung konnte nicht gespeichert werden",
       "alreadyCurrent": "Topo ist aktuell",
       "olderThanClient": "Älter als diese App",
       "olderThanHost": "Älter als {{host}}",
@@ -4532,7 +4531,6 @@
     "header": {
       "backToChat": "Zurück zum Chat",
       "moreActions": "Weitere Sitzungsaktionen",
-      "reconnectToDesktop": "Erneut mit dem Desktop verbinden",
       "showSidebar": "Seitenleiste anzeigen",
       "terminalTitle": "Terminal",
       "terminalLayout": "Terminal-Layout",
@@ -5013,6 +5011,7 @@
       "waitForWorkerTask": "Versuche es erneut, nachdem diese Aufgabe abgeschlossen ist."
     },
     "workerAutoClose": {
+      "changeFailed": "Automatisches Schließen konnte nicht geändert werden. Versuche es erneut.",
       "keepOpen": "Offen halten",
       "finished": "Schließt in {{countdown}}",
       "badge": "Worker",
@@ -5258,7 +5257,7 @@
       "lastCheckedJustNow": "Zuletzt geprüft: gerade eben",
       "lastCheckedMinutes_one": "Zuletzt vor {{count}} Min. geprüft",
       "lastCheckedMinutes_other": "Zuletzt vor {{count}} Min. geprüft",
-      "neverChecked": "Nie",
+      "neverChecked": "Nie geprüft",
       "upToDate": "Aktuell",
       "updateToVersion": "Auf Topo {{version}} aktualisieren",
       "downloading": "Update wird geladen…",
@@ -5293,7 +5292,7 @@
     },
     "browserSettingsScreen": {
       "askEachTime": "Jedes Mal fragen",
-      "desktopBrowser": "Topo-Browser auf dem Desktop",
+      "desktopBrowser": "Topo-Browser auf deinem Computer",
       "loadFailed": "Browser-Einstellungen konnten nicht geladen werden. Erneut versuchen.",
       "openLinks": "Links öffnen",
       "askHint": "Browser auswählen oder Link kopieren",
@@ -5313,6 +5312,13 @@
       "terminal": "Terminal",
       "troubleshooting": "Fehlerbehebung",
       "voice": "Spracheingabe"
+    },
+    "defaultAgentView": {
+      "title": "Standardansicht für Agenten",
+      "chat": "Chat",
+      "tui": "Terminal",
+      "chatDescription": "Nachrichten und Code formatiert lesen.",
+      "tuiDescription": "Agenten im Terminal steuern."
     },
     "menuScreen": {
       "privacyPolicy": "Datenschutzerklärung",
@@ -5340,16 +5346,16 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "Zustellungseinstellungen konnten nicht geladen werden. Für einen neuen Versuch diese Ansicht erneut öffnen.",
       "saveFailed": "Zustellungseinstellungen konnten nicht gespeichert werden. Erneut versuchen.",
-      "updateDesktopHint": "Einen Host mit aktueller Topo-Version koppeln, um auf diesem Smartphone Benachrichtigungen zu erhalten.",
+      "updateDesktopHint": "Einen Computer mit aktuellem Topo koppeln, um auf diesem Smartphone Benachrichtigungen zu erhalten.",
       "needsNewerTopo": "Benachrichtigungen auf diesem Telefon erfordern eine neuere Version."
     },
     "notificationDisplayTest": {
       "accepted": "Vom Push-Dienst von Topo angenommen. Prüfen, ob die Benachrichtigung angekommen ist.",
-      "connectDesktop": "Eine Verbindung zum Desktop herstellen und erneut versuchen.",
+      "connectDesktop": "Mit einem Computer verbinden und erneut versuchen.",
       "description": "Push-Zustellung testen. Ist Push nicht verfügbar, wird eine lokale Benachrichtigung getestet.",
-      "desktopUnreachable": "Der Desktop konnte nicht erreicht werden. Erneut versuchen.",
-      "loadFailed": "Die gekoppelten Desktops konnten nicht geladen werden.",
-      "pairDesktop": "Einen Desktop koppeln und erneut versuchen.",
+      "desktopUnreachable": "Der Computer ist nicht erreichbar. Erneut versuchen.",
+      "loadFailed": "Deine Computer konnten nicht geladen werden.",
+      "pairDesktop": "Einen Computer koppeln und erneut versuchen.",
       "pushServiceFailed": "Die Benachrichtigung konnte nicht über den Push-Dienst von Topo gesendet werden. Erneut versuchen.",
       "hostClockSkew": "Die Uhr von {{host}} geht um {{seconds}} Sekunden falsch, daher hat Topos Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
       "hostClockSkewDuration": "Die Uhr von {{host}} geht um {{duration}} falsch, daher hat Topos Push-Dienst den Computer abgelehnt. Stelle die Uhr richtig und versuche es erneut.",
@@ -5365,7 +5371,7 @@
       "disabled": "Benachrichtigungen sind in Topo deaktiviert. Aktiviere sie und versuche es erneut.",
       "osDisabled": "Benachrichtigungen sind in den Systemeinstellungen deaktiviert. Erlaube sie und versuche es erneut.",
       "noToken": "Auf diesem Telefon ist kein Push-Token verfügbar.",
-      "registrationPending": "Die Push-Registrierung ist auf diesem Desktop noch nicht bereit. Versuche es in Kürze erneut.",
+      "registrationPending": "Push ist auf diesem Computer noch nicht bereit. In Kürze erneut versuchen.",
       "liveFallbackScheduled": "{{reason}} Lokaler Test geplant. Prüfe, ob die Benachrichtigung erscheint. Live-Meldungen sind verfügbar, solange Topo läuft und verbunden ist.",
       "needsNewerTopo": "Push-Benachrichtigungen erfordern eine neuere Version."
     },
@@ -5385,7 +5391,7 @@
       "retryCleanup": "Löschen der Kopplungszugangsdaten erneut versuchen",
       "retryFailed": "Die Bereinigung konnte weiterhin nicht bestätigt werden. Später erneut versuchen.",
       "statusCheckFailed": "Der Bereinigungsstatus auf diesem Gerät konnte nicht geprüft werden. Zur Sicherheit erneut versuchen.",
-      "title": "Kopplungszugangsdaten bereinigen"
+      "title": "Alte Kopplungsschlüssel sind möglicherweise noch auf diesem Smartphone"
     },
     "uiLanguageSettingsSection": {
       "pseudoLanguage": "Pseudosprache (en-XA)"
@@ -5481,13 +5487,6 @@
       "title": "Geteilte Links",
       "bots": "Bots",
       "description": "Links, die du veröffentlicht hast."
-    },
-    "defaultAgentView": {
-      "title": "Standardansicht für Agenten",
-      "chat": "Chat-UI",
-      "tui": "TUI",
-      "chatDescription": "Nachrichten und Code formatiert lesen.",
-      "tuiDescription": "Agenten im Terminal steuern."
     }
   },
   "sourceControl": {
@@ -6257,12 +6256,9 @@
       "mergeMergeRequest": "Merge Request mergen",
       "mergePullRequest": "Pull Request mergen",
       "addCommentFailed": "Kommentar konnte nicht hinzugefügt werden",
-      "addLinearCommentFailed": "Linear-Kommentar konnte nicht hinzugefügt werden",
       "copyLinkFailed": "Link konnte nicht kopiert werden",
       "copyTextFailed": "Text konnte nicht kopiert werden",
       "githubMergeConflicts": "GitHub meldet Merge-Konflikte. Öffne den Vorgang in GitHub, um fortzufahren.",
-      "linearSubIssueNotFound": "Unter-Issue nicht gefunden",
-      "loadLinearSubIssueFailed": "Linear-Unter-Issue konnte nicht geladen werden",
       "mergeFailed": "Merge fehlgeschlagen",
       "updateGitLabItemFailed": "GitLab-Eintrag konnte nicht aktualisiert werden",
       "updateLinearIssueFailed": "Linear-Issue konnte nicht aktualisiert werden",
@@ -7489,6 +7485,34 @@
       "allComputers": "Alle Computer",
       "show": "Anzeigen",
       "workers": "Worker"
+    },
+    "threads": {
+      "snoozedUntil": "Zurückgestellt bis {{when}}",
+      "sessionMissing": "Diese Unterhaltung ist nicht mehr im Agentenverlauf.",
+      "reopenFailed": "Der Thread konnte nicht wieder geöffnet werden.",
+      "snoozeQuarterHour": "15 Minuten",
+      "snoozeTomorrow": "Morgen",
+      "snoozeNextWeek": "Nächste Woche",
+      "snooze": "Zurückstellen",
+      "changed": "Der Thread hat sich geändert. Versuche es erneut.",
+      "deleteTitle": "Thread „{{title}}“ löschen?",
+      "delete": "Thread löschen",
+      "markedDone": "Als erledigt markiert",
+      "snoozeHour": "1 Stunde",
+      "snoozeThreeHours": "3 Stunden",
+      "snoozeEarly": "Kommt früher zurück, wenn er dich braucht oder fehlschlägt.",
+      "running": "Läuft",
+      "stillRunning": "Er läuft noch. Versuche es erneut, wenn er fertig ist.",
+      "closeFailed": "Der Tab des Threads konnte nicht geschlossen werden.",
+      "failed": "Der Thread konnte nicht aktualisiert werden.",
+      "undo": "Rückgängig",
+      "back": "Wieder in deiner Liste",
+      "deleteClosed": "Der Thread wird aus deiner Liste entfernt. Gespeicherte Sitzungen und Dateien im Arbeitsbereich bleiben erhalten.",
+      "deleteOpen": "Der Tab wird geschlossen, laufende Agenten werden gestoppt und der Thread wird aus deiner Liste entfernt. Gespeicherte Sitzungen und Dateien im Arbeitsbereich bleiben erhalten.",
+      "pickTime": "Zeitpunkt wählen",
+      "snoozeTime": "Uhrzeit",
+      "pickLater": "Späteren Zeitpunkt wählen",
+      "snoozeUntil": "Bis {{when}} zurückstellen"
     }
   },
   "bots": {

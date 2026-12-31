@@ -1,6 +1,6 @@
 import type { Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
-import { NATIVE_CHAT_TOPO_STOP_COPY as COPY } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
+import { NATIVE_CHAT_TOPO_STOP_COPY as COPY } from '#shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
 import type { AgentSessionTopoStopCause } from '#shared/agent-session/lifecycle/stopping/agent-session-topo-stop'
 import { joinSentences } from '#shared/text/sentence-joining'
 import type { NativeChatNoticeWords } from './native-chat-notice-words'

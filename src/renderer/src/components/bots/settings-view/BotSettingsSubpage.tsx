@@ -1,7 +1,7 @@
 // One drill-in of the settings view: each mounts the section component that owns it.
 import { useTranslate } from '@/i18n/use-translate'
-import type { Bot } from '../../../../../shared/bot-types'
-import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
+import type { Bot } from '#shared/bot-types'
+import type { BotUpdateParams } from '#shared/rpc-contract/bots-params'
 import { BotActionRulesSection } from '../../settings/bots/BotActionRulesSection'
 import { BotConnectorsSection } from '../../settings/bots/BotConnectorsSection'
 import { BotAgentSettings, BotPermissionSettings } from '../../settings/bots/BotGeneralSettings'

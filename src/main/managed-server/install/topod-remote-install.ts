@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { topodStandaloneExecutable } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { pinnedNodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
+import { topodStandaloneExecutable } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { pinnedNodeRuntimeAsset } from '#shared/node-runtime/node-runtime-pin'
 import { ensureRemoteTopodNodeRuntime } from './topod-remote-node-runtime'
 import { recordedRemoteNodeRuntimeProbeCommand } from './topod-remote-node-runtime-recorded-probe'
 import {

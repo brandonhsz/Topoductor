@@ -4,7 +4,7 @@ import {
   type TopoAccountSignInIntent,
   type TopoAccountSignInPrompt,
   type TopoAccountSignInStatus
-} from '../../shared/topo-account-server-sign-in'
+} from '#shared/topo-account-server-sign-in'
 import { CallerOwnedSignInFlows } from '../runtime/caller-owned-sign-in-flows'
 import { readTopoAccountStorage, toServerStatus } from './topo-account-server-status'
 import { onTopoCloudSessionInvalidated } from './cloud-session/profile-cloud-session-invalidation'
@@ -16,7 +16,7 @@ import {
   type SignInProvider,
   type SignInResult
 } from './topo-server-sign-in-run'
-import { ellipsizeCodeUnits } from '../../shared/text/surrogate-safe-text-slice'
+import { ellipsizeCodeUnits } from '#shared/text/surrogate-safe-text-slice'
 
 const DAILY_REFRESH_MS = 24 * 60 * 60 * 1000
 const MAX_ERROR_CHARS = 600

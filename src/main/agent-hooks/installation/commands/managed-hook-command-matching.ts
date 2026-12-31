@@ -8,7 +8,7 @@ import {
   isOwnedManagedHookCommand
 } from './managed-hook-command-ownership'
 import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 const STRICT_TOPO_NATIVE_EXE = new RegExp(
   `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.topo\\/agent-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,

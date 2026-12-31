@@ -5,16 +5,16 @@ import {
   chatMoveNotice,
   type AgentSessionConversationView
 } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/topo-session-address-prefix'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 import {
   formatTopoSessionAddress,
   isTopoSessionId,
   parseTopoSessionAddress,
   type TopoSessionAddress,
   type TopoSessionId
-} from '../../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 // The caller codes, reused: each names the same fact about a session, whichever side of the mail it is on.
-import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../../../shared/orchestration/orchestration-session-caller-codes'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '#shared/orchestration/orchestration-session-caller-codes'
 import {
   lookupTopoAgentSession,
   structuredSessionMailReach,

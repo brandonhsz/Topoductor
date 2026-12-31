@@ -1,10 +1,10 @@
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { LinkedThreadRoute } from '../../../../../../../shared/linked-threads/linked-thread-worker'
-import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type {
   NativeChatMessage,
   NativeChatSession,
   NativeChatTurnLifecycle
-} from '../../../../../../../shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 import type { NativeChatOlderPageResult } from '@/runtime/native-chat/session-read/native-chat-pagination'
 
 export type ReadState =

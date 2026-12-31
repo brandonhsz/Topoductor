@@ -3,15 +3,15 @@ import type {
   TopodManagedCancelStopResult,
   TopodManagedForgetResult,
   TopodManagedStopResult
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import type { TopodDaemonRetirementVerdict } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
-import { removeManagedTopodEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { findManagedSshTwin } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodDaemonRetirementVerdict } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { removeManagedTopodEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { findManagedSshTwin } from '#shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
 import type {
   KnownRuntimeEnvironment,
   TopodSshDeploymentLink
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { recoverInterruptedTopodActivation } from '../activation/topod-activation-recovery'
 import { withStaleTopodActivationRecoveryLock } from '../activation/topod-activation-lock'
 import { readTopodActivationTransaction } from '../activation/topod-activation-transaction-store'

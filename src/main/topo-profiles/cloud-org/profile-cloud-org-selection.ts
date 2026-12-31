@@ -2,7 +2,7 @@ import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-confi
 import { TopoCloudRequestError, selectTopoCloudOrg } from '../cloud-auth/profile-cloud-client'
 import { forceRefreshTopoCloudSession } from '../cloud-session/profile-cloud-session-refresh'
 import type { ActiveTopoProfileState } from '../profile-index-store'
-import type { TopoProfileListState } from '../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileListState } from '#shared/topo-profiles/topo-profiles'
 import {
   beginCloudSessionRelink,
   commitCloudSessionRelink,

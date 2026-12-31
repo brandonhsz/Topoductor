@@ -345,8 +345,6 @@ topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
 topod-source-dormant-state.ts emptyDormantPayload
 ui-slice-test-harness.ts makePersistedUI
 unread-response-body.test-fixtures.ts cancelTrackingResponse
-use-app-screen-focus.ts useAppScreenFocus
-use-app-screen-focus.web.ts useAppScreenFocus
 use-artifact-hosts.ts useArtifactHosts
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-mobile-session-tab-summaries.ts MobileSessionTabSummariesController

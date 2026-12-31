@@ -1,5 +1,5 @@
-import type { TopodPeerDesktopsResult } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
-import { sanitizeDeviceLabel } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
+import type { TopodPeerDesktopsResult } from '#shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
+import { sanitizeDeviceLabel } from '#shared/remote-runtime/pairing/device-key-proof'
 import type { DeviceEntry, DeviceTopoAccount } from './device-entry'
 
 const UNNAMED_DESKTOP = 'another Topo'

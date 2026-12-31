@@ -3,7 +3,7 @@ import { Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
-import type { TopoProfileCloudSummary } from '../../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileCloudSummary } from '#shared/topo-profiles/topo-profiles'
 import { useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -36,7 +36,7 @@ const LazyTopoProfileSignOutConfirmDialog = lazyWithRetry(
 export type AppRailAccount = { name: string; email: string | undefined; initial: string }
 
 /** How the signed-in account reads on the rail: its name (else email, else `fallbackName`) and that name's initial. */
-export function appRailAccount(
+function appRailAccount(
   cloud: TopoProfileCloudSummary | undefined,
   fallbackName: string
 ): AppRailAccount {

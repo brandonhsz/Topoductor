@@ -8,9 +8,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { createDefaultLocalTopoProfile } from '../../../../../shared/topo-profiles/topo-profiles'
-import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../../../../shared/orchestration/orchestration-runtime-capabilities'
+import { createTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
+import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
 import { initializeActiveTeamProfile } from '../../../../topo-profiles/cloud-auth/active-team-capabilities'
 import {
   closeTestStores,
@@ -25,7 +25,8 @@ import { AGENT_CLI_UPDATE_METHODS } from './agent-cli-update'
 
 vi.mock('../../../../topod/host-runtime/topod-automations', () => ({
   startTopodAutomations: vi.fn(),
-  topodAutomationsKeepHostBusy: () => false
+  topodHasEnabledAutomation: () => false,
+  isTopodAutomationRunning: () => false
 }))
 vi.mock('../../../../workspaces/cleanup/workspace-cleanup-runner-startup', () => ({
   startWorkspaceCleanupRunner: vi.fn()

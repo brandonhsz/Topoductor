@@ -1,7 +1,7 @@
 import type { OpenAccountBrowser } from '../topo-profiles/cloud-console/cloud-console-link'
 import { TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL } from '#shared/topo-profiles/topo-profile-channels'
 import { broadcastToAllWindows } from '../host/full-window-broadcast-port'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { botAccountSwitchBlocker } from '../bots/chats/bot-account-switch-blocker'
 import { TopoAccountService } from '../topo-profiles/topo-account-service'
 import { flushUnsavedCloudSessions } from '../topo-profiles/cloud-session/profile-cloud-session-owner'

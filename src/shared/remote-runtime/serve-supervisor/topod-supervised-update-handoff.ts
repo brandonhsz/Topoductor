@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import type { TopodHealth } from '../topod-distribution/topod-health-types'
 
 export const TOPOD_REMOTE_DIRNAME = '.topo-remote'
-export const TOPOD_PENDING_ACTIVATION_FILENAME = 'topod-pending-activation.json'
-export const TOPOD_UPDATE_NOTICE_FILENAME = 'topod-update-notice.json'
+const TOPOD_PENDING_ACTIVATION_FILENAME = 'topod-pending-activation.json'
+const TOPOD_UPDATE_NOTICE_FILENAME = 'topod-update-notice.json'
 
 /** Version-stable slot files; a newer tarball's full manifest is unknown to an older supervisor. */
 export const TOPOD_TARBALL_CORE_ARTIFACTS: readonly string[] = [
@@ -49,6 +49,8 @@ export type TopodPendingActivationIntent = {
   fromVersion: string
   requestedAt: string
   incumbentPid: number
+  /** Set only by a supervisor leaving an update that keeps crashing; never read from the file. */
+  goingBack?: true
 }
 
 /** Left by the supervisor for whichever server runs next, so a client waiting on `targetVersion` learns it failed. */

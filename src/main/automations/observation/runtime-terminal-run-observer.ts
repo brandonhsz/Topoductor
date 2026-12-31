@@ -3,7 +3,7 @@ import type {
   AutomationRunCompletionObservation,
   AutomationRunTerminalObserver
 } from './run-completion-watcher'
-import type { AutomationRunOutputSnapshot } from '../../../shared/automations/history/automation-run'
+import type { AutomationRunOutputSnapshot } from '#shared/automations/history/automation-run'
 import {
   createInputWait,
   endRestoredWait,
@@ -20,7 +20,7 @@ import {
 import {
   AUTOMATION_RUN_FAILURE_COPY,
   automationRunFailure
-} from '../../../shared/automations/history/automation-run-failure-copy'
+} from '#shared/automations/history/automation-run-failure-copy'
 import {
   judgeHeldRunTurn,
   judgeIdleRun,

@@ -19,7 +19,7 @@ import {
   installWorkerSendLedger,
   signalHostedUtilityWorkerLoaded
 } from '../../worker-threads/worker-send-ledger'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 installWorkerSendLedger('topo-claude-rewind-transcript')
 

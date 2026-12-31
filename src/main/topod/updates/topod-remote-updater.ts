@@ -3,20 +3,27 @@ import { chatMoveInstallHeld } from '../../updater/lifecycle/chat-move-install-h
 // one at a time under one abort lifetime, and host shutdown joins whatever is in flight.
 import { rm } from 'node:fs/promises'
 import process from 'node:process'
-import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   assertExpectedRemoteUpdateVersion,
   type RemoteServerUpdaterSnapshot,
   type RemoteServerUpdateSupport
-} from '../../../shared/remote-runtime/host-catalog/remote-server-update'
-import { topodUpdateNoticePath } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+} from '#shared/remote-runtime/host-catalog/remote-server-update'
+import { topodUpdateNoticePath } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { normalizeTagToVersion } from '#shared/updater/release-channel'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { configureRemoteServerUpdater } from '../../runtime/hosts/management/remote-server-updater'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { runTopodBackgroundChecks } from './topod-background-release-checks'
-import { answerTopodReleaseCheck, type TopodReleaseCheckAnswer } from './topod-release-check'
+import {
+  answerTopodReleaseCheck,
+  answerNewestTopodReleaseCheck,
+  type TopodReleaseCheckAnswer
+} from './topod-release-check'
+import {
+  fetchNewestAgedTopodRelease,
+  fetchTopodReleasePublishedAtMs
+} from './topod-release-age-policy'
 import {
   resolveTopodReleaseTarget,
   stagedTopodReleaseStands,
@@ -26,6 +33,7 @@ import {
   defaultTopodAppVersion,
   probeTopodRemoteStoreWritable,
   readInitialTopodUpdateStatus,
+  rememberFailedTopodVersion,
   requireTopodUpdatePin,
   writePendingTopodActivationIntent,
   type TopodRemoteUpdaterController,
@@ -37,7 +45,13 @@ import {
 } from './topod-remote-updater-staging'
 import { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { createOwnedSlotCollector, probeTopodSlotComplete } from './topod-staged-slots'
+import {
+  createTopodSelfUpdate,
+  type TopodSelfUpdatePorts,
+  type TopodStagedRelease
+} from './topod-self-update'
 import { closeTopodTerminalAdmissionForRestart } from './topod-terminal-restart-safety'
+import { runTopodUpdateSchedule } from './topod-update-schedule'
 import {
   assertTopodInstallAllowed,
   assertTopodPinnedVersionAllowed,
@@ -72,6 +86,7 @@ export async function createTopodRemoteUpdaterController(
     options.isSlotComplete ??
     ((remoteDir: string) => probeTopodSlotComplete(remoteDir, host, signal))
   let status: UpdateStatus = await readInitialTopodUpdateStatus(userDataPath)
+  const failedVersions = await rememberFailedTopodVersion(userDataPath, status)
   // A manual install that reached the requested version leaves no failure to report.
   if (
     status.state === 'error' &&
@@ -82,7 +97,7 @@ export async function createTopodRemoteUpdaterController(
   }
   let checkedRelease: TopodReleaseTarget | null = null
   /** With the release it was downloaded and verified from. */
-  let stagedCandidate: (StagedTopodCandidate & { release: TopodReleaseTarget }) | null = null
+  let stagedCandidate: TopodStagedRelease | null = null
   let operation: Operation | null = null
   let intentAccepted = false
 
@@ -152,28 +167,7 @@ export async function createTopodRemoteUpdaterController(
     showCheckAnswer(await answerCheck(targetTag))
   }
 
-  /** Never claims the updater: anything a client did meanwhile wins, and a failure changes nothing. */
-  const checkInBackground = async (options: { keepFailure: boolean }): Promise<boolean> => {
-    const before = status
-    if (
-      operation ||
-      stagedCandidate ||
-      before.state === 'checking' ||
-      (options.keepFailure && before.state === 'error')
-    ) {
-      return true
-    }
-    const answer = await answerCheck(undefined)
-    if (operation || status !== before || signal.aborted) {
-      return true
-    }
-    if (answer.status.state === 'error') {
-      return false
-    }
-    showCheckAnswer(answer)
-    return true
-  }
-  let backgroundChecks: Promise<void> | null = null
+  let schedule: Promise<void> | null = null
 
   const runDownload = async (release: TopodReleaseTarget): Promise<void> => {
     try {
@@ -213,7 +207,8 @@ export async function createTopodRemoteUpdaterController(
   /** Resolves once the intent is durable; terminal admission then stays closed until this process exits. */
   const runInstall = async (
     candidate: StagedTopodCandidate,
-    fromVersion: string
+    fromVersion: string,
+    isStillQuiet?: () => Promise<boolean>
   ): Promise<void> => {
     let admission: { release: () => void } | null = null
     try {
@@ -232,6 +227,9 @@ export async function createTopodRemoteUpdaterController(
         listDaemonGenerations: options.listDaemonGenerations
       })
       signal.throwIfAborted()
+      if (isStillQuiet && !(await isStillQuiet())) {
+        throw new Error('Something started running on this server.')
+      }
       if (chatMoveInstallHeld()) {
         throw new Error('remote_update_busy')
       }
@@ -262,6 +260,44 @@ export async function createTopodRemoteUpdaterController(
     }
   }
 
+  const startDownload = (release: TopodReleaseTarget): Promise<void> => {
+    status = { state: 'downloading', percent: 0, version: release.version }
+    const downloading = runDownload(release)
+    own('downloading', downloading)
+    return downloading
+  }
+  const installAndStop = async (
+    candidate: StagedTopodCandidate,
+    isStillQuiet?: () => Promise<boolean>
+  ): Promise<void> => {
+    const installing = runInstall(candidate, getAppVersion(), isStillQuiet)
+    own('installing', installing)
+    await installing
+    const timer = setTimeout(
+      () => options.getShutdownTrigger()?.('remote update'),
+      options.shutdownDelayMs ?? INSTALL_SHUTDOWN_DELAY_MS
+    )
+    timer.unref?.()
+  }
+
+  const selfUpdatePorts: TopodSelfUpdatePorts = {
+    isOperating: () => operation !== null || signal.aborted,
+    getStatus: () => status,
+    setStatus: (next) => {
+      status = next
+    },
+    getOffered: () => checkedRelease,
+    getStaged: () => stagedCandidate,
+    checkNewest: (delayMs) =>
+      answerNewestTopodReleaseCheck(delayMs, answerCheck, (ms) =>
+        fetchNewestAgedTopodRelease(ms, options.fetch ?? fetch, signal)
+      ),
+    showCheckAnswer,
+    publishedAtMs: (tag) => fetchTopodReleasePublishedAtMs(tag, options.fetch ?? fetch, signal),
+    download: startDownload,
+    install: installAndStop
+  }
+
   const stopEmergencyFloorWatcher = watchTopodEmergencyFloor()
 
   return {
@@ -289,8 +325,7 @@ export async function createTopodRemoteUpdaterController(
       if (status.state !== 'available' || !release) {
         throw new Error('remote_update_not_available')
       }
-      status = { state: 'downloading', percent: 0, version: release.version }
-      own('downloading', runDownload(release))
+      void startDownload(release)
       return getSnapshot(runtimeId)
     },
     install: async (runtimeId, installOptions) => {
@@ -307,23 +342,20 @@ export async function createTopodRemoteUpdaterController(
       // Same tick as admission: nothing can swap the staged build between the check and the claim.
       assertExpectedRemoteUpdateVersion(expectedVersion, status.version, candidate.appVersion)
       const fromVersion = getAppVersion()
-      const installing = runInstall(candidate, fromVersion)
-      own('installing', installing)
-      await installing
-      const timer = setTimeout(
-        () => options.getShutdownTrigger()?.('remote update'),
-        options.shutdownDelayMs ?? INSTALL_SHUTDOWN_DELAY_MS
-      )
-      timer.unref?.()
+      await installAndStop(candidate)
       return { accepted: true, fromVersion, targetVersion: candidate.appVersion, runtimeId }
     },
-    startBackgroundChecks: (isEnabled) => {
-      backgroundChecks ??= runTopodBackgroundChecks({ check: checkInBackground, isEnabled, signal })
+    startSchedule: (scheduleHost) => {
+      schedule ??= runTopodUpdateSchedule({
+        ...createTopodSelfUpdate(scheduleHost, selfUpdatePorts, failedVersions),
+        checksEnabled: scheduleHost.checksEnabled,
+        signal
+      })
     },
     close: async () => {
       stopEmergencyFloorWatcher()
       lifetime.abort(new Error('This server is stopping.'))
-      await Promise.all([operation?.settled, collector.settled(), backgroundChecks])
+      await Promise.all([operation?.settled, collector.settled(), schedule])
     }
   }
 }

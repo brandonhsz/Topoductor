@@ -1,7 +1,7 @@
 import {
   formatTopoSessionAddress,
   isTopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import type { StructuredAgentSessionRequestFailure } from '../../../../native-chat/agent-session-wire/observations/structured-agent-session-request-failures'
 import { AgentSessionJournalError } from '../../../../native-chat/agent-session-journal/writing/journal-write-guards'
 import { resolveStructuredWorkerIdentityForSession } from '../../terminal-authority/structured-sessions/structured-worker-authority'

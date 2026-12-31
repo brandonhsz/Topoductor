@@ -1,4 +1,4 @@
-import type { FeatureInteractionId } from '../../../../shared/feature-education/interactions/feature-interaction-catalog'
+import type { FeatureInteractionId } from '#shared/feature-education/interactions/feature-interaction-catalog'
 import type { TopoRuntimeService } from '../../topo-runtime'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { successResponse } from '../responses/rpc-response'

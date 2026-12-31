@@ -1,4 +1,4 @@
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { TOPOD_LAUNCH_REUSED_MARKER, TOPOD_LAUNCH_SPAWNED_MARKER } from './topod-remote-pid-marker'
 import {
   parseLaunchMarkerPid,
@@ -30,7 +30,7 @@ import { topodLaunchBlockTracker } from '../activation/topod-launch-blocked'
 import { readinessMatchesReusedIncumbent } from './topod-reused-incumbent-readiness'
 import { isRemoteTransportRefusal } from './remote-install-transport'
 import { prepareTopodLaunchSshAuth } from './topod-ssh-auth-sock'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   execCommand,
   isSshCommandExitError,

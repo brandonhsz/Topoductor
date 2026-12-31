@@ -6,7 +6,7 @@ import type { TopoCloudTeamPolicy } from './topo-cloud-team-policy-schema'
 export type { RequiredPluginRule, TopoCloudTeamPolicy } from './topo-cloud-team-policy-schema'
 
 export const TOPO_CLOUD_TEAM_SETTINGS = 'team_settings'
-export const TOPO_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+const TOPO_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
 
 export const TOPO_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',

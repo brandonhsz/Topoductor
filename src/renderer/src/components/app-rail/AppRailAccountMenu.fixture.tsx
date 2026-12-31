@@ -2,7 +2,7 @@
 import React from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { useHelpMenuController, type SetupMilestones } from '../sidebar/chrome/help-menu-controller'
-import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import { AppRailAccountMenu } from './AppRailAccountMenu'
 import { AppRail } from './AppRail'
 import { useAppStore } from '@/store'

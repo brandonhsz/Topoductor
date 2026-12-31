@@ -35,7 +35,7 @@ export type AutomationHostFilterResolution = {
   announceFallback: boolean
 }
 
-export type AutomationHostFilterResolutionInput = {
+type AutomationHostFilterResolutionInput = {
   filter: AutomationHostFilter
   catalog: AutomationHostCatalog
   /** Stable keys still referenced by a stored automation or cached row, tombstones aside. */

@@ -19,7 +19,7 @@ type TopoYamlApprovalRowProps = {
   forceVisible?: boolean
 }
 
-export async function requestSettingsTopoYamlApproval(
+async function requestSettingsTopoYamlApproval(
   repoId: string,
   scriptKind: 'setup' | 'archive',
   hostId: ExecutionHostId,

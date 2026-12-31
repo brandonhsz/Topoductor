@@ -5,12 +5,12 @@ import type {
   ReleaseBuildListResult,
   UpdateCheckOptions,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
-import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+} from '#shared/updater/update-status-types'
+import type { ReleaseChannel } from '#shared/updater/release-channel'
 import type {
   ReleaseNotesRequest,
   VersionReleaseNotes
-} from '../../../shared/release-notes/release-notes-types'
+} from '#shared/release-notes/release-notes-types'
 
 export type UpdaterApi = {
   getVersion: () => Promise<string>

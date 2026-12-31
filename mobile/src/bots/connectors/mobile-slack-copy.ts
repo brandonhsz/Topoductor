@@ -10,7 +10,7 @@ import {
 import { slackTopoLimit, slackTopoWorkspace } from '../../../../src/shared/bots/slack-topo-setup'
 import type { PhoneSlackView } from './use-phone-bot-slack'
 
-export type SlackRowFace = {
+type SlackRowFace = {
   /** The workspace's name once Slack says it. */
   workspace: string | null
   description: string

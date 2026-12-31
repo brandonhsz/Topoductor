@@ -1,22 +1,19 @@
 import {
   projectGroupHookOwner,
   projectGroupHookTrustKey
-} from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+} from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { approvedTopoHookContentHashes } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { approvedTopoHookContentHashes } from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
 import type { AppState } from '@/store/types'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import type { SetupDecision } from '../../../../../../shared/worktree/create-types'
-import type { CheckedSetupApproval } from '../../../../../../shared/worktree/creation/approved-setup-hashes'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { SetupDecision } from '#shared/worktree/create-types'
+import type { CheckedSetupApproval } from '#shared/worktree/creation/approved-setup-hashes'
 import { ensureHooksApproved } from '../../../../runtime/repo-hooks/ensure-hooks-confirmed'
 import { findHookRepo } from '../../../../runtime/repo-hooks/hook-owner-resolution'
 import { settleComposerSubmit } from '../composer-submit-cancellation'
-import type { TopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
-import type { SetupHooksCreateSource } from '../../../../../../shared/worktree/setup-hooks-create-source'
+import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
+import type { SetupHooksCreateSource } from '#shared/worktree/setup-hooks-create-source'
 
 export async function confirmWorkspaceSetupDecision<T extends SetupDecision | undefined>(
   stateOrGetter: AppState | (() => AppState),

@@ -1,9 +1,9 @@
 // @protected-copy scope=file
 // What a permission choice does: a language pack must never misstate it.
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { Settings, Terminal } from 'lucide-react'
-import type { AgentPermissionChoice } from '../../../../../shared/agent-launch/permissions/tui-agent-permission-choice'
+import type { AgentPermissionChoice } from '#shared/agent-launch/permissions/tui-agent-permission-choice'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'

@@ -4,6 +4,7 @@ import type { WslTopodLaunch } from '../wsl-topod-launch-contract'
 import { confirmsRunning } from '../liveness/wsl-topod-liveness-evidence'
 import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-topod-set-aside-leftovers'
 import { errorMessage } from '#shared/errors/error-message'
+import { wslHostStatusDetailText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { WslTopodUnrecordedInstanceError } from '../wsl-topod-instance-adoption'
 import {
   wslConnectFailedStatus,
@@ -69,7 +70,7 @@ export class WslDistroConfirmedStoppedError extends WslDistroNotRunningError {
 export class WslDistroStoppedMeanwhileError extends WslDistroConfirmedStoppedError {
   constructor(distro: string) {
     super(distro)
-    this.message = `${distro} stopped before Topo was done. Topo starts it again only when you ask it to.`
+    this.message = wslHostStatusDetailText('distroStoppedMeanwhile', { distro }).text
     this.name = 'WslDistroStoppedMeanwhileError'
   }
 }

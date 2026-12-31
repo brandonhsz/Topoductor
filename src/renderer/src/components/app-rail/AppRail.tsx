@@ -19,9 +19,9 @@ import {
 import { ActivityRailButton } from './ActivityRailButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
+import { isWorkspaceBoardAvailable } from '#shared/settings/workspace-board-availability'
 import { BrainRailButton } from './BrainRailButton'
 import { HarnessRailButton } from './HarnessRailButton'
-import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { isSkillsPageAvailable } from '../../../../shared/settings/skills-page-availability'
 import {
   APP_RAIL_ICON_SIZE,

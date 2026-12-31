@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
-import { BROWSER_SIDECAR_OWNER_ENV } from '../../shared/browser/runtime/browser-sidecar-lifetime'
+import { BROWSER_SIDECAR_OWNER_ENV } from '#shared/browser/runtime/browser-sidecar-lifetime'
 import { app } from 'electron'
 import { quitProcess } from '../startup/quit/process-quit-request'
 import { markBrowserEngineSidecarLaunch } from '../runtime/rpc/callers/browser-engine-sidecar-launch'
@@ -11,13 +11,13 @@ import {
   parseServeUpdateHandoffState,
   type ServeSupervisorMessage,
   type ServeUpdateHandoffState
-} from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import { isSameUserDataPath } from '#shared/remote-runtime/serve-supervisor/serve-user-data-path'
+import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import {
   TOPO_SERVE_SUPERVISOR_IPC_ENV,
   TOPOD_SUPERVISOR_IPC_VERSION
-} from '../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { isSameUserDataPath } from '../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
-import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 
 function getConfiguredHandoffPath(): string | null {
   const configuredPath = process.env[SERVE_UPDATE_HANDOFF_PATH_ENV]

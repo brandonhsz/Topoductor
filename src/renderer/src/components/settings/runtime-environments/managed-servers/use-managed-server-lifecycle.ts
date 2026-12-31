@@ -7,8 +7,8 @@ import {
   TOPOD_RECOVERY_CHANGED_STATE_CODE,
   type TopodManagedPastLiveTerminals,
   type TopodManagedRuntimeStatus
-} from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { managedServerOutcomeLabel } from '@/runtime/hosts/updates/managed-server-copy'

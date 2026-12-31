@@ -1,10 +1,8 @@
-import type {
-  AgentSessionRewindPartlyRestored,
-  AgentSessionRewindRecord
-} from '../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
-import type { AgentSessionRewindReason } from '../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
+import type { AgentSessionRewindRecord } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind'
+import type { AgentSessionRewindReason } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { persistRewindRecord } from './structured-rewind-record'
+import type { AgentSessionRewindPartlyRestored } from '../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 
 /** Verify checkpoint availability, idle workspace, and unlocked index before mutating the provider. */
 export async function checkStructuredRewindFilesAvailability(

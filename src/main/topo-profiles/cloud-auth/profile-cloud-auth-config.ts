@@ -1,14 +1,14 @@
 import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
-} from '../../../shared/network/cloud-service-url'
+} from '#shared/network/cloud-service-url'
+import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { isDeviceManaged } from '../managed-policy/managed-policy-state'
 import {
   buildTopoCloudApiUrl,
   DEFAULT_TOPO_CLOUD_ORIGIN
-} from '../../../shared/network/topo-cloud-build-urls'
-import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
-import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { isDeviceManaged } from '../managed-policy/managed-policy-state'
+} from '#shared/network/topo-cloud-build-urls'
 
 export type TopoCloudAuthConfig = {
   apiBaseUrl: string

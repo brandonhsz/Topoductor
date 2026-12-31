@@ -1,10 +1,10 @@
 /** Use the managed SSH repair gate for refused WSL enrollment: serialize, cap attempts and require the pinned host key. Read new offers inside the local distro. */
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   findWslHostDeployment,
   refreshWslHostPairing
-} from '../../../shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-store/runtime-environment-wsl-host-store'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { readActiveManagedTopodReadiness } from '../../managed-server/lifecycle/topod-managed-bound-port'
 import {
   ManagedTopodPairingRepairs,

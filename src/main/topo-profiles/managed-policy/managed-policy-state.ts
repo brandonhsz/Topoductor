@@ -1,7 +1,7 @@
 import type {
   TopoManagedPolicy,
   TopoManagedPolicyLoadState
-} from '../../../shared/topo-profiles/topo-managed-policy'
+} from '#shared/topo-profiles/topo-managed-policy'
 import { loadManagedPolicy } from './managed-policy-reader'
 
 let currentState: TopoManagedPolicyLoadState = { status: 'none' }

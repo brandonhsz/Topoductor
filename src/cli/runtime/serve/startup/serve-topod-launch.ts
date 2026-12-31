@@ -5,28 +5,25 @@ import { dirname, join } from 'node:path'
 import {
   TOPOD_VERSION,
   TOPOD_VERSION_FILENAME
-} from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
 import { runProcess, spawnProcess } from '@topo/process-host'
 import type { ProcessSpec } from '@topo/process-host/process-spec'
-import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
-import {
-  hasStrippedCaPolicy,
-  TOPO_OS_CA_POLICY_SET_ENV
-} from '../../../../shared/network/os-ca-policy'
+import { deleteEnvKeys } from '#shared/runtime/install-sibling-require'
+import { hasStrippedCaPolicy, TOPO_OS_CA_POLICY_SET_ENV } from '#shared/network/os-ca-policy'
 import {
   TOPOD_LOCAL_SERVE_SELECTION_ENTRY,
   TOPOD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS,
   SERVE_RUNTIME_ENV,
   parseServeRuntimeSelection,
   type ServeRuntimeSelection
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
-import { findBundledWebClientRoot } from '../../../../shared/web-client/bundled-web-client-root'
+} from '#shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+import { findBundledWebClientRoot } from '#shared/web-client/bundled-web-client-root'
 import { findAppSpeechRecognizerDir } from '../../app-launch/serve-speech-recognizer'
 import { appLaunchEnv } from '../../topo-app-executable'
 import { getMacAppBundlePath } from '../updates/mac-app-update-bundle'
 import { resolveAppImageBuildWatch } from '../updates/serve-appimage-update'
-import { appImageEphemeralRootOf } from '../../../../shared/desktop-distribution/appimage/appimage-ephemeral-root'
+import { appImageEphemeralRootOf } from '#shared/desktop-distribution/appimage/appimage-ephemeral-root'
 import { waitForRecipeJson } from './serve-recipe-json'
 import { refuseIfProfileServed } from './serve-electron-preflight'
 import { superviseForegroundServe } from '../updates/serve-update-supervisor'
@@ -35,16 +32,16 @@ import { redactingSpawn, shouldRedactSupervisedStdout } from './serve-pairing-re
 import {
   topodServeArgs,
   type ServeTopoAppArgs
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-serve-argv'
-import { TOPO_SERVE_APPIMAGE_ENV } from '../../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
-import { SPEECH_RECOGNIZER_DIR_ENV } from '../../../../shared/speech/native-recognizer/speech-recognizer-package'
+} from '#shared/remote-runtime/serve-supervisor/topod-serve-argv'
+import { TOPO_SERVE_APPIMAGE_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+import { SPEECH_RECOGNIZER_DIR_ENV } from '#shared/speech/native-recognizer/speech-recognizer-package'
 import {
   TOPO_SERVE_CANDIDATE_TXN_ENV,
   TOPO_SERVE_SUPERVISOR_IPC_ENV,
   TOPOD_SUPERVISOR_IPC_VERSION
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { TOPO_SERVE_SUPERVISED_ENV } from '../../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { TOPO_SERVE_SUPERVISED_ENV } from '#shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** A first run may download and verify the pinned Node; bound it well past that. */
 const SELECTION_TIMEOUT_MS = 10 * 60_000

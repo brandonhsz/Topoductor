@@ -24,7 +24,6 @@
       "antigravitySwitched": "Hesap değiştirildi: {{account}}. Yeni sohbetler artık bu hesabı kullanıyor. Devam eden bir tur varsa sohbet bir sonraki mesajda bu hesaba geçer.",
       "antigravitySwitchFailed": "Antigravity hesabı güncellenemedi.",
       "weeklyWindow": "7g",
-      "pairingInvalidMessage": "Bilgisayardaki hesapları görmek için bu telefonu bilgisayarla yeniden eşleştirin.",
       "signedOut": "Oturum kapalı",
       "addAccount": "Hesap ekle",
       "signIn": "Oturum aç"
@@ -247,17 +246,17 @@
       "reorderKeys": "Tuşları yeniden sırala",
       "doneReordering": "Sıralama tamamlandı",
       "predictiveEchoOff": "Kapalı",
-      "predictiveEchoOffDetail": "Her tuş basımı için ana makinenin yankı göndermesini bekleyin.",
+      "predictiveEchoOffDetail": "Harfler bilgisayarınız yanıt verince görünür.",
       "predictiveEchoAuto": "Otomatik",
-      "predictiveEchoAutoDetail": "Yüksek gecikmeli bağlantılarda yazmayı otomatik olarak tahmin edin.",
+      "predictiveEchoAutoDetail": "Yalnızca yavaş bağlantılarda.",
       "predictiveEchoAlways": "Her zaman",
-      "predictiveEchoAlwaysDetail": "İstem yankıyı onayladıktan sonra yazmayı tahmin edin.",
+      "predictiveEchoAlwaysDetail": "Her bağlantıda, istem yazdığınızı gösterdiğinde.",
       "predictiveEchoStyleUnderline": "Altı çizili",
       "predictiveEchoStyleDim": "Soluk",
       "predictiveEchoStyleNone": "Yok",
       "typingHeading": "Yazma",
-      "predictiveEchoFooter": "Tahmini yerel yankı, yavaş bağlantılarda yazılan karakterleri hemen gösterir. Parolalar ve gizli imleçli ekranlar gizli kalır.",
-      "predictiveEcho": "Tahmini yerel yankı",
+      "predictiveEchoFooter": "Harfler bilgisayarınız yanıt vermeden görünür.",
+      "predictiveEcho": "Yazılanı hemen göster",
       "predictiveEchoStyle": "Tahmin edilen metin stili"
     },
     "pairing": {
@@ -298,9 +297,6 @@
       "openOn": "Başka bir bilgisayarda görüntüleniyor",
       "offlineNamed": "{{device}} çevrimdışı",
       "offline": "Bu sayfayı gösteren bilgisayar çevrimdışı"
-    },
-    "addressField": {
-      "urlPlaceholder": "URL"
     },
     "bottomBar": {
       "typeOnPage": "Sayfaya yaz",
@@ -1875,8 +1871,7 @@
     },
     "offline": {
       "waitingFor": "{{host}} bekleniyor",
-      "waiting": "Cihaz bekleniyor",
-      "message": "Cihazın uyanık ve Topo’nın çalışıyor olduğunu kontrol edin.",
+      "waiting": "Bilgisayarınız bekleniyor",
       "reconnect": "Yeniden bağlan"
     },
     "noMatch": {
@@ -2774,7 +2769,7 @@
       "connected": "Bağlı",
       "hostDataFailed": "Sunucu verileri okunamadı",
       "hostTestFailed": "Test edilemedi",
-      "hosts": "Sunucular",
+      "hosts": "Bilgisayarlar",
       "internet": "İnternet",
       "noConnection": "Bağlantı yok",
       "noPairedHosts": "Yok — eşleştirmek için bir QR kodu tarayın",
@@ -2887,7 +2882,7 @@
       "openAiCompatibleLabel": "OpenAI uyumlu",
       "inUseNeedsUpdate": "Dikte şu anda başka bir cihazda kullanılıyor. Her iki cihazdan da dikte etmek için {{update}}.",
       "deleteFailed": "Model silinemedi",
-      "desktopUpdateRequired": "Mobil ses ayarlarını kullanmak için eşleştirilmiş bilgisayardaki Topo uygulamasını güncelleyin.",
+      "desktopUpdateRequired": "Ses ayarlarını bu telefondan değiştirmek için bilgisayarınızdaki Topo’yı güncelleyin.",
       "downloadFailed": "İndirme başlatılamadı",
       "loadFailed": "Dikte modelleri yüklenemedi",
       "modelBusy": "Başka bir cihaz farklı bir konuşma modeliyle dikte ediyor. O bitince tekrar deneyin.",
@@ -3375,6 +3370,10 @@
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminal",
       "upToDate": "Güncel",
+      "automatic": "Otomatik güncelle",
+      "automaticOnNote": "Yalnızca üzerinde hiçbir şey çalışmıyorken yeniden başlar.",
+      "automaticOffNote": "Yeni sürümler, yüklemeniz için burada görünür.",
+      "automaticNotSaved": "Ayar kaydedilemedi",
       "alreadyCurrent": "Topo güncel",
       "olderThanClient": "Bu uygulamadan daha eski",
       "olderThanHost": "{{host}} sürümünden daha eski",
@@ -4451,7 +4450,6 @@
     "header": {
       "backToChat": "Sohbete dön",
       "moreActions": "Diğer oturum işlemleri",
-      "reconnectToDesktop": "Masaüstüne yeniden bağlan",
       "showSidebar": "Kenar çubuğunu göster",
       "terminalTitle": "Terminal",
       "terminalLayout": "Terminal düzeni",
@@ -4938,6 +4936,7 @@
       "waitForWorkerTask": "Bu görev bittikten sonra tekrar deneyin."
     },
     "workerAutoClose": {
+      "changeFailed": "Otomatik kapatma değiştirilemedi. Yeniden deneyin.",
       "badge": "Çalışan",
       "badgeTooltip": "Orkestrasyon çalışanı",
       "keepOpen": "Açık tut",
@@ -5166,7 +5165,7 @@
       "lastCheckedJustNow": "Son kontrol: az önce",
       "lastCheckedMinutes_one": "Son kontrol: {{count}} dk önce",
       "lastCheckedMinutes_other": "Son kontrol: {{count}} dk önce",
-      "neverChecked": "Hiçbir zaman",
+      "neverChecked": "Hiç denetlenmedi",
       "upToDate": "Güncel",
       "updateToVersion": "Topo {{version}} sürümüne güncelle",
       "downloading": "Güncelleme indiriliyor…",
@@ -5201,7 +5200,7 @@
     },
     "browserSettingsScreen": {
       "askEachTime": "Her seferinde sor",
-      "desktopBrowser": "Masaüstündeki Topo tarayıcısı",
+      "desktopBrowser": "Bilgisayarınızdaki Topo tarayıcısı",
       "loadFailed": "Tarayıcı tercihleri yüklenemedi. Yeniden deneyin.",
       "openLinks": "Bağlantıları aç",
       "phoneBrowser": "Telefon tarayıcısı",
@@ -5225,7 +5224,7 @@
     "defaultAgentView": {
       "title": "Varsayılan ajan görünümü",
       "chat": "Sohbet",
-      "tui": "TUI",
+      "tui": "Terminal",
       "chatDescription": "Biçimli mesajları ve kodu okuyun.",
       "tuiDescription": "Ajanı terminalden yönetin."
     },
@@ -5236,16 +5235,16 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "İletim ayarları yüklenemedi. Yeniden denemek için bu ekranı tekrar açın.",
       "saveFailed": "İletim ayarları kaydedilemedi. Yeniden deneyin.",
-      "updateDesktopHint": "Bu telefonda bildirim almak için güncel bir sunucuyla eşleştirin.",
+      "updateDesktopHint": "Bu telefonda bildirim almak için Topo’nın güncel olduğu bir bilgisayar eşleştirin.",
       "needsNewerTopo": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationDisplayTest": {
       "accepted": "Topo'nın anlık bildirim hizmeti tarafından kabul edildi. Bildirimin gelip gelmediğini kontrol edin.",
-      "connectDesktop": "Bir masaüstü bilgisayara bağlanın ve yeniden deneyin.",
+      "connectDesktop": "Bir bilgisayara bağlanıp yeniden deneyin.",
       "description": "Anlık bildirim iletimini veya kullanılamıyorsa yerel bir bildirimi test edin.",
-      "desktopUnreachable": "Masaüstü bilgisayara ulaşılamadı. Yeniden deneyin.",
-      "loadFailed": "Eşleştirilmiş masaüstü bilgisayarlar yüklenemedi.",
-      "pairDesktop": "Bir masaüstü bilgisayarla eşleştirin ve yeniden deneyin.",
+      "desktopUnreachable": "Bilgisayara ulaşılamadı. Yeniden deneyin.",
+      "loadFailed": "Bilgisayarlarınız yüklenemedi.",
+      "pairDesktop": "Bir bilgisayar eşleştirip yeniden deneyin.",
       "pushServiceFailed": "Topo'nın anlık bildirim hizmeti üzerinden gönderilemedi. Yeniden deneyin.",
       "hostClockSkew": "{{host}} bilgisayarının saati {{seconds}} saniye kaymış, bu yüzden Topo’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
       "hostClockSkewDuration": "{{host}} bilgisayarının saati {{duration}} kaymış, bu yüzden Topo’nın anlık bildirim hizmeti onu reddetti. Saati doğru zamana ayarlayıp tekrar deneyin.",
@@ -5261,7 +5260,7 @@
       "disabled": "Topo bildirimleri kapalı. Bildirimleri açıp tekrar deneyin.",
       "osDisabled": "Sistem ayarlarında bildirimler kapalı. Bildirimlere izin verip tekrar deneyin.",
       "noToken": "Bu telefonda kullanılabilir anlık bildirim belirteci yok.",
-      "registrationPending": "Bu masaüstünde anlık bildirim kaydı henüz hazır değil. Kısa süre sonra tekrar deneyin.",
+      "registrationPending": "Bu bilgisayarda anlık bildirimler henüz hazır değil. Birazdan yeniden deneyin.",
       "liveFallbackScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. Topo çalışır ve bağlı durumdayken canlı uyarılar alınabilir.",
       "needsNewerTopo": "Anlık bildirimler daha yeni bir sürüm gerektirir."
     },
@@ -5281,7 +5280,7 @@
       "retryCleanup": "Eşleştirme kimlik bilgilerini temizlemeyi yeniden dene",
       "retryFailed": "Temizleme işlemi hâlâ doğrulanamadı. Daha sonra yeniden deneyin.",
       "statusCheckFailed": "Bu cihazdaki temizleme işleminin durumu kontrol edilemedi. Önlem olarak yeniden deneyin.",
-      "title": "Eşleştirme kimlik bilgilerini temizleme"
+      "title": "Eski eşleştirme anahtarları hâlâ bu telefonda olabilir"
     },
     "uiLanguageSettingsSection": {
       "pseudoLanguage": "Sözde dil (en-XA)"
@@ -6071,12 +6070,9 @@
       "startWorkspace": "Çalışma alanını başlat",
       "moreActions": "Diğer işlemler",
       "addCommentFailed": "Yorum eklenemedi",
-      "addLinearCommentFailed": "Linear yorumu eklenemedi",
       "copyLinkFailed": "Bağlantı kopyalanamadı",
       "copyTextFailed": "Metin kopyalanamadı",
       "githubMergeConflicts": "GitHub birleştirme çakışmaları bildiriyor. Devam etmek için GitHub’da açın.",
-      "linearSubIssueNotFound": "Alt sorun bulunamadı",
-      "loadLinearSubIssueFailed": "Linear alt sorunu yüklenemedi",
       "mergeFailed": "Birleştirme başarısız oldu",
       "updateGitLabItemFailed": "GitLab öğesi güncellenemedi",
       "updateLinearIssueFailed": "Linear sorunu güncellenemedi",
@@ -10186,6 +10182,34 @@
       "allComputers": "Tüm bilgisayarlar",
       "show": "Göster",
       "workers": "Alt ajanlar"
+    },
+    "threads": {
+      "snoozedUntil": "{{when}} saatine kadar ertelendi",
+      "sessionMissing": "Bu konuşma artık ajan geçmişinde yok.",
+      "reopenFailed": "İleti dizisi yeniden açılamadı.",
+      "snoozeQuarterHour": "15 dakika",
+      "snoozeTomorrow": "Yarın",
+      "snoozeNextWeek": "Gelecek hafta",
+      "snooze": "Ertele",
+      "changed": "İleti dizisi değişti. Tekrar deneyin.",
+      "deleteTitle": "“{{title}}” ileti dizisi silinsin mi?",
+      "delete": "İleti dizisini sil",
+      "markedDone": "Tamamlandı olarak işaretlendi",
+      "snoozeHour": "1 saat",
+      "snoozeThreeHours": "3 saat",
+      "snoozeEarly": "Size ihtiyaç duyarsa veya başarısız olursa erken döner.",
+      "running": "Çalışıyor",
+      "stillRunning": "Hâlâ çalışıyor. Durduğunda yeniden deneyin.",
+      "closeFailed": "İleti dizisinin sekmesi kapatılamadı.",
+      "failed": "İleti dizisi güncellenemedi.",
+      "undo": "Geri al",
+      "back": "Listenize geri döndü",
+      "deleteClosed": "İleti dizisi listenizden kaldırılır. Kayıtlı oturumlar ve çalışma alanı dosyaları korunur.",
+      "deleteOpen": "Sekmesi kapatılır, çalışan ajanlar durdurulur ve ileti dizisi listenizden kaldırılır. Kayıtlı oturumlar ve çalışma alanı dosyaları korunur.",
+      "pickTime": "Saat seçin",
+      "snoozeTime": "Saat",
+      "pickLater": "Daha ileri bir zaman seçin",
+      "snoozeUntil": "{{when}} zamanına kadar ertele"
     }
   },
   "mcpServers": {

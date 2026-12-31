@@ -3,7 +3,7 @@
 // savepoint; bot handoffs from before this existed are backfilled once, in bounded pages.
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
-import { parseTopoSessionAddress } from '../../../../shared/agent-session/identity/topo-session-address'
+import { parseTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
 import { currentRunCoordinatorTopoSessionId } from '../db/runs/run-coordinator-topo-session'
 import { workerSeatGrabSql } from '../db/runs/run-coordinator-mail-routing'
 import { runLifecycleWriteTransaction } from '../db/lifecycle-write-transaction-runner'

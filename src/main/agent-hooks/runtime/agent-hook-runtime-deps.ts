@@ -2,7 +2,7 @@ import { agentHookHostSettings } from '../installation/agent-hook-host-settings'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { AgentStatusObservedPaneIdentities } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
 import type { AgentHookServer } from '../server/agent-hook-server'
-import { isAgentStatusHooksEnabled } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
+import { isAgentStatusHooksEnabled } from '#shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 
 type RuntimeDeps = NonNullable<ConstructorParameters<typeof TopoRuntimeService>[2]>
 

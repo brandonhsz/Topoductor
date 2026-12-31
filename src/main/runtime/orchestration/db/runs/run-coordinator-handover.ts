@@ -3,7 +3,7 @@
 import {
   formatTopoSessionAddress,
   type TopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import type { OrchestrationDb } from '../orchestration-db'
 import {
   mailboxAddressOf,

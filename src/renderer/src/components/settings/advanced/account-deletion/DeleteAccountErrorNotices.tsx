@@ -15,7 +15,7 @@ export type AccountDeletionSubmitFailure =
   | 'after-freeze'
   | 'unknown-outcome'
 
-export function SupportEmailLink(): React.JSX.Element {
+function SupportEmailLink(): React.JSX.Element {
   return (
     <a
       href={ACCOUNT_DELETION_SUPPORT_MAILTO}
@@ -26,7 +26,7 @@ export function SupportEmailLink(): React.JSX.Element {
   )
 }
 
-export function AccountDeletionErrorNotice({
+function AccountDeletionErrorNotice({
   title,
   detail
 }: {

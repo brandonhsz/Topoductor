@@ -9,7 +9,7 @@ import type {
   RefreshCurrentTopoProfileAuthResult,
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileResult
-} from '../../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
 import { SIGN_IN_FAILED_TOAST_ID } from './topo-sign-in-failed-toast-id'
 

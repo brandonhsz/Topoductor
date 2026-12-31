@@ -5,9 +5,9 @@ import { spawnProcess } from '@topo/process-host'
 import {
   desktopAppResourcesPathEnv,
   resolveDesktopBunAotRuntimePath
-} from '../../../../shared/runtime/desktop-bun-aot-runtime'
-import { deleteEnvKeys, nodeModeEnv } from '../../../../shared/runtime/install-sibling-require'
-import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
+} from '#shared/runtime/desktop-bun-aot-runtime'
+import { deleteEnvKeys, nodeModeEnv } from '#shared/runtime/install-sibling-require'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST

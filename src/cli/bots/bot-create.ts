@@ -1,25 +1,16 @@
-// `topo bot create`: makes a bot on the Topo the command reaches (--environment picks a server).
-// `--offer`, from a bot's chat, only shows the owner a card proposing one: a bot never creates a bot.
-import {
-  readInjectedAgentSessionId,
-  readInjectedBotToken
-} from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+// `topo bot create --offer`: shows the owner a card proposing a new bot, which creates nothing until
+// they press Create bot. Creating a bot is the owner's, in Topo.
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { BOT_AGENTS, isBotAgent, type BotAgent } from '#shared/bot-types'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../shared/bot-types'
 import {
   BOTS_CLI_CREATE_RUNTIME_CAPABILITY,
   BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY,
   BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY,
-  BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY,
-  BOTS_TEMPLATES_RUNTIME_CAPABILITY
-} from '../../shared/bot-runtime-capabilities'
+  BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY
+} from '#shared/bot-runtime-capabilities'
 import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
-import {
-  BOT_TEMPLATES,
-  botTemplate,
-  type BotTemplate
-} from '../../shared/bots/create/bot-templates'
-import { proposalCreateParams } from '../../shared/bots/create/bot-proposal'
+import { BOT_TEMPLATES, botTemplate } from '#shared/bots/create/bot-templates'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,
@@ -34,6 +25,10 @@ import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import { formatBot } from './bot'
 import { callBots } from './bot-client'
 import { handedWorkspacesOf } from './bot-create-workspaces'
+import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '../../shared/bot-runtime-capabilities'
+import type { BotTemplate } from '../../shared/bots/create/bot-templates'
+import { proposalCreateParams } from '../../shared/bots/create/bot-proposal'
+import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 const BOT_CANT_CREATE =
   'A bot can’t create a bot. Propose one with --offer; your owner creates it from the card.'

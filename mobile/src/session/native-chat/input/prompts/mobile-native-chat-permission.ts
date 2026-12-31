@@ -28,7 +28,7 @@ export function mobileChatPermissionKey(permission: MobileChatPermission): strin
 
 export type PermissionOption = MobileChatPermission['options'][number]
 
-export type TwoButtonApprovalSplit = {
+type TwoButtonApprovalSplit = {
   allow: PermissionOption
   session: PermissionOption
   deny: PermissionOption

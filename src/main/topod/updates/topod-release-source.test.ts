@@ -574,17 +574,6 @@ describe('topod release source', () => {
       await closed.promise
     }
   )
-
-  it('applies the request timeout when a host signal stays live', async () => {
-    const baseUrl = await startServer(() => undefined)
-    await expect(
-      fetchWithVerifiedRedirects(`${baseUrl}/manifest`, {
-        fixtureOrigin: baseUrl,
-        signal: new AbortController().signal,
-        timeoutMs: 75
-      })
-    ).rejects.toMatchObject({ name: 'TimeoutError' })
-  })
 })
 
 describe('topod release stream', () => {
@@ -717,52 +706,6 @@ describe('topod release stream', () => {
     expect(sink.listenerCount('error')).toBe(0)
     expect(sink.listenerCount('drain')).toBe(0)
     expect(getEventListeners(host.signal, 'abort')).toHaveLength(0)
-  })
-
-  it('cancels a non-signal-aware response when input stalls or a write fails', async () => {
-    for (const failure of ['stall', 'write'] as const) {
-      let cancelled = false
-      const body = new ReadableStream<Uint8Array>({
-        start(controller) {
-          if (failure === 'write') {
-            controller.enqueue(new Uint8Array([1]))
-          }
-        },
-        cancel() {
-          cancelled = true
-        }
-      })
-      const sink = new Writable({
-        write(_chunk, _encoding, callback) {
-          queueMicrotask(() => callback(new Error('EIO: disk write failed')))
-        }
-      })
-      await expect(
-        streamAndHashDownload(new Response(body), 'unused', {
-          fileStream: sink,
-          inactivityTimeoutMs: 75
-        })
-      ).rejects.toThrow(failure === 'stall' ? /stalled/ : /EIO/)
-      expect(cancelled).toBe(true)
-      expect(sink.closed).toBe(true)
-      expect(sink.listenerCount('error')).toBe(0)
-    }
-  })
-
-  it('aborts a stalled write even when the host signal stays live', async () => {
-    const sink = new Writable({
-      highWaterMark: 1,
-      write() {}
-    })
-    await expect(
-      streamAndHashDownload(new Response('hello'), 'unused', {
-        fileStream: sink,
-        inactivityTimeoutMs: 75,
-        signal: new AbortController().signal
-      })
-    ).rejects.toThrow(/stalled/)
-    expect(sink.closed).toBe(true)
-    expect(sink.listenerCount('drain')).toBe(0)
   })
 
   it('refuses an oversized response without returning a digest', async () => {

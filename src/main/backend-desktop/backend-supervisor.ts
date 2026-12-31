@@ -3,18 +3,15 @@ import { DesktopRuntimeSenderLifecycle } from '../window/desktop-runtime-sender-
 import { BACKEND_DOCUMENT_OPEN } from '#shared/backend/backend-service-constants'
 import { BACKEND_RUNTIME_CLEANUP_CONNECTION_METHOD } from '#shared/backend/backend-runtime-contract'
 import { app, ipcMain, type IpcMainEvent, type UtilityProcess, type WebContents } from 'electron'
-import type {
-  BackendPortRpc,
-  BackendPortRpcCallOptions
-} from '../../shared/backend/backend-port-rpc'
+import type { BackendPortRpc, BackendPortRpcCallOptions } from '#shared/backend/backend-port-rpc'
 import {
   BACKEND_PORT_REQUEST,
   BACKEND_STALL_REPORT,
   type AutomationUsageClient,
   type BackendConnectionState,
   type BackendSupervisorRole
-} from '../../shared/backend/backend-service-contract'
-import { isDesktopCoreOwnerBackend } from '../../shared/backend/desktop-core-owner-switch'
+} from '#shared/backend/backend-service-contract'
+import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
 import { ManagedTopodEventWindow } from '../managed-server/lifecycle/topod-managed-event-window'
 import { TOPOD_SHUTDOWN_DEADLINE_MS } from '../topod/host-lifecycle/managed-stop/topod-stop-deadlines'
 import {

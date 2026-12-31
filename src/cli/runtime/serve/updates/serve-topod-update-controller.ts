@@ -9,6 +9,7 @@ import {
   createLocalTopodHostTransport,
   getRemoteHostPlatform
 } from '../../../../main/managed-server/topod-serve-update-runtime'
+import { errorMessage } from '#shared/errors/error-message'
 import type { TopodBunFailure } from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import { redactingSpawn, shouldRedactSupervisedStdout } from '../startup/serve-pairing-redaction'
 import { serveSignalExitError } from '../startup/serve-signal-exit-diagnostic'
@@ -19,7 +20,8 @@ import type { RunningTopodCandidate } from './serve-topod-cutover-result'
 import { stopServeChildAndWait } from './serve-topod-candidate-launch'
 import { trackSupervisedBunFailures } from './serve-topod-bun-failures'
 import { bunServerFailure, watchBunServerAnswers } from './serve-topod-bun-watch'
-import type { ServeChildExit } from './serve-topod-pending-intent'
+import { requestTopodGoBack } from './serve-topod-go-back'
+import { writeTopodUpdateFailureNotice, type ServeChildExit } from './serve-topod-pending-intent'
 import { reexecSupervisorIntoSlot } from './serve-topod-slot-reexec'
 import type {
   ResolvedActiveTopodSlot,
@@ -42,6 +44,8 @@ export type SupervisedTopodOutcome =
 export type SupervisedTopodUpdate = {
   /** Runs one server generation to its exit and settles the cutover it asked for, if any. */
   runGeneration: (appImageRelaunchTarget: string | null) => Promise<number>
+  /** Returns to the build a recent update replaced; true once that build serves this profile's current state. */
+  goBack: (failure: string) => Promise<boolean>
   /** What the last generation's exit means; read once per run. */
   takeOutcome: () => SupervisedTopodOutcome
   /** Stops and waits for a committed server no generation has taken over yet, so a stop leaves none behind. */
@@ -239,8 +243,52 @@ export function createSupervisedTopodUpdate(
     return currentOutcome() === 'failed' ? 1 : code
   }
 
+  const goBack = async (failure: string): Promise<boolean> => {
+    try {
+      const target = await requestTopodGoBack({ appRoot, userDataPath, conn, host, log })
+      if (target.kind === 'not-an-update' || stopped()) {
+        return false
+      }
+      if (target.kind === 'refused') {
+        log(`[serve] Could not go back to the previous Topo: ${target.reason}`)
+        return false
+      }
+      const { intent } = target
+      const failed = intent.fromVersion
+      log(`[serve] Topo ${failed} keeps failing; going back to ${intent.candidateAppVersion}.`)
+      // Before the switch: the server it starts reads this once, as it starts.
+      await writeTopodUpdateFailureNotice(
+        userDataPath,
+        failed,
+        `Topo ${failed} kept stopping on this server, so it went back to ${intent.candidateAppVersion}. Last failure: ${failure}`
+      )
+      const result = await (options.cutover ?? executeSupervisedTopodCutover)({
+        ...options,
+        exit: { pid: null, code: null, signal: null },
+        request: intent,
+        log
+      })
+      if (result.kind !== 'activated') {
+        const why = 'reason' in result ? result.reason : 'it did not start either.'
+        log(`[serve] Could not go back to ${intent.candidateAppVersion}: ${why}`)
+        await writeTopodUpdateFailureNotice(
+          userDataPath,
+          failed,
+          `Topo ${failed} kept stopping on this server. Last failure: ${failure}`
+        )
+        return false
+      }
+      adopt = result.running
+      return true
+    } catch (error) {
+      log(`[serve] Could not go back to the previous Topo: ${errorMessage(error)}`)
+      return false
+    }
+  }
+
   return {
     runGeneration,
+    goBack,
     takeOutcome: () => {
       const taken = outcome
       outcome = 'none'

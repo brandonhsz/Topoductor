@@ -1,14 +1,14 @@
-import type { PersistedUIState } from '../../../shared/topo-profiles/persisted-ui-state-types'
-import type { UiMutateTopoHookTrustParams } from '../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
+import type { PersistedUIState } from '#shared/topo-profiles/persisted-ui-state-types'
+import type { UiMutateTopoHookTrustParams } from '#shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import {
   applyTopoHookTrustMutation,
   approvedTopoHookContentHashes,
   type TopoHookTrustKind
-} from '../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+} from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
 import type {
   PersistedTrustedTopoHookRepo,
   PersistedTrustedTopoHooks
-} from '../../../shared/workspace-setup/topo-yaml-hook-types'
+} from '#shared/workspace-setup/topo-yaml-hook-types'
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 
 type HookTrustStore = Pick<

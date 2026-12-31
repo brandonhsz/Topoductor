@@ -1,11 +1,11 @@
 import { defineFixture, type ComponentFixture } from '../../../component-fixtures/component-fixture'
-import { updaterCodedMessage } from '../../../../../shared/updater/updater-failure-copy'
-import type { RemoteServerUpdateEntry } from '../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
+import type { RemoteServerUpdateEntry } from '#shared/remote-runtime/host-updates/remote-server-update-coordinator'
 import {
   TOPOD_UPDATE_CHATS_RUNNING_CODE,
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   topodUpdateConsent
-} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { managedServerOutcomeLabel } from '@/runtime/hosts/updates/managed-server-copy'
 import { useAppStore } from '@/store'
 import {

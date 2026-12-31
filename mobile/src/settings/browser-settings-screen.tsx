@@ -22,7 +22,7 @@ function linkModeOptions(
     },
     {
       value: 'topo-browser',
-      label: t('settings.browserSettingsScreen.desktopBrowser', 'Topo browser on desktop'),
+      label: t('settings.browserSettingsScreen.desktopBrowser', 'Topo browser on your computer'),
       subtitle: t('settings.browserSettingsScreen.desktopHint', 'Streamed from your computer')
     },
     {

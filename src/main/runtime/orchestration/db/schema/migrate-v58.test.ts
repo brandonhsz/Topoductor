@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import Database from '../../../../sqlite/sync-database'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { OrchestrationDb } from '../orchestration-db'
 
 describe('v58 dispatch creator answer delivery ids', () => {

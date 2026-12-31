@@ -16,7 +16,7 @@ import {
   websocketPayloadToUint8SyncOrAsync
 } from '../encryption/websocket-payload-bytes'
 
-export type DirectSocketFramingEvents = {
+type DirectSocketFramingEvents = {
   onReadyAccepted: () => void
   onAuthenticated: () => void
   onText: (plaintext: string) => void

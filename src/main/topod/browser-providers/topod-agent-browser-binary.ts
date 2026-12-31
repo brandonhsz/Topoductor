@@ -4,8 +4,8 @@ import { dirname, join } from 'node:path'
 import {
   agentBrowserDependencyBinaryPath,
   topodAgentBrowserNativeName
-} from '../../../shared/remote-runtime/topod-distribution/topod-agent-browser-name'
-import { installSiblingDir } from '../../../shared/runtime/install-sibling-require'
+} from '#shared/remote-runtime/topod-distribution/topod-agent-browser-name'
+import { installSiblingDir } from '#shared/runtime/install-sibling-require'
 import {
   currentWorkerEntryLayout,
   resolveDevCheckoutRoot,

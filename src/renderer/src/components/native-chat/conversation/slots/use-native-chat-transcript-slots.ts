@@ -9,7 +9,7 @@ import {
   NATIVE_CHAT_LIVE_LINE_SPACE,
   nativeChatLiveLine,
   type NativeChatLiveLine
-} from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
+} from '#shared/native-chat/transcript/row-content/native-chat-live-line'
 import { useShallow } from '@/store/shallow'
 import {
   isNativeChatThoughtHeadline,
@@ -17,11 +17,11 @@ import {
   nativeChatLiveTail,
   type NativeChatLiveTail
 } from '#shared/native-chat/tools/native-chat-live-step'
-import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
+import { isNativeChatRowInLiveWorkingTurn } from '#shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { useNativeChatLiveStep } from './native-chat-transcript-tail-row'
 import type { NativeChatTranscriptSlotsHookInput } from './native-chat-transcript-input'
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { useNativeChatWorkers } from '../../native-chat-workers-context'
 import { useBotForChat } from '@/lib/bots/workspaces/bot-workspace'
 import { useResolvedAskMessageIds } from '../../bot-items/bot-item-live-read'

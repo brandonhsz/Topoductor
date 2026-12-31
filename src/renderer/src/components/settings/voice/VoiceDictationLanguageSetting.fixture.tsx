@@ -1,13 +1,10 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultVoiceSettings } from '../../../../../shared/topo-profiles/constants'
+import { getDefaultVoiceSettings } from '#shared/topo-profiles/constants'
 import {
   DICTATION_LANGUAGES,
   SENSE_VOICE_DICTATION_LANGUAGES
-} from '../../../../../shared/speech/models/dictation-language'
-import type {
-  SpeechModelManifest,
-  SpeechModelType
-} from '../../../../../shared/speech/speech-types'
+} from '#shared/speech/models/dictation-language'
+import type { SpeechModelManifest, SpeechModelType } from '#shared/speech/speech-types'
 import { VoiceDictationLanguageSetting } from './VoiceDictationLanguageSetting'
 
 function model(

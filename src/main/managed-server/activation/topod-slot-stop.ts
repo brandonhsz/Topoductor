@@ -1,5 +1,5 @@
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { TOPOD_PID_FILENAME } from '../install/topod-remote-host-support'
 import {

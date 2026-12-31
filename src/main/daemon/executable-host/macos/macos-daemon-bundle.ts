@@ -5,7 +5,7 @@ import { runProcess } from '@topo/process-host'
 import { DEFAULT_PROCESS_TIMEOUT_MS, type ProcessResult } from '@topo/process-host/process-spec'
 import { cloneMacTree } from '../../../filesystem/macos-tree-clone'
 import { rm } from '../../../filesystem/asar-transparent-fs'
-import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import { DAEMON_V8_FLAGS } from '../../launch/daemon-launched-child-spawn'
 import { ensurePrivateDirAsync } from '../../endpoint/publication/daemon-private-file-modes'
 import {

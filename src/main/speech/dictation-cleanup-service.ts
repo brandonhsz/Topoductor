@@ -11,9 +11,9 @@ import {
   dictationTermsFor,
   type DictationTerm
 } from '#shared/speech/dictation/dictation-dictionary'
-import { isDictationTone, type DictationTone } from '#shared/speech/dictation/dictation-tone'
 import type { UiLanguage } from '#shared/i18n/ui-language'
 import type { DictationContext, VoiceSettings } from '#shared/speech/speech-types'
+import { isDictationTone, type DictationTone } from '#shared/speech/dictation/dictation-tone'
 import { getCommitMessageModel } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   prepareLocalCommitMessageAgentEnv,

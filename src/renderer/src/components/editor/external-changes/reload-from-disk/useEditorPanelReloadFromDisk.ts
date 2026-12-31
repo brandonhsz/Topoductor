@@ -16,15 +16,15 @@ import {
   isLocalFileWatchPaused,
   useLocalFileWatchPaused
 } from '@/lib/editor/external-changes/editor-watch-pause-store'
-import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import {
   isUnwatchedWslHostDrivePath,
   isWslHostDistroDown
 } from '@/lib/workspace/wsl-host-windows-drive-watch'
 
-export const TOPO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'topo:editor-request-reload-from-disk'
+const TOPO_EDITOR_REQUEST_RELOAD_FROM_DISK_EVENT = 'topo:editor-request-reload-from-disk'
 
-export type EditorRequestReloadFromDiskDetail = { fileId: string; claim: () => void }
+type EditorRequestReloadFromDiskDetail = { fileId: string; claim: () => void }
 
 /** Reveal/focus checks run only while auto-reload is paused; this keeps a burst of focus events to one read. */
 const PAUSED_CHECK_DEBOUNCE_MS = 500

@@ -1,4 +1,4 @@
-import { assertClipboardImageByteLengthWithinLimit } from '../../../shared/clipboard/clipboard-image'
+import { assertClipboardImageByteLengthWithinLimit } from '#shared/clipboard/clipboard-image'
 import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import { relayedWslHostCall } from '../../runtime/environments/relayed-wsl/relayed-wsl-host-calls'
 

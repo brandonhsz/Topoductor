@@ -1,6 +1,6 @@
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
-import { isBunStandaloneRuntime } from '../../../../shared/runtime/bun-compiled-executable'
+import { isBunStandaloneRuntime } from '#shared/runtime/bun-compiled-executable'
 import {
   currentWorkerEntryLayout,
   type WorkerEntryLayout

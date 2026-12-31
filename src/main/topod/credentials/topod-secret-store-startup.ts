@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { prepareTopodSecretStore } from '../host-runtime/topod-host-adapters'
 
 export async function prepareTopodSecretStoreAndMigrate(userDataPath: string): Promise<void> {
-  const { getSecretStore } = await import('../../../shared/secure-storage/secret-store')
+  const { getSecretStore } = await import('#shared/secure-storage/secret-store')
   const { reportSecretProtectionGap } = await import('../../host/secret-protection-report')
   const { migratePlaintextCredentials, topodCredentialRoot } =
     await import('./topod-plaintext-credential-migration')

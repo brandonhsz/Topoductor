@@ -4208,10 +4208,13 @@
         "nodeDownloadMirrorTried": "Topo couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.",
         "nodeDownloadNoMirror": "Topo couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.",
         "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
+        "setUpCommandFailed": "Topo couldn’t finish setting up {{distro}}. Try again.",
+        "setUpCommandUnanswered": "{{distro}} didn’t answer in time while Topo was setting it up. Try again.",
         "sshManaged": "{{distro}} already runs the Topo server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.",
         "wsl1": "{{distro}} runs WSL 1, which Topo no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}"
       },
       "statusDetails": {
+        "distroStoppedMeanwhile": "{{distro}} stopped before Topo was done. Topo starts it again only when you ask it to.",
         "downloadingNode": "Downloading Node.js, which the Topo server needs. This can take several minutes on a slow connection.",
         "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Topo server needs. This can take several minutes on a slow connection.",
         "guestUnanswered": "The distro is running but didn’t answer Topo’s check.",

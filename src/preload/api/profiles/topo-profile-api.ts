@@ -2,7 +2,7 @@ import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartArgs,
   DesktopAccountDeletionStartResult
-} from '../../../shared/topo-profiles/account-deletion'
+} from '#shared/topo-profiles/account-deletion'
 import type {
   TopoCloudSignInProgress,
   ConnectCurrentTopoProfileResult,
@@ -23,7 +23,7 @@ import type {
   SwitchTopoProfileResult,
   TransferTopoProfileProjectArgs,
   TransferTopoProfileProjectResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type {
   TopoProfileOrgInviteRevokeArgs,
   TopoProfileOrgMemberChangeRoleArgs,
@@ -36,7 +36,7 @@ import type {
 import type {
   TopoCloudConsoleOpenArgs,
   TopoCloudConsoleOpenResult
-} from '../../../shared/topo-cloud-console'
+} from '#shared/topo-cloud-console'
 
 export type TopoProfileApi = {
   /** True when main detected an OS managed policy at birth, before async authStatus resolves. */

@@ -8,12 +8,12 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { TopoProfileSignOutConfirmDialog } from '../../../topo-profiles/TopoProfileSignOutConfirmDialog'
 import { TopoSignInButton, TopoSignInWaitNotice } from '../../../topo-profiles/TopoSignInProgress'
-import { isTopoCloudConsoleAvailable } from '../../../../../../shared/topo-cloud-console'
+import { isTopoCloudConsoleAvailable } from '#shared/topo-cloud-console'
 import {
   getDesktopReportingOrgIds,
   getTopoCloudTeamCapabilities
-} from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/topo-profiles/topo-cloud-team-policy'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { connectorAskerInitials } from '#shared/connectors/connector-message-asker-view'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '@/components/settings/form-controls/SettingsNavigationRow'

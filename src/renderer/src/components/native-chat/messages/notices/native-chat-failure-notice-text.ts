@@ -1,11 +1,11 @@
 import type { Translate } from '@/i18n/use-translate'
-import type { AgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import { commandUnavailableText } from '#shared/agent-session/failures/agent-session-command-refusal-words'
 import {
   agentCliInstallationFailureWords,
   sayAgentSessionFailureEnglish
-} from '../../../../../../shared/agent-session/failures/agent-session-failure-copy'
-import { agentSessionFailureSentence } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
+} from '#shared/agent-session/failures/agent-session-failure-copy'
+import { agentSessionFailureSentence } from '#shared/agent-session/failures/agent-session-failure-words'
 import { structuredAgentSessionHostPlace } from '../../pane/ownership/use-structured-agent-session-host-label'
 import { agentSessionGoalControlWords } from '../../session/goals/agent-session-goal-control-words'
 import { agentSessionRestartNoteText } from './agent-session-restart-note-text'

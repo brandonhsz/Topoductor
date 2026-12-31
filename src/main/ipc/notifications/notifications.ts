@@ -7,14 +7,14 @@ import { BaseWindow, BrowserWindow, Notification, app, ipcMain, powerMonitor } f
 import { readDesktopAwayState } from '../../notifications/desktop-away-state'
 import { closeDesktopNotification } from '../../notifications/desktop-notification'
 import type { Store } from '../../persistence/loading-store/store'
-import {
-  isNotificationAttentionAcknowledgement,
-  type NotificationAttentionAcknowledgement,
-  type NotificationDismissResult,
-  type NotificationDispatchRequest,
-  type NotificationDispatchResult,
-  type StructuredNotificationRead
-} from '../../../shared/notifications/notification-settings-types'
+import type {
+  NotificationAttentionAcknowledgement,
+  NotificationDismissResult,
+  NotificationDispatchRequest,
+  NotificationDispatchResult,
+  StructuredNotificationRead
+} from '#shared/notifications/notification-settings-types'
+import { isNotificationAttentionAcknowledgement } from '#shared/notifications/notification-settings-types'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { setTrayAttention } from '../../tray/system-tray'
 import { requestDockAttention } from '../../dock/dock-attention'

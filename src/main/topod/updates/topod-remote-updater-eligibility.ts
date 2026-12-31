@@ -1,5 +1,5 @@
 // Cheap install facts only: nothing here may import the archive, staging or updater graph.
-import { access, constants, mkdir, readFile, realpath, rm, stat } from 'node:fs/promises'
+import { access, constants, mkdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
@@ -27,7 +27,10 @@ import type { LinuxServerArch, resolveTopodReleaseTarget } from './topod-release
 import type { stageAndPreflightTopodRelease } from './topod-remote-updater-staging'
 import type { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
+import {
+  setRemoteServerUpdaterUnavailable,
+  type RemoteServerUpdateScheduleHost
+} from '../../runtime/hosts/management/remote-server-updater'
 import { TOPOD_ACTIVATION_FILENAME } from '../../managed-server/activation/topod-activation-record'
 import {
   TOPOD_ACTIVATION_TRANSACTION_DIRNAME,
@@ -131,8 +134,8 @@ export type TopodRemoteUpdaterController = {
     runtimeId: string,
     options?: RemoteServerUpdateInstallOptions
   ) => Promise<RemoteServerUpdateInstallResult>
-  /** Looks for a newer release by itself from now until close. */
-  startBackgroundChecks: (isEnabled: () => boolean) => void
+  /** Keeps itself updated from now until close. */
+  startSchedule: (host: RemoteServerUpdateScheduleHost) => void
   close: () => Promise<void>
 }
 
@@ -244,6 +247,26 @@ export async function readInitialTopodUpdateStatus(userDataPath: string): Promis
     // No readable notice: nothing failed that a client is waiting on.
   }
   return { state: 'idle' }
+}
+
+/** Every version that failed to install here. A client's check clears the note above, so they are kept
+ *  apart: a self-updating server must not restart onto one again. */
+export async function rememberFailedTopodVersion(
+  userDataPath: string,
+  initial: UpdateStatus
+): Promise<ReadonlySet<string>> {
+  const path = join(userDataPath, TOPOD_REMOTE_DIRNAME, 'failed-update-versions')
+  const saved = await readFile(path, 'utf8').catch(() => '')
+  const versions = new Set(saved.split('\n').filter(Boolean))
+  if (initial.state === 'error' && initial.version && !versions.has(initial.version)) {
+    versions.add(initial.version)
+    await writeFile(path, `${[...versions].join('\n')}\n`, { mode: 0o600 }).catch(
+      (error: unknown) => {
+        console.warn('[topod] Could not remember the version that failed to install:', error)
+      }
+    )
+  }
+  return versions
 }
 
 /** Durable before the reply: the supervisor acts on this file once this server has stopped. */

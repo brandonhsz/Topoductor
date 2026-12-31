@@ -2,7 +2,7 @@ import type { TopoAccountService } from '../../topo-profiles/topo-account-servic
 import type {
   AiVaultPrepareSessionResumeArgs,
   AiVaultPrepareSessionResumeResult
-} from '../../../shared/ai-vault/resume/ai-vault-resume-preparation'
+} from '#shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { RendererShutdownCheckpointService } from '../../core-desktop/renderer-shutdown-checkpoint-service'
 import type { DeviceRegistry } from '../../runtime/rpc/server/pairing/device-registry'

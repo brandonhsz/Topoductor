@@ -33,7 +33,10 @@ export type TopodReleaseTarget = {
 }
 
 /** Version alone is not identity: a tag can be republished, and two releases can list one checksum. */
-function isSameTopodRelease(staged: TopodReleaseTarget, checked: TopodReleaseTarget): boolean {
+export function isSameTopodRelease(
+  staged: TopodReleaseTarget,
+  checked: TopodReleaseTarget
+): boolean {
   return (
     staged.tag === checked.tag &&
     staged.version === checked.version &&

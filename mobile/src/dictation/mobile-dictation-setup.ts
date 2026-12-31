@@ -195,7 +195,7 @@ export async function fetchDictationSetup(
     throw new DictationHostUpdateError(
       translate(
         'dictation.setup.desktopUpdateRequired',
-        'Update the paired desktop Topo app to use mobile voice settings.'
+        'Update Topo on your computer to change voice settings from this phone.'
       )
     )
   }

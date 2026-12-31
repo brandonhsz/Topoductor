@@ -31,7 +31,7 @@ import type {
 } from './phone-shared-agent-store'
 
 // Topo Cloud's requestWaitMs: a held message not delivered by then is dropped.
-export const HELD_WAIT_MS = 24 * 60 * 60 * 1000
+const HELD_WAIT_MS = 24 * 60 * 60 * 1000
 
 /** `unshared`: Topo Cloud knows no such share for this credential any more (revoked). */
 export type HoldResult = 'held' | 'too-large' | 'unshared' | 'failed'

@@ -31,6 +31,7 @@ import {
   supervisedTopodSlotOptions
 } from './serve-topod-recovery-options'
 import {
+  isGoingBack,
   reportAbandonedTopodActivationIntent,
   reportInterruptedTopodUpdate
 } from './serve-topod-pending-intent'
@@ -83,7 +84,7 @@ async function recoverInterruptedActivation(
       const restored =
         (!baseOutranksActiveSlot(base, recordBefore) && recordBefore.activeAppVersion) ||
         base.appVersion
-      if (candidateAppVersion) {
+      if (candidateAppVersion && !isGoingBack(candidateAppVersion, restored)) {
         // A failed report must not keep the restored server down.
         await reportInterruptedTopodUpdate(
           options.userDataPath,

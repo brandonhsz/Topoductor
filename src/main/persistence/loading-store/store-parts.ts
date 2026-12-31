@@ -36,8 +36,8 @@ import { TopodStayedTabImportPersistence } from '../migrating-topod-catalog/stay
 import { TopodCommitDurability } from '../migrating-topod-catalog/catalog-commit/topod-commit-durability'
 import { TopodMigrationBlobInstallPersistence } from '../migrating-topod-catalog/blob-transfer/topod-migration-blob-install-persistence'
 import { areHostBotsEnabled } from '../../bots/access/bot-team-policy'
-import { botOfHomeWorkspace } from '../../../shared/bots/workspaces/bot-homes'
-import { botHome } from '../../../shared/bots/chats/bot-home-of'
+import { botOfHomeWorkspace } from '#shared/bots/workspaces/bot-homes'
+import { botHome } from '#shared/bots/chats/bot-home-of'
 
 export type StoreParts = ReturnType<typeof createStoreParts>
 

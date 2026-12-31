@@ -31,7 +31,7 @@ type ThemeStepProps = {
   onLookBaselineChange: (settings: GlobalSettings) => void
 }
 
-export function applyOnboardingThemeSelection(
+function applyOnboardingThemeSelection(
   id: GlobalSettings['theme'],
   onThemeChange: (theme: GlobalSettings['theme']) => void,
   updateSettings: (updates: Partial<GlobalSettings>) => Promise<void>

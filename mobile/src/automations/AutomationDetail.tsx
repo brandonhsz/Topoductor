@@ -34,6 +34,8 @@ import { automationDefinitionStepLines } from './automation-run-workflow-present
 export function AutomationDetail(props: {
   row: MobileAutomationRow
   client: RpcClient | null
+  enabled: boolean
+  connected: boolean
   disabled: boolean
   projectName: string | undefined
   onToggle: (enabled: boolean) => void
@@ -146,9 +148,9 @@ export function AutomationDetail(props: {
                 'Run {{name}} on schedule',
                 { name: automation.name }
               )}
-              value={automation.enabled}
+              value={props.enabled}
               onValueChange={props.onToggle}
-              disabled={props.disabled}
+              disabled={!props.connected}
             />
           }
         />

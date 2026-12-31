@@ -15,6 +15,9 @@ export const WSL_HOST_ADD_REFUSAL_COPY = {
     '{{distro}} stopped while Topo was setting it up. Add it again to start it.',
   distroUnverifiable:
     'WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.',
+  setUpCommandFailed: 'Topo couldn’t finish setting up {{distro}}. Try again.',
+  setUpCommandUnanswered:
+    '{{distro}} didn’t answer in time while Topo was setting it up. Try again.',
   distroListUnavailable:
     'Windows didn’t give Topo its list of installed WSL distros. Try again in a moment.',
   wsl1: '{{distro}} runs WSL 1, which Topo no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}',
@@ -43,6 +46,8 @@ export const WSL_HOST_STATUS_DETAIL_COPY = {
     other: 'Could not restart the Topo server in {{distro}} after {{count}} attempts'
   },
   serviceUnconfirmed: 'The WSL service did not confirm whether the distro runs.',
+  distroStoppedMeanwhile:
+    '{{distro}} stopped before Topo was done. Topo starts it again only when you ask it to.',
   peerCheckFailed:
     'Topo couldn’t ask the WSL host whether another Topo on this computer still uses it: {{detail}}',
   removalUnrecorded: 'Topo couldn’t record what this Remove left running: {{detail}}',

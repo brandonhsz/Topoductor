@@ -1,5 +1,5 @@
 import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/records/agent-session-record-store-serving'
-import { closeEnvironmentStore } from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
+import { closeEnvironmentStore } from '#shared/remote-runtime/host-store/runtime-environment-store-worker-client'
 import { worktreeRemovalLifetime } from '../../workspaces/removal/worktree-removal-lifetime'
 import { setRuntimeBrowserCommandsFactory } from '../../runtime/browser/installation/runtime-browser-commands-factory'
 import { markHostShuttingDown } from '../../host/host-shutdown-state'
@@ -10,7 +10,7 @@ import {
 import { startTopodBrowserProvider } from '../browser-providers/topod-browser-startup'
 import { BackendServiceLifetime } from '../../backend/service-composition'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
-import type { TopodManagedStopInstance } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopInstance } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { acquireTopodInstanceLock } from '../instance-lock/topod-instance-lock'
 import { endedContainerLockNonce } from '../instance-lock/topod-lock-holder-socket'
 import {
@@ -18,11 +18,11 @@ import {
   topodRunFailed,
   recordTopodPreviousUnexpectedExit
 } from './topod-unexpected-exit'
-import { TOPOD_BUNDLED_LAUNCHER_ENV } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_BUNDLED_LAUNCHER_ENV } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import { topodCandidateUncommitted, topodSupervisorOwnsLifetime } from './topod-supervisor-channel'
 import { admitTopodToProfile } from './topod-candidate-profile-admission'
 import { resolveTopodExitCode } from '../serve-startup/topod-exit-code'
-import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../shared/app-lifecycle/launch/single-instance-exit-code'
+import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '#shared/app-lifecycle/launch/single-instance-exit-code'
 import { recordAgentSessionRuntimeEnd } from '../../runtime/agent-session/records/agent-session-runtime-end-record'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { AgentSessionRecordStoreStartupOpen } from '../../runtime/agent-session/records/local-agent-session-record-store-startup-open'

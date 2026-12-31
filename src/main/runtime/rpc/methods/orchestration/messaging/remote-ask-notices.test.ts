@@ -4,7 +4,7 @@ import type { TopoRuntimeService } from '../../../../topo-runtime'
 import { openRemoteRunLink } from '../../../../orchestration/db/remote-owned/remote-run-links'
 import { getRemoteOwnedQuestion } from '../../../../orchestration/db/remote-owned/remote-dispatch-records'
 import { startRestingQuestionReconciler } from '../../../../orchestration/mailbox/questions/question-reconciler.test-fixture'
-import { testTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { remoteAskNotices, retryRemoteAskNotices } from './remote-ask-notices'
 
 const call = vi.hoisted(() => ({ send: vi.fn() }))

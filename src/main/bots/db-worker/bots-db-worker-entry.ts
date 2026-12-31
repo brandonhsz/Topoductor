@@ -19,10 +19,10 @@ import {
   type BotsDbWorkerResponse
 } from './bots-db-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+import { errorMessage } from '#shared/errors/error-message'
 import { BrainStore } from '../../brain/brain-store'
 import { brainExportDir, callBrainOp, isBrainOp } from '../../brain/brain-ops'
 import { BrainError } from '../../../shared/brain/brain-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 
 installWorkerSendLedger('topo-bots-db')
 

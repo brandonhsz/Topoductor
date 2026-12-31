@@ -1,5 +1,5 @@
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { TopodManagedStopContext } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopContext } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 export type TopodOptions = {
   port?: number

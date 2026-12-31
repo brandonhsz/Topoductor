@@ -7,10 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { dirname } from 'node:path'
 import { writeRollingFileBackup } from '../filesystem/rolling-file-backup'
-import {
-  bestEffortFsyncDirectorySync,
-  fsyncFileSync
-} from '../../shared/secure-storage/secure-file'
+import { bestEffortFsyncDirectorySync, fsyncFileSync } from '#shared/secure-storage/secure-file'
 import {
   createDefaultLocalTopoProfile,
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
@@ -21,7 +18,7 @@ import {
   type TopoProfileIndex,
   type TopoProfileListState,
   type TopoProfileSummary
-} from '../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import {
   getTopoProfileDataFile,
   getTopoProfileDirectory,

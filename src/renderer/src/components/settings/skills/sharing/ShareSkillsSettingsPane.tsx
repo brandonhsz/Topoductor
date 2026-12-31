@@ -16,10 +16,10 @@ import {
 } from '../../host-scope/use-host-setting'
 import { useLocalHostRename } from '@/runtime/hosts/display/saved-host-name'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
-import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
+import { getLocalExecutionHostLabel } from '#shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 
 type HowToStep = { key: string; title: string; description: string }
 

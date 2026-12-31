@@ -6,7 +6,7 @@ import {
 } from './terminal-fit/pane-fit-resize-observer'
 import { clearPendingSplitScrollRestore } from './terminal-scroll/pane-split-scroll'
 import { cancelDeferredScrollRestore } from './terminal-scroll/pane-scroll'
-import { activateTopoTerminalUnicodeProvider } from '../../../../shared/terminal/appearance/terminal-unicode-provider'
+import { activateTopoTerminalUnicodeProvider } from '#shared/terminal/appearance/terminal-unicode-provider'
 import { attachTerminalMouseWheelMultiplier } from './terminal-input/pane-terminal-mouse-wheel'
 import { attachTerminalScrollIntentTracking } from './terminal-scroll/terminal-scroll-intent-dom-tracking'
 import {

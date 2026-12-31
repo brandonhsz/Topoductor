@@ -23,7 +23,6 @@
       "antigravityChanged": "本机账户已更改，在启动 agy 之前再次选择已保存的账户",
       "antigravitySwitched": "已切换到 {{account}}。新聊天现在就会使用它，正在执行本轮的聊天会在下一条消息时切换",
       "antigravitySwitchFailed": "Antigravity 账户更新失败",
-      "pairingInvalidMessage": "请将此手机与桌面重新配对，以查看其账户",
       "weeklyWindow": "7天",
       "signedOut": "已退出登录",
       "addAccount": "添加账户",
@@ -246,17 +245,17 @@
       "doneReordering": "完成排序",
       "title": "终端",
       "predictiveEchoOff": "关闭",
-      "predictiveEchoOffDetail": "等待主机回显每一次按键。",
+      "predictiveEchoOffDetail": "电脑响应后才显示字母。",
       "predictiveEchoAuto": "自动",
-      "predictiveEchoAutoDetail": "在高延迟连接上自动预测输入。",
+      "predictiveEchoAutoDetail": "仅在连接较慢时。",
       "predictiveEchoAlways": "始终",
-      "predictiveEchoAlwaysDetail": "在提示符确认回显后预测输入。",
+      "predictiveEchoAlwaysDetail": "在任何连接上，提示符显示你的输入后生效。",
       "predictiveEchoStyleUnderline": "下划线",
       "predictiveEchoStyleDim": "变暗",
       "predictiveEchoStyleNone": "无",
       "typingHeading": "输入",
-      "predictiveEchoFooter": "预测性本地回显会在慢速连接上立即显示输入的字符。密码和隐藏光标的界面仍保持隐藏。",
-      "predictiveEcho": "预测性本地回显",
+      "predictiveEchoFooter": "在电脑响应之前显示字母。",
+      "predictiveEcho": "立即显示输入",
       "predictiveEchoStyle": "预测文本样式"
     },
     "pairing": {
@@ -297,9 +296,6 @@
       "openOn": "正在另一台电脑上显示",
       "offlineNamed": "{{device}} 已离线",
       "offline": "显示此页面的电脑已离线"
-    },
-    "addressField": {
-      "urlPlaceholder": "URL"
     },
     "bottomBar": {
       "typeOnPage": "在页面中输入",
@@ -1849,8 +1845,7 @@
     },
     "offline": {
       "waitingFor": "正在等待 {{host}}",
-      "waiting": "正在等待主机",
-      "message": "请确认主机处于唤醒状态，且 Topo 正在运行",
+      "waiting": "正在等待你的电脑",
       "reconnect": "重新连接"
     },
     "noMatch": {
@@ -2769,7 +2764,7 @@
       "connected": "已连接",
       "hostDataFailed": "无法读取主机数据",
       "hostTestFailed": "无法测试",
-      "hosts": "主机",
+      "hosts": "电脑",
       "internet": "互联网",
       "noConnection": "未连接",
       "noPairedHosts": "尚未配对，扫描二维码即可配对",
@@ -2882,7 +2877,7 @@
       "openAiCompatibleLabel": "OpenAI 兼容",
       "inUseNeedsUpdate": "另一台设备正在使用听写。{{update}}，即可在两台设备上同时听写。",
       "deleteFailed": "删除模型失败",
-      "desktopUpdateRequired": "请更新已配对的 Topo 桌面应用，以使用移动端语音设置",
+      "desktopUpdateRequired": "请更新电脑上的 Topo，以便在此手机上更改语音设置。",
       "downloadFailed": "启动下载失败",
       "loadFailed": "加载听写模型失败",
       "modelBusy": "另一台设备正在使用不同的语音模型听写。请等它结束后再试",
@@ -3364,6 +3359,10 @@
       "terminals_one": "{{count}} 个终端",
       "terminals_other": "{{count}} 个终端",
       "upToDate": "已是最新",
+      "automatic": "自动更新",
+      "automaticOnNote": "仅在没有任务运行时重启。",
+      "automaticOffNote": "新版本会显示在这里，由你安装。",
+      "automaticNotSaved": "无法保存设置",
       "alreadyCurrent": "Topo 已是最新版本",
       "olderThanClient": "版本低于此应用",
       "olderThanHost": "版本低于 {{host}}",
@@ -4458,7 +4457,6 @@
     "header": {
       "backToChat": "返回对话",
       "moreActions": "更多会话操作",
-      "reconnectToDesktop": "重新连接到桌面",
       "showSidebar": "显示侧边栏",
       "terminalTitle": "终端",
       "terminalLayout": "终端布局",
@@ -4939,6 +4937,7 @@
       "waitForWorkerTask": "请在该任务结束后重试。"
     },
     "workerAutoClose": {
+      "changeFailed": "无法更改自动关闭设置。请重试。",
       "keepOpen": "保持打开",
       "finished": "{{countdown}}后关闭",
       "badge": "工作者",
@@ -5167,7 +5166,7 @@
       "lastCheckedJustNow": "上次检查：刚刚",
       "lastCheckedMinutes_one": "上次检查：{{count}} 分钟前",
       "lastCheckedMinutes_other": "上次检查：{{count}} 分钟前",
-      "neverChecked": "从未",
+      "neverChecked": "从未检查",
       "upToDate": "已是最新",
       "updateToVersion": "更新至 Topo {{version}}",
       "downloading": "正在下载更新…",
@@ -5202,7 +5201,7 @@
     },
     "browserSettingsScreen": {
       "askEachTime": "每次询问",
-      "desktopBrowser": "桌面 Topo 浏览器",
+      "desktopBrowser": "电脑上的 Topo 浏览器",
       "loadFailed": "无法加载浏览器偏好设置。请重试",
       "openLinks": "打开链接",
       "askHint": "选择浏览器或复制链接",
@@ -5222,6 +5221,13 @@
       "terminal": "终端",
       "troubleshooting": "故障排查",
       "voice": "语音"
+    },
+    "defaultAgentView": {
+      "title": "智能体默认视图",
+      "chat": "聊天",
+      "tui": "终端",
+      "chatDescription": "阅读排版清晰的消息和代码。",
+      "tuiDescription": "在终端中操控智能体。"
     },
     "menuScreen": {
       "privacyPolicy": "隐私政策",
@@ -5249,16 +5255,16 @@
     "nativeNotificationDeliverySettings": {
       "loadFailed": "无法加载通知投递设置。请重新打开此页面重试",
       "saveFailed": "无法保存通知投递设置。请重试",
-      "updateDesktopHint": "配对已更新的主机，即可在此手机上接收通知",
+      "updateDesktopHint": "配对装有最新版 Topo 的电脑，即可在此手机上接收通知。",
       "needsNewerTopo": "在此手机上接收通知需要更新的版本。"
     },
     "notificationDisplayTest": {
       "accepted": "Topo 推送服务已接受请求。请查看通知",
-      "connectDesktop": "请先连接桌面，然后重试",
+      "connectDesktop": "请先连接电脑，然后重试。",
       "description": "测试推送送达；推送不可用时，测试本地通知",
-      "desktopUnreachable": "无法连接到桌面。请重试",
-      "loadFailed": "无法加载已配对的桌面",
-      "pairDesktop": "请先配对桌面，然后重试",
+      "desktopUnreachable": "无法连接到电脑。请重试。",
+      "loadFailed": "无法加载你的电脑。",
+      "pairDesktop": "请先配对电脑，然后重试。",
       "pushServiceFailed": "无法通过 Topo 推送服务发送。请重试",
       "hostClockSkew": "{{host}} 的时钟偏差了 {{seconds}} 秒，因此 Topo 的推送服务拒绝了它。请将时钟设为正确时间后重试",
       "hostClockSkewDuration": "{{host}} 的时钟偏差了 {{duration}}，因此 Topo 的推送服务拒绝了它。请将时钟设为正确时间后重试",
@@ -5274,7 +5280,7 @@
       "disabled": "Topo 中的通知已关闭。请启用通知后重试",
       "osDisabled": "系统设置中的通知已关闭。请允许通知后重试",
       "noToken": "此手机上没有可用的推送令牌。",
-      "registrationPending": "此桌面端的推送注册尚未就绪。请稍后重试。",
+      "registrationPending": "此电脑的推送尚未就绪。请稍后重试。",
       "liveFallbackScheduled": "{{reason}} 已安排本地测试。请检查通知。Topo 运行且保持连接时，可接收实时提醒",
       "needsNewerTopo": "推送通知需要更新的版本。"
     },
@@ -5294,7 +5300,7 @@
       "retryCleanup": "重试清除配对凭据",
       "retryFailed": "仍无法确认清理结果。请稍后重试",
       "statusCheckFailed": "无法检查此设备上的清理状态。为确保安全，请重试",
-      "title": "配对凭据清理"
+      "title": "旧的配对密钥可能仍在此手机上"
     },
     "uiLanguageSettingsSection": {
       "pseudoLanguage": "伪本地化（en-XA）"
@@ -5390,13 +5396,6 @@
       "title": "分享链接",
       "bots": "Bots",
       "description": "你发布的链接"
-    },
-    "defaultAgentView": {
-      "title": "智能体默认视图",
-      "chat": "聊天界面",
-      "tui": "TUI",
-      "chatDescription": "阅读排版清晰的消息和代码。",
-      "tuiDescription": "在终端中操控智能体。"
     }
   },
   "sourceControl": {
@@ -6068,12 +6067,9 @@
       "mergeMergeRequest": "合并合并请求",
       "mergePullRequest": "合并 PR",
       "addCommentFailed": "添加评论失败",
-      "addLinearCommentFailed": "添加 Linear 评论失败",
       "copyLinkFailed": "复制链接失败",
       "copyTextFailed": "复制文本失败",
       "githubMergeConflicts": "GitHub 报告存在合并冲突。请在 GitHub 中打开并继续。",
-      "linearSubIssueNotFound": "未找到子议题",
-      "loadLinearSubIssueFailed": "加载 Linear 子议题失败",
       "mergeFailed": "合并失败",
       "updateGitLabItemFailed": "更新 GitLab 条目失败",
       "updateLinearIssueFailed": "更新 Linear 议题失败",
@@ -10171,6 +10167,34 @@
       "allComputers": "所有电脑",
       "show": "显示",
       "workers": "工作者"
+    },
+    "threads": {
+      "snoozedUntil": "暂缓至 {{when}}",
+      "sessionMissing": "此对话已不在智能体历史记录中。",
+      "reopenFailed": "无法重新打开对话。",
+      "snoozeQuarterHour": "15 分钟",
+      "snoozeTomorrow": "明天",
+      "snoozeNextWeek": "下周",
+      "snooze": "暂缓",
+      "changed": "对话已更改，请重试。",
+      "deleteTitle": "删除对话“{{title}}”？",
+      "delete": "删除对话",
+      "markedDone": "已标为已完成",
+      "snoozeHour": "1 小时",
+      "snoozeThreeHours": "3 小时",
+      "snoozeEarly": "需要你或失败时会提前回来。",
+      "running": "运行中",
+      "stillRunning": "仍在运行。停止后请重试。",
+      "closeFailed": "无法关闭对话的标签页。",
+      "failed": "无法更新对话。",
+      "undo": "撤销",
+      "back": "已回到列表",
+      "deleteClosed": "此操作会从列表中移除该对话。已保存的会话和工作区文件会保留。",
+      "deleteOpen": "此操作会关闭其标签页，停止正在运行的智能体，并从列表中移除该对话。已保存的会话和工作区文件会保留。",
+      "pickTime": "选择时间",
+      "snoozeTime": "时间",
+      "pickLater": "请选择更晚的时间",
+      "snoozeUntil": "暂缓至 {{when}}"
     }
   },
   "sidebar": {

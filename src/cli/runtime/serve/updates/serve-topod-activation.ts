@@ -4,6 +4,7 @@ import type { ChildProcess } from 'node:child_process'
 import type { ProcessSpec } from '@topo/process-host/process-spec'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import type { TopodPendingActivationIntent } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { ServeTopoAppArgs } from '../../../../shared/remote-runtime/serve-supervisor/topod-serve-argv'
 import type { TopodHostTransport } from '../../../../main/managed-server/install/topod-host-transport'
 import {
@@ -58,6 +59,8 @@ export async function executeSupervisedTopodCutover(options: {
   appImagePath?: string
   /** How the server that may have requested the cutover ended. */
   exit: ServeChildExit
+  /** The supervisor's own request, for a server that can no longer ask. */
+  request?: TopodPendingActivationIntent
   conn: TopodHostTransport
   host: RemoteHostPlatform
   spawnChild: (spec: ProcessSpec) => ChildProcess
@@ -66,11 +69,9 @@ export async function executeSupervisedTopodCutover(options: {
 }): Promise<SupervisedTopodCutoverResult> {
   const { userDataPath } = options
   const isStopped = (): boolean => supervisedStopSignal().aborted
-  const claimed = await claimPendingTopodActivationIntent({
-    userDataPath,
-    exit: options.exit,
-    isStopped
-  })
+  const claimed = options.request
+    ? { kind: 'intent' as const, intent: options.request }
+    : await claimPendingTopodActivationIntent({ userDataPath, exit: options.exit, isStopped })
   if (claimed.kind !== 'intent') {
     return claimed
   }

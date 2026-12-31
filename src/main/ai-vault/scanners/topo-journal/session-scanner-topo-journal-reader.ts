@@ -1,5 +1,5 @@
-import type { AiVaultSession } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { splitTopoJournalSessionPath } from '../../../../shared/ai-vault/session-display/topo-journal-session-path'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
+import { splitTopoJournalSessionPath } from '#shared/ai-vault/session-display/topo-journal-session-path'
 import {
   throwIfAiVaultScanCancelled,
   waitForAiVaultScan

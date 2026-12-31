@@ -1,15 +1,15 @@
-import { setAgentFullAccessPolicy } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
-import { agentCliPolicy, type AgentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
-import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
+import { setAgentFullAccessPolicy } from '#shared/agent-launch/permissions/agent-full-access-policy'
+import { agentCliPolicy, type AgentCliPolicy } from '#shared/updater/agent-cli-update-mode'
+import type { TopoCloudCapabilities } from '#shared/topo-profiles/topo-cloud-capabilities'
 import {
   managesUpdates,
   TOPO_CLOUD_TEAM_POLICY_FLAGS,
   getGoverningTeamCapabilities,
   type TopoCloudTeamFeatureFlag
-} from '../../../shared/topo-profiles/topo-cloud-team-policy'
-import type { TopoManagedAuthGateState } from '../../../shared/topo-profiles/topo-managed-policy'
-import { evaluateManagedAuthGate } from '../../../shared/topo-profiles/topo-managed-auth-gate'
-import type { TopoProfileSummary } from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-cloud-team-policy'
+import type { TopoManagedAuthGateState } from '#shared/topo-profiles/topo-managed-policy'
+import { evaluateManagedAuthGate } from '#shared/topo-profiles/topo-managed-auth-gate'
+import type { TopoProfileSummary } from '#shared/topo-profiles/topo-profiles'
 import type { TopoCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { sessionBelongsToProfile } from '../cloud-session/profile-cloud-session-identity'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'

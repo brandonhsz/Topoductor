@@ -1,7 +1,7 @@
 import type { RuntimeClientEventStreamMessage } from '../../../src/shared/remote-runtime/session-graph/runtime-client-events'
 import type { RpcClient } from './rpc/rpc-client-contract'
 
-export type RuntimeClientEventHandlers = {
+type RuntimeClientEventHandlers = {
   /** Every ready; `replayed` once the stream reconnected, when changes in between sent no event. */
   onReady: (replayed: boolean) => void
   onLost?: () => void

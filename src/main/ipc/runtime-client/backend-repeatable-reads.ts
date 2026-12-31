@@ -5,6 +5,7 @@ const repeatableReads = new Set<BackendCoreIpcInvokeChannel>([
   'settings:get',
   'ui:get',
   'onboarding:get',
+  'gh:checkTopoStarred',
   'repos:list',
   'repos:listWslMoved',
   'repos:listHostCatalogSnapshots',

@@ -6,7 +6,7 @@ import {
   getSecretStore,
   setSecretStore,
   type SecretSealing
-} from '../../../shared/secure-storage/secret-store'
+} from '#shared/secure-storage/secret-store'
 import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import type { TopoCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import type { ActiveTopoProfileState } from '../profile-index-store'
@@ -69,7 +69,7 @@ import {
 } from '../cloud-auth/profile-cloud-connect-attempts'
 import { TopoAccountService } from '../topo-account-service'
 import { linkTopoProfileToCloud } from '../cloud-auth/profile-cloud-index'
-import { agentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
+import { agentCliPolicy } from '#shared/updater/agent-cli-update-mode'
 import {
   readCloudSession,
   signInCloudSession,

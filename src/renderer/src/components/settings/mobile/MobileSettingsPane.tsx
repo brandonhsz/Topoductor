@@ -17,7 +17,7 @@ import {
   getMobileViewsSearchEntry
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
-import { canPhonesSignInToOpen } from '../../../../../shared/topo-profiles/phone-sign-in-availability'
+import { canPhonesSignInToOpen } from '#shared/topo-profiles/phone-sign-in-availability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'

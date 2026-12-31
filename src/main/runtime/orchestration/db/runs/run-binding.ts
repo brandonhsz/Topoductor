@@ -1,4 +1,4 @@
-import type { TopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import type { TopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { OrchestrationStore } from '../orchestration-store'
 import type { RunRow } from '../orchestration-records'
 import { OrchestrationError } from '../../orchestration-error'

@@ -1,10 +1,10 @@
 /** Resolves an installed slot to something a supervisor may start. */
-import type { ServeRuntimeSelection } from '../../../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
-import type { TopodRuntimeFallbackState } from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import type { ServeRuntimeSelection } from '#shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+import type { TopodRuntimeFallbackState } from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import {
   TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS,
   TOPOD_TARBALL_CORE_ARTIFACTS
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodHostTransport } from '../../../../main/managed-server/install/topod-host-transport'
 import {
   computeRemoteInstallDir,

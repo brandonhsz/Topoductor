@@ -1,29 +1,29 @@
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
-} from '../../../../../shared/agent-accounts/managed-account-types'
+} from '#shared/agent-accounts/managed-account-types'
 import type {
   HostAccountSignInProvider,
   HostAccountSignInStatus
-} from '../../../../../shared/agent-accounts/host-account-sign-in-types'
+} from '#shared/agent-accounts/host-account-sign-in-types'
 import {
   HostAccountSignInRun,
   type HostAccountSignInTransport
-} from '../../../../../shared/agent-accounts/host-account-sign-in-run'
+} from '#shared/agent-accounts/host-account-sign-in-run'
 import { hostAccountSignInFailureText } from './host-account-sign-in-failure-text'
 import { isLostHostAnswer } from './host-sign-in-lost-answers'
-import { HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
+import { HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { runtimeEnvironmentCapabilityProof } from '../../rpc/compatibility/runtime-capability-proof'
+import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
+import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
+import { createListenerSet } from '#shared/collections/listener-set'
 import {
   CANCELLED_MESSAGE,
   HOST_SIGN_IN_ROUTE,
   PROVIDER_LABEL
 } from './host-account-sign-in-routes'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { runtimeEnvironmentCapabilityProof } from '../../rpc/compatibility/runtime-capability-proof'
-import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
-import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 type EnvironmentTarget = Extract<RuntimeClientTarget, { kind: 'environment' }>
 

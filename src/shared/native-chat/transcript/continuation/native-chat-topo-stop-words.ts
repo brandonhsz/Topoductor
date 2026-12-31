@@ -14,10 +14,10 @@ export const NATIVE_CHAT_TOPO_STOP_COPY = {
   unnamedServer: 'the remote server'
 } as const
 
-export type NativeChatTopoStopCopyId = keyof typeof NATIVE_CHAT_TOPO_STOP_COPY
+type NativeChatTopoStopCopyId = keyof typeof NATIVE_CHAT_TOPO_STOP_COPY
 export type NativeChatTopoStopSay = (id: NativeChatTopoStopCopyId, machine?: string) => string
 
-export const sayNativeChatTopoStopEnglish: NativeChatTopoStopSay = (id, machine) =>
+const sayNativeChatTopoStopEnglish: NativeChatTopoStopSay = (id, machine) =>
   machine === undefined
     ? NATIVE_CHAT_TOPO_STOP_COPY[id]
     : NATIVE_CHAT_TOPO_STOP_COPY[id].replace('{{machine}}', () => machine)

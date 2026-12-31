@@ -8,7 +8,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import type {
   TopoCloudSignInProgress,
   TopoProfileListResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { getTopoProfileListState } from '../../topo-profiles/profile-index-store'
 import { isMultiProfileUiEnabled } from '../../topo-profiles/profile-ui-scope'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'

@@ -2,6 +2,7 @@ import * as z from 'zod'
 import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../agent-accounts/automatic-switch-providers'
 import type { GlobalSettings } from './global-settings-types'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import { resolveAutomaticUpdateMode } from '../updater/automatic-update-mode'
 import { HOST_OWNED_INTEGRATIONS, type HostOwnedIntegration } from './host-owned-integrations'
 import {
   ProviderAccountOrderSchema,
@@ -105,6 +106,7 @@ const HOST_OWNED_SETTINGS = {
     () => z.array(z.string().min(1).max(300)).max(200).nullable(),
     null
   ),
+  serverAutomaticUpdates: hostSwitch(true),
   // The host that owns the clone does the repacking.
   experimentalShallowCloneRepack: hostSwitch(false),
   giteaApiBaseUrl: hostSetting(() => z.string().nullable(), null),
@@ -221,6 +223,15 @@ export function resolveHostOwnedSetting<K extends HostOwnedSettingKey>(
   return readHostOwnedSetting(settings, key) ?? declared[key].fallback
 }
 
+/** Whether a server with no window installs updates by itself: the switch once someone set it, else
+ *  the update mode of the profile it shares with a desktop. */
+export function serverUpdatesItself(settings: Readonly<Record<string, unknown>>): boolean {
+  return (
+    readHostOwnedSetting(settings, 'serverAutomaticUpdates') ??
+    resolveAutomaticUpdateMode(settings) === 'auto'
+  )
+}
+
 /** Every key the host has, so a client can show its value; `withheld` names the ones it has no service for. */
 export function projectHostOwnedSettings(
   settings: Readonly<Record<string, unknown>>,
@@ -234,6 +245,7 @@ export function projectHostOwnedSettings(
     ...(Object.fromEntries(
       reported.map((key) => [key, resolveHostOwnedSetting(settings, key)])
     ) as Omit<HostOwnedSettings, WithholdableHostOwnedSettingKey>),
+    serverAutomaticUpdates: serverUpdatesItself(settings),
     experimentalAccountSwitching: automaticAccountSwitching,
     hostSettingWrites: [
       ...reported,

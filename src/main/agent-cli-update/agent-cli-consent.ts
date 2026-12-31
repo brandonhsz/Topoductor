@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { managesUpdates } from '../../shared/topo-profiles/topo-cloud-team-policy'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { managesUpdates } from '#shared/topo-profiles/topo-cloud-team-policy'
 import {
   agentCliUpdateSettingsForMode,
   effectiveAgentCliUpdateMode,
   isAgentCliAutoUpdateByDefault,
   resolveAgentCliUpdateMode
-} from '../../shared/updater/agent-cli-update-mode'
+} from '#shared/updater/agent-cli-update-mode'
 import {
   captureAgentCliPolicy,
   getActiveAgentCliPolicy,

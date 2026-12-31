@@ -1,4 +1,4 @@
-import type { KeybindingActionId } from '../../../../../shared/keybindings/types'
+import type { KeybindingActionId } from '#shared/keybindings/types'
 import { useAppStore } from '../../../store/index'
 import {
   TOPO_EDITOR_REQUEST_CMD_SAVE_EVENT,

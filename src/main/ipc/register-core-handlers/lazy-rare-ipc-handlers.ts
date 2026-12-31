@@ -1,4 +1,5 @@
-import { ipcMain } from 'electron'
+import { TOPO_UNINSTALL_IPC_CHANNELS } from '#shared/uninstall/topo-uninstall-types'
+import { app, ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { registerNotebookHandlersOn } from '../notebook-ipc-registration'
@@ -8,13 +9,6 @@ export const PET_IPC_CHANNELS = [
   'pet:importPetBundle',
   'pet:read',
   'pet:delete'
-] as const
-
-export const TOPO_UNINSTALL_IPC_CHANNELS = [
-  'topoUninstall:getPlan',
-  'topoUninstall:commitPlan',
-  'topoUninstall:runStep',
-  'topoUninstall:finish'
 ] as const
 
 export const BITBUCKET_IPC_CHANNELS = [
@@ -29,7 +23,14 @@ export const FEEDBACK_IPC_CHANNELS = ['feedback:submit'] as const
 export function registerLazyRareIpcHandlers(store: Store): void {
   registerLazyIpcHandleGroup(TOPO_UNINSTALL_IPC_CHANNELS, async (ipc) => {
     const { registerTopoUninstallHandlers } = await import('../topo-uninstall')
-    registerTopoUninstallHandlers(store, ipc)
+    const { uninstallDesktop } = await import('../topo-uninstall-desktop')
+    registerTopoUninstallHandlers(
+      store,
+      ipc,
+      app.getPath('userData'),
+      uninstallDesktop,
+      (event) => event.senderFrame
+    )
   })
   registerLazyIpcHandleGroup(BITBUCKET_IPC_CHANNELS, async (ipc) => {
     const { registerBitbucketHandlers } = await import('../source-control/bitbucket')

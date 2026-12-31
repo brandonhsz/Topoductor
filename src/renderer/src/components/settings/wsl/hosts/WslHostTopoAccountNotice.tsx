@@ -27,8 +27,8 @@ const CODE_PILL = {
   )
 }
 
-export type WslHostAccountNoticeStatus = Pick<TopoAccountServerStatus, 'state' | 'storage'>
-export type WslHostNoticeVariant = 'row' | 'mobile-single' | 'mobile-group'
+type WslHostAccountNoticeStatus = Pick<TopoAccountServerStatus, 'state' | 'storage'>
+type WslHostNoticeVariant = 'row' | 'mobile-single' | 'mobile-group'
 
 export function isWslHostAccountSignedOut(
   account: WslHostAccountNoticeStatus | null | undefined

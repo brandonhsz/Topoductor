@@ -106,6 +106,7 @@ export type BackendBootstrap = {
   topoRootTrace?: TopoRootTrace
   windowRestore?: BackendWindowRestore
   desktopLaunchId?: string
+  restartElevatedTerminals?: boolean
   sshHolds?: unknown
   backendRestarted?: boolean
   preferredSystemLanguages?: string[]

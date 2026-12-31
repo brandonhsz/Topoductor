@@ -9,8 +9,8 @@ import {
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
 import { resolveStructuredWorkerIdentityForRoot } from '../../terminal-authority/structured-sessions/structured-worker-authority'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 
 export type QuestionPartyReads = {
   /** The chat running this lineage root's conversation now. */

@@ -16,12 +16,12 @@ import type {
   TopodManagedRollbackResult,
   TopodManagedRuntimeStatus,
   TopodManagedStopResult
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import type { PublicKnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type {
   RuntimeSshAccessLinkRequest,
   RuntimeSshAccessUnlinkRequest
-} from '../../../shared/remote-runtime/host-catalog/runtime-ssh-access'
+} from '#shared/remote-runtime/host-catalog/runtime-ssh-access'
 
 export type ManagedTopodPreloadApi = {
   deploy: (args: {

@@ -66,11 +66,6 @@
 1 src/main/runtime/workspaces/task-folder/task-folder-materializer.ts # multi-repo projects (#58175), not wired yet
 1 src/main/skills/package-archive/skill-package-creation.ts # builds packages for the skill tests
 1 src/main/startup/plugin-startup/plugin-startup-background-tasks.ts # Topo turns off plugin install stats and the kill list; upstream's plugin startup reaches it
-1 src/renderer/src/components/browser-pane/import/BrowserDataImportFolder.tsx # browser import redesign; PR #94304 uses it
-1 src/renderer/src/components/browser-pane/import/BrowserDataImportReview.tsx # browser import redesign; PR #94304 uses it
-1 src/renderer/src/components/browser-pane/import/BrowserDataImportSourceSelect.tsx # browser import redesign; PR #94304 uses it
-1 src/renderer/src/components/browser-pane/import/BrowserDataImportSteps.tsx # browser import redesign; PR #94304 uses it
-1 src/renderer/src/components/browser-pane/import/use-browser-import-folder.ts # browser import redesign; PR #94304 uses it
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/check-order.ts # pull request sidebar Checks tab list, pending wiring in PR #69606
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/checks-pane-details.tsx # pull request sidebar Checks tab list, pending wiring in PR #69606
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/checks-pane-row.tsx # pull request sidebar Checks tab list, pending wiring in PR #69606

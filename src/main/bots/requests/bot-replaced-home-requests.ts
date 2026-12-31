@@ -4,7 +4,7 @@ import {
   formatTopoSessionAddress,
   isTopoSessionId,
   type TopoSessionId
-} from '../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { canonicalTopoSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
 import { mailTakerKey, sessionMailTaker } from '../../runtime/orchestration/db/messages/mail-taker'

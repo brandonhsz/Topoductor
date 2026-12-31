@@ -1,11 +1,17 @@
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { MobileRelayStatus } from '#shared/remote-runtime/relay/mobile-relay-status'
-import { installRelayHost, type RelayHost } from '../runtime/mobile-cloud-relay/relay-host-install'
+import {
+  installRelayHost,
+  type RelayHost,
+  type RelayHostOptions
+} from '../runtime/mobile-cloud-relay/relay-host-install'
 import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { BackendServiceCleanup } from '../backend/service-composition'
 
+export type RelayNetwork = Pick<RelayHostOptions, 'whenNetworkReady' | 'proxySession'>
+
 export type TopodRelay = Pick<RelayHost, 'accountChanged' | 'signOutStarted' | 'stop'> & {
-  start: (rpc: TopoRuntimeRpcServer) => void
+  start: (rpc: TopoRuntimeRpcServer, network?: RelayNetwork) => void
 }
 
 /**
@@ -33,14 +39,14 @@ export function createTopodRelay(
     signOutStarted: () => host?.signOutStarted(),
     // Call after RPC starts and automations register their cleanups: cleanups run newest first, so
     // the fence comes before both.
-    start: (rpc) => {
+    start: (rpc, network) => {
       const app = getAppEnvironment()
       const started = install({
         runtimeRpc: rpc,
         userDataPath: app.getPath('userData'),
         appVersion: app.getVersion(),
-        // topod applies no persisted proxy.
-        whenNetworkReady: Promise.resolve(),
+        whenNetworkReady: network?.whenNetworkReady ?? Promise.resolve(),
+        proxySession: network?.proxySession,
         isFenced: () => stopping,
         // No window shows it; the log is where an operator looks.
         onStatus: (status) => {

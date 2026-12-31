@@ -23,11 +23,11 @@ import {
   Scroll,
   SetValue,
   TypeText
-} from '../../../../../shared/rpc-contract/computer/computer-schemas-params'
+} from '#shared/rpc-contract/computer/computer-schemas-params'
 import {
   ComputerCapabilitiesParams,
   ComputerPermissionsStatusParams
-} from '../../../../../shared/rpc-contract/computer/computer-params'
+} from '#shared/rpc-contract/computer/computer-params'
 
 export const COMPUTER_METHODS = [
   defineMethod({

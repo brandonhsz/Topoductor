@@ -124,6 +124,16 @@ function topoSessionIdOf(text: string): TopoSessionId | null {
       : null
 }
 
+export function terminalAgentSendRefusal(topoSessionId: TopoSessionId): AgentConversationRefusal {
+  return new AgentConversationRefusal(
+    CODES.terminalUnsupported,
+    `Agent ${topoSessionId} is a terminal agent. Nothing was sent. ` +
+      `For a connected terminal, find \`terminalHandle\` in \`topo agent show ${TOPO_SESSION_ADDRESS_PREFIX}${topoSessionId} --json\`. ` +
+      'From another Topo terminal, run `topo orchestration send --to <handle> --subject <topic> --body <text>`. ' +
+      'For a paired server, add `--environment <server>` to `agent show` and `--on <server>` to `orchestration send`.'
+  )
+}
+
 function providerIdRefusal(
   given: string,
   topoSessionIds: readonly string[],

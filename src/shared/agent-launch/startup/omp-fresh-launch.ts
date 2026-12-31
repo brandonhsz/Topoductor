@@ -2,7 +2,7 @@ import { OMP_DRAFT_LAUNCH_PREFIX } from './omp-draft-launch'
 import { tokenizeStartupCommand, type AgentStartupShell } from './tui-agent-startup-shell'
 import { startupProgramTokenIndex, withPowerShellCallOperator } from './powershell-call-operator'
 
-export const TOPO_OMP_FRESH_CONFIG_ENV = 'TOPO_OMP_FRESH_CONFIG'
+const TOPO_OMP_FRESH_CONFIG_ENV = 'TOPO_OMP_FRESH_CONFIG'
 export const OMP_FRESH_CONFIG_FILENAME = 'fresh-session.yml'
 export const OMP_FRESH_CONFIG_SOURCE = 'autoResume: false\n'
 

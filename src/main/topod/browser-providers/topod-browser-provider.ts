@@ -2,7 +2,7 @@ import { access, mkdir, open, realpath } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
-import type { RuntimeMobileSessionBrowserTab } from '../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
+import type { RuntimeMobileSessionBrowserTab } from '#shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import {
   setRuntimeBrowserUnavailableCause,
   type RuntimeBrowserCommandsFactory,
@@ -19,13 +19,13 @@ import {
   openWindowsBrowserInstallPark,
   watchTopodBrowserInstallPark
 } from './topod-browser-install-park'
-import { openServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
+import { openServeBundlePark } from '#shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import {
   isProcessAlive,
   TOPOD_BROWSER_PARK_LABEL
-} from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { TOPO_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+} from '#shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { errorMessage } from '#shared/errors/error-message'
+import { TOPO_SERVE_APPIMAGE_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 
 export type TopodBrowserProvider = {
   kind: 'electron' | 'chromium'

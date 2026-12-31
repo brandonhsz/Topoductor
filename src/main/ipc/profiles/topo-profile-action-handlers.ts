@@ -17,7 +17,7 @@ import type {
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import {
   createLocalTopoProfile,
   getTopoProfileListState,
@@ -32,12 +32,12 @@ import {
   flushActiveProfileBeforeFileMutation,
   flushActiveProfileBeforeRelaunch
 } from '../../topo-profiles/storage/profile-persistence-deadline'
-import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
 import {
   isTopoCloudConsoleSection,
   type TopoCloudConsoleOpenResult
-} from '../../../shared/topo-cloud-console'
+} from '#shared/topo-cloud-console'
 import { cancelTopoCloudSignIn } from '../../topo-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../topo-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './topo-profile-id-arg'

@@ -1,6 +1,6 @@
 import { File, FileText, Image as ImageIcon } from 'lucide-react'
-import type { ArtifactListItem } from '../../../../shared/artifacts/artifacts'
-import { formatBytesOneDecimal } from '../../../../shared/text/format-bytes'
+import type { ArtifactListItem } from '#shared/artifacts/artifacts'
+import { formatBytesOneDecimal } from '#shared/text/format-bytes'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'

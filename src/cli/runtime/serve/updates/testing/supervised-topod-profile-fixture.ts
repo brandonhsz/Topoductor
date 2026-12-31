@@ -15,7 +15,7 @@ import type { TopodHostTransport } from '../../../../../main/managed-server/inst
 import { createLocalTopodHostTransport } from '../../../../../main/managed-server/install/topod-local-host-transport'
 import { topodRemoteBaseDir } from '../../../../../main/managed-server/install/topod-remote-windows-node'
 import { getRemoteHostPlatform } from '../../../../../main/ssh/remote-host/ssh-remote-platform'
-import { TOPOD_TARBALL_CORE_ARTIFACTS } from '../../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { TOPOD_TARBALL_CORE_ARTIFACTS } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { selectSupervisedTopodBoot } from '../serve-topod-slot-selection'
 
 const tempDirs: string[] = []
@@ -263,7 +263,7 @@ process.on('message', (m) => {
     if (mode === 'crashes-before-bound') { fs.rmSync(lock); process.exit(7); }
     const daemon = mode === 'healthy' || mode === 'stalls-before-lock' ? 'live' : 'absent';
     send({ kind: 'bound', bound: { pid: process.pid, runtimeId: 'candidate', boundEndpoint: 'ws://127.0.0.1:1',
-      health: { buildHash: '${BUILD_HASH}', buildVersion: '${CANDIDATE}', terminalDaemon: { state: daemon,
+      health: { buildHash: process.env.FAKE_BUILD_HASH || '${BUILD_HASH}', buildVersion: '${CANDIDATE}', terminalDaemon: { state: daemon,
         ownsFreshSessions: true, selfTest: { ok: true, coverage: 'pty-spawn', verdict: 'healthy', durationMs: 1 } } } } });
   }
   if (m.kind === 'commit') committed = true;

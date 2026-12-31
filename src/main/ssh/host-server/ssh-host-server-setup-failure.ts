@@ -1,5 +1,5 @@
-import type { SshManagedServerNodeDownloadBlocked } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { SshManagedServerNodeDownloadBlocked } from '#shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { isSftpSessionClosedError } from '../file-transfer/ssh-file-transfer-abort'
 import { TopodLaunchReadinessError } from '../../managed-server/activation/topod-active-readiness'
 import { nodeDownloadBlockedMirror } from '../../managed-server/install/node-download-blocked'

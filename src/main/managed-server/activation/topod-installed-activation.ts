@@ -24,7 +24,7 @@ import {
 } from './topod-activation-census'
 import { runFencedStop } from './topod-fenced-stop'
 import { readRemoteTopodManagedStopTarget } from '../lifecycle/topod-managed-remote-stop'
-import { TOPOD_UPDATE_CHATS_UNCOUNTED_CODE } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { TOPOD_UPDATE_CHATS_UNCOUNTED_CODE } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { TOPOD_LOG_FILENAME } from '../install/topod-remote-host-support'
 import {
   TOPOD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
@@ -61,7 +61,7 @@ import { clearTopodFailedStarts, noteTopodFailedStart } from './topod-failed-sta
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
 import { heldDataRootOwnerFromTopodLog } from '#shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import { topodCandidateLaunchFailureCode } from '../../topod/diagnostics/topod-host-unavailable'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type Outcome = Extract<TopodDeployResult, { outcome: 'installed-not-activated' }>
 
