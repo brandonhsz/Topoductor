@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import type { GitUpstreamStatus } from '../../../../../../shared/git/status/git-status-types'
+import type { GitUpstreamStatus } from '#shared/git/status/git-status-types'
 import type { SourceControlWorktreeOperationState } from '../panel/use-worktree-operation-state'
 import type { TopoRebaseMarker } from '../panel/worktree-operation-store'
 import { topoRebaseMarkerIsRetired, topoRebaseMarkerMatches } from './topo-rebase-marker'

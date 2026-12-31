@@ -1,6 +1,6 @@
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { WorkerDockPresence } from '../../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { WorkerDockPresence } from '#shared/agent-session/background-tasks/agent-session-background-task-wire'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import {
   getWindowParkVisible,
   subscribeWindowParkVisibility

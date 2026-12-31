@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import type { ActiveTopoProfileState } from '../profile-index-store'
 import type { TopoCloudSession } from './profile-cloud-session-store'
-import type { TopoProfileSummary } from '../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileSummary } from '#shared/topo-profiles/topo-profiles'
 
 const store = vi.hoisted(() => {
   const state: { session: TopoCloudSession | null; signedOut: number } = {

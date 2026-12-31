@@ -9,7 +9,7 @@ import type {
   SwitchTopoProfileResult,
   TransferTopoProfileProjectArgs,
   TransferTopoProfileProjectResult
-} from '../../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
 import { deferAsyncActions } from '../../lazy-async-slice-actions'
 import type { TopoProfilesAuthActions } from './topo-profiles-auth-actions'

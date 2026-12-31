@@ -1,7 +1,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useRequiredPluginFailures } from '@/store/plugins/updates/required-plugin-failures'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getTopoCloudTeamCapabilities } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { getTopoCloudTeamCapabilities } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { PluginWarningBanner } from '../review/PluginWarningBanner'
 
 export function RequiredPluginWarnings(): React.JSX.Element | null {

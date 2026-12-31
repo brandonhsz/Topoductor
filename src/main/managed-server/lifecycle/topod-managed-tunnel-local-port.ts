@@ -1,7 +1,7 @@
 // A saved tunnel port can become unbindable: a Windows excluded port range or another app's listener.
-import { moveManagedTopodLocalPort } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getTopodSshDeployment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import { moveManagedTopodLocalPort } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { getTopodSshDeployment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { reserveLocalForwardPort } from '../../ssh/system-transport/forwarding/system-ssh-forward-port-reservation'
 import { notifyManagedTopodPairingRepaired } from './topod-managed-pairing-repaired-listener'
 

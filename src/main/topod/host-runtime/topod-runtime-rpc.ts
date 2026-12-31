@@ -1,3 +1,5 @@
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { desktopRuntimeRpcOptions } from '../../runtime/rpc/server/desktop-runtime-rpc-options'
 import { TopoRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { TopodOptions } from '../serve-startup/topod-start-contract'
@@ -12,9 +14,17 @@ export function createTopodRuntimeRpcServer(
   runtime: TopoRuntimeService,
   userDataPath: string,
   options: TopodOptions,
-  bindHost: string,
+  bindHost: string | null,
   onRemoteRuntimeClientReady?: () => void
 ): TopoRuntimeRpcServer {
+  if (bindHost === null) {
+    const app = getAppEnvironment()
+    return new TopoRuntimeRpcServer({
+      runtime,
+      userDataPath,
+      ...desktopRuntimeRpcOptions(app.isPackaged(), app.getAppPath(), process.env)
+    })
+  }
   clearDesktopRuntimeFallbackPort(userDataPath)
   return new TopoRuntimeRpcServer({
     runtime,

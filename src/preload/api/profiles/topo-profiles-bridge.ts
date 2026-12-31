@@ -2,12 +2,14 @@ import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../../api-types'
 import {
   TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
-  TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL,
-  type TopoCloudSignInProgress,
-  type TopoProfileListResult,
-  type SwitchTopoProfileResult,
-  type TransferTopoProfileProjectResult
-} from '../../../shared/topo-profiles/topo-profiles'
+  TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
+} from '#shared/topo-profiles/topo-profile-channels'
+import type {
+  TopoCloudSignInProgress,
+  TopoProfileListResult,
+  SwitchTopoProfileResult,
+  TransferTopoProfileProjectResult
+} from '#shared/topo-profiles/topo-profiles'
 import { prepareAndInvokeAppRestart } from '../../renderer/restart/renderer-restart-wiring'
 import { awaitBeforeUnloadCheckpoint } from '../../renderer/renderer-runtime'
 

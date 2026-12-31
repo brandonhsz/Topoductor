@@ -2,8 +2,8 @@ import {
   ALL_AUTOMATION_HOSTS_FILTER,
   automationHostFilterStableKey,
   type AutomationHostFilter
-} from '../../../../../shared/automations/ownership/automation-host-filter'
-import type { StableAutomationCatalogRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
+} from '#shared/automations/ownership/automation-host-filter'
+import type { StableAutomationCatalogRef } from '#shared/automations/ownership/automation-owner-ref'
 import {
   automationAuthorityCatalogKey,
   type AutomationCatalogHydrationEvidence,
@@ -35,7 +35,7 @@ export type AutomationHostFilterResolution = {
   announceFallback: boolean
 }
 
-export type AutomationHostFilterResolutionInput = {
+type AutomationHostFilterResolutionInput = {
   filter: AutomationHostFilter
   catalog: AutomationHostCatalog
   /** Stable keys still referenced by a stored automation or cached row, tombstones aside. */

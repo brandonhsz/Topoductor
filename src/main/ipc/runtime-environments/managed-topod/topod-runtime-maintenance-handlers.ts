@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import { readTopodUpdateConsent } from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import { registerManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
@@ -12,7 +11,7 @@ import { requiredString } from './topod-runtime-lifecycle-handlers'
 
 export function registerTopodRuntimeMaintenanceHandlers(
   options: ManagedTopodActionOptions,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   const actions = createManagedTopodActions(options)
   // CLI runtime RPC uses these same managedServer actions.

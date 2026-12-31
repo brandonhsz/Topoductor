@@ -21,9 +21,9 @@ import { pairedServerLabel } from './paired-server-display-name'
 // Asks explicitly approved via Allow once stay admitted even if the switch flips On -> Off before delivery commits.
 const onceApproved = new Set<string>()
 
-export type PairedServerDecision = 'allow' | 'not_now' | 'once' | 'always' | 'deny'
+type PairedServerDecision = 'allow' | 'not_now' | 'once' | 'always' | 'deny'
 
-export type PairedServerRoute = { serverKey: string; environmentId: string }
+type PairedServerRoute = { serverKey: string; environmentId: string }
 
 /** The server's name as this computer's own catalog has it, for the decline its askers read. */
 export async function pairedServerName(

@@ -1,5 +1,9 @@
 import { getGoverningTeamCapabilities } from '../../../shared/topo-profiles/topo-cloud-team-policy'
 import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
+import {
+  awaitNewProfileSession,
+  usesDesktopSessionPort
+} from '../cloud-session/profile-cloud-session-store'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import type {
@@ -123,6 +127,9 @@ export async function createCloudLinkedTopoProfileRecord(
   mkdirSync(getTopoProfileDirectory(profile.id, userDataPath), { recursive: true })
   writeProfileIndex(getTopoProfileIndexPath(userDataPath), nextIndex)
   saveSession(id)
+  if (usesDesktopSessionPort()) {
+    await awaitNewProfileSession(id, userDataPath)
+  }
   if (initializationFailure) {
     throw initializationFailure.error
   }

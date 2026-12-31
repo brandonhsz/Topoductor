@@ -8,11 +8,11 @@ import type {
   ArtifactPublishedLink,
   ArtifactPublishResult,
   ArtifactWriteRequest
-} from '../../shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import {
   ArtifactSharingBlockedByTeamError,
   assertArtifactSharingAllowed
-} from '../../shared/artifacts/artifact-sharing-gate'
+} from '#shared/artifacts/artifact-sharing-gate'
 import { ensureActiveTopoProfile } from '../topo-profiles/profile-index-store'
 import { getTopoCloudAuthConfig } from '../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import { prepareArtifactCloudUse } from '../topo-profiles/cloud-auth/profile-artifact-cloud-cleanup'
@@ -30,7 +30,7 @@ import { artifactRequest, artifactWriteBody } from './artifact-cloud-request'
 import { ArtifactPublisher } from './artifact-publisher'
 import { TopoCloudRequestError } from '../topo-profiles/cloud-auth/profile-cloud-client'
 import { isTeamFeatureBlocked } from '../topo-profiles/cloud-auth/active-team-capabilities'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 
 import {
   type ArtifactAuthContext,

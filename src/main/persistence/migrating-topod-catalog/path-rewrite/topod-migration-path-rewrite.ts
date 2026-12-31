@@ -1,19 +1,19 @@
 /** Rewrite differing source/destination paths, such as WSL via \wsl.localhost; SSH identity rewriting must preserve payload bytes. */
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
 import {
   decodeSavedLocalPtyId,
   PTY_SESSION_ID_SEPARATOR
-} from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
-import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { MARKDOWN_PREVIEW_ID_PREFIX } from '../../../../shared/workspace-layout/editor-tabs/markdown-preview-file-id'
-import { rewriteWorktreeIdPath } from '../../../../shared/worktree/id'
+} from '#shared/terminal/pty/lifecycle/pty-session-id-format'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import { MARKDOWN_PREVIEW_ID_PREFIX } from '#shared/workspace-layout/editor-tabs/markdown-preview-file-id'
+import { rewriteWorktreeIdPath } from '#shared/worktree/id'
 import {
   TOPOD_MIGRATION_PATH_FIELDS,
   type TopodMigrationPathFieldKind,
   type TopodMigrationPathForm
 } from './topod-migration-path-fields'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type TopodMigrationPathRewriter = {
   /** Must return anything it does not recognise as a source path unchanged. */
@@ -76,7 +76,7 @@ type Step =
   | { type: 'values' }
   | { type: 'keys' }
 
-export function parseFieldLocation(at: string): Step[] {
+function parseFieldLocation(at: string): Step[] {
   const steps: Step[] = []
   for (const token of at.match(/[^.[\]{}]+|\[\]|\{\}|\{key\}/g) ?? []) {
     steps.push(

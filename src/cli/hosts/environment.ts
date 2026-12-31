@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatEnvironment, formatEnvironmentList } from './environment-format'
 import {
@@ -13,18 +14,17 @@ import { parseHostFlag } from './execution-host-flag'
 import {
   fetchSshTargetSummaries,
   formatSavedEnvironmentSelector,
-  listSshTargets,
   LOCAL_HOST_LIST_NAME
 } from './host-selector-alternatives'
-import { normalizeTypedName } from '../../shared/text/typed-name-normalization'
+import { normalizeTypedName } from '#shared/text/typed-name-normalization'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import { countServerUnsavedFiles, formatRemovedEnvironment } from './server-unsaved-file-count'
 
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
-import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { redactRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   addEnvironmentFromPairingCode,
   addOrUpdateEnvironmentFromPairingCode,
@@ -34,7 +34,7 @@ import {
   type EnvironmentRemoveResult
 } from '../runtime/pairing/environments'
 import { refuseReservedEnvironmentName } from './local-environment-selector'
-import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 
 export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host name': async ({ client, flags, json }) => {
@@ -108,7 +108,14 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       '`topo host list`. It answers from this machine\u2019s own pairing store, so a routed answer would name servers paired with a different machine.',
       'Run `topo host list` on that machine to see the SSH targets registered there.'
     )
-    const sshTargets = (await listSshTargets(client)).map((target) => ({
+    const { targets } = await fetchSshTargetSummaries(client).catch((error: unknown) => {
+      // An older running Topo must say so instead of seeming to have no SSH hosts.
+      if (isMethodMissing(error, HOSTS_BEFORE.v1_4_153)) {
+        throw error
+      }
+      return { targets: [] }
+    })
+    const sshTargets = targets.map((target) => ({
       kind: 'ssh' as const,
       name: target.label,
       id: target.id,

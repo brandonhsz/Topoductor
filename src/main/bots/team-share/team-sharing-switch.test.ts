@@ -5,8 +5,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createDefaultLocalTopoProfile } from '../../../shared/topo-profiles/topo-profiles'
-import { TOPO_CLOUD_TEAM_SHARING_FLAG } from '../../../shared/topo-profiles/topo-cloud-capabilities'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
+import { TOPO_CLOUD_TEAM_SHARING_FLAG } from '#shared/topo-profiles/topo-cloud-capabilities'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
@@ -14,7 +14,7 @@ import {
 import { newSharedBotHostEntry, SharedBotHostStore } from '../shared-with-me/shared-bot-host-store'
 import { teamSharingOn } from './team-sharing-switch'
 import { keptSharedHostRegistry } from '../shared-with-me/shared-bot-host-key'
-import { setAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
 
 const handlers = new Map<string, (...args: unknown[]) => unknown>()
 vi.mock('electron', () => ({

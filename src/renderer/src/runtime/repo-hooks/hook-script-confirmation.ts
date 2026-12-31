@@ -1,17 +1,14 @@
 import type { AppState } from '@/store/types'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedTopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import {
   approvedTopoHookContentHashes,
   canUseRepoWideTrust,
   isTopoHookContentApproved,
   isTopoHookRepoIdOnSeveralHosts,
   type TopoHookTrustKind
-} from '../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
-import { projectGroupHookTrustKey } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+} from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { projectGroupHookTrustKey } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import { MODAL_DISMISSED_KEY } from '@/store/slices/ui/modal-slot-dismissal'
 import { hashTopoHookScript } from './topo-hook-trust'
 import { findHookRepo, hookExecutionHostLabel, hookRepoOwnerHostId } from './hook-owner-resolution'
@@ -71,7 +68,7 @@ export function isDesktopHookRepoTrusted(
 
 const NEVER_CANCEL_TRUST_CHECK = (): boolean => false
 
-export type HookTrustSkipReason = 'declined' | 'inspection-failed' | 'cancelled' | 'save-failed'
+type HookTrustSkipReason = 'declined' | 'inspection-failed' | 'cancelled' | 'save-failed'
 
 /** A run carries the approved content's hash (empty content included) unless the whole repo is trusted. */
 export type HookTrustApproval = {

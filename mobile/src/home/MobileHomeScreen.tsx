@@ -4,7 +4,6 @@ import { useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert, BackHandler, View } from 'react-native'
-import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { startsWithSignIn, usePhoneAccountState } from '../account/phone-account'
@@ -48,6 +47,7 @@ import { MobileHomeFab } from './tabs/MobileHomeFab'
 import { MobileHomeFeedTab } from './tabs/MobileHomeFeedTab'
 import { MobileHomeTabBar } from './tabs/MobileHomeTabBar'
 import { MobileHomeMorePane } from './tabs/MobileHomeMorePane'
+import { AnnouncingHome } from '../whats-new/AnnouncingHome'
 import { HomeTabBarUnderKeyboard, HomeTabPane } from './tabs/HomeTabPane'
 import { MobileHomeWorkflowsTab } from './tabs/MobileHomeWorkflowsTab'
 import { useHomeWorkflowRuns } from '../workflows/use-home-workflow-runs'
@@ -278,7 +278,7 @@ export function MobileHomeScreen() {
 
   return (
     // Agent rows swipe; no gesture root sits above Home.
-    <GestureHandlerRootView style={styles.fill}>
+    <AnnouncingHome data={data} focused={focused} onOpenTab={selectTab}>
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.fill}>
           {HOME_TABS.map((id) =>
@@ -346,6 +346,7 @@ export function MobileHomeScreen() {
                     onAutomationsHostChange={setAutomationsHostId}
                     onOpenTasks={openTasks}
                     onOpenSettings={openSettings}
+                    onOpenTab={selectTab}
                   />
                 )}
               </HomeTabPane>
@@ -444,7 +445,7 @@ export function MobileHomeScreen() {
           onCancel={() => setConfirmRemove(null)}
         />
       </SafeAreaView>
-    </GestureHandlerRootView>
+    </AnnouncingHome>
   )
 }
 

@@ -6,11 +6,11 @@ import {
   type TopoUninstallPlan,
   type TopoUninstallRunStepArgs,
   type TopoUninstallStep
-} from '../../../../../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import {
   getTopoUninstallStepStates,
   markTopoUninstallStepFailed
-} from '../../../../../../shared/uninstall/topo-uninstall-steps'
+} from '#shared/uninstall/topo-uninstall-steps'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
 import { mergeTopoUninstallStepResult } from './topo-uninstall-plan-state'
@@ -140,6 +140,19 @@ export function useTopoUninstall(): TopoUninstallModel {
     })()
   }, [applyPlan, mountedRef, phase, plan, review])
 
+  const reloadIfExpired = useCallback(
+    (error: unknown, planId: string) => {
+      if (
+        mountedRef.current &&
+        planRef.current?.planId === planId &&
+        String(error).endsWith('Uninstall plan expired. Refresh and confirm again.')
+      ) {
+        reload()
+      }
+    },
+    [mountedRef, reload]
+  )
+
   const retry = useCallback(
     (args: TopoUninstallRunStepArgs): void => {
       const planId = plan?.planId
@@ -172,6 +185,7 @@ export function useTopoUninstall(): TopoUninstallModel {
           (error) => {
             console.error(`[uninstall] retry of ${args.step} failed:`, error)
             fold((current) => markTopoUninstallStepFailed(current, args, failureDetail()))
+            reloadIfExpired(error, planId)
           }
         )
         .finally(() => {
@@ -180,7 +194,7 @@ export function useTopoUninstall(): TopoUninstallModel {
           }
         })
     },
-    [applyPlan, mountedRef, phase, plan, review]
+    [applyPlan, mountedRef, phase, plan, reloadIfExpired, review]
   )
 
   const finish = useCallback(
@@ -204,9 +218,10 @@ export function useTopoUninstall(): TopoUninstallModel {
         .catch((error) => {
           console.error(`[uninstall] finish(${action}) failed:`, error)
           toast.error(translate('settings.uninstall.finishFailed', 'Topo could not do that.'))
+          reloadIfExpired(error, planId)
         })
     },
-    [applyPlan, mountedRef, phase, plan, review]
+    [applyPlan, mountedRef, phase, plan, reloadIfExpired, review]
   )
 
   return { plan, loadFailed, phase, runningStep, retrying, start, retry, reload, finish }

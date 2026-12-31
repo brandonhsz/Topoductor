@@ -13,7 +13,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getTopoCloudTeamCapabilities,
   TOPO_CLOUD_TEAM_POLICY_FLAGS as flags
-} from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+} from '#shared/topo-profiles/topo-cloud-team-policy'
 
 /** A plugin page's manifest read; a failure means nothing is known, not "nothing needed". */
 export type PluginPagePreview =

@@ -1,11 +1,11 @@
 /** Puts the Bun server beside a host's serving Node one after a connect; a later connect switches to it. */
-import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
+import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
 import {
   mayMoveTopodToBun,
   mayRunTopodOnBun
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
-import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import { TOPOD_MANAGED_REMOTE_PORT } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   downloadBunLinuxServer,
   findBunLinuxServer,

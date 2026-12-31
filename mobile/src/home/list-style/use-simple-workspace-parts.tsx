@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAgentSpinnerActive } from '../../agents/presentation/agent-spinner-visibility'
 import { CONTENT_RESIZE_MS } from '../../components/motion/sheet-motion-values'
-import type { FoldPhase } from '../../host-screen/workspace-list/host-list-fold'
+import type { FoldPhase } from '../../components/list/section-fold'
 import { useSharedNowSnapshot } from '../../hooks/use-now'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import {

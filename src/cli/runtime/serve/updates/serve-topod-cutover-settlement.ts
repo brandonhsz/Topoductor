@@ -1,5 +1,5 @@
 /** Ends a cutover on one proven slot. */
-import type { TopodPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import type { TopodPendingActivationIntent } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationLockControl } from '../../../../main/managed-server/activation/topod-activation-lock'
 import type {
   TopodActivationRecord,
@@ -93,7 +93,9 @@ export async function commitActivatedTopodSlot(options: {
   )
   await writeTopodActivationRecord(options.slotOpts, recordAfter)
   // A notice from an earlier attempt at this version would contradict the commit.
-  await clearTopodUpdateFailureNotice(options.userDataPath).catch(() => undefined)
+  if (!options.intent.goingBack) {
+    await clearTopodUpdateFailureNotice(options.userDataPath).catch(() => undefined)
+  }
 }
 
 /**
@@ -131,6 +133,8 @@ export async function settleUnactivatedTopodCandidate(options: {
       `${intent.candidateVersion} is stopped, but the previous build was not restored: ${failure} ` +
       `The activation fence, journal and snapshot ${transaction.snapshot.dirName} are retained.`
     : `Update to ${intent.candidateAppVersion} failed and was rolled back to ${intent.fromVersion}: ${options.why}`
-  await writeTopodUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
+  if (!intent.goingBack) {
+    await writeTopodUpdateFailureNotice(options.userDataPath, intent.candidateAppVersion, reason)
+  }
   return failure ? { restored: false, reason } : { restored: true }
 }

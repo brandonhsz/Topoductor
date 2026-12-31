@@ -32,13 +32,13 @@ import {
 const SECTION_END = '__TOPO_WSL_CONNECT_STATE_END__'
 
 /** The guest's identity read for the pid the lock named, so liveness needs no second exec. */
-export type WslTopodLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
+type WslTopodLockHolderIdentity = { pid: number; guest: WslGuestIdentity }
 
 export type WslTopodInstanceLockRead =
   | { state: 'absent' }
   | { state: 'present'; raw: string; holder?: WslTopodLockHolderIdentity }
 
-export type WslTopodConnectStateSnapshot = TopodConnectStateSnapshot & {
+type WslTopodConnectStateSnapshot = TopodConnectStateSnapshot & {
   /** Null when the lock could not be read; the caller then reads it itself. */
   instanceLock: WslTopodInstanceLockRead | null
 }
@@ -59,10 +59,7 @@ function snapshotPaths(host: RemoteHostPlatform, remoteHome: string, userDataDir
   }
 }
 
-export function wslTopodConnectStateCommand(
-  host: RemoteHostPlatform,
-  paths: SnapshotPaths
-): string {
+function wslTopodConnectStateCommand(host: RemoteHostPlatform, paths: SnapshotPaths): string {
   const lock = quotePosixShell(paths.instanceLock)
   // The pid as digits only; the parser drops the identity unless it matches the parsed lock.
   const holderIdentity =
@@ -93,7 +90,7 @@ function withHolderIdentity(
 }
 
 /** Null unless the output has exactly the shape the command prints. */
-export function parseWslTopodConnectState(output: string): WslTopodConnectStateSnapshot | null {
+function parseWslTopodConnectState(output: string): WslTopodConnectStateSnapshot | null {
   const parts = output.split(`\n${SECTION_END}\n`)
   if (parts.length !== 5) {
     return null

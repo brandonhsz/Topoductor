@@ -1,9 +1,9 @@
 import type React from 'react'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
-import type { TopoUninstallStep } from '../../../../../../shared/uninstall/topo-uninstall-types'
+import type { TopoUninstallStep } from '#shared/uninstall/topo-uninstall-types'
 import { cn } from '@/lib/class-names'
-import { getTopoUninstallStepStates } from '../../../../../../shared/uninstall/topo-uninstall-steps'
+import { getTopoUninstallStepStates } from '#shared/uninstall/topo-uninstall-steps'
 import {
   getTopoUninstallSlotKind,
   TopoUninstallStatusIcon,
@@ -12,11 +12,11 @@ import {
 import { topoUninstallRetryKey, type TopoUninstallModel } from './use-topo-uninstall'
 
 /** Row grids and slots shared by every part of the uninstall list, so status icons line up. */
-export const ROW_CLASS =
+const ROW_CLASS =
   'grid min-h-10 w-full grid-cols-[14px_minmax(0,1fr)_auto] items-center gap-2.5 py-1.5 text-left text-[13px]'
 export const SUB_ROW_CLASS =
   'grid min-h-[30px] grid-cols-[14px_104px_minmax(0,1fr)_auto] items-center gap-2.5 text-settings-detail'
-export const META_CLASS = 'justify-self-end text-right text-xs text-muted-foreground'
+const META_CLASS = 'justify-self-end text-right text-xs text-muted-foreground'
 export const PATH_CLASS = 'break-all py-1.5 font-mono text-2xs text-muted-foreground'
 
 export type RowsModel = Pick<

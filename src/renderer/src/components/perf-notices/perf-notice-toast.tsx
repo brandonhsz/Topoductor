@@ -3,15 +3,15 @@ import { ArrowRight, Lightbulb } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
-import { getEffectiveBrowserMemorySaverHours } from '../../../../shared/browser/guest-lifecycle/browser-memory-saver'
-import { formatBytes } from '../../../../shared/text/format-bytes'
+import { getEffectiveBrowserMemorySaverHours } from '#shared/browser/guest-lifecycle/browser-memory-saver'
+import { formatBytes } from '#shared/text/format-bytes'
+import type { OldTopoChatsPreview } from '#shared/workspace-cleanup/old-topo-chats'
 import { getDeleteTopoChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
-import type { OldTopoChatsPreview } from '../../../../shared/workspace-cleanup/old-topo-chats'
 import {
   hasEnabledGeneralWorkspaceCleanupRule,
   normalizeWorkspaceCleanupRules
-} from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+} from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { recordPerfNoticeShown, snoozePerfNotice } from './perf-notice-ledger'
 import { setPerfNoticeOff } from './perf-notice-opt-out'
 

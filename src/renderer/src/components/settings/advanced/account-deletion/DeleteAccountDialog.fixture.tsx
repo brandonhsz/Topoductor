@@ -1,8 +1,8 @@
 import type {
   AccountDeletionPreviewResult,
   DesktopAccountDeletionStartResult
-} from '../../../../../../shared/topo-profiles/account-deletion'
-import type { TopoProfileAuthStatus } from '../../../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/account-deletion'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { TopoUninstallPanel } from '../uninstall/TopoUninstallSection'

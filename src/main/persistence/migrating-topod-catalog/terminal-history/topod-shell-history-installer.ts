@@ -61,7 +61,7 @@ export function assertTopodMigrationShellHistoryValid(
   }
 }
 
-export type TopodShellHistoryInstall = {
+type TopodShellHistoryInstall = {
   migration: TopodMigrationRequestIdentity
   root: string
   /** This host's getHistoryRoot(). */

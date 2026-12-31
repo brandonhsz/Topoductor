@@ -1,4 +1,4 @@
-import { formatKeybindingList } from '../../shared/keybindings/formatting'
+import { formatKeybindingList } from '#shared/keybindings/formatting'
 import { toElectronAccelerator } from '#shared/keybindings/electron-accelerator'
 
 type ShortcutHintMenuItemFields = Pick<

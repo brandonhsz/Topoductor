@@ -1,17 +1,17 @@
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import {
   getRepoExecutionHostId,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { UiMutateTopoHookTrustParams } from '../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
-import { applyTopoHookTrustMutation } from '../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
-export { applyTopoHookTrustMutation } from '../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
-import type { PersistedTrustedTopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+} from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import type { UiMutateTopoHookTrustParams } from '#shared/rpc-contract/client-ui/client-ui-hook-trust-params'
+import { applyTopoHookTrustMutation } from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
+export { applyTopoHookTrustMutation } from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { sanitizeTrustedTopoHooks } from '@/store/slices/ui/ui-slice-hydration-sanitizers'
 import { runtimeEnvironmentPairingId } from '../hosts/teammate-views/teammate-view-environment'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'

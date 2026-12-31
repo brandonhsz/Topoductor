@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestStore, seedStore } from '../../store/testing/app-store-test-fixture'
 import { TEST_REPO } from '../../store/repos/repo.test-fixture'
-import type { PersistedTrustedTopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { replaceRuntimeEnvironmentRevisions } from '../rpc/environment-revisions/runtime-environment-revision'
 import { ensureHooksApproved, reviewTopoYamlApproval } from './ensure-hooks-confirmed'
 import { hashTopoHookScript } from './topo-hook-trust'

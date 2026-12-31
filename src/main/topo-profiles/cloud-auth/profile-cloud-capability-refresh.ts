@@ -1,5 +1,5 @@
-import type { RefreshCurrentTopoProfileAuthResult } from '../../../shared/topo-profiles/topo-profiles'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { RefreshCurrentTopoProfileAuthResult } from '#shared/topo-profiles/topo-profiles'
+import { errorMessage } from '#shared/errors/error-message'
 import { getTopoCloudAuthConfig, isTopoCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import { getTopoProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import {

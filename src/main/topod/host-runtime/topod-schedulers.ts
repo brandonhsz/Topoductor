@@ -8,7 +8,11 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { startWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-startup'
 import { getWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-registry'
-import { topodAutomationsKeepHostBusy, startTopodAutomations } from './topod-automations'
+import {
+  isTopodAutomationRunning,
+  topodHasEnabledAutomation,
+  startTopodAutomations
+} from './topod-automations'
 import type { TopodUsageClients } from './topod-usage-service'
 
 /** The host's own background jobs: automation schedules and workspace cleanup rules. */
@@ -33,9 +37,14 @@ export function startTopodSchedulers(
 
 /** A cleanup run mid-removal must finish before idle exit, like a pending automation run. */
 export function topodSchedulersKeepHostBusy(runtime: TopoRuntimeService, store: Store): boolean {
+  return topodHasEnabledAutomation(store) || isTopodBackgroundJobRunning(runtime, store)
+}
+
+/** Work under way now; a schedule that only waits for its time doesn't count. */
+export function isTopodBackgroundJobRunning(runtime: TopoRuntimeService, store: Store): boolean {
   return (
     agentCliAutoUpdate(runtime).loaded?.installing() === true ||
-    topodAutomationsKeepHostBusy(store) ||
+    isTopodAutomationRunning(store) ||
     getWorkspaceCleanupRunner(runtime)?.isRunning() === true
   )
 }

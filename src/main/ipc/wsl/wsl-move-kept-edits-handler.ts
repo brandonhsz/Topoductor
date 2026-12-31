@@ -8,7 +8,7 @@ import { hasStayingTextGoneOver } from '../../persistence/moving-wsl-projects/de
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { wslHostsServing } from '../../wsl/host-lifecycle/wsl-host-gate'
 
-export const WSL_MOVE_KEPT_EDITS_CHANNEL = 'wslMove:listKeptEdits'
+const WSL_MOVE_KEPT_EDITS_CHANNEL = 'wslMove:listKeptEdits'
 
 export function registerWslMoveKeptEditsHandler(
   store: Store,

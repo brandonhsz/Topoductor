@@ -1,4 +1,5 @@
 import {
+  TOPO_PROFILE_ACTION_CHANNELS,
   TOPO_SIGN_IN_CHANNELS,
   TOPO_ACCOUNT_SESSION_CHANNELS,
   TOPO_ACCOUNT_DELETION_CHANNELS
@@ -7,7 +8,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import type {
   TopoCloudSignInProgress,
   TopoProfileListResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { getTopoProfileListState } from '../../topo-profiles/profile-index-store'
 import { isMultiProfileUiEnabled } from '../../topo-profiles/profile-ui-scope'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
@@ -29,12 +30,8 @@ import {
 import type { RegisterTopoProfileHandlersOptions } from './topo-profile-action-handlers'
 
 const TOPO_PROFILE_ACTION_IPC_CHANNELS = [
-  'topoProfiles:createLocal',
-  'topoProfiles:switch',
-  'topoProfiles:transferProject',
-  'topoProfiles:findProjectProfiles',
+  ...TOPO_PROFILE_ACTION_CHANNELS,
   ...TOPO_SIGN_IN_CHANNELS,
-  'topoProfiles:createCloudLinked',
   ...TOPO_ACCOUNT_SESSION_CHANNELS
 ] as const
 
@@ -66,7 +63,7 @@ export function registerTopoProfileHandlers(
   ipc: IpcHandleRegistrar,
   topoAccount: TopoAccountService,
   isTrusted: IsTrusted,
-  profiles?: ProfileActions
+  profiles: ProfileActions
 ): () => void {
   ipc.handle('topoProfiles:authStatus', () => topoAccount.readAuthStatus())
 
@@ -79,15 +76,10 @@ export function registerTopoProfileHandlers(
   const stopPolicy = broadcastTeamPolicyChanges()
   const stopProgress = onTopoCloudSignInProgressChanged(broadcastTopoProfileSignInProgressChanged)
 
-  const channels = profiles
-    ? TOPO_PROFILE_ACTION_IPC_CHANNELS
-    : ([...TOPO_SIGN_IN_CHANNELS, ...TOPO_ACCOUNT_SESSION_CHANNELS] as const)
-  registerLazyIpcGroup(ipc, channels, async (actions) => {
+  registerLazyIpcGroup(ipc, TOPO_PROFILE_ACTION_IPC_CHANNELS, async (actions) => {
     const { registerTopoProfileActionHandlers, registerTopoAccountActions } =
       await import('./topo-profile-action-handlers')
-    if (profiles) {
-      registerTopoProfileActionHandlers(profiles.store, topoAccount, profiles, actions)
-    }
+    registerTopoProfileActionHandlers(profiles.store, topoAccount, profiles, actions)
     registerTopoAccountActions(topoAccount, actions)
   })
 

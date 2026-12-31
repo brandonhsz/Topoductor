@@ -7,8 +7,8 @@ import {
   EMULATOR_CAPTURE_CHUNK_BYTES,
   type EmulatorCaptureChunk,
   type EmulatorCaptureHandle
-} from '../../../../../shared/emulator/emulator-capture'
-import { EMULATOR_DEVICE_ACTIONS_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
+} from '#shared/emulator/emulator-capture'
+import { EMULATOR_DEVICE_ACTIONS_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 
 function screenshotFileName(deviceName: string, at = new Date()): string {
   const pad = (value: number): string => String(value).padStart(2, '0')

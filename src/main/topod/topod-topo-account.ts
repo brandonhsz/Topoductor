@@ -1,7 +1,9 @@
+import { redeclarePairedDesktopAccounts } from '../runtime/environments/connections/runtime-environment-request-connections'
+import { refreshSharedHosts } from '../bots/shared-with-me/runtime-environment-shared-hosts'
 import type { OpenAccountBrowser } from '../topo-profiles/cloud-console/cloud-console-link'
 import { TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL } from '#shared/topo-profiles/topo-profile-channels'
 import { broadcastToAllWindows } from '../host/full-window-broadcast-port'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { botAccountSwitchBlocker } from '../bots/chats/bot-account-switch-blocker'
 import { TopoAccountService } from '../topo-profiles/topo-account-service'
 import { flushUnsavedCloudSessions } from '../topo-profiles/cloud-session/profile-cloud-session-owner'
@@ -75,15 +77,20 @@ export function installTopodTopoAccount(
       onAuthMutation: () => {
         relay.accountChanged()
         runtime.parts.bots.getConnectorCloud()?.accountChanged()
+        refreshSharedHosts()
+        redeclarePairedDesktopAccounts()
         broadcastToAllWindows(TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
       },
       onSignedIn: () => runtime.parts.bots.getConnectorCloud()?.signedIn(),
       onBeforeSignOut: () => {
         relay.signOutStarted()
         runtime.parts.bots.getConnectorCloud()?.signOutStarted()
+        refreshSharedHosts()
       },
       onAfterSignOut: () => {
         runtime.parts.bots.getConnectorCloud()?.signOutFinished()
+        refreshSharedHosts()
+        redeclarePairedDesktopAccounts()
         broadcastToAllWindows(TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL)
       }
     }

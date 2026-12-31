@@ -7,7 +7,7 @@ import {
   useInstalledAgentSkill
 } from '@/hooks/skills/discovery/useInstalledAgentSkills'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 
 type DiscoveryTarget = NonNullable<Parameters<typeof useInstalledAgentSkill>[1]>['discoveryTarget']
 

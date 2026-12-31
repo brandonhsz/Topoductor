@@ -1,4 +1,4 @@
-import { getTopoUninstallStepStates } from '../../../../../../shared/uninstall/topo-uninstall-steps'
+import { getTopoUninstallStepStates } from '#shared/uninstall/topo-uninstall-steps'
 import {
   TOPO_UNINSTALL_STEPS,
   type TopoUninstallAgentEntry,
@@ -6,7 +6,7 @@ import {
   type TopoUninstallHostEntry,
   type TopoUninstallPlan,
   type TopoUninstallRunStepArgs
-} from '../../../../../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 
 export function isTopoUninstallProblem(state: TopoUninstallEntryState): boolean {
   return state === 'error' || state === 'needs-user'

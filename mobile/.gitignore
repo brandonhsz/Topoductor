@@ -12,6 +12,7 @@ src/remote-desktop/remote-desktop-document.generated.ts
 dist/
 /android/
 /ios/
+/terminal-color-repro/
 *.jks
 *.p8
 *.p12

@@ -17,9 +17,9 @@ import {
 import { requiredRecord } from './topod-migration-dormant-value-validation'
 import { isPlainRecord } from '../validation/plain-record'
 
-export const MAX_TOPOD_MIGRATION_CLIENT_SELECTIONS = 4_096
-export const MAX_TOPOD_MIGRATION_CLIENT_ROUTING_ENTRIES = 16_384
-export const MAX_TOPOD_MIGRATION_SAVED_PORT_FORWARDS = 256
+const MAX_TOPOD_MIGRATION_CLIENT_SELECTIONS = 4_096
+const MAX_TOPOD_MIGRATION_CLIENT_ROUTING_ENTRIES = 16_384
+const MAX_TOPOD_MIGRATION_SAVED_PORT_FORWARDS = 256
 
 export function parseClientHostedBrowserCloseIntents(
   value: unknown

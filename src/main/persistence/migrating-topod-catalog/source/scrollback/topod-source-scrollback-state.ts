@@ -20,7 +20,7 @@ import { compareKeys } from '../catalog/topod-source-key-order'
 export const TOPOD_MIGRATION_SCROLLBACK_OVER_LIMIT =
   'more saved terminal history than one move carries: close some terminal tabs'
 
-export type ProjectedTopodMigrationScrollback = {
+type ProjectedTopodMigrationScrollback = {
   session: WorkspaceSessionState
   snapshots: TopodMigrationTerminalScrollbackSnapshot[]
   blockedItems: string[]

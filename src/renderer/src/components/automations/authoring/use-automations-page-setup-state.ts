@@ -1,16 +1,13 @@
 import { useCallback, useMemo } from 'react'
-import type { TopoHooks } from '../../../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { checkRuntimeHooks } from '@/runtime/repo-hooks/runtime-hooks-client'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import {
   getAutomationHostTargetFromKey,
   type AutomationHostTarget
 } from '../hosts/automation-host-client'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { findAutomationRepo } from '../../../../../shared/automations/ownership/automation-repo-target'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { findAutomationRepo } from '#shared/automations/ownership/automation-repo-target'
 import { getVisibleAutomationSetupDecision } from './automation-setup-decision'
 import type { AutomationsPageListState } from '../listing/use-automations-page-list-state'
 import type { AutomationsPageLocalState } from '../use-automations-page-local-state'

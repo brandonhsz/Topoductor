@@ -10,7 +10,7 @@ import { edgeReceiptSlot } from '@topo-cloud/push-contract/edge-host-slot'
 import type { EdgeReceiptQuery } from '@topo-cloud/push-contract/edge-link-messages'
 import type { PushProviderOutcome } from '../providers/push-provider-outcome.js'
 
-export type PushDispatcherOptions = {
+type PushDispatcherOptions = {
   devices: PushDeviceRegistryStore
   apns?: ApnsClient
   fcm?: FcmClient

@@ -8,7 +8,7 @@ import { MAX_TOPOD_MIGRATION_EVICTED_RECEIPTS } from '#shared/topod-migration/to
 import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 
 // Allow a week for clients that went offline mid-move.
-export const TOPOD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+const TOPOD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export function findTopodMigrationImportReceipt(
   state: PersistedState,

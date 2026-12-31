@@ -23,7 +23,7 @@ import {
   readExistingSystemdUnit,
   writeSystemdUnitSafely
 } from '../runtime/serve/supervision/serve-systemd-unit-file'
-import { resolveSystemdServeUnitDirectory } from '../../shared/remote-runtime/serve-supervisor/systemd-serve-unit-directory'
+import { resolveSystemdServeUnitDirectory } from '#shared/remote-runtime/serve-supervisor/systemd-serve-unit-directory'
 import { windowsLocalAppDataRoot } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import {
   installWindowsServeTask,
@@ -35,7 +35,7 @@ import {
   removeServeServiceUnit,
   runServeServiceManager,
   type ServeServiceRun
-} from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
+} from '#shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 
 export type ServeServiceDeps = {
   platform: NodeJS.Platform

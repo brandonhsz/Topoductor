@@ -36,7 +36,7 @@ import { installManagedTopodStartStatus } from '../../runtime/environments/manag
 import { retainUnretainedTopodMigrationSources } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'
 import { reconcileManagedTopodSshTargets } from '../../persistence/migrating-topod-catalog/retained-source/topod-retained-source'
 import { installTopodMigrationScrollbackRetention } from '../../persistence/migrating-topod-catalog/terminal-history/topod-migration-scrollback-retention-wiring'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { RegisterSshRequest } from './ssh-application-requests'
 
 /**
@@ -49,7 +49,8 @@ export async function startSshApplication({
   runtime,
   hostInitialization,
   register,
-  beforeReady
+  beforeReady,
+  onLaunchHoldsReady
 }: {
   store: Store
   runtime?: TopoRuntimeService
@@ -57,6 +58,7 @@ export async function startSshApplication({
   register: RegisterSshRequest
   /** Synchronous wiring that must exist before startup reconciliation settles. */
   beforeReady?: () => void
+  onLaunchHoldsReady?: () => void
 }): Promise<{ connectionManager: SshConnectionManager; sshStore: SshConnectionStore }> {
   initializeSshConnectionGenerationSession()
   setCurrentRuntime(runtime)
@@ -65,6 +67,7 @@ export async function startSshApplication({
   const ready = (async () => {
     await hostInitialization
     await holdLaunchReconnectOptOuts(getSshTargetRegistryStore()!.listTargets())
+    onLaunchHoldsReady?.()
     await reconcileManagedTopodSshTargets(getAppEnvironment().getPath('userData'), store)
   })()
   setSshStartupReady(ready)

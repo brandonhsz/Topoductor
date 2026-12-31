@@ -39,18 +39,18 @@ import {
   initializeActiveTeamProfile,
   observeActiveTeamSession
 } from '../../../src/main/topo-profiles/cloud-auth/active-team-capabilities'
-import { createDefaultLocalTopoProfile } from '../../../src/shared/topo-profiles/topo-profiles'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../src/shared/topo-profiles/topo-cloud-team-policy'
-import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '../../../src/shared/remote-runtime/cli-agent-caller-capability'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '../../../src/shared/remote-runtime/protocol/web-runtime-client-capabilities'
-import { BROWSER_SCREENCAST_RUNTIME_CAPABILITY } from '../../../src/shared/browser/runtime/browser-runtime-capabilities'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
+import { CLI_AGENT_CALLER_CLIENT_CAPABILITY } from '#shared/remote-runtime/cli-agent-caller-capability'
+import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '#shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
+import { WEB_RUNTIME_CLIENT_CAPABILITIES } from '#shared/remote-runtime/protocol/web-runtime-client-capabilities'
+import { BROWSER_SCREENCAST_RUNTIME_CAPABILITY } from '#shared/browser/runtime/browser-runtime-capabilities'
 import {
   beforeDeadline,
   DEADLINE_PASSED,
   monotonicNow
-} from '../../../src/shared/concurrency/deadline-settle-notifier'
-import type { RuntimeRpcResponse } from '../../../src/shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/concurrency/deadline-settle-notifier'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { createHarness } from '../../../src/renderer/src/components/browser-pane/stream-remote/stream/remote-browser-stream-lifecycle-test-harness'
 import type { RemoteBrowserRpcCall } from '../../../src/renderer/src/components/browser-pane/stream-remote/remote-browser-page-session'
 import type { RemoteBrowserScreencastSubscribe } from '../../../src/renderer/src/components/browser-pane/stream-remote/stream/remote-browser-screencast-subscription'

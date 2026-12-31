@@ -3,8 +3,8 @@ import {
   TOPO_APP_RESTART_STARTED_EVENT,
   TOPO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
   TOPO_UPDATER_QUIT_AND_INSTALL_STARTED_EVENT
-} from '../../../../shared/updater/updater-renderer-events'
-import { TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
+} from '#shared/updater/updater-renderer-events'
+import { TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
 
 let intentionalAppRestartInProgress = false
 

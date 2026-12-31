@@ -2,7 +2,7 @@ import type { PreloadApi } from '../../../../../preload/api-types'
 import {
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
   createDefaultLocalTopoProfile
-} from '../../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { noopUnsubscribe } from '../web-storage'
 
 export function createWebTopoProfilesApi(): Partial<PreloadApi> {

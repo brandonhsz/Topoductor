@@ -13,7 +13,8 @@ export function resolveTopodExitCode(error: unknown): number {
   // Supervisors wait for an existing holder instead of abandoning the host.
   if (
     error instanceof TopodInstanceLockError &&
-    error.code === 'topod_instance_lock_holder_unverifiable'
+    (error.code === 'topod_instance_lock_held' ||
+      error.code === 'topod_instance_lock_holder_unverifiable')
   ) {
     return SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE
   }

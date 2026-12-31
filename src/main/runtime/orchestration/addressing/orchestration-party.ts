@@ -3,8 +3,8 @@ import {
   isTopoSessionId,
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../../shared/agent-session/identity/topo-session-address'
-import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
+} from '#shared/agent-session/identity/topo-session-address'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '#shared/orchestration/orchestration-session-caller-codes'
 import {
   isRecordedStructuredWorkerSession,
   resolveStructuredWorkerIdentity,
@@ -15,7 +15,7 @@ import { canonicalTopoSessionId } from './session-lineage/canonical-topo-session
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { SessionPartyReader } from './session-party-reader'
 import { mailboxAddressOf } from './orchestration-caller-identity'
-import type { OrchestrationPartyIdentity as OrchestrationParty } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
+import type { OrchestrationPartyIdentity as OrchestrationParty } from '#shared/orchestration/mailbox/orchestration-party-identity'
 import { OrchestrationError } from '../orchestration-error'
 
 /** A party named by a Topo session id: a structured worker, or a chat. */

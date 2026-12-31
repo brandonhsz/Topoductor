@@ -2,7 +2,7 @@ import type {
   ArtifactListItem,
   ArtifactPublishResult,
   ArtifactWriteRequest
-} from '../../shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import { TopoCloudRequestError } from '../topo-profiles/cloud-auth/profile-cloud-client'
 import {
   artifactRequest,

@@ -1,5 +1,5 @@
 import { useAppStoreWithHostStatusesWhen } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import type { BundledSkillPlan } from '../../../../../shared/skills/bundled/bundled-skill-plan'
+import type { BundledSkillPlan } from '#shared/skills/bundled/bundled-skill-plan'
 import { bundledSkillSetupAttentionMessage } from '@/lib/skills/presentation/bundled-skill-setup-result-copy'
 import {
   bundledSkillSetupChanges,
@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import {
   bundledSkillInstallAction,
   type BundledSkillInstallAction
-} from '../../../../../shared/skills/bundled/bundled-skill-summary'
+} from '#shared/skills/bundled/bundled-skill-summary'
 import {
   bundledSkillTargetKey,
   type BundledSkillTarget
@@ -23,7 +23,7 @@ import {
   INSTALLED_AGENT_SKILLS_CHANGED_EVENT,
   INSTALLED_AGENT_SKILLS_REFRESHED_EVENT
 } from '../discovery/installed-agent-skills-change-event'
-import { getManagedTopodSshTargetId } from '../../../../../shared/execution-host/managed-topod-execution-host'
+import { getManagedTopodSshTargetId } from '#shared/execution-host/managed-topod-execution-host'
 import {
   skillBackupHost,
   skillBackupLocation,

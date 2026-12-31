@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getPairedWebClientEnvironmentId } from '@/app-shell/platform/paired-web-client-host'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedTopodSshTargetId } from '../../../../../shared/execution-host/managed-topod-execution-host'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { getManagedTopodSshTargetId } from '#shared/execution-host/managed-topod-execution-host'
 import type {
   AutomationCatalogRuntimeSource,
   AutomationCatalogSshSource,
@@ -18,7 +18,7 @@ type AutomationHostCatalogSourceStateInput = {
   runtimeEnvironments: readonly PublicKnownRuntimeEnvironment[]
 }
 
-export type AutomationHostCatalogSourceState = Pick<
+type AutomationHostCatalogSourceState = Pick<
   AutomationHostCatalogSource,
   'desktopSsh' | 'runtimes' | 'desktopAliasEnvironmentId' | 'runtimeCatalogSettled'
 >

@@ -1,8 +1,8 @@
-import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import type { AgentLaunchResult } from '#shared/agent-launch/contracts/agent-launch-intent'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
-import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
+import type { AgentLaunchParams } from '#shared/rpc-contract/agent-launch/agent-launch-params'
 import {
   prepareAgentCreationCard,
   startedAgentSender

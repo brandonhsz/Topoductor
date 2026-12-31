@@ -1,8 +1,8 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
 import { endTopodLaunchBlockStreaksOn } from '../activation/topod-launch-blocked'
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '#shared/errors/error-message'
 import { topodBoundPort } from './topod-managed-bound-port'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
 import { managedTopodSlot } from './topod-managed-runtime-context'

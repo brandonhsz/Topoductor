@@ -10,14 +10,14 @@ import {
 } from '../activation/topod-activation-lock'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { runFencedStop, type updateTerminalCounts } from '../activation/topod-fenced-stop'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
 import {
   createTopodManagedStopRequest,
   readRemoteTopodManagedStopTarget
 } from './topod-managed-remote-stop'
 import { stopIncumbentBehindTerminalBarrier } from './topod-rollback-terminal-barrier'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const stopTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate

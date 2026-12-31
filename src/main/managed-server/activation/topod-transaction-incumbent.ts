@@ -1,14 +1,14 @@
 import type { TopodActivationLockControl } from './topod-activation-lock'
-import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopRequest } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { settleTopodDecommissionStop } from '../lifecycle/topod-decommission-stop'
 import type { TopodSnapshotVerdict } from './topod-activation-transaction'
 import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   TOPOD_PID_FILENAME,
@@ -46,7 +46,7 @@ import {
   recoverTopodIncumbent,
   type TopodIncumbentRecoveryOptions
 } from './topod-incumbent-recovery'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 
 /** A stopped incumbent this update never relaunches needs no build hash; an unreadable one must not block it (#52171). */

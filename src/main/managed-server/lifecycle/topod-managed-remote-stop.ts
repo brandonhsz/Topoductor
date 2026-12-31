@@ -1,6 +1,6 @@
 // Readiness and instance-lock records must agree before the slot's own build requests a stop.
 import { randomUUID } from 'node:crypto'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   selectTopodSlotEntryCommand,
   selectTopodSlotRuntimeCommand
@@ -34,7 +34,7 @@ import {
   type TopodManagedStopCompletion,
   type TopodManagedStopContext,
   type TopodManagedStopRequest
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
 

@@ -10,8 +10,8 @@ import {
   parseTopodInstanceLockRecord,
   type TopodLockRecord
 } from './topod-instance-lock-record'
-import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
-import { isFileMissing } from '../../../shared/errors/errno-code'
+import type { TopodUnexpectedExit } from '#shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export type TopodInstanceLock = {
   readonly path: string

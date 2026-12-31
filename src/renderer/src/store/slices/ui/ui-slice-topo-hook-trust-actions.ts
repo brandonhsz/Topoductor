@@ -1,9 +1,9 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { UISlice } from './ui-slice-contract'
-import type { UiMutateTopoHookTrustParams } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
-import type { PersistedTrustedTopoHooks } from '../../../../../shared/workspace-setup/topo-yaml-hook-types'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { UiMutateTopoHookTrustParams } from '#shared/rpc-contract/client-ui/client-ui-hook-trust-params'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   applyTopoHookTrustMutation,
   isPairedRuntimeHostId,

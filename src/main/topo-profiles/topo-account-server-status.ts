@@ -1,9 +1,9 @@
 import type {
   TopoAccountServerStatus,
   TopoAccountStorage
-} from '../../shared/topo-account-server-sign-in'
-import type { TopoProfileAuthStatus } from '../../shared/topo-profiles/topo-profiles'
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
+} from '#shared/topo-account-server-sign-in'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
+import { getSecretStore } from '#shared/secure-storage/secret-store'
 import { sealedStorageRefusal } from './cloud-session/profile-cloud-session-sealing'
 
 /** Plain text, unavailable, withheld and memory-only storage are refused; the host-key seal is

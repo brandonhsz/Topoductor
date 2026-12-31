@@ -11,7 +11,7 @@ import {
   antigravityHistoryPathForBrainDir,
   antigravityHistoryPathFromTranscriptPath
 } from '../scanners/antigravity/session-scanner-antigravity-paths'
-import { isTopoJournalSessionPath } from '../../../shared/ai-vault/session-display/topo-journal-session-path'
+import { isTopoJournalSessionPath } from '#shared/ai-vault/session-display/topo-journal-session-path'
 import { codexHomeForSessionsDir } from '../scanners/codex/session-scanner-codex-paths'
 import { DEFAULT_CODEX_HOME_DIR } from './session-scanner-agent-sources'
 import type {

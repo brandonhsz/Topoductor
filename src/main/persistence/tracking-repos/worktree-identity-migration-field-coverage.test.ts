@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
-} from '../../../shared/topo-profiles/constants'
-import type { PersistedState } from '../../../shared/topo-profiles/persisted-state-types'
-import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/topo-profiles/constants'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 
 import { migrateWorktreeIdentity } from './worktree-identity-migration'
 

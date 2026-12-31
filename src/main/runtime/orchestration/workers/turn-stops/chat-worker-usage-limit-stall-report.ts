@@ -28,7 +28,7 @@ export const stallReportId = (dispatchId: string, report: string) =>
   stopReportId(dispatchId, `usage-limit-stall:${report}`)
 
 /** What Topo's continue scheduler says now, as the reminder tells it. */
-export type StallOutlook = {
+type StallOutlook = {
   /** A later continue Topo scheduled meanwhile, so the coordinator can choose to wait for it. */
   later: number | undefined
   /** Topo still plans a continue: when the next reminder is due if it never comes. */

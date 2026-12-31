@@ -1,6 +1,6 @@
 import type { TopoCloudTeamPolicy } from './topo-cloud-team-policy'
 
-export type TopoCloudCapabilityFlags = Record<string, boolean>
+type TopoCloudCapabilityFlags = Record<string, boolean>
 
 export type TopoCloudCapabilities = {
   flags: TopoCloudCapabilityFlags

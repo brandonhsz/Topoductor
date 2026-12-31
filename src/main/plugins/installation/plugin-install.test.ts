@@ -17,7 +17,7 @@ import { readPluginRollbackVersion } from './plugin-rollback-candidate'
 import { installStagedPluginTree } from './plugin-install-staging'
 import { stagePluginLocalInstall } from './plugin-staged-install'
 import { getRequiredTeamPlugins } from './plugin-team-install-policy'
-import { createDefaultLocalTopoProfile } from '../../../shared/topo-profiles/topo-profiles'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
 import { initializeActiveTeamProfile } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import type * as ParcelWatcherProcess from '../../filesystem/watcher-process/parcel-watcher-process'
 

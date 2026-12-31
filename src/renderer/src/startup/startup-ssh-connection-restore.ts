@@ -1,5 +1,5 @@
-import type { SshConnectionState } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { allowsDirectSshRelay } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { SshConnectionState } from '#shared/remote-runtime/ssh/ssh-types'
+import { allowsDirectSshRelay } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { timeRendererStartupStep } from './startup-diagnostics'
 import { reconnectSshTargetForRendererStartup } from './ssh-startup-reconnect'
 

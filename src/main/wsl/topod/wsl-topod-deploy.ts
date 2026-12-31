@@ -4,8 +4,8 @@ import {
 } from '../../managed-server/activation/topod-launch-blocked'
 import type { WslTopodLaunch, WslTopodDeployOptions } from './wsl-topod-launch-contract'
 /** Reuses SSH installation, activation journals/fences and admission over wsl.exe. The connection pairs through the reported loopback port. */
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { TOPOD_MANAGED_REMOTE_PORT } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { recoverInterruptedTopodActivation } from '../../managed-server/activation/topod-activation-recovery'
 import { readTopodActivationRecord } from '../../managed-server/activation/topod-activation-record-store'
@@ -19,7 +19,7 @@ import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/upd
 import { clearTopodUpdateFailedThisLaunch } from '../../managed-server/lifecycle/updates/topod-managed-update-failure-memory'
 import type { TopodUpdateIntent } from '../../managed-server/lifecycle/updates/topod-managed-update-decision'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { pruneWslTopodVersionsUntilClean } from './wsl-topod-version-gc-memo'
 import { pruneSupersededTopodCandidates } from '../../managed-server/lifecycle/topod-managed-version-gc'
 import { refuseUninstalled } from './wsl-topod-install-refusal'
@@ -128,6 +128,7 @@ async function launchOverTransport(
   // Adopt unrecorded topod before deploy/wake or its instance lock blocks launch.
   const adoption = await adoptUnrecordedWslTopod(
     slot,
+    name,
     context.activationRecord,
     undefined,
     hints.instanceLock(context.activationRecord)
@@ -264,7 +265,8 @@ async function launchOverTransport(
       outcome: 'deferred',
       distro: name,
       ...deferredUpdate,
-      ...(launchBlocked ? { launchBlocked } : {})
+      ...(launchBlocked ? { launchBlocked } : {}),
+      ...(deployed.quotedError ? { quotedError: deployed.quotedError } : {})
     }
   }
   clearTopodUpdateFailedThisLaunch(failureHost)

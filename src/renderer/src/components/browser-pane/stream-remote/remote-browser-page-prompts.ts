@@ -2,7 +2,7 @@ import type {
   BrowserPagePromptRequest,
   BrowserPagePromptResult,
   BrowserStreamedPagePromptKind
-} from '../../../../../shared/browser/prompts/browser-page-prompt'
+} from '#shared/browser/prompts/browser-page-prompt'
 import {
   RemoteBrowserJavaScriptDialog,
   type RemoteBrowserDialogPage,
@@ -12,7 +12,7 @@ import type { RemoteBrowserRpcCall } from './remote-browser-page-session'
 import type {
   BrowserFileChooserAnswerResult,
   BrowserFileChooserRequest
-} from '../../../../../shared/browser/runtime/runtime-browser-contracts'
+} from '#shared/browser/runtime/runtime-browser-contracts'
 
 type StreamedPagePromptRequest = BrowserPagePromptRequest<BrowserStreamedPagePromptKind>
 

@@ -1,6 +1,6 @@
 import { RuntimeClientError } from '../../connection/types'
 
-export const MAC_CRASH_REPORT_GLOB = '~/Library/Logs/DiagnosticReports/Topo-*.ips'
+const MAC_CRASH_REPORT_GLOB = '~/Library/Logs/DiagnosticReports/Topo-*.ips'
 
 /** A darwin SIGABRT of the serve child: the startup-registration abort a retry cannot fix. */
 export class MacServeStartupAbortError extends RuntimeClientError {}

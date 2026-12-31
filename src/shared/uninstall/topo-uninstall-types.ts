@@ -1,3 +1,10 @@
+export const TOPO_UNINSTALL_IPC_CHANNELS = [
+  'topoUninstall:getPlan',
+  'topoUninstall:commitPlan',
+  'topoUninstall:runStep',
+  'topoUninstall:finish'
+] as const
+
 /** How this copy of Topo was installed; decides the last step the user takes to delete the app. */
 export type TopoUninstallInstallKind =
   | 'mac-app'
@@ -68,7 +75,7 @@ export type TopoUninstallSimpleEntry = {
 
 /** What would change, and after a step runs, what did. Steps with nothing to do are null or empty. */
 export type TopoUninstallPlan = {
-  /** Main retains the approved daemon identities for this preview. */
+  /** The plan owner retains the approved daemon identities for this preview. */
   readonly planId?: string
   installKind: TopoUninstallInstallKind
   agents: TopoUninstallAgentEntry[]

@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import {
   execTopodRemote,
+  readTopodRemote,
   withoutAbortSignal,
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
@@ -220,7 +221,7 @@ export async function topodActivationFenceExists(
 ): Promise<boolean> {
   const lockDir = topodActivationFenceLockDir(options.host, options.remoteHome)
   const answer = (
-    await execTopodRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
+    await readTopodRemote(options, probeInstallLockExistsCommand(options.host, lockDir))
   ).trim()
   if (answer !== 'LOCKED' && answer !== 'OPEN') {
     throw new Error('The activation fence probe returned no verifiable answer.')

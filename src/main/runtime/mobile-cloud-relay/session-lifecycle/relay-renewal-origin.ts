@@ -1,5 +1,5 @@
 import { isBackgroundRefreshSuspended } from '../../../power/system-power-lifecycle'
-import { mainSessionFetch } from '../../../network/main-session-fetch'
+import { cloudSessionFetch } from '../../../network/main-session-fetch'
 import { TopoCloudRequestError } from '../../../topo-profiles/cloud-auth/profile-cloud-client'
 import {
   exchangeRelayAuthorization,
@@ -115,7 +115,7 @@ export async function renewRelayAuthorization(
   }
   // Judged at the transport, so a malformed 2xx body or a local error never counts as unanswered.
   let unanswered = false
-  const send = options.fetch ?? mainSessionFetch
+  const send = options.fetch ?? cloudSessionFetch
   const observedFetch: typeof globalThis.fetch = async (input, init) => {
     try {
       const response = await send(input, init)

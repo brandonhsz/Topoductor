@@ -79,7 +79,7 @@ type UiRoutingFieldMerge<K extends UiRoutingKey> =
   | ((ui: PersistedState['ui'], value: NonNullable<TopodMigrationUiRoutingState[K]>) => void)
 
 // View state cannot block a move: preserve server values and merge acknowledgements by latest time.
-export const TOPOD_MIGRATION_UI_ROUTING_MERGE: {
+const TOPOD_MIGRATION_UI_ROUTING_MERGE: {
   readonly [K in UiRoutingKey]: UiRoutingFieldMerge<K>
 } = {
   lastActiveRepoId: (ui, value) => {

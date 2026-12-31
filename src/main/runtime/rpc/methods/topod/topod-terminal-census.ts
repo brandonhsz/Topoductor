@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { RuntimeAutomationCommands } from '../../../integrations/automations/runtime-automation-commands'
 import { defineMethod } from '../../core'
 import type { TopoRuntimeService } from '../../../topo-runtime'
@@ -7,7 +7,7 @@ import {
   TOPOD_TERMINAL_CENSUS_METHOD,
   TopodTerminalCensusParamsSchema,
   type TopodTerminalCensus
-} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 const UNVERIFIABLE: TopodTerminalCensus = {

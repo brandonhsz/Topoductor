@@ -1,9 +1,9 @@
 import {
   getServeFlagTypoError,
   getServeOptionValidationError
-} from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
-import { resolveTopodBindHost } from '../../../shared/remote-runtime/topod-lifecycle/topod-bind-address'
-import { isCliSwitchValueOn } from '../../../shared/cli/cli-argument-boundary'
+} from '#shared/remote-runtime/serve-supervisor/serve-option-validation'
+import { resolveTopodBindHost } from '#shared/remote-runtime/topod-lifecycle/topod-bind-address'
+import { isCliSwitchValueOn } from '#shared/cli/cli-argument-boundary'
 
 export type ServeOptions = {
   json: boolean

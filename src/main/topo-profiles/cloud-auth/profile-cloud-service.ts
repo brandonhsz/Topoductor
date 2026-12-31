@@ -5,8 +5,8 @@ import type {
   TopoProfileAuthStatus,
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileResult
-} from '../../../shared/topo-profiles/topo-profiles'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/topo-profiles/topo-profiles'
+import { errorMessage } from '#shared/errors/error-message'
 import { ensureActiveTopoProfile } from '../profile-index-store'
 import { getTopoCloudAuthConfig, isTopoCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import {

@@ -14,10 +14,10 @@ export const NATIVE_CHAT_TOPO_STOP_COPY = {
   unnamedServer: 'the remote server'
 } as const
 
-export type NativeChatTopoStopCopyId = keyof typeof NATIVE_CHAT_TOPO_STOP_COPY
+type NativeChatTopoStopCopyId = keyof typeof NATIVE_CHAT_TOPO_STOP_COPY
 export type NativeChatTopoStopSay = (id: NativeChatTopoStopCopyId, machine?: string) => string
 
-export const sayNativeChatTopoStopEnglish: NativeChatTopoStopSay = (id, machine) =>
+const sayNativeChatTopoStopEnglish: NativeChatTopoStopSay = (id, machine) =>
   machine === undefined
     ? NATIVE_CHAT_TOPO_STOP_COPY[id]
     : NATIVE_CHAT_TOPO_STOP_COPY[id].replace('{{machine}}', () => machine)
@@ -29,6 +29,10 @@ export function nativeChatTopoStopRowText(
   options: { continueAvailable: boolean; remoteHost: boolean },
   say: NativeChatTopoStopSay = sayNativeChatTopoStopEnglish
 ): string {
+  // Shown only beside Continue; a move says elsewhere why the reply stopped.
+  if (cause === 'move') {
+    return say('canContinue')
+  }
   // The unnamed server's words fit after "The app on", not at a sentence's start.
   const unnamedReboot = cause === 'reboot' && machine === say('unnamedServer')
   const stopped = unnamedReboot

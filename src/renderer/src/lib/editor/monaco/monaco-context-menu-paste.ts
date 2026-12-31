@@ -1,5 +1,5 @@
 import type { editor } from 'monaco-editor'
-import type { ReadClipboardTextOptions } from '../../../../../shared/clipboard/clipboard-text'
+import type { ReadClipboardTextOptions } from '#shared/clipboard/clipboard-text'
 import { measureTextControlPasteByteLength } from '@/lib/text-input/paste/text-control-paste'
 import {
   MONACO_PASTE_DIRECT_MAX_BYTES,
@@ -25,7 +25,7 @@ type ClipboardPasteMetadata = {
   mode?: string | null
 } | null
 
-export type TopoContextMenuPasteDeps = {
+type TopoContextMenuPasteDeps = {
   getFocusedEditor: () => PasteCapableEditor | null
   readClipboardText: (options?: ReadClipboardTextOptions) => Promise<string>
   getClipboardMetadata: (text: string) => ClipboardPasteMetadata
@@ -35,7 +35,7 @@ export type TopoContextMenuPasteDeps = {
   onReadError?: (error: unknown) => void
 }
 
-export type TopoContextMenuPasteOutcome =
+type TopoContextMenuPasteOutcome =
   | { status: 'pasted'; mode: 'native' | 'chunked' }
   | { status: 'noop'; reason: 'empty' | 'read-failed' | 'too-large' | 'target-lost' }
 

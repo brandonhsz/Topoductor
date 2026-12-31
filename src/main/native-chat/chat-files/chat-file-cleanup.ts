@@ -2,9 +2,9 @@
 
 import { runAsWslMovedChat } from '../../wsl/host-lifecycle/wsl-moved-chat-scope'
 import { lstat, rm } from 'node:fs/promises'
-import { agentSessionLeaseIsReleased } from '../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
-import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
-import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { agentSessionLeaseIsReleased } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { nativeChatScratchFolderName } from '../conversation-files/native-chat-scratch-folder'
 import { createTopoDataChatFileEntries } from './chat-file-cleanup-entries'
 import type {

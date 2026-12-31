@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { TopodManagedStaleLockReclaimResult } from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { TopodManagedStaleLockReclaimResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { SshManagedServerStatus } from '#shared/remote-runtime/ssh/ssh-types'
 import { SshHostRecoverServerDialog } from './SshHostRecoverServerAction'
 
 const DETAIL =

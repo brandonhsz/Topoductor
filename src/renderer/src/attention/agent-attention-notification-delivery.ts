@@ -6,9 +6,9 @@ import { reconnectAttention } from './reconnect-attention-chime'
 import type {
   NotificationDispatchRequest,
   NotificationDispatchResult
-} from '../../../shared/notifications/notification-settings-types'
+} from '#shared/notifications/notification-settings-types'
 
-export type AgentAttentionNotificationSound = {
+type AgentAttentionNotificationSound = {
   customSoundId: string
   customSoundVolume: number | null
 }

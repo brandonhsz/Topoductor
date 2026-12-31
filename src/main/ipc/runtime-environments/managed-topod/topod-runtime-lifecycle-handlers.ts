@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type { TopodManagedRuntimeStatus } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { createManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-runtime-deployment'
@@ -8,7 +7,7 @@ export function registerTopodRuntimeLifecycleHandlers(
   options: {
     getUserDataPath: () => string
   },
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   ipc.handle(
     'runtimeEnvironments:deployTopod',

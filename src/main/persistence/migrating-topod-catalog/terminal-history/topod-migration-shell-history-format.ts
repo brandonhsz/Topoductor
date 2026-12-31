@@ -9,7 +9,7 @@ export const TOPOD_MIGRATION_SHELL_HISTORY_SHELLS = ['zsh', 'bash'] as const
 
 export type TopodMigrationShellHistoryShell = (typeof TOPOD_MIGRATION_SHELL_HISTORY_SHELLS)[number]
 
-export const TOPOD_MIGRATION_SHELL_HISTORY_VERSION = 1
+const TOPOD_MIGRATION_SHELL_HISTORY_VERSION = 1
 /** Bound header scanning; worktree IDs contain a repo ID and path. */
 export const TOPOD_MIGRATION_SHELL_HISTORY_HEADER_SCAN_BYTES = 16 * 1024
 const NEWLINE = 0x0a
@@ -25,12 +25,12 @@ const HeaderSchema = lazyZodSchema(() =>
 export const MAX_TOPOD_MIGRATION_SHELL_HISTORY_BYTES =
   TOPOD_MIGRATION_BLOB_KIND_CONTRACTS['shell-history'].maxBytes
 
-export type TopodMigrationShellHistoryKey = {
+type TopodMigrationShellHistoryKey = {
   worktreeHash: string
   shell: TopodMigrationShellHistoryShell
 }
 
-export type TopodMigrationShellHistoryHeader = {
+type TopodMigrationShellHistoryHeader = {
   worktreeId: string
   /** WSL bridge history uses bash_history for the distro login shell when no zsh sibling exists. */
   loginShell: boolean

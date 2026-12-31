@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTopoI18n } from '../../../../../../shared/i18n/topo-i18n-instance'
+import { createTopoI18n } from '#shared/i18n/topo-i18n-instance'
 import { translate } from '@/i18n/i18n'
 import jaCatalog from '@/i18n/locales/ja.json'
 import ruCatalog from '@/i18n/locales/ru.json'

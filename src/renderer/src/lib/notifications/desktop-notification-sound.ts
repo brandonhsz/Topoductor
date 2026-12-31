@@ -1,7 +1,7 @@
 import {
   usesCustomNotificationSound,
   type NotificationSoundRequest
-} from '../../../../shared/notifications/notification-settings-types'
+} from '#shared/notifications/notification-settings-types'
 
 /** `overrideSoundId` forces a bundled sound when the user's own choice cannot carry the alert. */
 export async function playDesktopNotificationSound(

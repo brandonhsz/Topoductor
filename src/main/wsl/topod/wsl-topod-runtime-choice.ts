@@ -19,7 +19,7 @@ import { leaveSilentBunServer } from '../../managed-server/lifecycle/topod-manag
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 
-export type WslTopodRuntimeChoice = {
+type WslTopodRuntimeChoice = {
   /** The Node server this app bundles. */
   bundled: string
   /** What this connect should leave running. */

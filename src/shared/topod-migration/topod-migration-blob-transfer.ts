@@ -71,7 +71,7 @@ export const TOPOD_MIGRATION_BLOB_KIND_CONTRACTS: Record<
 // The same bound the shared chunk decoder enforces for both channels.
 export const TOPOD_MIGRATION_BLOB_CHUNK_BYTES = TOPOD_MIGRATION_SCROLLBACK_CHUNK_BYTES
 export const MAX_TOPOD_MIGRATION_BLOBS = 1024
-export const MAX_TOPOD_MIGRATION_BLOB_TOTAL_BYTES = 256 * MIB
+const MAX_TOPOD_MIGRATION_BLOB_TOTAL_BYTES = 256 * MIB
 
 /** Byte-for-byte what the destination must hold; empty content is sent as no blob at all. */
 export type TopodMigrationBlobDescriptor = {
@@ -85,7 +85,7 @@ export type TopodMigrationBlobUploadState = TopodMigrationBlobDescriptor & {
   receivedBytes: number
 }
 
-export const TOPOD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
+const TOPOD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
   'topod_migration_destination_blob_kind_unsupported'
 
 // Windows refuses these as file names whatever the extension, so a key must never be one.
@@ -255,7 +255,7 @@ export function parseTopodMigrationBlobChunkResult(
 }
 
 /** Kinds this build's destination accepts: installed after commit, or imported by the commit itself. */
-export const TOPOD_MIGRATION_INSTALLABLE_BLOB_KINDS: readonly TopodMigrationBlobKind[] = [
+const TOPOD_MIGRATION_INSTALLABLE_BLOB_KINDS: readonly TopodMigrationBlobKind[] = [
   'terminal-restore-hints',
   'shell-history',
   'terminal-history',

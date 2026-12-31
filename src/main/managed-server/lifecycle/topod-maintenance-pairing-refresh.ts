@@ -1,10 +1,10 @@
-import { refreshManagedTopodPairing } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { refreshManagedTopodPairing } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   getTopodSshDeployment,
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 

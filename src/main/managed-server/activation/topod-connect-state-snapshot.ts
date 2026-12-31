@@ -15,7 +15,7 @@ import {
   topodActivationFenceLockDir,
   topodActivationTransactionPath
 } from './topod-activation-transaction'
-import { execTopodRemote } from '../install/topod-remote-runtime-control'
+import { readTopodRemote } from '../install/topod-remote-runtime-control'
 import {
   isSshExecTimeout,
   isUnconfirmedSshCommandTermination
@@ -135,7 +135,7 @@ export function createTopodConnectStateReader<S extends TopodConnectStateSnapsho
     ): Promise<TopodActivationRecord> => {
       if (!isWindowsRemoteHost(target.host)) {
         try {
-          snapshot = read.parse(await execTopodRemote(target, read.command(target)))
+          snapshot = read.parse(await readTopodRemote(target, read.command(target)))
         } catch (error) {
           // A host that stopped answering would only make the per-file reads time out too.
           if (isSshExecTimeout(error) || isUnconfirmedSshCommandTermination(error)) {

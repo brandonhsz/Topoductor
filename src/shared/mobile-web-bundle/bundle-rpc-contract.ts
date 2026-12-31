@@ -23,7 +23,7 @@ export const MOBILE_WEB_BUNDLE_RANGE_METHOD = 'mobileWeb.bundle.range'
 /** Windows of an asset's whole-file brotli copy; phones call it only for assets whose manifest entry has `brotliByteLength`. */
 export const MOBILE_WEB_BUNDLE_BROTLI_RANGE_METHOD = 'mobileWeb.bundle.brotliRange'
 
-export const MOBILE_WEB_BUNDLE_RANGE_ENCODINGS = ['gzip', 'identity'] as const
+const MOBILE_WEB_BUNDLE_RANGE_ENCODINGS = ['gzip', 'identity'] as const
 export type MobileWebBundleRangeEncoding = (typeof MOBILE_WEB_BUNDLE_RANGE_ENCODINGS)[number]
 
 /** Exact base64 lengths of a full window: these bound only what this host produces. */
@@ -53,7 +53,7 @@ export const MobileWebBundleErrorCodeSchema = lazyZodSchema(() =>
   z.enum(MOBILE_WEB_BUNDLE_ERROR_CODES)
 )
 
-export const MobileWebBundleManifestResultSchema = lazyZodSchema(() =>
+const MobileWebBundleManifestResultSchema = lazyZodSchema(() =>
   z
     .object({
       manifest: MobileWebBundleManifestSchema,
@@ -90,7 +90,7 @@ const createWindowHeaderFields = () => ({
 
 /** Strict, so a later `contentEncoding` is only an optional-field addition for clients whose
  *  own reply readers are not strict. */
-export const MobileWebBundleChunkResultSchema = lazyZodSchema(() =>
+const MobileWebBundleChunkResultSchema = lazyZodSchema(() =>
   z
     .object({ ...createWindowHeaderFields(), dataBase64: z.string().max(MAX_DATA_BASE64_LENGTH) })
     .strict()

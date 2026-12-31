@@ -96,7 +96,9 @@ export async function resolveTopodRemoteContext<Target extends TopodHostTarget =
   if (!detectedHost && !isWslTopodHostTarget(target)) {
     clearSshHostPlatformWindowsShellEvidence(target.id)
   }
-  const host = detectedHost ?? (await detectRemoteHostPlatform(connection, { signal }))
+  const neverWindows = isWslTopodHostTarget(target)
+  const host =
+    detectedHost ?? (await detectRemoteHostPlatform(connection, { signal, neverWindows }))
   if (!host) {
     throw new TopodHostUnsupportedError(
       isWslTopodHostTarget(target)
@@ -131,7 +133,7 @@ export async function resolveTopodRemoteContext<Target extends TopodHostTarget =
               return output
             }
             // The fallbacks run exactly as the default exec would.
-            return execCommand(connection, command, { signal })
+            return execCommand(connection, command, { signal, readOnly: true })
           }
         })
   }).catch(tagFailure)

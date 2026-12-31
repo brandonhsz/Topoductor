@@ -1,6 +1,6 @@
 import type { CommandHandler } from '../dispatch/dispatch'
+import { EMULATOR_TABS_CAPABILITY } from '#shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import type { EmulatorTabRow } from '../../shared/emulator/emulator-tab-contracts'
-import { EMULATOR_TABS_CAPABILITY } from '../../shared/remote-runtime/protocol/emulator-runtime-capabilities'
 import { getOptionalStringFlag, getPresentStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import type { RuntimeClient } from '../runtime/client'

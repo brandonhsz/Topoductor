@@ -272,5 +272,7 @@ export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'orchestration.brief',
   'preflight.installedAgents',
   'preflight.agentModels',
-  'runtime.clientEvents.claimLegacyJournalRetirement'
+  'runtime.clientEvents.claimLegacyJournalRetirement',
+  // Writes the host's own UI state, which a limited link never changes.
+  'mobileAnnouncements.seen'
 ]

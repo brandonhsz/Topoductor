@@ -4,7 +4,7 @@
  */
 import type { TopodHostTarget } from '../../managed-server/install/topod-host-transport'
 import type { TopodRemoteContext } from '../../managed-server/install/topod-remote-context'
-import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
+import { readTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
 import { TOPOD_PID_FILENAME } from '../../managed-server/install/topod-remote-host-support'
 import { managedTopodInstallDir } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import {
@@ -14,11 +14,11 @@ import {
   topodActiveProbeSections
 } from '../../managed-server/activation/topod-active-readiness'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   TOPOD_WSL_DISTRO_GUID_ENV,
   TOPOD_WSL_HOST_ENV
-} from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+} from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
@@ -29,7 +29,7 @@ const OTHER_LAUNCH = '__TOPO_OTHER_LAUNCH__'
  * How the serving topod was started: by a WSL host (it carries the marker), some other way
  * (usually an SSH host pointed at the distro, #43632), or unknown when its environment is unreadable.
  */
-export type WslTopodLaunchMode = 'wsl-host' | 'other' | 'unknown'
+type WslTopodLaunchMode = 'wsl-host' | 'other' | 'unknown'
 
 export type WslTopodLaunchFacts = {
   mode: WslTopodLaunchMode
@@ -87,11 +87,14 @@ export async function readWslTopodPid(
   signal?: AbortSignal
 ): Promise<number | null> {
   return parsePid(
-    await execCommand(context.connection, pidCommand(context, fullVersion), { signal })
+    await execCommand(context.connection, pidCommand(context, fullVersion), {
+      signal,
+      readOnly: true
+    })
   )
 }
 
-export function wslTopodActiveProbeCommand(context: WslContext, fullVersion: string): string {
+function wslTopodActiveProbeCommand(context: WslContext, fullVersion: string): string {
   return topodActiveProbeCommand(
     context.host,
     managedTopodInstallDir(context, fullVersion),
@@ -106,7 +109,7 @@ export async function probeWslActiveTopod(
   fullVersion: string,
   signal?: AbortSignal
 ): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslTopodLaunchFacts }> {
-  const output = await execTopodRemote(
+  const output = await readTopodRemote(
     { conn: context.connection, host: context.host, signal },
     wslTopodActiveProbeCommand(context, fullVersion)
   )

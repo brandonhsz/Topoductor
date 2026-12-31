@@ -20,12 +20,14 @@ type TopodDaemonStartup =
 
 /** Serve without a daemon only when unsupervised; never claim terminal persistence without one. */
 export async function startTopodDaemon(
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = process.platform,
+  beforeDaemonSpawn?: () => Promise<void>
 ): Promise<TopodDaemonStartup> {
   // Taken before the daemon launches so neither it nor its terminals pass it on.
   const supervised = takeTopodServeSupervision()
   // Daemons must survive SSH logout; macOS GUI-session retirement would kill their terminals.
   const policy = {
+    beforeDaemonSpawn,
     macosLoginSessionWatch: false,
     spawnAdmission: resolveTerminalSpawnAdmissionMode(),
     // First Windows execution of uploaded Node/conpty may exceed 10 seconds under antivirus.

@@ -14,7 +14,7 @@ export type NetworkSourcePolicyRecord = {
   guardSince?: number
 }
 
-export function readNetworkSourcePolicy(userDataPath: string): NetworkSourcePolicyRecord {
+function readNetworkSourcePolicy(userDataPath: string): NetworkSourcePolicyRecord {
   try {
     const parsed: unknown = JSON.parse(
       readFileSync(join(userDataPath, NETWORK_SOURCE_POLICY_FILE), 'utf8')

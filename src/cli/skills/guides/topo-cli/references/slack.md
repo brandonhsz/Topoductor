@@ -1,6 +1,6 @@
 # Bots: Slack
 
-Everything in Slack is you, the bot. Where you were woken, your final message posts to the thread automatically and anything before it goes through `TOPO bot reply`. Everywhere else in Slack uses `TOPO slack`.
+Posts and reactions you make with `TOPO slack` are from you, the bot. Where you were woken, your final message posts to the thread automatically and anything before it goes through `TOPO bot reply`.
 
 ## Commands
 

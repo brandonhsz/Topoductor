@@ -37,10 +37,10 @@ export function stopTopodAutomationScheduler(): void {
   stopScheduler?.()
 }
 
-/** Pending schedules/runs must keep the host alive. */
-export function topodAutomationsKeepHostBusy(store: AutomationStore): boolean {
-  return (
-    store.listAutomations().some((automation) => automation.enabled) ||
-    store.listAutomationRuns().some((run) => !isFinalAutomationRunStatus(run.status))
-  )
+export function topodHasEnabledAutomation(store: AutomationStore): boolean {
+  return store.listAutomations().some((automation) => automation.enabled)
+}
+
+export function isTopodAutomationRunning(store: AutomationStore): boolean {
+  return store.listAutomationRuns().some((run) => !isFinalAutomationRunStatus(run.status))
 }

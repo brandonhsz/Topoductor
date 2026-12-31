@@ -22,13 +22,42 @@ export function entryStaticClosure(metafile, entryOutputPath) {
   return reached
 }
 
+/** Each route module's scripts that boot does not run, in the order a browser runs them: imports first. */
+export function routeScriptsInRunOrder(metafile, entryOutputPath) {
+  const routes = new Map()
+  for (const [routePath, { entryPoint }] of Object.entries(metafile.outputs)) {
+    if (!entryPoint?.startsWith(`${ROUTE_ENTRY_NAMESPACE}:`)) {
+      continue
+    }
+    const seen = entryStaticClosure(metafile, entryOutputPath)
+    const scripts = []
+    const visit = (path) => {
+      if (seen.has(path)) {
+        return
+      }
+      seen.add(path)
+      for (const { kind, path: imported } of metafile.outputs[path]?.imports ?? []) {
+        if (kind === 'import-statement') {
+          visit(imported)
+        }
+      }
+      scripts.push(path)
+    }
+    visit(routePath)
+    routes.set(entryPoint.slice(ROUTE_ENTRY_NAMESPACE.length + 1), scripts)
+  }
+  return routes
+}
+
 // The bundler cuts a chunk per set of routes sharing a module; one this small costs more as a request than as code every route loads.
 // 18 KiB (was 16): ListGroup's shared chunk outgrew 16 and un-merged 16 chunks; owner approved.
 const MERGED_SHARED_CHUNK_MAX_BYTES = 18 * 1024
 
 // A chunk most routes already load merges past the size cap while bytes x (routes not loading it) / routes stays under this;
 // a hard cap alone un-merges every chunk importing it once it crosses.
-const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
+// Topo's page has no app screens, so fewer routes share each chunk: at 4 KiB it cut one 106 KB chunk into 20 and
+// passed the 256 files released phones accept (2026-12-31).
+const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 16 * 1024
 
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
 // ESM only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.

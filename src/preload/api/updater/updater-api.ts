@@ -5,12 +5,12 @@ import type {
   ReleaseBuildListResult,
   UpdateCheckOptions,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
-import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+} from '#shared/updater/update-status-types'
+import type { ReleaseChannel } from '#shared/updater/release-channel'
 import type {
   ReleaseNotesRequest,
   VersionReleaseNotes
-} from '../../../shared/release-notes/release-notes-types'
+} from '#shared/release-notes/release-notes-types'
 
 export type UpdaterApi = {
   getVersion: () => Promise<string>
@@ -19,7 +19,8 @@ export type UpdaterApi = {
   getReleaseNotes: (request: ReleaseNotesRequest) => Promise<VersionReleaseNotes[]>
   check: (options?: UpdateCheckOptions) => Promise<void>
   download: () => Promise<void>
-  quitAndInstall: () => Promise<QuitAndInstallAdmission>
+  /** `afterDownload` waits when the restart would cut running work. */
+  quitAndInstall: (options?: { afterDownload: true }) => Promise<QuitAndInstallAdmission>
   /** Desktop-only. Read-only preview of a manual restart for `expectedVersion`. */
   getInstallReadiness: (expectedVersion?: string) => Promise<InstallReadiness>
   dismissNudge: () => Promise<void>

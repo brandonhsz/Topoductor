@@ -24,7 +24,7 @@ import { inspectTopodSourceWorktreeMetadata } from '../worktrees/topod-source-wo
 import { compareKeys } from '../catalog/topod-source-key-order'
 import { assertNoCrossStoreLinkedWorkspaceInMove } from '#shared/worktree/lineage/cross-store-lineage-move-refusal'
 
-export const TOPOD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
+const TOPOD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'worktree-metadata',
   'worktree-lineage',
   'workspace-lineage',

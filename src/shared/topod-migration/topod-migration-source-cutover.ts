@@ -16,7 +16,7 @@ import { isTopodMigrationLocalWslSource } from './topod-migration-source-kind'
 export const TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION = 1
 export const MAX_TOPOD_MIGRATION_SOURCE_CUTOVERS = 4
 
-export const TOPOD_MIGRATION_SOURCE_CUTOVER_PHASES = [
+const TOPOD_MIGRATION_SOURCE_CUTOVER_PHASES = [
   'source-fenced',
   'destination-staged',
   'destination-committed',

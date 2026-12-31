@@ -115,7 +115,7 @@ export type UiViewHistory =
   | 'harness'
   | 'remote-desktop'
 
-export type DiffNotesSendMenuOpenRequest = {
+type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
   fileId: string
   tabId: string

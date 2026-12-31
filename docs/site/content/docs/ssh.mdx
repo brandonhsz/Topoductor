@@ -53,7 +53,7 @@ Because the managed server runs on the SSH host, supported agents can open in [s
 
 ## Advanced connection options
 
-Open **Settings → Remote hosts**, edit a target, and expand **Advanced Connection** when the host needs a proxy, jump host, or SSH multiplexing override. Topo enables **Reuse SSH connection for faster setup** by default, which uses OpenSSH connection reuse on macOS and Linux so setup commands do not each pay a fresh SSH handshake. Turn it off only for hosts whose SSH policy rejects multiplexed sessions.
+Open **Settings → Remote hosts**, edit a target, and expand **Advanced** when the host needs a proxy, jump host, or SSH multiplexing override. Topo enables **Reuse SSH connection for faster setup** by default, which uses OpenSSH connection reuse on macOS and Linux so setup commands do not each pay a fresh SSH handshake. Turn it off only for hosts whose SSH policy rejects multiplexed sessions.
 
 Windows OpenSSH cannot reuse a connection, so on Windows each command signs in again. To avoid asking every time, Topo remembers a password or key passphrase that worked, in memory only, until the host disconnects, a sign-in fails, or you cancel. This needs OpenSSH 8.5 or later. Topo still asks every time when:
 
@@ -92,7 +92,7 @@ Shell startup files that print text, folders with tens of thousands of entries, 
 
 ## The topo CLI on an SSH host
 
-By default, `topo` commands run on an SSH host reach only that host's own terminals and orchestration messages. An agent there can still report back to a coordinator that dispatched it, but it can't reach your other hosts, desktop control, accounts, or settings. To let that host's agents create worktrees, open terminals, or dispatch work through `topo`, turn on **Allow this host's topo CLI to control Topo** for that host (Settings → Remote hosts → edit the host → Advanced Connection). Terminals carried over from v1.4.224 do not have `topo`; run `topo` commands in a new terminal on the same host.
+By default, `topo` commands run on an SSH host reach only that host's own terminals and orchestration messages. An agent there can still report back to a coordinator that dispatched it, but it can't reach your other hosts, desktop control, accounts, or settings. To let that host's agents use browser tabs in its workspaces, turn on **Browser tab control** for that host (Settings → Remote hosts → edit the host → Advanced). Terminals carried over from v1.4.224 do not have `topo`; run `topo` commands in a new terminal on the same host.
 
 When deleting an SSH workspace that Topo cannot delete on the host, **Remove from Topo** removes it from the app and leaves its files on the host.
 

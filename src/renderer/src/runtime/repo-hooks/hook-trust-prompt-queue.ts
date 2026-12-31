@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedTopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import {
   capturePairedHookTrustPairing,
   isPairedRuntimeHostId,
@@ -9,7 +9,7 @@ import {
   type PairedHookTrustPairing
 } from './remote-topo-hook-trust'
 
-export const HOOK_SKIPPED_WARNING_TOAST_MS = 15_000
+const HOOK_SKIPPED_WARNING_TOAST_MS = 15_000
 
 // Serialize the singleton modal callback so overlapping worktree actions cannot replace it.
 let trustPromptChain: Promise<unknown> = Promise.resolve()

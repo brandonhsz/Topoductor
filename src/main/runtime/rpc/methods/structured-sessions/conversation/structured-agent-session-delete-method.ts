@@ -1,6 +1,6 @@
 import { defineLayoutWriteMethod } from '../../../layout-write-method'
 import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
-import { OptionsParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
+import { OptionsParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import { deleteTopoChat } from '../../../../../native-chat/chat-deletion/topo-chat-delete'
 import { ownerOnly } from '../../bots/access/caller-gates'
 import { requireStructuredCapability } from '../creation/structured-agent-session-gate'

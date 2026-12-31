@@ -1,6 +1,6 @@
-export const TOPO_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__topoFeatureInteractionSource'
+const TOPO_RUNTIME_RPC_FEATURE_INTERACTION_SOURCE_KEY = '__topoFeatureInteractionSource'
 
-export const TOPO_RUNTIME_RPC_BROWSER_UI_SOURCE = 'browser-pane-ui'
+const TOPO_RUNTIME_RPC_BROWSER_UI_SOURCE = 'browser-pane-ui'
 
 export function withBrowserPaneUiRuntimeRpcSource(value: unknown): unknown {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {

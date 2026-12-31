@@ -4,18 +4,18 @@ import { spawnProcess } from '@topo/process-host'
 import type { ProcessSpec } from '@topo/process-host/process-spec'
 import { resolveSpawn } from '@topo/process-host/spawn-resolution'
 import { isCmdInterpretedProgram } from '@topo/process-host/windows-command-line'
-import { getServeUpdateHandoffPath } from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import { getServeUpdateHandoffPath } from '#shared/remote-runtime/serve-supervisor/serve-update-handoff'
 import { serveChildIo } from './serve/startup/serve-child-io'
 import {
   pinLaunchUserDataPath,
   pinServeUserDataPath,
   resolveLaunchUserDataPath
 } from './profile/launch-user-data-path'
-import { foregroundServeIsolatedProfileSwitches } from '../../shared/app-lifecycle/launch/electron-isolated-profile-switches'
-import { headlessServeOzonePlatformSwitches } from '../../shared/app-lifecycle/launch/headless-serve-ozone-platform'
+import { foregroundServeIsolatedProfileSwitches } from '#shared/app-lifecycle/launch/electron-isolated-profile-switches'
+import { headlessServeOzonePlatformSwitches } from '#shared/app-lifecycle/launch/headless-serve-ozone-platform'
 import { getMacAppBundlePath } from './serve/updates/mac-app-update-bundle'
 import { getPlatformUserDataPath } from './profile/metadata'
-import { isSameUserDataPath } from '../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
+import { isSameUserDataPath } from '#shared/remote-runtime/serve-supervisor/serve-user-data-path'
 import {
   readServeUpdateHandoffSync,
   resumeInterruptedServeUpdate,
@@ -23,7 +23,7 @@ import {
 } from './serve/updates/serve-update-supervisor'
 import { RuntimeClientError } from './connection/types'
 import { spawnOutsideWindowsJob } from './app-launch/windows-job-breakaway-spawn'
-import { BACKGROUND_OPEN_ARG } from '../../shared/app-lifecycle/launch/background-open-argv'
+import { BACKGROUND_OPEN_ARG } from '#shared/app-lifecycle/launch/background-open-argv'
 import {
   getExecutableAppArgs,
   resolveAppChildCwd,
@@ -35,7 +35,7 @@ import {
   SERVE_RUNTIME_ELECTRON,
   SERVE_RUNTIME_ENV,
   type ServeRuntimeSelection
-} from '../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+} from '#shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
 import {
   loadSupervisedTopodUpdate,
   serveSelectedTopodRuntime
@@ -44,7 +44,7 @@ import {
   foregroundReplacementServeArgs,
   serveOptionArgs,
   type ServeTopoAppArgs
-} from '../../shared/remote-runtime/serve-supervisor/topod-serve-argv'
+} from '#shared/remote-runtime/serve-supervisor/topod-serve-argv'
 import { waitForRecipeJson } from './serve/startup/serve-recipe-json'
 import {
   preflightElectronServe,
@@ -65,9 +65,9 @@ import {
   resetSupervisedServeStop
 } from './serve/supervision/serve-supervised-stop'
 import type { SupervisedTopodUpdate } from './serve/updates/serve-topod-update-controller'
+import { openServeBundlePark } from '#shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import * as windowsServe from './serve/supervision/serve-windows-supervision'
 import { openWindowsServeInstallPark } from './serve/supervision/serve-windows-install-park'
-import { openServeBundlePark } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import {
   redactingSpawn,
   shouldRedactSupervisedStdout,

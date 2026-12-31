@@ -1,16 +1,13 @@
-import { getAutomationSetupDefaultDecision } from '../../../../../shared/automations/launch/automation-setup-decision'
+import { getAutomationSetupDefaultDecision } from '#shared/automations/launch/automation-setup-decision'
 
-import type { AutomationWorkspaceMode } from '../../../../../shared/automations/automation-definition'
-import type {
-  TopoHooks,
-  SetupRunPolicy
-} from '../../../../../shared/workspace-setup/topo-yaml-hook-types'
-import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { SetupDecision } from '../../../../../shared/worktree/create-types'
-import { findAutomationRepo } from '../../../../../shared/automations/ownership/automation-repo-target'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { getSetupConfig } from '../../../../../shared/workspace-setup/hooks/topo-hook-setup-config'
+import type { AutomationWorkspaceMode } from '#shared/automations/automation-definition'
+import type { TopoHooks, SetupRunPolicy } from '#shared/workspace-setup/topo-yaml-hook-types'
+import type { ProjectHostSetup } from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { SetupDecision } from '#shared/worktree/create-types'
+import { findAutomationRepo } from '#shared/automations/ownership/automation-repo-target'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { getSetupConfig } from '#shared/workspace-setup/hooks/topo-hook-setup-config'
 
 type AutomationSetupSource = {
   setupScript: string

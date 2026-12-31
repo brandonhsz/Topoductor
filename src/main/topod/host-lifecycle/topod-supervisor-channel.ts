@@ -7,7 +7,7 @@ import {
   parseTopodSupervisorMessage,
   type TopodCandidateBound,
   type TopodSupervisorMessage
-} from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 
 type SupervisedProcess = {
   env: NodeJS.ProcessEnv

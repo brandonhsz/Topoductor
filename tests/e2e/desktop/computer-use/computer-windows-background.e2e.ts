@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import type {
   ComputerActionResult,
   ComputerListWindowsResult
-} from '../../../../src/shared/computer/computer-use-runtime-types'
+} from '#shared/computer/computer-use-runtime-types'
 import './computer-driver'
 import {
   ensureTopoRuntimeLaunched,

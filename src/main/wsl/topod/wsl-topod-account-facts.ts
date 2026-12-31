@@ -7,8 +7,8 @@ import { gateTransportOnBackgroundStops } from './wsl-topod-background-stop-fenc
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
 import { topodPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-topod-conflict'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { TOPOD_BUN_RUNTIME_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { TOPOD_BUN_RUNTIME_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 
 const USER_MARKER = '__TOPO_WSL_USER__ '
 const KEY_MARKER = '__TOPO_WSL_KEY__ '
@@ -68,7 +68,7 @@ export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): str
 export const WSL_ACCOUNT_FACTS_COMMAND = wslAccountFactsCommand()
 
 /** `name` is null when the account has no passwd entry, so nothing may pin it. */
-export type WslLinuxAccount = { uid: string; name: string | null }
+type WslLinuxAccount = { uid: string; name: string | null }
 
 export type WslAccountFacts = {
   account?: WslLinuxAccount

@@ -2,8 +2,8 @@
 import {
   topodRuntimePairOf,
   topodSlotToRun
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { readTopodActivationTransaction } from '../activation/topod-activation-transaction-store'

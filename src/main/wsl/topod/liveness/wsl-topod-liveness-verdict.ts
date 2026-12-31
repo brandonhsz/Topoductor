@@ -37,7 +37,7 @@ export type WslLivenessUnverifiableReason =
   | 'topod-unanswered'
 
 /** What the classifier still needs before it can decide; the supervisor gathers it in order. */
-export type WslLivenessNextProbe = 'identity' | 'topod-port' | null
+type WslLivenessNextProbe = 'identity' | 'topod-port' | null
 
 export function nextWslLivenessProbe(evidence: WslLivenessEvidence): WslLivenessNextProbe {
   if (evidence.running.status !== 'confirmed' || !evidence.running.running) {

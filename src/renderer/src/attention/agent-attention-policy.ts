@@ -36,7 +36,7 @@ export type AgentAttentionDeliveryRequest = {
   workspaceIsActive: boolean
 }
 
-export type AgentAttentionDecision =
+type AgentAttentionDecision =
   | {
       admitted: false
       cause:

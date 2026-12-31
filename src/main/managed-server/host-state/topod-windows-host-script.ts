@@ -8,13 +8,13 @@ import {
   TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME,
   TOPOD_WINDOWS_PROCESS_TREE_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-build-identity'
-import { TOPOD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_BUILD_HASH_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-build-identity'
+import { TOPOD_STANDALONE_WINDOWS_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import {
   TOPOD_STOP_REQUEST_FILENAME,
   TOPOD_STOP_REQUESTS_CAPABILITY
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { TOPOD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/stdio-bridge/topod-stdio-bridge-script'
 import {
   TOPOD_WINDOWS_FENCE_PRELUDE,

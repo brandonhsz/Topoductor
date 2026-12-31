@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { signalProcessTree } from '@topo/process-host/process-tree-termination'
 import { inFlightWindowsTreeKill } from '@topo/process-host/windows-tree-kill'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import {
   type ClaimedCloneTarget,
   cleanupClaimedCloneTarget

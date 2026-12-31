@@ -1,14 +1,14 @@
 import { app, session } from 'electron'
 import { join } from 'node:path'
-import { TOPO_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
+import { TOPO_BROWSER_PARTITION } from '#shared/browser/browser-session-partition'
 import {
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
   getTopoProfileBrowserDefaultPartition
-} from '../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
-} from '../../../../shared/browser/workspaces/browser-workspace-types'
+} from '#shared/browser/workspaces/browser-workspace-types'
 import {
   BROWSER_SESSION_META_FILE_NAME,
   getCachedBrowserExtensionIds,

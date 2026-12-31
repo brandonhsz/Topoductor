@@ -1,18 +1,18 @@
-import { toSafeDisplayLine } from '../../../shared/text/display-text-safety'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { toSafeDisplayLine } from '#shared/text/display-text-safety'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { TopodActivationRecord } from './topod-activation-record'
 import {
   TOPOD_UPDATE_CHATS_RUNNING_CODE,
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   TOPOD_UPDATE_CHATS_UNCOUNTED_CODE
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   countTopodTerminals,
   describeTopodLiveWork,
   topodUpdateChatBlockers,
   isAnsweredTopodTerminalCensus,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   assessTopodLiveDaemonCrossing,
   describeDaemonProtocols

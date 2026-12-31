@@ -1,4 +1,4 @@
-import type { PersistedUIState } from '../../../../../shared/topo-profiles/persisted-ui-state-types'
+import type { PersistedUIState } from '#shared/topo-profiles/persisted-ui-state-types'
 
 type BotUiKey =
   | 'hideBotCreatedWorkspaces'

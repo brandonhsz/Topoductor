@@ -213,14 +213,15 @@ function HostDetails({ host, retry }: { host: HostCatalogEntry; retry: () => voi
             leading={<RefreshCw size={18} color={colors.accent} />}
             accent
             disabled={removing}
-            onPress={() => void clients.forceReconnect?.(id)}
+            onPress={() => void clients.forceReconnect(id)}
           />
         )}
-        {host.profile && !disconnected ? (
+        {/* Stays in place while disconnected, so Remove computer never moves up under the finger. */}
+        {host.profile && verdict.kind !== 'auth-failed' ? (
           <ListRow
             title={t('hostScreen.hostListActionSheetActions.disconnect', 'Disconnect')}
             leading={<PowerOff size={18} color={colors.textSecondary} />}
-            disabled={removing}
+            disabled={removing || disconnected}
             onPress={() => clients.disconnectHostClient(id)}
           />
         ) : null}
@@ -292,7 +293,7 @@ export default function HostSettingsScreen() {
   }
   return (
     <SettingsScreen
-      title={t('diagnostics.useTroubleshootDiagnostics.hosts', 'Hosts')}
+      title={t('diagnostics.useTroubleshootDiagnostics.hosts', 'Computers')}
       onBack={() => router.back()}
     >
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
@@ -300,7 +301,7 @@ export default function HostSettingsScreen() {
           <ListRow
             title={t(
               'settings.notificationDisplayTest.loadFailed',
-              'Could not load paired desktops.'
+              'Could not load your computers.'
             )}
             value={t('common.retry', 'Retry')}
             wrapTitle

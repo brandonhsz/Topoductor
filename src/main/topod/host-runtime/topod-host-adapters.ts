@@ -2,13 +2,10 @@ import { defaultAgyUnifiedLogin } from '../../antigravity/credentials/native-cre
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
-import { TOPOD_CLI_PACKAGE_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import {
-  setAppEnvironment,
-  type AppEnvironment
-} from '../../../shared/app-lifecycle/app-environment'
+import { TOPOD_CLI_PACKAGE_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { setAppEnvironment, type AppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { createNodeServiceEnvironment } from '../../backend/node-service-environment'
-import { setSecretStore } from '../../../shared/secure-storage/secret-store'
+import { setSecretStore } from '#shared/secure-storage/secret-store'
 import { resolveTopodInstallRoot, resolveTopodPath } from './topod-app-paths'
 import { getTopodCliLauncherPath } from '../serve-startup/topod-cli-launcher'
 import { createTopodSecretStore, type TopodSecretStore } from '../credentials/topod-secret-store'

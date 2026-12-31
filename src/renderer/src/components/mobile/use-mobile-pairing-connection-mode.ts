@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { canUseMobileRelay } from '../../../../shared/mobile-relay-availability'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import {
   nextMobilePairingConnectionMode,
   resolveMobilePairingConnectionMode,
   type MobilePairingConnectionMode
-} from '../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+} from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 
 /** Resolve persisted mode and sign-in consistently across MobilePage and MobilePane. */
 export function useMobilePairingConnectionMode(): [

@@ -7,7 +7,7 @@ import { AgentSkillSetupPanel } from '@/components/skills/setup/AgentSkillSetupP
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 
 export function BrowserUseSkillSetupCard(props: {
   compact?: boolean

@@ -14,7 +14,7 @@ import {
   DialogTitle
 } from '../../ui/dialog'
 import type { AccountsPaneSectionModel, RemoveAccountTarget } from './accounts-pane-types'
-import { getManagedAccountInlineLabel } from '../../../../../shared/agent-accounts/managed-account-display-names'
+import { getManagedAccountInlineLabel } from '#shared/agent-accounts/managed-account-display-names'
 
 function removalAccountLabel(
   accounts: readonly { id: string; email: string; displayName?: string }[],
@@ -57,7 +57,7 @@ export function renderAccountsRemovalDialogs(
               </span>
               {t(
                 'settings.accounts.codexRemoveHome',
-                "Topo deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses System default.",
+                "Topo deletes this account's Codex folder on {{host}}, including its sign-in and MCP logins. This cannot be undone. If it is selected, the next Codex you start uses the Codex CLI login.",
                 { host: accountRuntimeSentenceLabel }
               )}
             </DialogDescription>
@@ -101,7 +101,7 @@ export function renderAccountsRemovalDialogs(
               </span>
               {t(
                 'settings.accounts.claudeRemoveProfile',
-                "Topo deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your System default login and chat history shared with it stay. If it is selected, the next Claude you start uses System default.",
+                "Topo deletes this account's own Claude folder and the sign-in saved in it on {{host}}. Your Claude CLI login and chat history shared with it stay. If it is selected, the next Claude you start uses the Claude CLI login.",
                 { host: accountRuntimeSentenceLabel }
               )}
             </DialogDescription>

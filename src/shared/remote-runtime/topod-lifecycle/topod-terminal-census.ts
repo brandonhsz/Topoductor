@@ -72,7 +72,7 @@ export function isAnsweredTopodTerminalCensus(census: TopodTerminalCensus): bool
 }
 
 /** The longest a census may close terminal admission; the stop that follows takes seconds. */
-export const TOPOD_TERMINAL_ADMISSION_MAX_FENCE_MS = 5 * 60_000
+const TOPOD_TERMINAL_ADMISSION_MAX_FENCE_MS = 5 * 60_000
 
 /** What an update's last census asks for; it lapses on its own if the desktop never returns. */
 export const TOPOD_UPDATE_ADMISSION_FENCE_MS = 60_000

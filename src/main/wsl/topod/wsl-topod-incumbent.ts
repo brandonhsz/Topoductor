@@ -1,12 +1,12 @@
 /** Open a temporary bridge for incumbent census before activation. Unproven state is unverifiable, never zero; WSL has no standing deploy tunnel. */
-import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { pairedRuntimeConnectionFromOffer } from '#shared/remote-runtime/pairing/paired-runtime-connection'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import { TOPOD_MANAGED_REMOTE_PORT } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { probeActiveTopodReadiness } from '../../managed-server/activation/topod-active-readiness'
 import { topodBoundPort } from '../../managed-server/lifecycle/topod-managed-bound-port'
@@ -17,7 +17,7 @@ import {
   slotProvenStopped,
   type TopodSlotOptions
 } from '../../managed-server/activation/topod-recovery-slot'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { readRemoteTopodBuildHash } from '../../managed-server/install/topod-remote-build-hash'
 import {
   requestTopodTerminalCensus,
@@ -29,7 +29,7 @@ import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forw
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { listenWslTopodStdioBridge } from './wsl-topod-stdio-bridge'
-import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import {
   topodLaunchBlockedCause,
   type TopodLaunchBlockedError
@@ -223,7 +223,7 @@ async function stoppedIncumbent(
 const LAUNCH_FAILURE_SUMMARY_MAX_CHARS = 240
 
 /** The deferral reason reaches the UI; keep the first line, never the appended topod.log tail. */
-export function launchFailureSummary(error: unknown): string {
+function launchFailureSummary(error: unknown): string {
   const first = errorMessage(error).split(/\r?\n/u)[0]?.trim() ?? ''
   return first.length > LAUNCH_FAILURE_SUMMARY_MAX_CHARS
     ? `${sliceAtCodeUnitLimit(first, LAUNCH_FAILURE_SUMMARY_MAX_CHARS - 1)}…`

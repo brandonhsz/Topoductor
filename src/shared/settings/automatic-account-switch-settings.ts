@@ -1,9 +1,12 @@
 // When a host moves an agent to another account after a quota stop, and what it remembers doing so.
 import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '../agent-accounts/automatic-switch-providers'
 import { mergeAutomaticAccountSwitchHandledCuts } from './automatic-switch-walk-cuts'
+import {
+  isAutomaticSwitchingOn,
+  type AutomaticSwitchPreferences
+} from './automatic-account-switching'
 export * from './automatic-switch-walk-cuts'
 
-export type AutomaticAccountSwitching = boolean
 export { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS }
 export type AutomaticAccountSwitchProvider = (typeof AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS)[number]
 export type AccountCooldowns = Partial<
@@ -13,8 +16,7 @@ export type AutomaticAccountSwitchHandledCuts = Partial<
   Record<AutomaticAccountSwitchProvider, string[]>
 >
 export type AutomaticAccountSwitchFloors = Partial<Record<AutomaticAccountSwitchProvider, number>>
-export type AutomaticAccountSwitchSettings = {
-  automaticAccountSwitching?: AutomaticAccountSwitching
+export type AutomaticAccountSwitchSettings = AutomaticSwitchPreferences & {
   accountCooldowns?: AccountCooldowns
   // Refusal time + 5h. Older versions treat equality with the end as a guess, so offset exact provider matches by 1ms.
   accountFallbackCooldowns?: AccountCooldowns
@@ -32,7 +34,7 @@ export function automaticAccountSwitchAfter(
   settings: AutomaticAccountSwitchSettings,
   provider?: AutomaticAccountSwitchProvider
 ): number {
-  if (settings.automaticAccountSwitching !== true) {
+  if (!isAutomaticSwitchingOn(settings, provider)) {
     return Infinity
   }
   if (!provider) {

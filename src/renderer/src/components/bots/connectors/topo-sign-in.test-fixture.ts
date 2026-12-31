@@ -1,7 +1,7 @@
 // This window's Topo account, signed in or out, for tests and screenshots of what waits on sign-in.
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import type { TopoProfileAuthStatus } from '../../../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import type { NativeChatBotKickoffView } from '../../native-chat/native-chat-bot-kickoff-view'
 
 export const TOPO_CONNECTED: TopoProfileAuthStatus = {

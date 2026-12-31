@@ -15,7 +15,7 @@ const AUTHORITY_CONNECTION_IDENTITY_TAG = 'topo-local-ssh-browser'
 const AUTHORITY_CONNECTION_IDENTITY_VERSION = 1
 
 // Keep the identity stable across restarts to preserve cookies.
-export function localSshBrowserAuthorityConnectionIdentity(topoProfileId: string): string {
+function localSshBrowserAuthorityConnectionIdentity(topoProfileId: string): string {
   return JSON.stringify([
     AUTHORITY_CONNECTION_IDENTITY_TAG,
     AUTHORITY_CONNECTION_IDENTITY_VERSION,

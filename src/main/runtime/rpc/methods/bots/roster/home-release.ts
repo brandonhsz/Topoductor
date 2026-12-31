@@ -8,7 +8,7 @@ import type { TopoRuntimeService } from '../../../../topo-runtime'
 import { defineMethod } from '../../../core'
 
 /** Best-effort: an unreachable or older server keeps its link until the bot's next delete reaches it. */
-export async function releaseBotHomeOnServers(
+async function releaseBotHomeOnServers(
   runtime: TopoRuntimeService,
   botHomeKey: string,
   environmentIds?: readonly string[],

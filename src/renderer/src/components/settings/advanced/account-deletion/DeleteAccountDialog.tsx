@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 import {
   typedEmailMatchesAccount,
   type AccountDeletionPreview
-} from '../../../../../../shared/topo-profiles/account-deletion'
-import type { TopoProfileAuthStatus } from '../../../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/account-deletion'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 import { openCloudConsoleHome } from '@/components/settings/accounts/topo/TopoConsoleRow'
 import { Button } from '@/components/ui/button'
 import {

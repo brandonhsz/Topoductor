@@ -5,17 +5,17 @@ import {
   AGENT_CLI_UPDATE_AGENTS,
   AGENT_CLI_UPDATE_MOBILE_RUNTIME_CAPABILITY,
   type AgentCliUpdateAgent
-} from '../../../../../src/shared/agent-launch/installation/agent-cli-update'
+} from '#shared/agent-launch/installation/agent-cli-update'
 import {
   agentCliUpdateBusy,
   agentCliUpdateHostRows,
   agentCliUpdateOfferedRow,
   agentCliUpdateStartable,
   type AgentCliUpdateHostRow
-} from '../../../../../src/shared/agent-launch/installation/agent-cli-update-runs'
-import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
+} from '#shared/agent-launch/installation/agent-cli-update-runs'
+import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '#shared/remote-runtime/host-catalog/remote-server-update'
 import { canUpdateTopoFromPhone } from '../../../host-descriptors/host-topo-update-support'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import { useRpcClientContext } from '../../../transport/connection/client-context'
 import { useHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { LIST_LEADING_INSET, ListRow } from '../../../components/list/ListGroup'
@@ -35,7 +35,9 @@ import {
 import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
 import { useHostServerUpdates } from './HostServerUpdateRows'
 import { offeredTopoVersion } from './host-topo-update-snapshot'
+import { hostTopoUpdateRowValue } from './host-topo-update-row-value'
 import {
+  checkHostTopoUpdate,
   discardHostTopoUpdate,
   downloadHostTopoUpdate,
   prepareHostTopoUpdateSheet,
@@ -45,6 +47,7 @@ import {
   settleHostTopoUpdate
 } from './host-topo-update'
 import { useHostTopoUpdate } from './use-host-topo-update'
+import { useServerAutomaticUpdates } from './use-server-automatic-updates'
 import {
   checkHostAgentCliUpdates,
   forgetDoneHostAgentCliUpdates,
@@ -112,11 +115,12 @@ export function HostUpdatesSection(props: {
       if (cliUpdates && online && client) {
         void checkHostAgentCliUpdates(hostId, client)
       }
-      // Reads the computer's own updater only: a check there would also start one on its screen.
       if (topoUpdates && online && client) {
-        void readHostTopoUpdate(client, hostId)
+        void readHostTopoUpdate(client, hostId).then((answered) =>
+          answered ? checkHostTopoUpdate(connections, hostId) : undefined
+        )
       }
-    }, [cliUpdates, topoUpdates, online, client, hostId])
+    }, [cliUpdates, topoUpdates, online, client, hostId, connections])
   )
   const updatedTo = topo.entry?.phase === 'updated' ? topo.entry.currentVersion : null
   const { showToast } = props
@@ -224,6 +228,16 @@ export function HostUpdatesSection(props: {
     prepareHostTopoUpdateSheet(connections, hostId, props.hostName)
   }
 
+  const nothingDue = listed.length === 0 && !topoDue && !servers.anyDue
+  const selfUpdate = useServerAutomaticUpdates({
+    client,
+    online,
+    hostCapabilities,
+    support: topo.snapshot?.support,
+    indent: !nothingDue,
+    showToast
+  })
+
   const openedFromNotice = useRef(false)
   useEffect(() => {
     if (props.openUpdate && automatic && topoDue && !openedFromNotice.current) {
@@ -244,22 +258,26 @@ export function HostUpdatesSection(props: {
         ? t('host.edit.updateStepsServer', 'Update Topo on the server, then restart it.')
         : t('host.edit.updateStepsDesktop', 'On the computer, open Topo and check for updates.')
       : null)
-  if (listed.length === 0 && !topoDue && !servers.anyDue) {
+  if (nothingDue) {
     const snapshotStatus = topo.snapshot?.status
     const upToDate =
       snapshotStatus?.state === 'not-available' &&
       !snapshotStatus.delayedUpdate &&
       support?.automatic === true
+    const upToDateText = t('host.updates.upToDate', 'Up to date')
     return (
       <>
         <SettingsSection
-          footer={updateSteps ?? (upToDate ? t('host.updates.upToDate', 'Up to date') : undefined)}
+          footer={updateSteps ?? selfUpdate.note ?? (upToDate ? upToDateText : undefined)}
         >
           <ListRow
             key="version"
             title={t('host.edit.topoVersion', 'Topo version')}
+            // The switch's note takes the footer.
+            subtitle={selfUpdate.note && upToDate ? upToDateText : undefined}
             value={installed ?? undefined}
           />
+          {selfUpdate.row}
         </SettingsSection>
         {/* Stays mounted so a finished update closes itself and says so, once the row stops offering it. */}
         {sheet}
@@ -301,7 +319,7 @@ export function HostUpdatesSection(props: {
           ) : anyDone ? (
             doneNote
           ) : (
-            (updateSteps ?? undefined)
+            (updateSteps ?? selfUpdate.note ?? undefined)
           )
         }
       >
@@ -320,13 +338,13 @@ export function HostUpdatesSection(props: {
             }
             {...(topoDue && automatic
               ? {
-                  value: t('host.updates.update', 'Update'),
-                  valueColor: colors.accent,
+                  ...hostTopoUpdateRowValue(topo, t, colors),
                   onPress: openSheet
                 }
               : {})}
           />
         ) : null}
+        {selfUpdate.row}
         {servers.rows}
         {listed.map(({ row, updatedTo }) => (
           <HostAgentCliUpdateRow

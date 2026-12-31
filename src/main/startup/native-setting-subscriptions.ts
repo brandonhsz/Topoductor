@@ -4,7 +4,7 @@ import { writeHttp1CompatibilityMarker } from './network-compatibility/http1-com
 import { syncMacMenuBarIcon } from './main-window/main-window-actions'
 import { isTeamBrowserExtensionsBlocked } from '../browser/browser-team-policy'
 import { onTeamFeatureBlockChanged } from '../topo-profiles/cloud-auth/active-team-capabilities'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { loadBrowserHub } from '../browser/hub/browser-hub-loader'
 
 function syncBrowserExtensionSupport(nativeSettings: NativeSettingsProjection): void {

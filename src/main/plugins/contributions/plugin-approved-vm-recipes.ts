@@ -1,4 +1,4 @@
-import type { TopoVmRecipe } from '../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { TopoVmRecipe } from '#shared/workspace-setup/topo-yaml-hook-types'
 import type { PluginService } from '../plugin-service'
 
 export async function getApprovedPluginVmRecipes(

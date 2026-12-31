@@ -1,6 +1,6 @@
-import type React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { ChevronDown, ChevronRight } from 'lucide-react-native'
+import { ChevronRight } from 'lucide-react-native'
+import type React from 'react'
 import type { BotSearchRange } from '../../../src/shared/bots/sidebar/bot-sidebar-search'
 import { BoldMatches } from './MobileBotPreviewMatches'
 import type { Worktree, WorktreeRowView } from '../worktree/workspace-list/workspace-list-types'
@@ -17,7 +17,7 @@ import { MotionView } from '../components/motion/css-transition'
 import { pressFeedbackStyle } from '../components/controls/press-feedback'
 import { useReduceMotion } from '../platform/accessibility/use-reduced-motion'
 import { triggerMediumImpact } from '../platform/haptics/haptics'
-import { spacing, type } from '../theme/mobile-theme'
+import { pressedStyle, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { AgentSpinner } from '../agents/presentation/AgentSpinner'
 import { intlLocaleFor } from '../i18n/ui-intl-locale'
@@ -34,6 +34,7 @@ import {
 } from './MobileBotRowBadges'
 import type { MobileBotGroupRowFacts } from './host-bot-row-facts'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { DisclosureChevron } from '../components/list/DisclosureChevron'
 
 /** The bot's home opens through the same workspace control as every other row. */
 export function MobileBotHomeRow({
@@ -99,7 +100,6 @@ export function MobileBotHomeRow({
   const placeSource =
     !down && !limitText && line?.kind === 'activity' ? (line.place?.source ?? null) : null
   const count = view.lineageChildCount ?? 0
-  const Chevron = view.lineageCollapsed ? ChevronRight : ChevronDown
   // As on the desktop, every bot folds; a down host's bot is its row alone.
   const fold =
     !down && onToggle
@@ -164,7 +164,7 @@ export function MobileBotHomeRow({
               accessibilityLabel={fold.label}
               accessibilityState={{ expanded: !view.lineageCollapsed }}
               aria-expanded={!view.lineageCollapsed}
-              style={styles.fold}
+              style={({ pressed }) => [styles.fold, pressed && pressedStyle]}
             >
               {view.lineageCollapsed ? (
                 // The status of its most urgent live workspace, then how many it has in all.
@@ -173,7 +173,13 @@ export function MobileBotHomeRow({
                   {count > 0 ? <Text style={styles.count}>{count}</Text> : null}
                 </>
               ) : null}
-              <Chevron size={14} color={colors.textMuted} />
+              <DisclosureChevron
+                expanded={!view.lineageCollapsed}
+                collapsedDeg={0}
+                expandedDeg={90}
+              >
+                <ChevronRight size={14} color={colors.textMuted} />
+              </DisclosureChevron>
             </Pressable>
           ) : null}
         </>

@@ -22,7 +22,7 @@ import {
 } from '../catalog/topod-source-scope'
 import { paneBelongsToTabs } from '#shared/workspace-session/workspace-session-pane-ownership'
 
-export type TopodMigrationSourceClientStateInspection = {
+type TopodMigrationSourceClientStateInspection = {
   payload: TopodMigrationClientStatePayload | undefined
   /** Duplicate closes are folded into the existing workspace-session blocker. */
   blockedCount: number

@@ -32,7 +32,7 @@ import { parseTopoYaml } from '#shared/workspace-setup/topo-yaml'
 import { getSetupPathEnv } from '../../../workspace-hooks/setup-hook-env-vars'
 import { hashTopoHookTrustContent } from '../../../workspace-hooks/created-worktree-setup-trust'
 
-export type CompanionSetupStep = {
+type CompanionSetupStep = {
   memberId: string
   displayName: string
   sourcePath: string

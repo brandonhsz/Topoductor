@@ -1,12 +1,12 @@
 /** Host-resolved Topo session identity comes from the injected environment, never flags. Terminal agents lack it;
  * topo status --json publishes it as caller. */
-export type OrchestrationCallerSession = {
+type OrchestrationCallerSession = {
   topoSessionId: string
   live: boolean
 }
 
 /** The host refused the session this process names, so it cannot act as it right now. */
-export type OrchestrationCallerRefusal = {
+type OrchestrationCallerRefusal = {
   live: false
   refusal: { code: string; message: string }
 }

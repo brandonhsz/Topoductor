@@ -16,7 +16,8 @@ import {
   writeDataFile,
   writePersistedStateJson
 } from './persistence-test-harness'
-import { profileStateDatabaseFile } from '../../shared/topo-profiles/profile-state-storage-paths'
+import { Store } from './loading-store/store'
+import { profileStateDatabaseFile } from '#shared/topo-profiles/profile-state-storage-paths'
 import { openProfileStateDatabase } from './profile-state/database/profile-state-database'
 import { readProfileStateRevision } from './profile-state/database/profile-state-revision'
 import { writeProfileStateDomains } from './profile-state/documents/profile-state-domain-writes'
@@ -27,7 +28,6 @@ import {
 } from './profile-state/offline-access/profile-state-offline-settings'
 import { initializeNewTopoProfileState } from '../topo-profiles/storage/new-profile-state'
 import { getTopoProfileDataFile } from '../topo-profiles/profile-storage-paths'
-import { Store } from './loading-store/store'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },

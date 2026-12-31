@@ -22,7 +22,7 @@ import {
 } from '../catalog/topod-source-scope'
 import { compareKeys } from '../catalog/topod-source-key-order'
 
-export type TopodMigrationSourceAutomationInspection = {
+type TopodMigrationSourceAutomationInspection = {
   automations: Automation[]
   automationRuns: AutomationRun[]
   blockedAutomationCount: number
@@ -109,10 +109,7 @@ export function collectTopodMigrationSourceAutomationState(
   }
 }
 
-export function automationTouchesScope(
-  automation: Automation,
-  scope: TopodMigrationSourceScope
-): boolean {
+function automationTouchesScope(automation: Automation, scope: TopodMigrationSourceScope): boolean {
   return (
     (automation.executionTargetType === 'ssh' && automation.executionTargetId === scope.targetId) ||
     // Generations are target-local; another host can share the same number.

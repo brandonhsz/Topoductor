@@ -9,13 +9,13 @@ import { computeRemoteInstallDir, readLocalFullVersion } from './remote-versione
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 import type { TopodActivationVerdict } from '../activation/topod-activation-gate'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { installTopodBundle } from './topod-remote-install'
 import type { InstallLockWait } from './remote-install-lock'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import { readTopodBundleTarget } from './topod-deployment-target'
 import { resolveTopodRuntimeTarget } from '../lifecycle/topod-runtime-target'
@@ -90,6 +90,8 @@ export type TopodDeployResult =
       startCheckFailed?: true
       /** The slot guard refused a first server's launch, so nothing runs. */
       launchBlocked?: TopodLaunchBlockedError
+      /** `reason` quotes this error. */
+      quotedError?: Error
       /** This deploy uploaded the slot rather than finding it already installed. */
       freshlyInstalled?: true
       /** Full force may pass this uncounted-census deferral once the candidate proves no daemon. */

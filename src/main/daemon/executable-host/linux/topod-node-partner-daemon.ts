@@ -1,17 +1,17 @@
 import { access, readFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
-import { isBunCompiledExecutable } from '../../../../shared/runtime/bun-compiled-executable'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
 import {
   TOPOD_RUNTIME_FALLBACK_FILENAME,
   topodRuntimePairOf,
   parseTopodRuntimeFallbackState
-} from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import {
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_SERVER_TARGET_FILENAME,
   topodNodeRuntimeRelativePath
-} from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { nodeRuntimeAsset } from '../../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { nodeRuntimeAsset } from '#shared/node-runtime/node-runtime-pin'
 
 const SLOT_PREFIX = 'orcad-'
 

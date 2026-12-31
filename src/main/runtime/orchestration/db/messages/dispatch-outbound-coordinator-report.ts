@@ -1,4 +1,4 @@
-import { formatTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
+import { formatTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
 import { isDispatchAssignee } from '../dispatch-context/dispatch-lookup'
 import type { OrchestrationDb } from '../orchestration-db'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from '../orchestration-records'

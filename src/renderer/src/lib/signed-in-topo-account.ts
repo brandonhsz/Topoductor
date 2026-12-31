@@ -3,7 +3,7 @@ import { subscribeAppStoreKeys, useAppStoreKey } from '@/store/use-app-store-key
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 
 /** The Topo account this window is signed in as; null signed out. */
 export function signedInTopoAccount(): string | null {

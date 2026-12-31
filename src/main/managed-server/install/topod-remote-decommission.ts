@@ -22,12 +22,12 @@ import {
 } from '../lifecycle/topod-managed-remote-stop'
 import { settleTopodDecommissionStop } from '../lifecycle/topod-decommission-stop'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import type { TopodDecommissionResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-decommission'
+import type { TopodDecommissionResult } from '#shared/remote-runtime/topod-lifecycle/topod-decommission'
 import {
   describeTopodLiveWork,
   TOPOD_UPDATE_ADMISSION_FENCE_MS,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { TopodTerminalCensusRequestOptions } from '../lifecycle/topod-terminal-census-client'
 
 type TopodDecommissionOptions = TopodSlotOptions & {

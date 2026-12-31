@@ -5,8 +5,8 @@ import { currentRunCoordinatorTopoSessionId } from '../db/runs/run-coordinator-t
 import {
   formatTopoSessionAddress,
   type TopoSessionId
-} from '../../../../shared/agent-session/identity/topo-session-address'
-import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
+} from '#shared/agent-session/identity/topo-session-address'
+import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '#shared/orchestration/mailbox/orchestration-party-identity'
 
 /** The part of a caller a Run binding stores and matches. */
 export type OrchestrationCoordinatorKey = Pick<

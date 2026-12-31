@@ -7,6 +7,7 @@
 import type { RemoteCommandChannel } from '../../managed-server/install/remote-install-transport'
 import type { WslTopodWatch } from './wsl-topod-watch'
 import { noteWslDistroMayHaveStopped } from '../discovery/wsl-background-distro-gate'
+import { noteWslTopodBridgeDrop } from './wsl-topod-bridge-drops'
 import { trackWslChannelAskedEnd } from '../execution/wsl-channel-asked-end'
 
 export type WslTopodBridgeChannelEvents = {
@@ -81,6 +82,7 @@ export function noteWslTopodBridgeKilledUnasked(
   const askedEnd = trackWslChannelAskedEnd(channel)
   channel.once('exit', (code: number | null) => {
     if (!askedEnd() && !WSL_TOPOD_BRIDGE_SCRIPT_EXITS.includes(code)) {
+      noteWslTopodBridgeDrop(distro, 'bridge_killed')
       noteWslDistroMayHaveStopped(distro)
     }
   })
@@ -88,7 +90,7 @@ export function noteWslTopodBridgeKilledUnasked(
 }
 
 /** Exit signals this close together are one topod exit, or one-shot sockets coming and going. */
-export const WSL_TOPOD_BRIDGE_EXIT_COOLDOWN_MS = 2_000
+const WSL_TOPOD_BRIDGE_EXIT_COOLDOWN_MS = 2_000
 
 type ActivityListener = (kind: 'exit' | 'idle') => void
 

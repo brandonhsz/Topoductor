@@ -1,9 +1,9 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   getManagedTopodFenceEnvironmentId,
   managedTopodServerName
-} from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+} from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { findTopodMigrationSourceCutoverForTarget } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { abandonTopodConversion } from '../../managed-server/migration/cutover/topod-conversion-abandon'
 import { retainTopodMigrationSource } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'

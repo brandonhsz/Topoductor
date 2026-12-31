@@ -56,7 +56,7 @@ export type TopodMigrationManifestExportOptions = {
   inlineAutomationRuns?: boolean
 }
 
-export type TopodMigrationManifestExport = {
+type TopodMigrationManifestExport = {
   manifest: TopodMigrationManifest
   /** The bytes of every blob the manifest names. */
   blobs: TopodMigrationExportedBlob[]

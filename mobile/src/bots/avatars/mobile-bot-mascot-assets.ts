@@ -1,5 +1,5 @@
 import type { ImageSourcePropType } from 'react-native'
-import type { BotMascotId } from '../../../../src/shared/bot-avatar'
+import type { BotMascotId } from '#shared/bot-avatar'
 import { isMoleMascotId, MOLE_MASCOT_PICTURES } from '../mobile-bot-mole-mascots'
 
 // The desktop's mascot pictures at 256 px, like their rims: mobile draws them at most 88 pt, so desktop's 512 px set

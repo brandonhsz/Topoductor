@@ -3,7 +3,6 @@
 # Prune after deleting or wiring one: pnpm check:unused-export-ratchet --prune
 BotFace.tsx BotFace
 HomeSentTray.tsx HomeSentTray
-MobileArtifacts.tsx MobileArtifacts
 MobileHomeBotRow.tsx spansComputers
 MobileHomeTabBar.tsx HOME_TAB_BAR_HEIGHT
 NativeChatStructuredSession.test-composer.tsx createStructuredSessionComposerMock
@@ -345,8 +344,6 @@ topod-migration-destination-fake.ts storeBackedTopodMigrationDestination
 topod-source-dormant-state.ts emptyDormantPayload
 ui-slice-test-harness.ts makePersistedUI
 unread-response-body.test-fixtures.ts cancelTrackingResponse
-use-app-screen-focus.ts useAppScreenFocus
-use-app-screen-focus.web.ts useAppScreenFocus
 use-artifact-hosts.ts useArtifactHosts
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-mobile-session-tab-summaries.ts MobileSessionTabSummariesController
@@ -394,7 +391,6 @@ worktree-list-lineage-card-test-harness.ts renderWorktreeListMarkup
 wsl-move-dialog-store.ts WslMoveReloadState
 wsl-move-dispositions.ts PERSISTED_STATE_DISPOSITIONS
 wsl-move-main-startup.ts ensureWslMoveStartupRegisteredInMain
-wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_RETRY_MS
 wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_WAIT_LIMIT
 wsl-move-orchestrator-types.ts WslMoveOrchestratorStateKind
 wsl-move-preflight.ts preflightWslMovePaths

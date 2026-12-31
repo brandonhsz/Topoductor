@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { connectRuntimeHostAndReloadProjects } from '@/runtime/hosts/connections/runtime-environment-explicit-connect'
 import { useNativeChatViewGuard } from '../pane/ownership/native-chat-view-memory'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { retryTopoNow, useTopoAway, useTopoAwayGap } from '@/runtime/topo-away/topo-away-status'
 import {
   openWslHostSetAsideDialog,
   useWslHostToSetAside
@@ -13,6 +15,21 @@ import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user
 import type { NativeChatComposerNotice } from '../composer/controls/native-chat-composer-notice'
 import { nativeChatHostOfflineNoticeContent } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type { NativeChatHostOutage } from './use-native-chat-host-outage'
+
+function topoAwayNotice(t: Translate): NativeChatComposerNotice {
+  return {
+    key: 'host-outage',
+    kind: 'host',
+    tone: 'muted',
+    text: t('components.native-chat.hostOutage.reconnecting', '{{hostName}} is reconnecting…', {
+      hostName: 'Topo'
+    }),
+    action: {
+      label: t('auto.startup.webHostUnreachable.retry', 'Retry now'),
+      onClick: retryTopoNow
+    }
+  }
+}
 
 export function useNativeChatHostOutageNotice(
   outage: NativeChatHostOutage | null
@@ -28,9 +45,14 @@ export function useNativeChatHostOutageNotice(
         : connectRuntimeHostAndReloadProjects(environmentId)
     ).finally(() => setConnecting(false))
   }
-  const distroToSetAside = useWslHostToSetAside(outage?.environmentId)
+  const distroToSetAside = useWslHostToSetAside(
+    outage?.kind === 'topo-away' ? undefined : outage?.environmentId
+  )
   if (!outage) {
     return null
+  }
+  if (outage.kind === 'topo-away') {
+    return topoAwayNotice(t)
   }
   if (outage.kind === 'offline' && distroToSetAside) {
     const { environmentId } = outage
@@ -85,4 +107,22 @@ export function useNativeChatHostOutageNotice(
         }
       : {})
   }
+}
+
+/** A terminal's chat has no host transport, so its composer takes the same row and Send hold here. */
+export function useTerminalChatTopoAway(ptyId: string | null) {
+  const t = useTranslate()
+  const away = useTopoAway() && ptyId !== null
+  const shown = useTopoAwayGap() !== null && away
+  return useMemo(() => {
+    if (!away) {
+      return null
+    }
+    const notice = topoAwayNotice(t)
+    return {
+      notice: shown ? notice : null,
+      sendHold: { mentionHold: true, mentionHoldReason: notice.text },
+      submitHold: { held: true, heldReason: notice.text }
+    }
+  }, [away, shown, t])
 }

@@ -8,6 +8,7 @@ import {
 } from '../install/topod-remote-launch'
 import {
   execTopodRemote,
+  readTopodRemote,
   launchTopodAndAwaitReadiness,
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
@@ -138,7 +139,7 @@ export async function probeActiveTopodReadiness(
     )
   } else {
     const [liveness = '', readiness = ''] = topodActiveProbeSections(
-      await execTopodRemote(target, topodActiveProbeCommand(host, remoteInstallDir)),
+      await readTopodRemote(target, topodActiveProbeCommand(host, remoteInstallDir)),
       2,
       expectation.fullVersion
     )

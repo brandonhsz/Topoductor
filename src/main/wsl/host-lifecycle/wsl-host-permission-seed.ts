@@ -9,7 +9,7 @@ import {
 import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { WslTopodHostCapabilityVerdict } from '../topod/wsl-topod-host-environments'
 
-export type WslHostPermissionSeed = {
+type WslHostPermissionSeed = {
   local: AgentPermissionGlobalSettings
   hostSupports: (capability: string) => Promise<WslTopodHostCapabilityVerdict>
   call: (method: string, params: unknown) => Promise<RuntimeRpcResponse<unknown>>

@@ -9,8 +9,8 @@ import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
 import type {
   TopodDaemonRetirementVerdict,
   TopodManagedStopRequest
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { errorMessage } from '#shared/errors/error-message'
 
 type TopodDecommissionStopSettlement =
   | { state: 'exited'; retirement: TopodDaemonRetirementVerdict }

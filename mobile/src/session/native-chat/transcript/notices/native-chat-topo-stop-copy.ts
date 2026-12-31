@@ -1,4 +1,4 @@
-import type { NativeChatTopoStopSay } from '../../../../../../src/shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
+import type { NativeChatTopoStopSay } from '#shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 
 export function nativeChatTopoStopSay(t: Translate): NativeChatTopoStopSay {

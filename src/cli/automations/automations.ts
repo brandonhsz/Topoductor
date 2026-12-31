@@ -1,4 +1,4 @@
-import type { AutomationUpdateInput } from '../../shared/automations/automation-definition'
+import type { AutomationUpdateInput } from '#shared/automations/automation-definition'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   formatAutomationList,
@@ -163,7 +163,6 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     // `--trigger none` on edit leaves only the automation's events to start it.
     const schedule = getScheduleFlag(flags, { allowEventOnly: true })
     const on = getEventTriggersFlag(flags)
-    const once = getOnceFlags(flags)
     const botEdits = getBotTargetEditFlags(flags)
     const agentEdit = getBotAgentSetupEdit(flags)
     const sourceContext = getSourceContextFlag(flags)
@@ -189,7 +188,6 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       missedRunGraceMinutes: getOptionalNonNegativeIntegerFlag(flags, 'missed-run-grace-minutes'),
       inputWaitTimeoutMinutes: getOptionalPositiveIntegerFlag(flags, 'input-wait-timeout-minutes'),
       ...(on ? { on } : {}),
-      ...(once ? { once } : {}),
       maxParallelRuns: getMaxParallelRunsFlag(flags),
       ...schedule
     } satisfies AutomationUpdateParams
@@ -199,6 +197,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       id
     )
     const precheck = resolvePrecheck(precheckFlags, current.precheck)
+    const once = getOnceFlags(flags, current)
     assertAutomationSetupMode(
       setupDecision,
       updates.workspaceMode ?? (target.workspace ? 'existing' : current.workspaceMode)
@@ -220,6 +219,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       updates: {
         ...updates,
         ...(precheck !== undefined ? { precheck } : {}),
+        ...(once ? { once } : {}),
         ...(bot ? { bot } : {})
       },
       ...callerChat()

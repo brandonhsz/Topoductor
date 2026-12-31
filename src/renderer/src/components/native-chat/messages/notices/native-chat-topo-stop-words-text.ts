@@ -1,6 +1,6 @@
 import type { Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
-import { NATIVE_CHAT_TOPO_STOP_COPY as COPY } from '../../../../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
+import { NATIVE_CHAT_TOPO_STOP_COPY as COPY } from '#shared/native-chat/transcript/continuation/native-chat-topo-stop-words'
 import type { AgentSessionTopoStopCause } from '#shared/agent-session/lifecycle/stopping/agent-session-topo-stop'
 import { joinSentences } from '#shared/text/sentence-joining'
 import type { NativeChatNoticeWords } from './native-chat-notice-words'
@@ -10,7 +10,7 @@ export function nativeChatUnnamedServerText(): string {
 }
 
 function stopWhere(
-  cause: Exclude<AgentSessionTopoStopCause, 'update' | 'reboot'>,
+  cause: Exclude<AgentSessionTopoStopCause, 'update' | 'reboot' | 'move'>,
   { machine, remoteHost }: { machine: string; remoteHost: boolean },
   t: Translate
 ): string {
@@ -49,7 +49,8 @@ export function nativeChatTopoStopWords(
           : t('components.native-chat.notices.stopTitleReboot', 'Your computer restarted')
         : t('components.native-chat.notices.stopTitleInterrupted', 'Response interrupted')
   const where =
-    machine === null
+    // Where the app ran says nothing about a move.
+    machine === null || cause === 'move'
       ? ''
       : cause === 'update' || cause === 'reboot'
         ? t(
@@ -60,7 +61,7 @@ export function nativeChatTopoStopWords(
         : stopWhere(cause, { machine, remoteHost }, t)
   const next = continued
     ? t('components.native-chat.notices.stopDetailContinued', 'The agent was asked to continue.')
-    : continueAvailable || machine === null
+    : cause !== 'move' && (continueAvailable || machine === null)
       ? ''
       : t('components.native-chat.notices.topoStopCanContinue', COPY.canContinue)
   return { title, detail: joinSentences([where, next]) || undefined }

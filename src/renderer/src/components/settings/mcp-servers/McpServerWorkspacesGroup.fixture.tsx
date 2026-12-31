@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
+import { getDefaultSettings } from '#shared/topo-profiles/constants'
 import { McpServerWorkspacesGroup } from './McpServerWorkspacesGroup'
 
 const server = {

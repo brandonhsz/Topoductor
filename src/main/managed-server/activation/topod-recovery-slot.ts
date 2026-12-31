@@ -23,6 +23,7 @@ import {
 } from '../install/topod-remote-process-control'
 import {
   execTopodRemote,
+  readTopodRemote,
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
 import { stopInterruptedBunSlot, stopTopodSlot } from './topod-slot-stop'
@@ -96,7 +97,7 @@ export async function ensureTopodSlotServing(
   identity: TopodSlotIdentity
 ): Promise<ServeReadiness> {
   const liveness = parseTopodLiveness(
-    await execTopodRemote(options, topodLivenessProbeCommand(options.host, identity.remoteDir))
+    await readTopodRemote(options, topodLivenessProbeCommand(options.host, identity.remoteDir))
   )
   if (liveness === 'LIVE') {
     return probeActiveTopodReadiness(
@@ -273,6 +274,6 @@ export async function slotLiveness(
   remoteDir: string
 ): Promise<TopodLiveness> {
   return parseTopodLiveness(
-    await execTopodRemote(options, topodLivenessProbeCommand(options.host, remoteDir))
+    await readTopodRemote(options, topodLivenessProbeCommand(options.host, remoteDir))
   )
 }

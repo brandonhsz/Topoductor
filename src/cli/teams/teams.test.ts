@@ -154,7 +154,7 @@ it('sends nothing for a place in another app', async () => {
 
 it('is told to an assistant in Teams and to whoever asks for it by name, and stays out of other help', () => {
   expect(buildNonSlackChatAppLines('topo', ['teams']).join('\n')).toContain(
-    '`topo teams find`, `read`, `post`, `react` (`topo teams --help`; never post with it in the waking thread'
+    "`topo teams find`, `read`, `post`, `react`, as yourself; a request for your owner's own tool covers that request only (`topo teams --help`; never post with it in the waking thread"
   )
   expect(buildNonSlackChatAppLines('topo', ['discord']).join('\n')).not.toMatch(/teams/i)
   expect(formatGroupHelp(TEAMS_COMMAND_SPECS, ['teams'])).toContain('Post a new message')

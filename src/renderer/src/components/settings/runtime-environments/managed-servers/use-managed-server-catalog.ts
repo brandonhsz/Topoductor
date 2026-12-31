@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import type { TopodManagedPendingMigrationRow } from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodManagedPendingMigrationRow } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   getTopodSshDeployment,
   type PublicKnownRuntimeEnvironment
-} from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { getManagedTopodApi } from '@/runtime/hosts/installation/managed-topod-api-availability'

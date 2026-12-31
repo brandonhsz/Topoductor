@@ -144,7 +144,7 @@ export const AGENT_HOOK_PANE_ROOT_METHOD = 'agent_hook.paneRoot' as const
 export const AGENT_HOOK_INSTALL_PLUGINS_METHOD = 'agent_hook.installPlugins' as const
 
 /** Read each WSL relay start; 0 disables remote hooks. */
-export const TOPO_FEATURE_REMOTE_AGENT_HOOKS_ENV = 'TOPO_FEATURE_REMOTE_AGENT_HOOKS' as const
+const TOPO_FEATURE_REMOTE_AGENT_HOOKS_ENV = 'TOPO_FEATURE_REMOTE_AGENT_HOOKS' as const
 
 export function isWslAgentHookRelayEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   const raw = env[TOPO_FEATURE_REMOTE_AGENT_HOOKS_ENV]

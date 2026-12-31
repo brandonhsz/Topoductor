@@ -23,7 +23,7 @@ export type PushDeviceRegistration = {
   dead: boolean
 }
 
-export type PushDeviceUpsertResult =
+type PushDeviceUpsertResult =
   | { ok: true; registrationId: string }
   | { ok: false; reason: 'too_many_devices' }
 

@@ -2,7 +2,7 @@ import type { TopodDeploymentLink, RuntimeSshTunnelLink } from './runtime-enviro
 import type { TopodWslDeploymentLink } from './wsl-host-deployment-link'
 
 /** Switch exhaustively on kind: ssh is reached through an SSH tunnel; wsl uses this computer’s wsl.exe bridge. */
-export type RuntimeEnvironmentHost<T> =
+type RuntimeEnvironmentHost<T> =
   | { kind: 'network'; environment: T }
   | { kind: 'ssh'; environment: T }
   | { kind: 'wsl'; environment: T; deployment: TopodWslDeploymentLink }

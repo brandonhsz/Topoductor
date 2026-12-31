@@ -1,4 +1,4 @@
-import type { ConnectCurrentTopoProfileResult } from '../../../shared/topo-profiles/topo-profiles'
+import type { ConnectCurrentTopoProfileResult } from '#shared/topo-profiles/topo-profiles'
 import type { TopoCloudAuthConfig } from './profile-cloud-auth-config'
 import { exchangeTopoCloudAuthCode } from './profile-cloud-client'
 import { cloudSignInFailure } from './profile-cloud-request-error'

@@ -1,11 +1,11 @@
-import type { AgentMessageSender } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { readWorkerTerminalHostScope } from '../../../../../shared/orchestration/workers/worker-terminal-host-scope'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
+import { readWorkerTerminalHostScope } from '#shared/orchestration/workers/worker-terminal-host-scope'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow } from '../../db/orchestration-records'
 import { canonicalTopoSessionId } from '../../addressing/session-lineage/canonical-topo-session-id'
 import { resolveOrchestrationParty } from '../../addressing/orchestration-party'
 import { runCoordinatorKey } from '../../addressing/orchestration-caller-identity'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { getRemoteDispatch } from '../../db/remote-owned/remote-dispatch-records'
 
 type Party = Pick<AgentMessageSender['party'], 'terminalHandle' | 'topoSessionId'>

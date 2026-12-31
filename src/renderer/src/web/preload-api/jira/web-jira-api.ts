@@ -1,4 +1,3 @@
-import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import { translate } from '@/i18n/i18n'
 import { readRuntimeJiraPayload } from '../../../runtime/jira/runtime-jira-payload-stream'
@@ -13,21 +12,9 @@ function jiraCall<TResult>(method: string, params?: unknown, timeoutMs = JIRA_NE
 }
 
 // Why: issue bodies with inline images exceed the 1 MiB socket frame, so stream them in chunks.
-async function readJiraPayload<TResult>(
-  streamMethod: string,
-  fallbackMethod: string,
-  args: unknown
-): Promise<TResult> {
+function readJiraPayload<TResult>(method: string, args: unknown): Promise<TResult> {
   const target = { kind: 'environment', environmentId: requireActiveEnvironment().id } as const
-  try {
-    return await readRuntimeJiraPayload<TResult>(target, `jira.${streamMethod}`, args)
-  } catch (error) {
-    if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_160)) {
-      throw error
-    }
-    // Older servers lack payload streaming but return text-only details one-shot.
-    return jiraCall<TResult>(fallbackMethod, args)
-  }
+  return readRuntimeJiraPayload<TResult>(target, `jira.${method}Stream`, args)
 }
 
 export function createWebJiraApi(): PreloadApi['jira'] {
@@ -44,7 +31,7 @@ export function createWebJiraApi(): PreloadApi['jira'] {
     searchIssues: ({ requestId: _requestId, ...args }) => jiraCall('searchIssues', args),
     cancelSearchIssues: () => Promise.resolve(),
     listIssues: (args) => jiraCall('listIssues', args),
-    getIssue: (args) => readJiraPayload('getIssueStream', 'getIssue', args),
+    getIssue: (args) => readJiraPayload('getIssue', args),
     lookupIssueSummary: ({ requestId: _requestId, ...args }) =>
       jiraCall('lookupIssueSummary', args),
     cancelIssueSummary: () => Promise.resolve(),
@@ -59,7 +46,7 @@ export function createWebJiraApi(): PreloadApi['jira'] {
     cancelGenerateIssueSummary: () => Promise.resolve(),
     updateIssue: (args) => jiraCall('updateIssue', args),
     addIssueComment: (args) => jiraCall('addIssueComment', args),
-    issueComments: (args) => readJiraPayload('issueCommentsStream', 'issueComments', args),
+    issueComments: (args) => readJiraPayload('issueComments', args),
     listProjects: (args) => jiraCall('listProjects', args),
     listFavouriteFilters: (args) => jiraCall('listFavouriteFilters', args),
     listIssueTypes: (args) => jiraCall('listIssueTypes', args),

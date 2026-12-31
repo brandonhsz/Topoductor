@@ -17,7 +17,7 @@ import type {
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import {
   createLocalTopoProfile,
   getTopoProfileListState,
@@ -32,21 +32,26 @@ import {
   flushActiveProfileBeforeFileMutation,
   flushActiveProfileBeforeRelaunch
 } from '../../topo-profiles/storage/profile-persistence-deadline'
-import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
 import {
   isTopoCloudConsoleSection,
   type TopoCloudConsoleOpenResult
-} from '../../../shared/topo-cloud-console'
+} from '#shared/topo-cloud-console'
 import { cancelTopoCloudSignIn } from '../../topo-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../topo-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './topo-profile-id-arg'
-import type { scheduleProfileRelaunch } from './topo-profile-relaunch'
+import type { ProfileRelaunchReason, ProfileReopenNotice } from './topo-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './topo-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
 export type RegisterTopoProfileHandlersOptions = {
-  scheduleProfileRelaunch: typeof scheduleProfileRelaunch
+  scheduleProfileRelaunch: (
+    reason: ProfileRelaunchReason,
+    sender: Electron.WebContents,
+    notice?: ProfileReopenNotice
+  ) => TopoProfileAppExit | Promise<TopoProfileAppExit>
+  beforeProfileSwitch?: () => Promise<void>
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
 }
@@ -180,12 +185,14 @@ export function registerTopoProfileActionHandlers(
 
       // Flush the source profile before switching the startup index; keep its writer alive through relaunch cleanup.
       await flushActiveProfileBeforeRelaunch(store)
+      if (options.beforeProfileSwitch) {
+        await options.beforeProfileSwitch()
+      }
       setActiveTopoProfile(profileId)
       await runBeforeProfileRelaunch(options)
 
-      return {
-        status: scheduleProfileRelaunch('profile-switch', event.sender, 'profile-switched')
-      }
+      const exit = scheduleProfileRelaunch('profile-switch', event.sender, 'profile-switched')
+      return { status: typeof exit === 'string' ? exit : await exit }
     }
   )
 
@@ -202,13 +209,19 @@ export function registerTopoProfileActionHandlers(
       }
       if (args.mode === 'move' && args.sourceProfileId === current.activeProfileId) {
         // Finish transfer before relaunch side effects so validation failure cannot strand the app quitting.
+        if (options.beforeProfileSwitch) {
+          await options.beforeProfileSwitch()
+        }
         const result = await transferActiveProfileProject(
           args,
           getProfileUserDataPath(),
           store,
           async () => {
             await runBeforeProfileRelaunch(options)
-            scheduleProfileRelaunch('profile-transfer', event.sender)
+            const exit = scheduleProfileRelaunch('profile-transfer', event.sender)
+            if (typeof exit !== 'string') {
+              await exit
+            }
           }
         )
         if (result.status === 'transferred') {
@@ -218,7 +231,8 @@ export function registerTopoProfileActionHandlers(
             setActiveTopoProfile(args.targetProfileId)
           } finally {
             // The source has already changed and its writer cannot resume.
-            appExit = scheduleProfileRelaunch('profile-transfer', event.sender, 'project-moved')
+            const exit = scheduleProfileRelaunch('profile-transfer', event.sender, 'project-moved')
+            appExit = typeof exit === 'string' ? exit : await exit
           }
           return { ...result, appExit }
         }

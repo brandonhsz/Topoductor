@@ -13,7 +13,7 @@ import type { SessionEnvLaunch } from '../../agent-session/launch/structured-ses
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { createChatTopoSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-topo-session-id'
 import { listeningClients } from '../../orchestration/federation/client-asks/client-ask-listeners'
-import { listsTeams } from '#shared/connector-cloud-features'
+import { botsHearBotsInTeams, listsTeams } from '#shared/connector-cloud-features'
 import type { StructuredChatHostDeps } from './structured-chat-host-contract'
 
 type BotWiring = typeof botStructuredSessionWiring
@@ -106,6 +106,7 @@ function wireBotSessions(
     scrubToolSecrets: (bot, agent) => bots.scrubBotToolSecrets(bot, agent),
     imessageBotId: () => bots.imessageHost?.connectedBotId() ?? null,
     cloudHasTeams: () => listsTeams(bots.getConnectorCloud()?.cloudFeatures()),
+    teamsBotsHear: () => botsHearBotsInTeams(bots.getConnectorCloud()?.cloudFeatures()),
     orchestrationDb: () => orchestration.getExistingOrchestrationDbForReceipts()
   })
 }

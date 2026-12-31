@@ -3,7 +3,7 @@ import type { InputEvent, KeyboardInputEvent } from 'electron'
 type ElectronModifier = NonNullable<InputEvent['modifiers']>[number]
 
 // Electron supports this untyped flag to keep unhandled keys out of Topo shortcuts and menus.
-export type GuestKeyboardEvent = KeyboardInputEvent & { skipIfUnhandled: true }
+type GuestKeyboardEvent = KeyboardInputEvent & { skipIfUnhandled: true }
 
 export type GuestEditCommand = 'selectAll' | 'copy' | 'cut' | 'paste' | 'undo' | 'redo' | 'delete'
 

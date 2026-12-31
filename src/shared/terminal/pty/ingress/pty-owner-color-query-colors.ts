@@ -9,7 +9,7 @@ import {
 import { resolveConfiguredTerminalColors } from '../../../terminal-themes/terminal-theme-selection'
 
 // Last resort before this process is told anything: Topo's default dark terminal theme.
-export const TOPO_DEFAULT_COLOR_QUERY_REPLY_COLORS: TerminalOscColorQueryReplyColors =
+const TOPO_DEFAULT_COLOR_QUERY_REPLY_COLORS: TerminalOscColorQueryReplyColors =
   resolveConfiguredTerminalColors(
     {
       theme: 'dark',

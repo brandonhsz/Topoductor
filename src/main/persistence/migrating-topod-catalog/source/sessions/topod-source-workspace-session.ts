@@ -48,7 +48,7 @@ import {
   projectTopodMigrationSessionScrollback
 } from '../scrollback/topod-source-scrollback-state'
 
-export type TopodMigrationSourceWorkspaceSessionInspection = {
+type TopodMigrationSourceWorkspaceSessionInspection = {
   payload: WorkspaceSessionState | undefined
   snapshots: TopodMigrationTerminalScrollbackSnapshot[]
   /** Blocker names and remedies. */

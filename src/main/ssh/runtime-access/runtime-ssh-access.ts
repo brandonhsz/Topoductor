@@ -3,19 +3,19 @@ import {
   RuntimeSshAccessUnlinkRequestSchema,
   type RuntimeSshAccessLinkRequest,
   type RuntimeSshAccessUnlinkRequest
-} from '../../../shared/remote-runtime/host-catalog/runtime-ssh-access'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
-import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-ssh-access'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { assertRuntimeEnvironmentNotReconciling } from '#shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
+import { redactRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import {
   cancelRuntimeEnvironmentSshAccessLink,
   completeRuntimeEnvironmentSshAccessUnlink,
   linkVerifiedRuntimeEnvironmentSshAccess,
   prepareRuntimeEnvironmentSshAccessLink,
   prepareRuntimeEnvironmentSshAccessUnlink
-} from '../../../shared/remote-runtime/host-store/runtime-environment-ssh-access-store'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/host-store/runtime-environment-ssh-access-store'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { runTargetLifecycle } from '../targets/ssh-target-lifecycle-queue'
 import { requireManagedTopodInfrastructure } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import {
@@ -27,7 +27,7 @@ import { verifyRuntimeEnvironmentSshTunnel } from './runtime-ssh-access-verifica
 import { fingerprintRuntimeSshTarget } from './runtime-ssh-target-fingerprint'
 import { topodTargetBlockerMessage } from '../targets/ssh-target-topod-claims'
 import { dependentStateSummary } from '../targets/ssh-target-topod-dependents'
-import type { TopodMigrationBlocker } from '../../../shared/topod-migration/topod-migration-preflight'
+import type { TopodMigrationBlocker } from '#shared/topod-migration/topod-migration-preflight'
 
 type TargetClaims = ReturnType<typeof requireManagedTopodInfrastructure>['claims']
 

@@ -1,5 +1,5 @@
 import type { PreloadApi } from '../../../preload/api-types'
-import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import { noopUnsubscribe } from './preload-api/web-storage'
 import { createWebE2EApi } from './preload-api/app/web-e2e-api'
 import {
@@ -67,6 +67,8 @@ import { createWebWorkspaceSessionApi } from './preload-api/workspaces/web-works
 import { createWorktreesApi } from './preload-api/workspaces/web-worktrees-api'
 import { readStoredWebRuntimeEnvironment } from './pairing/web-runtime-environment'
 
+// Why kept: a language change reinstalls the API, which must not drop an open onboarding run.
+let onboardingApi: Partial<PreloadApi> | undefined
 export function installWebPreloadApi(): void {
   webRuntimeState.activeEnvironment = readStoredWebRuntimeEnvironment()
   const webWindow = window as unknown as { __TOPO_WEB_CLIENT__?: boolean }
@@ -113,7 +115,7 @@ function createWebPreloadApi(): Omit<
     plugins: createWebPluginsApi(),
     ...createWebDiagnosticsApi(),
     ...createWebWorkspaceSessionApi(),
-    ...createWebOnboardingApi(),
+    ...(onboardingApi ??= createWebOnboardingApi()),
     ...createWebGithubCacheApi(),
     runtime: createWebRuntimeApi(),
     nativeChat: createWebNativeChatApi(),

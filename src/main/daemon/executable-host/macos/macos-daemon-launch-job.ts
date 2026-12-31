@@ -2,8 +2,8 @@ import { dirname, join } from 'node:path'
 import {
   TOPO_APP_RESOURCES_PATH_ENV,
   TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV
-} from '../../../../shared/runtime/desktop-bun-aot-runtime'
-import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/topod-distribution/local-build-compatibility-contract'
+} from '#shared/runtime/desktop-bun-aot-runtime'
+import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '#shared/remote-runtime/topod-distribution/local-build-compatibility-contract'
 import { MAC_BUN_DAEMON_MEMORY_ENV } from '../../launch/daemon-aot-runtime-relocation'
 import {
   buildDaemonScriptArgs,

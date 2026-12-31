@@ -9,11 +9,8 @@ import {
   automationLaunchWorkspace
 } from './automation-launch-surface'
 import { showAutomationValidationError } from './automation-validation'
-import type {
-  Automation,
-  AutomationUpdateInput
-} from '../../../../../shared/automations/automation-definition'
-import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { Automation, AutomationUpdateInput } from '#shared/automations/automation-definition'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { listAutomationsForTarget } from '../hosts/automation-host-client'
@@ -121,8 +118,8 @@ export async function saveTopoAutomation(
   let setupDecision =
     !currentAutomation ||
     edited('setupDecision') ||
-    // The checkbox shows the setup default, which the unedited draft leaves undefined.
-    (edited('workspaceMode') && draft.workspaceMode === 'new_per_run')
+    // New run uses the setup default when unset, and Worktree never runs setup.
+    edited('workspaceMode')
       ? resolveAutomationSetupDecisionForSave({
           workspaceMode: draft.workspaceMode,
           repoId: draft.projectId,

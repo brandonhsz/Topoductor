@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { DEFAULT_LOCAL_TOPO_PROFILE_ID } from '../../../../src/shared/topo-profiles/topo-profiles'
+import { DEFAULT_LOCAL_TOPO_PROFILE_ID } from '#shared/topo-profiles/topo-profiles'
 import {
   acquireProfileStateMaintenance,
   acquireProfileStateRuntimeAdmission

@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { TOPOD_VERSION_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
+import { TOPOD_VERSION_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   mayMoveTopodToBun,
   topodRuntimePairOf
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import { readTopodBunTemplate } from '../../topod/artifact-slots/topod-bun-template'
 import {

@@ -35,7 +35,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
   const onFailed = useCallback(
     () =>
       setMessage(
-        t('settings.notificationDisplayTest.loadFailed', 'Could not load paired desktops.')
+        t('settings.notificationDisplayTest.loadFailed', 'Could not load your computers.')
       ),
     [t]
   )
@@ -117,12 +117,12 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
       }
       if (hostIds.length === 0) {
         throw new Error(
-          t('settings.notificationDisplayTest.pairDesktop', 'Pair a desktop and try again.')
+          t('settings.notificationDisplayTest.pairDesktop', 'Pair a computer and try again.')
         )
       }
       if (connected.length === 0) {
         throw new Error(
-          t('settings.notificationDisplayTest.connectDesktop', 'Connect a desktop and try again.')
+          t('settings.notificationDisplayTest.connectDesktop', 'Connect a computer and try again.')
         )
       }
       const fallback = connected.every(({ hostId }) => getHostPushSupported(hostId) === false)
@@ -176,7 +176,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
           throw new Error(
             t(
               'settings.notificationDisplayTest.desktopUnreachable',
-              'Could not reach the desktop. Try again.'
+              'Could not reach the computer. Try again.'
             )
           )
         }
@@ -204,7 +204,7 @@ export function NotificationDisplayTest({ onTroubleshoot }: { onTroubleshoot: ()
         if (result?.reason === 'not_registered') {
           unavailable = t(
             'settings.notificationDisplayTest.registrationPending',
-            'Push registration is not ready on this desktop. Try again shortly.'
+            'Push is not ready on this computer yet. Try again shortly.'
           )
           continue
         }

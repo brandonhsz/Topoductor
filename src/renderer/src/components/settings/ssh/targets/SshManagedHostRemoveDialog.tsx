@@ -1,5 +1,5 @@
-import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
-import { getManagedTopodClaimEnvironmentIds } from '../../../../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { getManagedTopodClaimEnvironmentIds } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'

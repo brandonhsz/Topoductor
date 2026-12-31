@@ -14,7 +14,7 @@ const SECTION = '--topo-identity--'
 const IDENTITY_TIMEOUT_MS = 10_000
 
 /** One exec, so a classification never mixes two distro incarnations. */
-export function wslGuestIdentityCommand(topodPid: number | null): string {
+function wslGuestIdentityCommand(topodPid: number | null): string {
   return wslGuestIdentityShellCommand(
     topodPid !== null && Number.isSafeInteger(topodPid) && topodPid > 0 ? String(topodPid) : null
   )
@@ -30,7 +30,7 @@ export function wslGuestIdentityShellCommand(pidWord: string | null): string {
 }
 
 /** Field 22 of `/proc/<pid>/stat`; the name in field 2 may hold spaces and parentheses. */
-export function procStatStartTicks(stat: string): string | null {
+function procStatStartTicks(stat: string): string | null {
   const nameEnd = stat.lastIndexOf(')')
   if (nameEnd === -1) {
     return null

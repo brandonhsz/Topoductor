@@ -2,7 +2,7 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import {
   formatTopoSessionAddress,
   isTopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import { canonicalTopoSessionId } from '../../addressing/session-lineage/canonical-topo-session-id'
 import { noteQuestionEdge } from '../../db/messages/question-edges'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'

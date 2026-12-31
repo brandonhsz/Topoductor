@@ -1,13 +1,13 @@
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 import { z } from 'zod'
 import type { OrchestrationMethodAccessDeclaration } from '../../../rpc/methods/orchestration/access/orchestration-method-access'
-import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
-import { stripAnsiEscapeSequences } from '../../../../../shared/terminal/protocol/escape/ansi-escape-sequences'
-import { toSafeDisplayBlock } from '../../../../../shared/text/display-text-safety'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
+import { toSafeDisplayBlock } from '#shared/text/display-text-safety'
 import {
   RemoteRuntimeClientError,
   type RemoteRuntimePairingStage
-} from '../../../../../shared/remote-runtime/remote-runtime-client-error'
+} from '#shared/remote-runtime/remote-runtime-client-error'
 import { isIdleStopRefusal, isRemoteServerUnreachable } from './remote-server-unreachable'
 import { OrchestrationError } from '../../orchestration-error'
 import { UnsentRequestError } from '../unsent-request-error'
@@ -128,7 +128,7 @@ export function errorData(error: unknown): Record<string, unknown> | undefined {
 }
 
 /** What the server's answer says that this Topo says otherwise. */
-export type ServerTerms = {
+type ServerTerms = {
   server: string
   forward?: RemoteForwardKey
   /** The link the call went under: the server's Run for it is this Topo's Run here. */

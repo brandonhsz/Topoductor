@@ -1,5 +1,5 @@
 import { TopoRuntimeService } from '../../topo-runtime'
-import { AGENT_PROMPT_BRACKETED_PASTE_END } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
+import { AGENT_PROMPT_BRACKETED_PASTE_END } from '#shared/agent-launch/startup/agent-prompt-injection'
 import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-options'
 
 type HeldPromptPaneOptions = {

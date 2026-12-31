@@ -1,27 +1,27 @@
 // Open forwards prove no identity; require an authenticated status call from the pinned server.
-import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
 import {
   pairedRuntimeConnectionFromOffer,
   type PairedRuntimeConnection
-} from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/pairing/paired-runtime-connection'
+import { TOPOD_MANAGED_REMOTE_PORT } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   isRecoverableRemoteRuntimeConnectionError,
   toRemoteRuntimeClientErrorLike
-} from '../../../shared/remote-runtime/remote-runtime-client-error-classification'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+} from '#shared/remote-runtime/remote-runtime-client-error-classification'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import {
   getPreferredPairedRuntimeConnection,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { topodBoundPort } from './topod-managed-bound-port'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 import { TopodManagedPairingRepairFailedError } from './topod-managed-pairing-repair-failure'
-import { quotePosixShellUnlessPlain } from '../../../shared/shell/launch/shell-argument-quoting'
-import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '../../../shared/remote-runtime/host-status/runtime-host-status'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
+import { RUNTIME_SERVER_REPLACED_STATUS_CODE } from '#shared/remote-runtime/host-status/runtime-host-status'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Unreachable proves no identity; unpaired is a refusal sealed by the pinned server key. */
 export type TopodTunnelIdentity =

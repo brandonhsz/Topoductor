@@ -5,9 +5,9 @@ import {
   TOPOD_BUN_DAEMON_ON,
   TOPOD_BUN_DAEMON_SWITCH_FILENAME,
   parseTopodBunDaemonFailure
-} from '../../../shared/remote-runtime/topod-distribution/topod-bun-daemon-switch'
-import type { EventProps } from '../../../shared/telemetry/telemetry-event-classification'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-bun-daemon-switch'
+import type { EventProps } from '#shared/telemetry/telemetry-event-classification'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { linuxServerTerminalSelection } from '../../bun-runtime/linux-server-selection'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { removeRemoteFileCommand } from '../../ssh/remote-exec/ssh-remote-commands'

@@ -3,10 +3,10 @@ import { isPlainRecord } from '../../validation/plain-record'
 /** Which runtime a host's server may use: Bun until it fails, then the Node slot of the same Topo version. */
 export const TOPOD_RUNTIME_FALLBACK_FILENAME = 'topod-runtime-fallback.json'
 
-export const TOPOD_BUN_EARLY_EXIT_MS = 2 * 60_000
-export const TOPOD_BUN_EARLY_EXIT_LIMIT = 2
-export const TOPOD_BUN_CRASH_WINDOW_MS = 15 * 60_000
-export const TOPOD_BUN_CRASH_LIMIT = 3
+const TOPOD_BUN_EARLY_EXIT_MS = 2 * 60_000
+const TOPOD_BUN_EARLY_EXIT_LIMIT = 2
+const TOPOD_BUN_CRASH_WINDOW_MS = 15 * 60_000
+const TOPOD_BUN_CRASH_LIMIT = 3
 
 /** Both slots are installed, load-checked, and built from one Topo version. */
 export type TopodRuntimePair = { bun: string; node: string; bunRuntime: string }

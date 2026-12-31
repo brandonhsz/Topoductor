@@ -5,7 +5,7 @@ import type {
   TopoUninstallInstallKind,
   TopoUninstallPath,
   TopoUninstallPlan
-} from '../../../../../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { TopoUninstallPanel } from './TopoUninstallSection'
 import type { TopoUninstallModel, TopoUninstallPhase } from './use-topo-uninstall'

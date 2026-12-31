@@ -45,7 +45,8 @@ vi.mock('@topo/process-host', async (importOriginal) => ({
         probes && code === 0
           ? `__TOPO_WSL_CAPTURE_BEGIN_${nonce}__/usr/bin\0/home/u\0/usr/bin/env__TOPO_WSL_CAPTURE_END_${nonce}__`
           : '',
-      stderr: ''
+      // A silent failure makes the next running check wait, and this clock stands still between passes.
+      stderr: probes || code === 0 ? '' : 'failed'
     }
   }
 }))

@@ -11,7 +11,7 @@ import {
   type TopodBunFailure,
   type TopodRuntimeFallbackState,
   type TopodRuntimePair
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'

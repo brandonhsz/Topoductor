@@ -7,8 +7,7 @@ export const TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT =
 export const TOPO_NATIVE_UNLOAD_FAILED_EVENT = 'topo:native-unload-failed'
 
 // DOM attributes carry failure details across renderer/preload worlds; event JS payloads cannot cross.
-export const TOPO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE =
-  'data-topo-shutdown-checkpoint-failure'
+const TOPO_SHUTDOWN_CHECKPOINT_FAILURE_REASON_ATTRIBUTE = 'data-topo-shutdown-checkpoint-failure'
 
 export function formatShutdownCheckpointFailureReason(error: unknown): string {
   try {

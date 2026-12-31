@@ -17,7 +17,7 @@ const PLACEHOLDER = /^\uE000TOPO_VISUAL_(\d+)\uE000$/
 const CARD_PREFIX = '\uE000TOPO_CARD_'
 const CARD_PLACEHOLDER = /^\uE000TOPO_CARD_(\d+)\uE000$/
 
-export type MobileMarkdownVisualLines = {
+type MobileMarkdownVisualLines = {
   /** The content with each recognized directive line replaced by a placeholder line. */
   text: string
   directives: NativeChatVisualDirective[]

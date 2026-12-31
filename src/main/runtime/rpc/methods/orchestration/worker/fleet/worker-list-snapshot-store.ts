@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { BoundedMap } from '../../../../../../../shared/collections/bounded-map'
+import { BoundedMap } from '#shared/collections/bounded-map'
 import type { TopoRuntimeService } from '../../../../../topo-runtime'
 import { OrchestrationError } from '../../../../../orchestration/orchestration-error'
 import type { WorkerTerminalListState } from '../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
@@ -53,7 +53,7 @@ export function createWorkerListSnapshot(
   return id
 }
 
-export function readWorkerListSnapshot(
+function readWorkerListSnapshot(
   runtime: TopoRuntimeService,
   id: string,
   params: { runId?: string; terminalState?: WorkerTerminalListState }

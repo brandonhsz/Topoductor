@@ -14,7 +14,7 @@ export const TOPOD_COMPLETE_MANAGED_STOP_FLAG = '--complete-managed-stop'
 export const TOPOD_MANAGED_STOP_REQUEST_FILE_FLAG = '--request-file'
 
 /** One topod process: its PID, start time, and the instance lock record it published. */
-export const TopodManagedStopInstanceSchema = lazyZodSchema(() =>
+const TopodManagedStopInstanceSchema = lazyZodSchema(() =>
   z.object({
     pid: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     startedAtMs: z.number().finite().nonnegative().nullable(),
@@ -64,10 +64,10 @@ const STOP_VERDICTS = ['live', 'unverifiable', 'exited'] as const
 const RETIREMENT_VERDICTS = ['retired', 'live', 'unverifiable'] as const
 
 /** The execution host's verdict; `exited` only on proof, never on silence. */
-export const TopodManagedStopVerdictSchema = lazyZodSchema(() => z.enum(STOP_VERDICTS))
+const TopodManagedStopVerdictSchema = lazyZodSchema(() => z.enum(STOP_VERDICTS))
 
 /** `retired` only when the daemon accepted; a busy daemon stays up and keeps its terminals. */
-export const TopodDaemonRetirementVerdictSchema = lazyZodSchema(() => z.enum(RETIREMENT_VERDICTS))
+const TopodDaemonRetirementVerdictSchema = lazyZodSchema(() => z.enum(RETIREMENT_VERDICTS))
 
 // Read by clients older than the slot that printed them: unknown fields and arms degrade.
 export const TopodManagedStopCompletionSchema = lazyZodSchema(() =>

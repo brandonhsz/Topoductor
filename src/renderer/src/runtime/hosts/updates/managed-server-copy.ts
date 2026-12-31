@@ -4,15 +4,15 @@ import {
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   type TopodManagedPendingMigrationRow,
   type TopodManagedRuntimeStatus
-} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { countTopodTerminals } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import type { TopodMigrationBlocker } from '../../../../../shared/topod-migration/topod-migration-preflight'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { countTopodTerminals } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodMigrationBlocker } from '#shared/topod-migration/topod-migration-preflight'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
   TOPOD_HOST_NEWER_DEFERRAL_CODE,
   TOPOD_UPDATE_WSL_MOVE_RUNNING_CODE
-} from '../../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { dependencyKindLabel } from './managed-server-dependency-kinds'
 
 export function migrationPhaseLabel(
@@ -100,7 +100,7 @@ export function forceUpdateMessage(
 }
 
 /** Copy for forcing past a terminal count nobody answered: in-process terminals end with the restart. */
-export function uncountedForceUpdateMessage(t: Translate = translate): string {
+function uncountedForceUpdateMessage(t: Translate = translate): string {
   return t(
     'auto.components.settings.managedServers.row.forceUpdateUncounted',
     'Topo couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Topo’s server runs itself will end.'

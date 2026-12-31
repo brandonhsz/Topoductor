@@ -27,7 +27,7 @@ import type { AppState } from '@/store/types'
 import type {
   ProjectWindowMarkerRow,
   ProjectWindowMarkerWorktreeRef
-} from '../../../../../../shared/sidebar-list/row-types'
+} from '#shared/sidebar-list/row-types'
 import { selectWorktreeActivityStatus } from '../../workspace-card/activity/use-worktree-activity-status'
 import {
   readAggregateStatusSliceInputs,

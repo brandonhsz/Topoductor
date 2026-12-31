@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { openAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
+import { openAppImageRuntimeIdentity } from '../../cli/appimage/appimage-runtime-identity'
 import { prepareAppImageCopyForServe } from '../../cli/appimage/appimage-serve-preparation'
 import { CliInstaller } from '../../cli/cli-installer'
 import { installLinuxBareTopoDispatcher } from '../../cli/launchers/linux-bare-topo-dispatcher'

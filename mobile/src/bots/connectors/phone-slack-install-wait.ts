@@ -1,14 +1,10 @@
 // Waiting for Slack's page on the phone: the reads that follow it, and when its link ends.
 import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
-import type {
-  SlackAddingStep,
-  SlackAdminStep,
-  SlackTopoStep
-} from '../../../../src/shared/bots/slack-topo-setup'
-import type { ConnectorBotSlackAppResponse } from '../../../../src/shared/connector-bot-slack-contract'
+import type { SlackAddingStep, SlackAdminStep, SlackTopoStep } from '#shared/bots/slack-topo-setup'
+import type { ConnectorBotSlackAppResponse } from '#shared/connector-bot-slack-contract'
 
-export type InstallLink = { authorizeUrl: string; expiresAt: number | null }
+type InstallLink = { authorizeUrl: string; expiresAt: number | null }
 
 export type PhoneSlackSetupStep =
   | { kind: 'checking' }

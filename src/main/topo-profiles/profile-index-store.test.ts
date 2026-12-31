@@ -10,7 +10,7 @@ import {
   mkdirSync,
   renameSync
 } from 'node:fs'
-import { removeTreeSync } from '../../shared/file-write/windows-transient-lock-removal'
+import { removeTreeSync } from '#shared/file-write/windows-transient-lock-removal'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { openProfileStateDatabase } from '../persistence/profile-state/database/profile-state-database'
@@ -19,7 +19,7 @@ import {
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
   TOPO_PROFILE_INDEX_SCHEMA_VERSION,
   type TopoProfileIndex
-} from '../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 
 const testState = { dir: '' }
 

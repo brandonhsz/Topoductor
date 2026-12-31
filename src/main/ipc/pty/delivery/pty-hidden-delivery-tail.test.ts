@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { PtyModelRestoreNeededEvent } from '../../../../shared/terminal/replay/pty-model-restore-marker'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PtyModelRestoreNeededEvent } from '#shared/terminal/replay/pty-model-restore-marker'
 import type { TopoRuntimeService } from '../../../runtime/topo-runtime'
 import type { PtyRendererDelivery } from '../../../runtime/terminal/pty/pty-host-bindings'
 import { createPtyIpcSession } from '../session'

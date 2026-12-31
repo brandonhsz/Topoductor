@@ -1,4 +1,4 @@
-import type { TopodMigrationDependencyKind } from '../../../../../shared/topod-migration/topod-migration-preflight'
+import type { TopodMigrationDependencyKind } from '#shared/topod-migration/topod-migration-preflight'
 import { translate } from '@/i18n/i18n'
 
 export function dependencyKindLabel(kind: TopodMigrationDependencyKind): string {

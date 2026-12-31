@@ -8,7 +8,7 @@ import {
   SpeechModelAction,
   SpeechModelDelete,
   SpeechSetupRead
-} from '../../../../../shared/rpc-contract/speech/speech-params'
+} from '#shared/rpc-contract/speech/speech-params'
 
 export const SPEECH_METHODS = [
   defineMethod({

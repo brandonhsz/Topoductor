@@ -2,8 +2,8 @@ import type {
   CreateWorktreeResult,
   SetupDecision,
   SetupTrustMismatch
-} from '../../../../shared/worktree/create-types'
-import type { TopoHooks } from '../../../../shared/workspace-setup/topo-yaml-hook-types'
+} from '#shared/worktree/create-types'
+import type { TopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { getCommittedStoreTrustedTopoHooks } from '../../../runtime/client/mutate-trusted-topo-hooks'
 import {
   buildChainedTaskFolderSetupScript,

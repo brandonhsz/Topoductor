@@ -1,13 +1,10 @@
 import { realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { TOPOD_CLI_ENTRY_FILENAME } from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { isBunCompiledExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
-import { errorMessage } from '../../../../shared/errors/error-message'
-import {
-  hasStrippedCaPolicy,
-  TOPO_OS_CA_POLICY_SET_ENV
-} from '../../../../shared/network/os-ca-policy'
+import { TOPOD_CLI_ENTRY_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
+import { errorMessage } from '#shared/errors/error-message'
+import { hasStrippedCaPolicy, TOPO_OS_CA_POLICY_SET_ENV } from '#shared/network/os-ca-policy'
 import {
   execveThisProcess,
   SERVE_SUPERVISOR_APP_ROOT_ENV

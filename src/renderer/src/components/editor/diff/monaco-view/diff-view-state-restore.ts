@@ -12,7 +12,7 @@ const SETTLE_WINDOW_MS = 1000
  * scroll sync clamps the restored position away. The settle window starts at the first restore, so a
  * slow first frame can't use it up. Disposing ends only the settle window.
  */
-export function restoreDiffViewStateWhileLayoutSettles(
+function restoreDiffViewStateWhileLayoutSettles(
   diffEditor: editor.IStandaloneDiffEditor,
   viewState: editor.IDiffEditorViewState,
   onInitialRestore?: () => void

@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react'
-import type { PluginLanguagePackRegistration } from '../../../../../shared/plugins/artifacts/plugin-language-pack-artifact'
+import type { PluginLanguagePackRegistration } from '#shared/plugins/artifacts/plugin-language-pack-artifact'
 import {
   availableCatalogPacks,
   languageNames,

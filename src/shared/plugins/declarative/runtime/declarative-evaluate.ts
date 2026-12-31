@@ -12,7 +12,7 @@ export type TopoWireNode = {
   children: (TopoWireNode | string)[]
 }
 export type TopoCallback = (...args: unknown[]) => unknown
-export type TopoEvaluation = { tree: TopoWireNode | null; callbacks: Map<string, TopoCallback> }
+type TopoEvaluation = { tree: TopoWireNode | null; callbacks: Map<string, TopoCallback> }
 
 // Why: a clean error beats a guest stack overflow from a self-rendering component.
 const MAX_EVALUATION_DEPTH = 512

@@ -3,7 +3,7 @@
 import type { PendingWaitingAsk } from '../items/bot-item-waiting-ask-keep'
 
 // `brain` is the owner's second brain (src/main/brain), not a bot store; it shares this SQL worker.
-export const BOTS_DB_STORES = ['items', 'work', 'brain'] as const
+const BOTS_DB_STORES = ['items', 'work', 'brain'] as const
 
 export type BotsDbStoreName = (typeof BOTS_DB_STORES)[number]
 

@@ -1,4 +1,4 @@
-import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../../src/shared/sidebar-list/feed/sidebar-inputs-switch'
+import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import {
   isLastVisitedWorktreeRow,

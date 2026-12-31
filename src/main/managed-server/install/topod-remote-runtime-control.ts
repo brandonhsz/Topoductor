@@ -1,4 +1,4 @@
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { TOPOD_LAUNCH_REUSED_MARKER, TOPOD_LAUNCH_SPAWNED_MARKER } from './topod-remote-pid-marker'
 import {
   parseLaunchMarkerPid,
@@ -30,7 +30,7 @@ import { topodLaunchBlockTracker } from '../activation/topod-launch-blocked'
 import { readinessMatchesReusedIncumbent } from './topod-reused-incumbent-readiness'
 import { isRemoteTransportRefusal } from './remote-install-transport'
 import { prepareTopodLaunchSshAuth } from './topod-ssh-auth-sock'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   execCommand,
   isSshCommandExitError,
@@ -65,13 +65,15 @@ export async function execTopodRemote(
   target: TopodRemoteExecTarget,
   command: string,
   signal = target.signal,
-  beforeDispatch?: () => void
+  beforeDispatch?: () => void,
+  readOnly = false
 ): Promise<string> {
   const fence = currentTopodFence()
   const run = (line: string): Promise<string> =>
     execCommand(target.conn, line, {
       wrapCommand: target.host.commandDialect !== 'powershell',
-      signal
+      signal,
+      ...(readOnly ? { readOnly } : {})
     })
   try {
     if (!fence) {
@@ -94,6 +96,11 @@ export async function execTopodRemote(
     }
     throw isTopodFenceLost(error) ? new TopodFenceLostError() : error
   }
+}
+
+/** For a command that changes nothing on the host (see `readOnly`). */
+export function readTopodRemote(target: TopodRemoteExecTarget, command: string): Promise<string> {
+  return execTopodRemote(target, command, target.signal, undefined, true)
 }
 
 /** Only confirmed failures use fallback; unconfirmed failures and lost fences propagate. */

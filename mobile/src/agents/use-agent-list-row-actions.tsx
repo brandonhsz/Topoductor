@@ -9,6 +9,7 @@ import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import type { HostProfile } from '../host-catalog/host-profile'
 import type { AgentActivityChange, AgentListRow } from './agent-list-rows'
 import type { AgentListRowHandlers } from './MobileAgentListRows'
+import { failToast } from '../components/feedback/fail-toast'
 import type { AgentActivityFailure } from './use-agent-activity-writes'
 
 /**
@@ -52,7 +53,8 @@ export function useAgentListRowActions(
           return
         }
         const desktop = hosts.find((host) => host.id === failure.hostId)?.name
-        showToast(
+        failToast(
+          showToast,
           failure.needsDesktopWindow && desktop
             ? t('agents.activity.needsWindow', 'Couldn’t update. Open Topo on {{desktop}}.', {
                 desktop

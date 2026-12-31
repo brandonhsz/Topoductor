@@ -3,7 +3,7 @@ import {
   pluginMarketplaceGitSourceSchema,
   type PluginMarketplaceEntry,
   type PluginMarketplaceGitSource
-} from '../../../shared/plugins/catalog/plugin-marketplace'
+} from '#shared/plugins/catalog/plugin-marketplace'
 import type { PluginMarketplaceFetchResult } from './plugin-marketplace-fetch'
 import {
   marketplaceSourceId,
@@ -14,7 +14,7 @@ import {
 import type {
   PluginBlockNotice,
   PluginKillListEntry
-} from '../../../shared/plugins/catalog/plugin-kill-list'
+} from '#shared/plugins/catalog/plugin-kill-list'
 import type { PluginImageCache } from '../media/plugin-image-cache'
 import {
   cacheValidatedMarketplace,
@@ -22,9 +22,9 @@ import {
   readMarketplaceSnapshots,
   saveMarketplaceSnapshot
 } from './plugin-marketplace-provenance'
-import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
+import type { TopoCloudCapabilities } from '#shared/topo-profiles/topo-cloud-capabilities'
+import { errorMessage } from '#shared/errors/error-message'
 import { isLegacyOrcaCatalog, PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { rethrowMissingCatalogGit } from './plugin-marketplace-git-missing'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
 import {

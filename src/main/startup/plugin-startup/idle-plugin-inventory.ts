@@ -1,9 +1,9 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { PluginHostListEntry } from '../../../shared/plugins/plugin-list-entry'
-import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
+import { isQualifiedPluginKey } from '#shared/plugins/frames/plugin-tab-key'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 
 export function isPluginSystemBlockedByTeamPolicy(): boolean {

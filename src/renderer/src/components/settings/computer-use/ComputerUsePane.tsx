@@ -5,8 +5,8 @@ import { toast } from 'sonner'
 import type {
   ComputerUsePermissionId,
   ComputerUsePermissionState
-} from '../../../../../shared/computer/computer-use-permissions-types'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+} from '#shared/computer/computer-use-permissions-types'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { useAppStore } from '@/store/index'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { Button } from '../../ui/button'
