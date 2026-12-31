@@ -55,7 +55,9 @@ const MERGED_SHARED_CHUNK_MAX_BYTES = 18 * 1024
 
 // A chunk most routes already load merges past the size cap while bytes x (routes not loading it) / routes stays under this;
 // a hard cap alone un-merges every chunk importing it once it crosses.
-const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 4 * 1024
+// Topo's page has no app screens, so fewer routes share each chunk: at 4 KiB it cut one 106 KB chunk into 20 and
+// passed the 256 files released phones accept (2026-12-31).
+const MERGED_WIDELY_SHARED_UNUSED_MAX_BYTES = 16 * 1024
 
 // Small or widely loaded route-shared chunks whose static imports already load at boot or merge too, so merging adds only their own bytes.
 // ESM only: a bare import runs a CommonJS module's body at route load, not where its importer first needs it.
