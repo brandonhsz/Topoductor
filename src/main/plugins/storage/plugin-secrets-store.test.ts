@@ -151,7 +151,7 @@ describe('PluginKvStore', () => {
       manifest: testPluginManifest({
         id: 'demo',
         publisher: 'acme',
-        engines: { topo: `>=${PLUGIN_PANEL_BRIDGE_SINCE}` },
+        engines: { orca: `>=${PLUGIN_PANEL_BRIDGE_SINCE}` },
         capabilities: [{ kind: 'settings:own' }],
         contributes: {
           settings: [{ key: 'theme', title: 'Theme', type: 'string', default: 'light' }]
