@@ -278,6 +278,10 @@ binaries from `otaMinNativeVersion` (package.json) up to `expo.version` (app.jso
   Cloudflare API token with D1 Edit and R2 Edit), and the `HOT_UPDATER_BASE_URL`,
   `HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID`, `HOT_UPDATER_CLOUDFLARE_D1_DATABASE_ID` and
   `HOT_UPDATER_CLOUDFLARE_R2_BUCKET_NAME` variables. `pnpm ota` deploys by hand with the same values.
+- When a `hot-updater` upgrade makes the deploy fail on the D1 schema version (`schema.core ... expected`),
+  run the **Mobile OTA server** workflow (`.github/workflows/mobile-ota-server.yml`): it applies the new
+  D1 migrations and deploys the matching Worker, as `hot-updater init` would. The token then also needs
+  Workers Scripts Edit.
 
 ## Crash Reports
 

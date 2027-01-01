@@ -1,0 +1,105 @@
+name: Mobile OTA server
+
+# Brings the OTA database and Worker to the hot-updater version mobile/ installs, as `hot-updater init`
+# would: the CLI refuses to deploy while the D1 schema is older than it expects.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_worker:
+        description: 'Also deploy the hot-updater Worker of the installed version (after migrating)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ota
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    name: Migrate OTA database
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.HOT_UPDATER_CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.HOT_UPDATER_CLOUDFLARE_D1_DATABASE_ID }}
+      R2_BUCKET_NAME: ${{ vars.HOT_UPDATER_CLOUDFLARE_R2_BUCKET_NAME }}
+      BASE_URL: ${{ vars.HOT_UPDATER_BASE_URL }}
+      WRANGLER: pnpm dlx wrangler@4.173.1
+      WRANGLER_SEND_METRICS: 'false'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The same staging `hot-updater init` does: the packaged Worker, bound to our D1 database and R2 bucket.
+      - name: Stage the packaged Worker
+        id: stage
+        run: |
+          set -euo pipefail
+          db_name="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$D1_DATABASE_ID" \
+            | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).result.name)')"
+          worker_name="$(node -e 'process.stdout.write(new URL(process.argv[1]).hostname.split(".")[0])' "$BASE_URL")"
+          worker_root="$RUNNER_TEMP/hot-updater-worker"
+          cp -R "$(node -p 'require("path").dirname(require.resolve("@hot-updater/cloudflare/package.json"))')/worker" "$worker_root"
+          node - "$worker_root/wrangler.json" "$db_name" <<'EOF'
+          const fs = require('fs')
+          const [file, dbName] = process.argv.slice(2)
+          const config = JSON.parse(fs.readFileSync(file, 'utf8'))
+          config.d1_databases = [{ binding: 'DB', database_id: process.env.D1_DATABASE_ID, database_name: dbName }]
+          config.r2_buckets = [{ binding: 'BUCKET', bucket_name: process.env.R2_BUCKET_NAME }]
+          config.vars = { ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID, BUCKET_NAME: process.env.R2_BUCKET_NAME }
+          fs.writeFileSync(file, JSON.stringify(config, null, 2))
+          EOF
+          echo "Database: $db_name; Worker: $worker_name; hot-updater $(node -p 'require("@hot-updater/cloudflare/package.json").version')"
+          {
+            echo "db_name=$db_name"
+            echo "worker_name=$worker_name"
+            echo "worker_root=$worker_root"
+          } >> "$GITHUB_OUTPUT"
+
+      # Additive only (new columns, tables and settings); wrangler records each file so none runs twice.
+      - name: Apply D1 migrations
+        env:
+          DB_NAME: ${{ steps.stage.outputs.db_name }}
+          WORKER_ROOT: ${{ steps.stage.outputs.worker_root }}
+        run: |
+          set -euo pipefail
+          cd "$WORKER_ROOT"
+          $WRANGLER d1 migrations list "$DB_NAME" --remote
+          $WRANGLER d1 migrations apply "$DB_NAME" --remote
+
+      # --keep-vars keeps the Worker's existing secrets (R2 keys, API key hash).
+      - name: Deploy Worker
+        if: inputs.deploy_worker
+        env:
+          WORKER_NAME: ${{ steps.stage.outputs.worker_name }}
+          WORKER_ROOT: ${{ steps.stage.outputs.worker_root }}
+        run: |
+          set -euo pipefail
+          cd "$WORKER_ROOT"
+          $WRANGLER deploy --name "$WORKER_NAME" --keep-vars
+          curl -fsS -o /dev/null -w 'Worker answered %{http_code}\n' "$BASE_URL/version" || true
