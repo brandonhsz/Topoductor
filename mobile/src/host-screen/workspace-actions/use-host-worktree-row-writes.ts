@@ -11,9 +11,7 @@ import type { HostScreenState } from '../use-host-screen-state'
 import { worktreeReadStateWrite, worktreeStatusWrite } from './workspace-row-menu-operations'
 import { useHostWorktreeLineageWrite } from './use-host-worktree-lineage-write'
 
-export type RowPatch = Partial<
-  Pick<Worktree, 'displayName' | 'isPinned' | 'unread' | 'workspaceStatus'>
->
+type RowPatch = Partial<Pick<Worktree, 'displayName' | 'isPinned' | 'unread' | 'workspaceStatus'>>
 
 /** A list drawn elsewhere shows `patch` at once; the call it returns takes the host's answer. */
 export type OnRowPatched = (row: Worktree, patch: RowPatch) => (answer: RowPatch) => void

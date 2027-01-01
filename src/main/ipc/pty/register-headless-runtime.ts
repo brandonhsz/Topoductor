@@ -17,6 +17,7 @@ import {
   hydrateLocalPtyRegistryAtBoot
 } from '../../memory/hydrate-local-pty-registry'
 
+// oxlint-disable-next-line max-params -- upstream Orca's signature; kept to ease syncs
 export function registerHeadlessPtyRuntime(
   runtime: TopoRuntimeService,
   getSelectedCodexHomePath?: GetSelectedCodexHomePath,

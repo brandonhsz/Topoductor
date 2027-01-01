@@ -20,6 +20,50 @@ const unansweredBrowser = [
   'invoke:browser:remoteHostControlStop',
   'invoke:runtimeEnvironments:browserClientHostViewer'
 ]
+// Topo-only channels (fan control, Workflows, remote desktop, Topo MCP secrets, org members) that backend mode does not serve yet.
+const unansweredTopo = [
+  'invoke:fanControl:answerFeedback',
+  'invoke:fanControl:dismissPausedMode',
+  'invoke:fanControl:getHistory',
+  'invoke:fanControl:getStatus',
+  'invoke:fanControl:resetSmartProfile',
+  'invoke:fanControl:setCurve',
+  'invoke:fanControl:setManualRpm',
+  'invoke:fanControl:setMode',
+  'invoke:harness:answerDecision',
+  'invoke:harness:deleteFlow',
+  'invoke:harness:deleteRun',
+  'invoke:harness:getFlowVersion',
+  'invoke:harness:getRun',
+  'invoke:harness:listFlowVersions',
+  'invoke:harness:listFlows',
+  'invoke:harness:listRuns',
+  'invoke:harness:restoreFlowVersion',
+  'invoke:harness:resumeRun',
+  'invoke:harness:saveFlow',
+  'invoke:harness:saveFlowVersion',
+  'invoke:harness:startRun',
+  'invoke:harness:stopRun',
+  'invoke:remoteDesktop:closeSession',
+  'invoke:remoteDesktop:forgetCredential',
+  'invoke:remoteDesktop:getAgentService',
+  'invoke:remoteDesktop:getCredentialStatus',
+  'invoke:remoteDesktop:getSessionCredential',
+  'invoke:remoteDesktop:openSession',
+  'invoke:remoteDesktop:openWindow',
+  'invoke:remoteDesktop:saveCredential',
+  'invoke:remoteDesktop:setAgentServiceEnabled',
+  'invoke:topoMcp:deleteSecret',
+  'invoke:topoMcp:secretStatus',
+  'invoke:topoMcp:setSecret',
+  'invoke:topoProfiles:orgInviteRevoke',
+  'invoke:topoProfiles:orgMemberChangeRole',
+  'invoke:topoProfiles:orgMemberInvite',
+  'invoke:topoProfiles:orgMemberRemove',
+  'invoke:topoProfiles:orgMembersList',
+  'send:fanControl:setMonitoring',
+  'send:remoteDesktop:write'
+]
 const unansweredWsl = [
   // WSL moves and drive conversion. Only Windows has the real handlers.
   'invoke:wslDriveProject:ackRetiredNotices',
@@ -88,7 +132,7 @@ function expectWindowIpcParity(
       }
     }
   }
-  const expected = [...unansweredBrowser, ...(windows ? unansweredWsl : [])]
+  const expected = [...unansweredBrowser, ...unansweredTopo, ...(windows ? unansweredWsl : [])]
   expect(
     [...missing].filter((entry) => !expected.includes(entry)).sort(),
     'Missing backend IPC registrations'

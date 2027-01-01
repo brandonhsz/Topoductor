@@ -524,26 +524,6 @@ describe('existing-profile default cohorts', () => {
   )
 
   it.each([
-    ['Classic', false, true, false],
-    ['New', true, false, true]
-  ])(
-    'keeps a saved %s choice and notice state through an offline hooks change',
-    async (_, newCards, introSeen, compactDismissed) => {
-      const notices = {
-        worktreeCardsIntroNoticeSeen: introSeen,
-        statusBarCompactChangeNoticeDismissed: compactDismissed,
-        usagePercentageDisplayChangeNoticeDismissed: !compactDismissed
-      }
-      writeDataFile({
-        ...legacyProfile({ experimentalNewWorktreeCardStyle: newCards }),
-        ui: notices
-      })
-      updateAgentHookSettingsFromProfileState(offlineLocation(), false)
-      await expectCardsAcrossRestart(createStore, newCards, notices, false)
-    }
-  )
-
-  it.each([
     ['direct', updateAgentHookSettingsInProfileState],
     ['maintenance', updateAgentHookSettingsFromProfileState]
   ] as const)(

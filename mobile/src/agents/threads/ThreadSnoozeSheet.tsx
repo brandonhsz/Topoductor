@@ -17,7 +17,7 @@ import { spacing, type } from '../../theme/mobile-theme'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { ThreadPickTimeSheet } from './ThreadPickTimeSheet'
 
-export function snoozeChoiceLabel(id: ThreadSnoozeChoiceId, t: Translate): string {
+function snoozeChoiceLabel(id: ThreadSnoozeChoiceId, t: Translate): string {
   switch (id) {
     case 'quarter-hour':
       return t('agents.threads.snoozeQuarterHour', '15 minutes')

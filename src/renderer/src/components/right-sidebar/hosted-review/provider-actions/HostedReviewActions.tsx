@@ -48,7 +48,7 @@ import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { getGitHubPRStackMergeBlocker, getGitHubPRStackMergeScope } from './github-pr-stack-merge'
 import { isDetailedChecksPanelReviewProvider } from '../../checks-panel/review-state/checks-panel-review'
 
-export function useHostedReviewActionModel({
+function useHostedReviewActionModel({
   review,
   githubPR,
   repo,
@@ -206,7 +206,7 @@ export function useHostedReviewActionModel({
   }
 }
 
-export type HostedReviewActionModel = ReturnType<typeof useHostedReviewActionModel>
+type HostedReviewActionModel = ReturnType<typeof useHostedReviewActionModel>
 
 export default function HostedReviewActions(props: {
   review: HostedReviewActionInfo

@@ -53,6 +53,7 @@ export function captureBackendBootstrap(): void {
 }
 
 /** Carries main's identity, so the backend can tell main's death from a reused pid. */
+// oxlint-disable-next-line max-params -- upstream Orca's signature; kept to ease syncs
 export function sendBackendBootstrap(
   child: UtilityProcess,
   port: MessagePortMain,

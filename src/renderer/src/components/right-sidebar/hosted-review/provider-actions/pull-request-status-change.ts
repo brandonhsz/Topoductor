@@ -2,11 +2,11 @@ import type { HostedReviewState } from '#shared/source-control/hosted-review/hos
 import type { HostedReviewPropertiesResult } from '#shared/rpc-contract/source-control/hosted-review-params'
 
 export type PullRequestStatusTarget = 'open' | 'draft' | 'closed'
-export type PullRequestStatusAccess =
+type PullRequestStatusAccess =
   | Pick<HostedReviewPropertiesResult, 'canClose' | 'canReopen' | 'canChangeDraft'>
   // Older servers can't report access or mark drafts; their existing close, reopen and ready writes still work.
   | 'legacy'
-export type PullRequestStatusMenuItem = 'draft' | 'ready' | 'close' | 'reopen'
+type PullRequestStatusMenuItem = 'draft' | 'ready' | 'close' | 'reopen'
 type WriteResult = { ok: true } | { ok: false; error: string; errorCode?: string }
 
 export function pullRequestStatusMenuItems(

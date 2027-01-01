@@ -5,7 +5,7 @@ import { acceptRowWrite } from './accepted-row-writes'
 
 /** A computer's rows this phone is deleting, by identity, with the accepted delete's number, Infinity until
  *  then: only a list read after it may show the row again. */
-export type RowDeletes = ReadonlyMap<string, number>
+type RowDeletes = ReadonlyMap<string, number>
 
 // For every list of the page, and longer than the screen the delete started on.
 let deletesByHost: ReadonlyMap<string, RowDeletes> = new Map()

@@ -11,7 +11,7 @@ import {
   type UtilityWorkerHostRequest
 } from './utility-worker-host-protocol'
 
-export type UtilityWorkerHostChild = UtilityProcess & {
+type UtilityWorkerHostChild = UtilityProcess & {
   readonly launchThread?: 'worker' | 'main'
   readonly creationMs?: number
 }

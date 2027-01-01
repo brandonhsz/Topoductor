@@ -7,7 +7,7 @@ import {
 import { Fragment, type Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { AllSelection, type Transaction } from '@tiptap/pm/state'
 
-export type OrderedTaskListAttrs = {
+type OrderedTaskListAttrs = {
   ordered: boolean
   start: number
   delimiter: '.' | ')'
