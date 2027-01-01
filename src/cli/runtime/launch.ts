@@ -54,7 +54,11 @@ import { MacServeStartupAbortError } from './serve/startup/serve-signal-exit-dia
 import { superviseServeService } from './serve/supervision/serve-supervised-service'
 import { reexecThisServeUnderInitReaper } from './serve/startup/serve-pid1-init-reaper'
 import { supervisedAppImageUpdate } from './serve/updates/serve-appimage-update'
-import { relocateThisServeSupervisor } from './serve/supervision/serve-supervisor-relocation'
+import {
+  relocateThisServeSupervisor,
+  SERVE_SUPERVISOR_APP_ROOT_ENV
+} from './serve/supervision/serve-supervisor-relocation'
+import { ignoredChromiumSwitchesNote } from './serve/startup/serve-chromium-switches'
 import {
   noteServeSupervisorStart,
   restartThisServeSupervisorIfReplaced
@@ -172,6 +176,13 @@ export function serveTopoApp(args: ServeTopoAppArgs = {}): Promise<number> {
   process.stderr.on('error', () => undefined)
   // Install the PID 1 reaper before spawning so orphaned descendants are collected.
   reexecThisServeUnderInitReaper()
+  if (
+    args.chromiumSwitches?.length &&
+    process.env[SERVE_RUNTIME_ENV] !== SERVE_RUNTIME_ELECTRON &&
+    !process.env[SERVE_SUPERVISOR_APP_ROOT_ENV]
+  ) {
+    process.stderr.write(ignoredChromiumSwitchesNote(args.chromiumSwitches))
+  }
   noteServeSupervisorStart()
   const executable = resolveForegroundTopoExecutable()
   // Runtime selection, topod, and Electron must use the same profile.
@@ -338,7 +349,7 @@ function spawnElectronServe(
   userDataPath: string
 ): Promise<number> {
   const pinned = pinServeUserDataPath(
-    getExecutableAppArgs(executable),
+    [...getExecutableAppArgs(executable), ...(args.chromiumSwitches ?? [])],
     appLaunchEnv(),
     userDataPath
   )

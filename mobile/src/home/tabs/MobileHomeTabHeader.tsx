@@ -33,6 +33,8 @@ export function MobileHomeTabHeader(props: {
   tabTitle: MobileHomeTabTitleState
   /** At most two NavBarButtons. */
   trailing?: ReactNode
+  /** The one button that starts something new, after the trailing ones. */
+  create?: ReactNode
   computer?: HomeTabComputer | null
 }) {
   const styles = useThemedStyles(stylesSheet)
@@ -54,7 +56,12 @@ export function MobileHomeTabHeader(props: {
               {props.title}
             </Text>
           )}
-          {props.trailing ? <View style={styles.trailing}>{props.trailing}</View> : null}
+          {props.trailing || props.create ? (
+            <View style={styles.trailing}>
+              {props.trailing}
+              {props.create}
+            </View>
+          ) : null}
         </View>
         {props.computer ? (
           <View style={styles.subtitleRow}>
@@ -78,7 +85,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
     paddingBottom: spacing.xsm
   },
   row: {
-    height: NAV_BAR_HEIGHT,
+    // Taller only for a title at the largest text sizes.
+    minHeight: NAV_BAR_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

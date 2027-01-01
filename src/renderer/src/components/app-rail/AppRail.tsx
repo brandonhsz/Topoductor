@@ -48,7 +48,7 @@ import {
   type AppRailDestinationId
 } from './app-rail-destinations'
 import { appRailDestinationIcon, appRailDestinationLabel } from './app-rail-destination-display'
-import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
+import { getTitlebarSidebarToggle } from './titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Icon-only app navigation below the left titlebar; one tab stop, arrow keys move within it. */

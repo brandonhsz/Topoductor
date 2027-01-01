@@ -91,11 +91,13 @@ type Chat = {
   afterSnapshot?: () => void
   afterQueued?: () => void
   failureDetail?: string | Error
+  refusedContinue?: boolean
 }
 
 function observeAfterRestart(chat: Chat, sentByRun: boolean) {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the host reads the observer calls
   setStructuredAgentSessionHost({
+    usageLimitContinue: { onDispositionChange: () => () => {}, awaitLimitSwitch: async () => null },
     reads: {
       automationRun: async (_sessionId: string, messageId: string, inputIds: readonly string[]) => {
         chat.reads = (chat.reads ?? 0) + 1
@@ -114,6 +116,8 @@ function observeAfterRestart(chat: Chat, sentByRun: boolean) {
     },
 
     journalReads: async () => ({
+      turnContinuation: async () => (chat.refusedContinue ? chat.snapshot.submissions[1] : null),
+      usageLimitSweepCut: async () => null,
       requestFailure: async () => {
         if (chat.failureDetail instanceof Error) {
           throw chat.failureDetail
@@ -128,9 +132,11 @@ function observeAfterRestart(chat: Chat, sentByRun: boolean) {
                 kind: 'status',
                 tone: 'error',
                 text: "Claude couldn't respond.",
-                failure: agentSessionFailureFact('providerUnavailable', {
-                  detail: { text: chat.failureDetail ?? '', audience: 'log' }
-                })
+                failure: chat.refusedContinue
+                  ? agentSessionFailureFact('usageLimitReached', { usageLimit: {} })
+                  : agentSessionFailureFact('providerUnavailable', {
+                      detail: { text: chat.failureDetail ?? '', audience: 'log' }
+                    })
               }
             }
           ]
@@ -417,4 +423,22 @@ it('reads nothing for streamed text and tool output', async () => {
   }
   expect(before).toBeGreaterThan(0)
   expect(chat.reads).toBe(before)
+})
+
+it('keeps the real turn failure when a linked Continue never started after restart', async () => {
+  const snapshot = chatWith(derivedId, 'failure')
+  snapshot.submissions.push({
+    ...snapshot.submissions[0]!,
+    clientMessageId: 'continue',
+    continuesTurnItemId: 'turn-1',
+    dispatchState: 'rejected',
+    rejection: agentSessionFailureFact('hostStopped', {})
+  })
+  const result = await observeAfterRestart(
+    { snapshot, working: false, refusedContinue: true },
+    true
+  )
+  expect(result.status).toBe('dispatch_failed')
+  expect(result.error).toMatch(/usage limit/i)
+  expect(result.error).not.toMatch(/again|never received/i)
 })

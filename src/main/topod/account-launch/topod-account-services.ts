@@ -35,6 +35,7 @@ type StructuredLaunchInput = Parameters<
 
 type TopodAccountServices = {
   services: RuntimeAccountServices
+  claudeRuntimeAuth: ReturnType<typeof createProviderAccountServices>['claudeRuntimeAuth']
   codexRuntimeHome: CodexRuntimeHomeService
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   prepareClaudeAuth: PrepareClaudeAuth
@@ -117,6 +118,7 @@ export function createTopodAccountServices(args: {
   }
   return {
     services: accountServices,
+    claudeRuntimeAuth: services.claudeRuntimeAuth,
     codexRuntimeHome,
     prepareCodexHome,
     prepareClaudeAuth,

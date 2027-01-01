@@ -68,6 +68,7 @@ export const ResolvedSourceControlAiGenerationParams = lazyZodSchema(() =>
     model: z.string(),
     usesTopoDefaultModel: z.boolean().optional(),
     thinkingLevel: z.string().optional(),
+    usesTopoDefaultEffort: z.boolean().optional(),
     customPrompt: z.string().optional(),
     commandInputTemplate: z.string().optional(),
     agentArgs: z.string().optional(),

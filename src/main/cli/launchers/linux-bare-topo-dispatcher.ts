@@ -22,7 +22,7 @@ import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 // Only marked dispatchers may be replaced; user-owned commands must survive repeat starts.
 const DISPATCHER_MARKER = '# topo-serve-bare-topo-dispatcher'
 
-export type LinuxBareTopoDispatcherOptions = {
+type LinuxBareTopoDispatcherOptions = {
   /** Packaged app resources root; the bundled `topo-ide` launcher lives under it. */
   resourcesPath: string
   homePath?: string
@@ -36,12 +36,9 @@ export type LinuxBareTopoDispatcherOptions = {
   appImageDeadlineAt?: number
 }
 
-export type LinuxBareTopoDispatcherState =
-  | 'installed'
-  | 'skipped-foreign'
-  | 'skipped-launcher-missing'
+type LinuxBareTopoDispatcherState = 'installed' | 'skipped-foreign' | 'skipped-launcher-missing'
 
-export type LinuxBareTopoDispatcherResult = {
+type LinuxBareTopoDispatcherResult = {
   state: LinuxBareTopoDispatcherState
   dispatcherPath: string
   target: string | null
@@ -79,7 +76,7 @@ export function buildBareTopoCliScript(launcherPath: string): string {
  * Topo's own children reach this app's CLI, or a clear error once it is gone, never another `topo`
  * (GNOME's screen reader shares the name). Anyone else gets the next real `topo` on PATH first.
  */
-export function buildBareTopoDispatcherScript(launcherPath: string): string {
+function buildBareTopoDispatcherScript(launcherPath: string): string {
   return [
     '#!/usr/bin/env bash',
     `launcher=${quotePosixShellDoubleQuotedApostrophe(launcherPath)}`,

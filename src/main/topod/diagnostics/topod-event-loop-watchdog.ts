@@ -104,7 +104,12 @@ export function startTopodEventLoopWatchdog(options: {
     worker = spawnWorkerThread(TOPOD_EVENT_LOOP_WATCHDOG_WORKER_SOURCE, {
       eval: true,
       name: 'topod-event-loop-watchdog',
-      workerData: data
+      workerData: data,
+      resourceLimits: {
+        codeRangeSizeMb: 8,
+        maxYoungGenerationSizeMb: 2,
+        maxOldGenerationSizeMb: 16
+      }
     })
   } catch (error) {
     console.warn('[topod] could not start the event loop watchdog', error)

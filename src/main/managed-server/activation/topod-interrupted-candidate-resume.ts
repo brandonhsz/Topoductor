@@ -26,7 +26,7 @@ import type { TopodSlotProcess } from '../install/topod-never-ready-process'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** The candidate ran and did not pass its start; `process` is set while it may still run. */
-export type TopodCandidateStartFailure = {
+type TopodCandidateStartFailure = {
   startFailed: {
     reason: string
     process: TopodSlotProcess | null

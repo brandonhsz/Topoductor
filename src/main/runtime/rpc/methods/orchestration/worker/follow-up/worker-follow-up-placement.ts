@@ -101,7 +101,8 @@ export async function reopenWorkerTerminal(
     case 'create_failed':
       throw new OrchestrationError(
         'worker_reopen_failed',
-        `Topo could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
+        resumed.message ??
+          `Topo could not reopen the worker's ${session.agent} conversation (${resumed.reason}).`
       )
   }
 }

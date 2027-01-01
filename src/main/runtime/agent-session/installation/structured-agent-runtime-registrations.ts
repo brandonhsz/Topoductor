@@ -98,6 +98,7 @@ function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredA
           ...(deps.resolveCodexCommand ? { resolveCommand: deps.resolveCodexCommand } : {}),
           ...(deps.sharedCodexServers ? { sharedServers: deps.sharedCodexServers } : {}),
           ...codexTopoLaunchDeps(deps),
+          ...(deps.workspaceTrust ? { workspaceTrust: deps.workspaceTrust } : {}),
           ...optionalBackgroundCompaction(deps.nativeChatBackgroundCompaction)
         })
       ),

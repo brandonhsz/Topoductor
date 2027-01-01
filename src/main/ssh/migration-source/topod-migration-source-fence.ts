@@ -30,7 +30,7 @@ import {
   type TopodMigrationPaneLeasePredicate
 } from './topod-migration-bridged-panes'
 
-export const TOPOD_MIGRATION_LEAVE_BEHIND_TERMINALS = 'topod_migration_leave_behind_terminals'
+const TOPOD_MIGRATION_LEAVE_BEHIND_TERMINALS = 'topod_migration_leave_behind_terminals'
 export const TOPOD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON =
   'Move anyway needs every terminal on this host closed first, and Topo could not confirm they all exited. Close them, or end them on the host, then connect again.'
 

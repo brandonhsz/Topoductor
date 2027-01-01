@@ -71,7 +71,7 @@ type TopodActivationRecoveryOptions = TopodIncumbentRecoveryOptions
 export const TOPOD_RECOVERY_UNVERIFIABLE_CODE = 'topod_recovery_unverifiable'
 
 /** Both pre-fence answers, read moments ago on this connect; they only skip the same two reads. */
-export type TopodActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
+type TopodActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
 
 export async function recoverInterruptedTopodActivation(
   options: TopodActivationRecoveryOptions,

@@ -4,7 +4,7 @@ import {
 } from '#shared/topo-account-runtime-capabilities'
 import type { TopoServerSignIn } from './topo-server-sign-in'
 
-export type TopoServerSignInSource = TopoServerSignIn | (() => Promise<TopoServerSignIn>)
+type TopoServerSignInSource = TopoServerSignIn | (() => Promise<TopoServerSignIn>)
 
 let installedSource: TopoServerSignInSource | null = null
 let resolvedInstance: TopoServerSignIn | null = null

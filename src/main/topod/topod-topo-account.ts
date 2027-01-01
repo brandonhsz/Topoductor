@@ -8,6 +8,7 @@ import { botAccountSwitchBlocker } from '../bots/chats/bot-account-switch-blocke
 import { TopoAccountService } from '../topo-profiles/topo-account-service'
 import { flushUnsavedCloudSessions } from '../topo-profiles/cloud-session/profile-cloud-session-owner'
 import { installTopoServerSignIn, TopoServerSignIn } from '../topo-profiles/topo-server-sign-in'
+import { setBotToolSignInBrowser } from '../bots/tool-oauth/bot-tool-sign-in-browser-slot'
 import { GoogleConnect, installGoogleConnect } from '../google/google-connect'
 import type { BotController } from '../bots/core/bot-controller'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
@@ -17,15 +18,20 @@ import { topodServedProfileId } from './topod-served-profile'
 import type * as TopodConnector from './topod-connector'
 import { scheduleTeamPolicyRefresh } from '../topo-profiles/cloud-auth/team-policy-refresh'
 
+export type DesktopAccountBrowsers = {
+  openAccount: OpenAccountBrowser
+  openSignIn: (url: string) => Promise<void>
+}
+
 /** The daemon's relay host and its Topo account, which signs the relay in and out. */
 export async function installTopodRelayAndAccount(
   runtime: Parameters<typeof installTopodTopoAccount>[0],
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
-  openBrowser?: OpenAccountBrowser
+  browsers?: DesktopAccountBrowsers
 ): Promise<{ relay: TopodRelay; topoAccount: TopoAccountService }> {
   const { createTopodRelay } = await import('./topod-relay')
   const relay = createTopodRelay(registerCleanup)
-  const topoAccount = installTopodTopoAccount(runtime, relay, registerCleanup, openBrowser)
+  const topoAccount = installTopodTopoAccount(runtime, relay, registerCleanup, browsers)
   return { relay, topoAccount }
 }
 
@@ -53,7 +59,7 @@ export function installTopodTopoAccount(
   },
   relay: Pick<TopodRelay, 'accountChanged' | 'signOutStarted'>,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
-  openBrowser?: OpenAccountBrowser,
+  browsers?: DesktopAccountBrowsers,
   /** The profile topod serves, chosen at startup. */
   profileId = topodServedProfileId()
 ): TopoAccountService {
@@ -62,7 +68,7 @@ export function installTopodTopoAccount(
   }
   const account = new TopoAccountService({
     openBrowser:
-      openBrowser ??
+      browsers?.openAccount ??
       (async () => {
         throw new Error(
           'This server has no browser. Sign it in from a paired client or `topo auth login`.'
@@ -102,8 +108,11 @@ export function installTopodTopoAccount(
   // A rotation saved only in memory would be replayed after restart and end the session family.
   getAppEnvironment().onWillQuit(flushUnsavedCloudSessions)
   registerCleanup(() => installTopoServerSignIn(null))
-  // No browser here: Google sign-in prints its link and takes the pasted address, or a paired desktop's.
-  installGoogleConnect(new GoogleConnect())
+  installGoogleConnect(new GoogleConnect({ openBrowser: browsers?.openSignIn }))
+  if (browsers) {
+    setBotToolSignInBrowser(browsers.openSignIn)
+    registerCleanup(() => setBotToolSignInBrowser(null))
+  }
   registerCleanup(() => installGoogleConnect(null))
   return account
 }

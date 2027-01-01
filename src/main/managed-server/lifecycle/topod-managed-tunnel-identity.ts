@@ -16,7 +16,7 @@ import {
 } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { verifyRuntimePairingIdentity } from '../../runtime/hosts/identity/runtime-environment-identity-verification'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { topodBoundPort } from './topod-managed-bound-port'
+import { topodBoundPort } from '../install/topod-endpoint-port'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 import { TopodManagedPairingRepairFailedError } from './topod-managed-pairing-repair-failure'
 import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'

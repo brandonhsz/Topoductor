@@ -1,4 +1,4 @@
-export const TOPO_INHERITED_TMUX_ENV = 'TOPO_INHERITED_TMUX'
+const TOPO_INHERITED_TMUX_ENV = 'TOPO_INHERITED_TMUX'
 
 /** Names the tmux pane Topo itself runs in, so hooks don't take it for a tmux started in the pane. */
 export function stampInheritedTmuxEnv(

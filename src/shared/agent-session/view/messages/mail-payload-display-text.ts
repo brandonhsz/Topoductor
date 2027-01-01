@@ -7,6 +7,7 @@ const TOPOS_OWN: readonly (readonly [readonly string[], readonly string[]])[] = 
   [['botAnswer', 'requestId'], ['aboutRequest']],
   [['botRequestNotice'], ['aboutRequest']],
   [['botItems'], ['itemOwner', 'ownerSourced', 'images', 'askedInConversation', 'isFor']],
+  [['botWish'], ['askedInConversation', 'isFor']],
   [['workerSettings'], []],
   [
     ['sideChatHandover', 'botId', 'reason'],
@@ -31,7 +32,7 @@ const TOPOS_OWN: readonly (readonly [readonly string[], readonly string[]])[] = 
 ]
 
 /** Whether a complete payload holds nothing but such fields; one with anything else is shown whole. */
-function isToposOwn(payload: string): boolean {
+export function isToposOwnPayload(payload: string): boolean {
   try {
     const parsed: unknown = JSON.parse(payload)
     return (
@@ -50,7 +51,7 @@ function isToposOwn(payload: string): boolean {
 /** Topo's instructions to the receiving agent are not for people; the sender's own payload beside them is. */
 function payloadForPeople(payload: string): string | null {
   if (!payload.startsWith('{"botRequest":')) {
-    return isToposOwn(payload) ? null : payload
+    return isToposOwnPayload(payload) ? null : payload
   }
   try {
     const request: { senderPayload?: unknown } = JSON.parse(payload)

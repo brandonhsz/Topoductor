@@ -222,7 +222,8 @@ export function parseTopoYamlFile(content: string): TopoHooks | null | undefined
       merge: true,
       logLevel: 'silent',
       prettyErrors: false,
-      uniqueKeys: true
+      // isTopoYamlConversionWithinLimit finds duplicates, in less time.
+      uniqueKeys: false
     })
     if (document.errors.length > 0 || !isTopoYamlConversionWithinLimit(document)) {
       return undefined

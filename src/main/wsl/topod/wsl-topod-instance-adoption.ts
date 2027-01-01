@@ -35,12 +35,6 @@ import {
   remoteInstallDirName,
   remoteInstallVersionDirRegex
 } from '../../managed-server/install/remote-install-model'
-import {
-  wslHostUnrecordedServerText,
-  type WslHostCodedText
-} from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import type { WslHostFailedStep } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-reason'
-import { noteWslHostFailedStep } from '../host-lifecycle/wsl-host-failure-note'
 import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
@@ -49,35 +43,17 @@ import {
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
 import type { WslTopodInstanceLockRead } from './connection/wsl-topod-connect-state-snapshot'
+import {
+  WslTopodUnrecordedInstanceError,
+  type WslTopodAdoptionStep as AdoptionStep
+} from './wsl-topod-unrecorded-instance-error'
+export { WslTopodUnrecordedInstanceError } from './wsl-topod-unrecorded-instance-error'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
-const UNRECORDED_TOPOD_CODE = 'wsl_topod_unrecorded_instance_unverifiable'
 
 type WslTopodAdoption =
   | { outcome: 'none' }
   | { outcome: 'adopted'; version: string; pid: number; record: TopodActivationRecord }
-
-export class WslTopodUnrecordedInstanceError extends Error {
-  readonly code = UNRECORDED_TOPOD_CODE
-  readonly coded: WslHostCodedText
-  constructor(distro: string, step: AdoptionStep, detail: string) {
-    const coded = wslHostUnrecordedServerText(distro, PASSING_STEPS.has(step))
-    super(coded.text)
-    this.name = 'WslTopodUnrecordedInstanceError'
-    this.coded = coded
-    noteWslHostFailedStep(this, step)
-    console.warn(`[wsl-topod] ${distro}: ${detail}`)
-  }
-}
-
-type AdoptionStep = Extract<WslHostFailedStep, `adopt_${string}`>
-
-const PASSING_STEPS: ReadonlySet<AdoptionStep> = new Set([
-  'adopt_record_changed',
-  'adopt_pending',
-  'adopt_server_changed',
-  'adopt_locked'
-])
 
 function unidentifiedStep(code: string | null): AdoptionStep {
   if (code === 'topod_managed_stop_readiness_unverifiable') {

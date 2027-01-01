@@ -41,7 +41,7 @@ export function formatPairingOffer(offer: PairingCreateOfferResult): string {
     if (offer.qr) {
       lines.push(offer.qr.trimEnd(), '')
     }
-    lines.push('Scan with Topo Mobile (Pair), or paste this link:', offer.pairingUrl)
+    lines.push('Scan with Topo Mobile, or paste this link:', offer.pairingUrl)
   } else {
     lines.push(
       'Paste this link in Topo: Settings → Remote Topo Servers → Add Server.',

@@ -10,7 +10,8 @@ import {
 } from './topod-stdio-bridge'
 import {
   listenTopodStdioBridge,
-  TopodStdioBridgeLoginLostError
+  TopodStdioBridgeLoginLostError,
+  type TopodStdioBridgeDial
 } from './topod-stdio-bridge-listener'
 
 import type { RemoteCommandChannel } from '../../install/remote-install-transport'
@@ -24,9 +25,14 @@ import type {
 export type TopodStdioBridgeDependencies = {
   resolveBridge: (conn: TopodHostTransport, port: number) => Promise<TopodStdioBridge>
   checkBridge: (conn: TopodHostTransport, bridge: TopodStdioBridge) => Promise<unknown>
-  openChannel: (conn: TopodHostTransport, bridge: TopodStdioBridge) => Promise<RemoteCommandChannel>
+  openChannel: (
+    conn: TopodHostTransport,
+    bridge: TopodStdioBridge,
+    dial?: TopodStdioBridgeDial
+  ) => Promise<RemoteCommandChannel>
   /** The host answered that nothing listens on topod's port. */
   onRefused?: (channel: RemoteCommandChannel) => void
+  watchDial?: () => TopodStdioBridgeDial
   controlSocketExists: (path: string) => Promise<boolean>
 }
 
@@ -124,11 +130,12 @@ export async function startTopodStdioBridge(
   }
   return listenTopodStdioBridge(
     options,
-    async () => {
+    async (dial) => {
       const resolved = await resolveBridge()
-      return { channel: await deps.openChannel(host, resolved), mode: resolved.mode }
+      return { channel: await deps.openChannel(host, resolved, dial), mode: resolved.mode }
     },
     maxChannels,
-    deps.onRefused
+    deps.onRefused,
+    deps.watchDial
   )
 }

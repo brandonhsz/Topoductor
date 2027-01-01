@@ -49,6 +49,7 @@ async function composedPart<L>(
 > {
   const { identity, permissionMode, spawnToken, start, accountFence } = input
   const read = spawnToken === undefined
+  await sources.awaitHostAccount?.()
   const record = admittedRecord(definition, sources.store, identity.sessionId)
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
   const launchDirectory = once(() => resolveAgentSessionLaunchDirectory(sources, record))
@@ -214,6 +215,7 @@ export function structuredAgentLaunchSources(
   return {
     store: context.store,
     resolveWorkspacePath: deps.resolveWorkspacePath,
+    ...(deps.awaitHostAccount ? { awaitHostAccount: deps.awaitHostAccount } : {}),
     resolveBaseEnvironment: context.environment.resolveBaseEnvironment,
     resolveAgentEnvironment: context.environment.resolveAgentEnvironment,
     refreshAfterMissingProgram: context.environment.refreshAfterMissingProgram,

@@ -29,7 +29,7 @@ function HostNoticeToast({
 }) {
   const { noticeParam, routeNotice, dismissRouteNotice, state } = controller
   // The update notice takes this spot while it shows.
-  const hidden = controller.hidden || controller.actions.deleteFailure?.hostUpdate === true
+  const hidden = controller.hidden || controller.actions.hostUpdateFailure !== null
   const { actionError, serverNotice, setActionError, setServerNotice } = state
   const sheetOpen =
     state.showWorkspaceOptions || state.actionTarget !== null || state.showNewWorktree

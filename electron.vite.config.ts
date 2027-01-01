@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { createInheritedTopoIdentityFirstGuardPlugin } from './config/build-plugins/inherited-topo-identity-banner'
 import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-entry-shim'
+import { createMainCjsStaticExportsPlugin } from './config/build-plugins/main-cjs-static-exports'
 import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
 import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
 import { createMainEntryPostBanner } from './config/build-plugins/main-entry-post-banner'
@@ -216,6 +217,7 @@ export const electronViteConfig: UserConfig = {
           createPlainNodeEntryGuardPlugin(),
           createInheritedTopoIdentityFirstGuardPlugin(),
           createMainCjsEntryShimPlugin(),
+          createMainCjsStaticExportsPlugin(),
           createProcessHostDevRebuildPlugin(),
           createDarkBuildMarkerPlugin(),
           createSandboxedScriptBundlesPlugin(),

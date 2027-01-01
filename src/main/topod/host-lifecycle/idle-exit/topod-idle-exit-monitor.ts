@@ -20,7 +20,7 @@ type TopodIdleExitMonitorOptions = {
   log?: (line: string) => void
 }
 
-export function resolveTopodIdlePollMs(timeoutMs: number): number {
+function resolveTopodIdlePollMs(timeoutMs: number): number {
   return Math.min(60_000, Math.max(250, Math.floor(timeoutMs / 5)))
 }
 

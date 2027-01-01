@@ -35,7 +35,7 @@ export function resolveCurlFdLine(indent: string): string {
   return `${indent}topo_curl_fd=/dev/fd/3; [ -d /dev/fd ] || topo_curl_fd=/proc/self/fd/3`
 }
 
-export type PosixFormHookPostOptions = {
+type PosixFormHookPostOptions = {
   pathname: string
   includeLaunchToken?: boolean
   dataUrlencodeFields: readonly string[]

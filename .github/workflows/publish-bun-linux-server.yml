@@ -9,6 +9,7 @@ on:
       - 'config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs'
       - 'config/scripts/topod-distribution/server-bundle/check-renewed-topod.mjs'
       - 'config/scripts/topod-distribution/server-bundle/topod-aot*'
+      - 'config/scripts/topod-distribution/server-bundle/topod-bun-build-config.mjs'
       - 'config/scripts/topod-distribution/server-bundle/topod-private-server.mjs'
       - 'config/scripts/topod-distribution/template/build-topod-template.mjs'
 

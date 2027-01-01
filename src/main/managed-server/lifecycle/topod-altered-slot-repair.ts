@@ -1,4 +1,4 @@
-/** Installs an SSH host's active server again when that server refuses to start because its own files changed. */
+/** Installs an SSH host's active server again when its program is gone, or when it refuses to start because its own files changed. */
 import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import { errorMessage } from '#shared/errors/error-message'
 import {
@@ -7,6 +7,7 @@ import {
   TOPOD_PREFLIGHT_MISMATCH_MESSAGE
 } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { topodRuntimePairOf } from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import {
   isSshCommandExitError,
@@ -16,17 +17,25 @@ import { isTopodLaunchFailure } from '../activation/topod-launch-failure'
 import {
   topodSlotDir,
   slotLiveness,
-  type TopodSlotIdentity,
   type TopodSlotOptions
 } from '../activation/topod-recovery-slot'
 import { readTopodRuntimeFallbackState } from '../activation/topod-runtime-fallback-store'
 import { isSshTopodHostTarget } from '../install/topod-host-transport'
 import type { PackedSlotSource } from '../install/topod-packed-slot-upload'
+import { TopodProgramMissingError } from '../install/topod-remote-build-hash'
 import { topodLivenessProvenExited } from '../install/topod-remote-launch'
 import { preflightInstalledTopod } from '../install/topod-remote-preflight'
+import { readTopodRemote } from '../install/topod-remote-runtime-control'
+import {
+  TOPOD_INSTALL_MODEL,
+  TOPOD_STANDALONE_INSTALL_MODEL
+} from '../install/remote-install-model'
 import { installTopodSlot } from './topod-bun-deploy'
 import { readTopodBunOffer, slotVersion } from './topod-bun-offer'
 import { resolveTopodRuntimeTarget } from './topod-runtime-target'
+
+/** `ruledOut` says why no further try can help; null while only the host or the link stood in the way. */
+type RepairAttempt = { generation: number; ruledOut: string | null }
 
 type LocalSlot = { localTopodDir: string; packed?: PackedSlotSource }
 
@@ -34,45 +43,61 @@ type LocalSlot = { localTopodDir: string; packed?: PackedSlotSource }
 const REFUSALS = [TOPOD_ARTIFACTS_ALTERED_MESSAGE, TOPOD_ARTIFACT_IDENTITY_MESSAGE]
 
 /** One try per SSH connection, so a host that cannot be repaired is not uploaded to again and again. */
-const attempted = new WeakMap<object, number>()
+const attempts = new WeakMap<object, RepairAttempt>()
+
+/** The host's own trouble, which says nothing about the server that was being installed. */
+const HOST_REFUSES_WRITES =
+  /no space left|quota exceeded|permission denied|not permitted|read-only file system/iu
 
 /** Call under the activation fence. True once the files were installed again; false leaves the first failure to report. */
 export async function repairAlteredTopodSlot(
   options: TopodSlotOptions,
-  identity: TopodSlotIdentity,
+  version: string,
   failure: unknown
 ): Promise<boolean> {
   const { conn, host } = options
+  const missing = failure instanceof TopodProgramMissingError ? failure : null
+  const failedStart = isTopodLaunchFailure(failure) ? failure : null
+  const refused = REFUSALS.some((text) => failedStart?.message.includes(text))
   // Windows installs write over the slot in place, which a live terminal daemon may still run from.
   if (
-    !isTopodLaunchFailure(failure) ||
-    !REFUSALS.some((text) => failure.message.includes(text)) ||
+    (!missing && !failedStart) ||
     host.os === 'win32' ||
     !isSshTopodHostTarget(conn.getTarget())
   ) {
     return false
   }
   const generation = conn.getConnectGeneration()
-  if (attempted.get(conn) === generation) {
+  const earlier = attempts.get(conn)
+  if (earlier?.generation === generation) {
+    ruleOutRepair(missing, earlier.ruledOut)
     return false
   }
+  const attempt: RepairAttempt = { generation, ruledOut: null }
   const label = conn.getTarget().label
+  const remoteDir = topodSlotDir(options, version)
   try {
-    if (!(await slotIsAltered(options, identity))) {
-      return false
-    }
     const target = await resolveTopodRuntimeTarget(options)
-    const local = await localCopyOf(options, target, identity.version)
-    // Asked last: only a server proven stopped may have its files replaced.
-    if (!local || !topodLivenessProvenExited(await slotLiveness(options, identity.remoteDir))) {
+    const damaged =
+      missing !== null ||
+      (refused && (await slotIsAltered(options, remoteDir, version))) ||
+      !(await slotIsReadable(options, remoteDir, target))
+    if (!damaged) {
       return false
     }
-    attempted.set(conn, generation)
+    const local = await localCopyOf(options, target, version)
+    if (!local) {
+      ruleOutRepair(missing, 'This app has no copy of that server to install.')
+      return false
+    }
+    // Asked last: only a server proven stopped may have its files replaced.
+    if (!topodLivenessProvenExited(await slotLiveness(options, remoteDir))) {
+      return false
+    }
+    attempts.set(conn, attempt)
     console.warn(`[topod] Server files on ${label} are missing or altered; installing them again.`)
-    await installTopodSlot(
-      { ...options, ...local, target, replaceInstalled: true },
-      identity.version
-    )
+    await installTopodSlot({ ...options, ...local, target, replaceInstalled: true }, version)
+    attempt.ruledOut = 'It was installed again and went missing again.'
     return true
   } catch (error) {
     options.signal?.throwIfAborted()
@@ -80,15 +105,50 @@ export async function repairAlteredTopodSlot(
     if (isUnconfirmedSshCommandTermination(error)) {
       throw error
     }
-    console.warn(`[topod] Could not repair the server files on ${label}: ${errorMessage(error)}`)
+    const reason = errorMessage(error)
+    if (
+      attempts.get(conn) === attempt &&
+      isSshCommandExitError(error) &&
+      !HOST_REFUSES_WRITES.test(reason)
+    ) {
+      attempt.ruledOut = reason
+      ruleOutRepair(missing, reason)
+    }
+    console.warn(`[topod] Could not repair the server files on ${label}: ${reason}`)
     return false
   }
+}
+
+function ruleOutRepair(missing: TopodProgramMissingError | null, reason: string | null): void {
+  if (missing) {
+    missing.repairRuledOut = reason
+  }
+}
+
+/** Without some files the server dies before it can name them. Whole if either server kind's list is; a closed folder proves nothing. */
+async function slotIsReadable(
+  options: TopodSlotOptions,
+  remoteDir: string,
+  target: NodeRuntimeTarget
+): Promise<boolean> {
+  for (const model of [TOPOD_INSTALL_MODEL, TOPOD_STANDALONE_INSTALL_MODEL]) {
+    const files = model.requiredArtifacts(options.host, target).map(quotePosixShell).join(' ')
+    const answer = await readTopodRemote(
+      options,
+      `(cd ${quotePosixShell(remoteDir)} 2>/dev/null || exit 0; for f in ${files}; do [ -f "$f" ] && [ -r "$f" ] || exit 1; done) && echo OK || echo MISSING`
+    )
+    if (answer.trim() === 'OK') {
+      return true
+    }
+  }
+  return false
 }
 
 /** The log the failure quotes may still show an older start's refusal, so the slot is asked again. */
 async function slotIsAltered(
   options: TopodSlotOptions,
-  { remoteDir, version }: TopodSlotIdentity
+  remoteDir: string,
+  version: string
 ): Promise<boolean> {
   try {
     await preflightInstalledTopod({ ...options, remoteInstallDir: remoteDir, fullVersion: version })
@@ -112,11 +172,17 @@ async function localCopyOf(
   version: string
 ): Promise<LocalSlot | null> {
   const { signal } = options
-  const node = await materializeTopodArtifact(target, { signal })
-  if ((await slotVersion(node)) === version) {
+  const unusable = (error: unknown): null => {
+    signal?.throwIfAborted()
+    console.warn(`[topod] Could not read this app's own server files: ${errorMessage(error)}`)
+    return null
+  }
+  const node = await materializeTopodArtifact(target, { signal }).catch(unusable)
+  if (node && (await slotVersion(node)) === version) {
     return { localTopodDir: node }
   }
-  const offer = options.host.os === 'linux' ? await readTopodBunOffer(target, signal) : null
+  const offer =
+    options.host.os === 'linux' ? await readTopodBunOffer(target, signal).catch(unusable) : null
   if (offer?.version !== version) {
     return null
   }

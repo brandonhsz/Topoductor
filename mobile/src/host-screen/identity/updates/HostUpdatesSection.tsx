@@ -39,14 +39,11 @@ import { hostTopoUpdateRowValue } from './host-topo-update-row-value'
 import {
   checkHostTopoUpdate,
   discardHostTopoUpdate,
-  downloadHostTopoUpdate,
-  prepareHostTopoUpdateSheet,
   readHostTopoUpdate,
-  recheckHostTopoUpdate,
-  restartHostTopoUpdate,
   settleHostTopoUpdate
 } from './host-topo-update'
-import { useHostTopoUpdate } from './use-host-topo-update'
+import { hostTopoUpdateSheetActions, openHostTopoUpdate } from './host-topo-update-run'
+import { useHostTopoUpdate, useHostTopoUpdateWaiting } from './use-host-topo-update'
 import { useServerAutomaticUpdates } from './use-server-automatic-updates'
 import {
   checkHostAgentCliUpdates,
@@ -85,6 +82,7 @@ export function HostUpdatesSection(props: {
   const connections = useRpcClientContext()
   const topoUpdates = hostCapabilities.includes(REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY)
   const topo = useHostTopoUpdate(hostId)
+  const waiting = useHostTopoUpdateWaiting(hostId)
   const [sheetOpen, setSheetOpen] = useState(false)
   const installed = topo.snapshot?.appVersion ?? desktopAppVersion
   const offered = offeredTopoVersion(topo.snapshot)
@@ -214,9 +212,8 @@ export function HostUpdatesSection(props: {
       update={topo}
       online={online}
       onClose={closeSheet}
-      onDownload={() => void downloadHostTopoUpdate(connections, hostId, props.hostName)}
-      onRecheck={() => void recheckHostTopoUpdate(connections, hostId, props.hostName)}
-      onRestart={() => void restartHostTopoUpdate(connections, hostId)}
+      waiting={waiting}
+      {...hostTopoUpdateSheetActions(connections, hostId, props.hostName)}
     />
   )
   const openSheet = () => {
@@ -225,7 +222,7 @@ export function HostUpdatesSection(props: {
       discardHostTopoUpdate(hostId)
     }
     setSheetOpen(true)
-    prepareHostTopoUpdateSheet(connections, hostId, props.hostName)
+    openHostTopoUpdate(connections, hostId, props.hostName)
   }
 
   const nothingDue = listed.length === 0 && !topoDue && !servers.anyDue
@@ -338,7 +335,7 @@ export function HostUpdatesSection(props: {
             }
             {...(topoDue && automatic
               ? {
-                  ...hostTopoUpdateRowValue(topo, t, colors),
+                  ...hostTopoUpdateRowValue(topo, t, colors, waiting),
                   onPress: openSheet
                 }
               : {})}

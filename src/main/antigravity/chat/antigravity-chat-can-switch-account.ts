@@ -7,12 +7,12 @@ import { isAntigravityHostAccountHome } from '../acp/antigravity-host-acp'
 import { isAntigravityAgyTopoAccountHome } from '../topo-home/antigravity-agy-topo-home'
 import { savedChatAuthOverridesAgyHost, savedChatAuthUsesAgyLogin } from './antigravity-chat-route'
 
-export type AntigravitySavedAccounts = {
+type AntigravitySavedAccounts = {
   selectedAccountId: string | null
   accountIds: readonly string[]
 }
 
-export type AntigravityChatSwitchSources = {
+type AntigravityChatSwitchSources = {
   /** The host's saved chat sign-in method, which a Topo-home chat's next start uses. */
   savedChatAuth: unknown
   /** True while an in-app agy sign-in may hold a login Topo hasn't saved yet. */
@@ -20,7 +20,7 @@ export type AntigravityChatSwitchSources = {
   savedAccounts: () => Promise<AntigravitySavedAccounts>
 }
 
-export async function antigravityChatCanSwitchAccount(
+async function antigravityChatCanSwitchAccount(
   record: Pick<AgentSessionRecord, 'provider' | 'location' | 'accountHome'>,
   sources: AntigravityChatSwitchSources
 ): Promise<boolean> {

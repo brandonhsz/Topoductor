@@ -332,7 +332,7 @@ async function checkTarget(
 }
 
 /** Both computers' answers inside the caller's scope, so a move can go on in the same one. */
-async function checkBothHosts(
+export async function checkBothHosts(
   ctx: RpcContext,
   params: Extract<ChatMoveCheckParams, { from: string | null }>,
   ids: { local: string; remote: string },

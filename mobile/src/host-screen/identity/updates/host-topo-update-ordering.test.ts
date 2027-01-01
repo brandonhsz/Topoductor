@@ -9,6 +9,7 @@ import {
   refreshHostTopoRestartImpact,
   restartHostTopoUpdate
 } from './host-topo-update'
+import { hostTopoUpdateSheetActions } from './host-topo-update-run'
 
 type FakeHost = {
   appVersion: string
@@ -110,6 +111,41 @@ describe('Topo update store: the newest answer wins', () => {
     release()
     await restart
     expect(sshShown('h-impact')).toEqual(['a', 'b'])
+  })
+
+  it('never stops work that started while waiting for quiet, and restarts once it ends', async () => {
+    vi.useFakeTimers()
+    try {
+      const { host, rpc, connections } = computer('h-wait')
+      const actions = hostTopoUpdateSheetActions(connections, 'h-wait', 'Mac')
+      host.ssh = ['a']
+      await readHostTopoUpdate(rpc, 'h-wait')
+      actions.onUpdate()
+      await vi.advanceTimersByTimeAsync(0)
+      actions.onRestartWhenQuiet()
+      host.ssh = ['a', 'b']
+      await vi.advanceTimersByTimeAsync(15_000)
+      actions.onRestartNow()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(host.appVersion).toBe('1.0.0')
+      expect(sshShown('h-wait')).toEqual(['a', 'b'])
+
+      actions.onRestartWhenQuiet()
+      host.ssh = []
+      const { hold, release } = held(host, 'updater.restartImpact')
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(hold.reached).toBe(true)
+      host.hold = null
+      host.ssh = ['c']
+      release()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(host.appVersion).toBe('1.0.0')
+      host.ssh = []
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(host.appVersion).toBe('2.0.0')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('refuses stale Download, Retry, and Restart after restart and recovers via recheck', async () => {

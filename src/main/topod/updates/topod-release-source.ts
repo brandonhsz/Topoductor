@@ -62,7 +62,7 @@ export async function stagedTopodReleaseStands(
   )
 }
 
-export type TopodReleaseResolution =
+type TopodReleaseResolution =
   | { available: true; release: TopodReleaseTarget }
   | { available: false; reason: 'not-published' | 'asset-missing' | 'non-stable-latest' }
 

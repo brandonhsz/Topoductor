@@ -25,7 +25,6 @@ import {
   TOPOD_CHILD_ENTRY_POINTS,
   TOPOD_BUN_COMMONJS_MODULE_OPTIONS,
   TOPOD_EXTERNAL_MODULES,
-  TOPOD_PRODUCTION_DEFINES,
   TOPOD_SERVER_BUILD_TARGET,
   topodChildOutputFilename
 } from './topod-entry-build.mjs'
@@ -62,7 +61,8 @@ import { verifyNativeBinaryFormat } from '../../native-build/native-binary-forma
 import { windowsConptyRuntimeDir } from '../prebuilds/topod-prebuild-slot-contents.mjs'
 import { prepareAgentLaunchSmoke, verifyAgentLaunch } from './topod-agent-launch-smoke.mjs'
 import { recordTopodAotOrderProfile, resolveTopodAotOrderConfig } from './topod-aot-order.mjs'
-import { BUN_AOT_TYPED_SOURCE_ARGS } from '../../desktop-build/bun-aot-typed-source.mjs'
+import { runBunAotBuild } from '../../desktop-build/bun-aot-compile.mjs'
+import { topodBunBuildConfig } from './topod-bun-build-config.mjs'
 
 const ROOT = join(import.meta.dirname, '../../..', '..')
 const argv = process.argv.slice(2)
@@ -164,45 +164,23 @@ const allowUnsafeOutDir =
 const SMOKE_PROBE_TIMEOUT_MS = 60_000
 const SMOKE_SHUTDOWN_TIMEOUT_MS = 15_000
 const aotOrderConfig = resolveTopodAotOrderConfig({ argv, root: ROOT, bunExecutable, enableAot })
-const TOPOD_BUN_ENTRY_POINT = 'config/scripts/topod-distribution/server-bundle/topod-bun-entry.ts'
-const bunExternalModules = [...TOPOD_EXTERNAL_MODULES, 'cpu-features']
 const rootPackageVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version
-const baseBunArgs = [
-  'build',
-  join(ROOT, TOPOD_BUN_ENTRY_POINT),
-  '--compile',
-  '--minify',
-  '--no-compile-autoload-dotenv',
-  '--no-compile-autoload-bunfig',
-  '--define',
-  `__TOPO_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
-  '--define',
-  `__TOPO_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
-  '--define',
-  '__TOPO_TOPOD_STANDALONE__=true',
-  // Bun aliases import.meta.env to process.env, so an undefined MODE would follow the host's environment.
-  ...Object.entries(TOPOD_PRODUCTION_DEFINES).flatMap(([name, value]) => [
-    '--define',
-    `${name}=${value}`
-  ]),
-  ...(enableAot
-    ? [
-        '--aot',
-        ...BUN_AOT_TYPED_SOURCE_ARGS,
-        ...(allowAotCodeFromDisk ? ['--aot-allow-code-from-disk'] : []),
-        ...(enableTrim ? ['--trim'] : []),
-        ...(!keepFunctionSource ? ['--no-compile-function-source'] : [])
-      ]
-    : []),
+const bunBuildConfig = topodBunBuildConfig({
+  root: ROOT,
+  outfile: topodBinPath,
+  cliVersion: rootPackageVersion,
+  enableAot,
+  allowAotCodeFromDisk,
+  keepFunctionSource,
+  enableTrim,
   // Native --aot compiles directly for the host without fetching remote cross-compile targets.
-  ...(!enableAot && effectiveBunTarget ? [`--target=${effectiveBunTarget}`] : []),
-  ...bunExternalModules.flatMap((mod) => ['--external', mod])
-]
+  target: enableAot ? null : effectiveBunTarget
+})
 if (aotOrderConfig.recordOrder) {
   await recordTopodAotOrderProfile({
     bunExecutable,
     root: ROOT,
-    baseBunArgs,
+    bunBuildConfig,
     orderFilePath: aotOrderConfig.orderFilePath,
     rootPackageVersion
   })
@@ -216,13 +194,17 @@ assertSafeTopodBunOutDir(outDir, {
 })
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(join(outDir, 'bin'), { recursive: true })
-const bunArgs = [
-  ...baseBunArgs,
-  ...(aotOrderConfig.useAotOrder ? [`--aot-order=${aotOrderConfig.bunOrderArgPath}`] : []),
-  '--outfile',
-  topodBinPath
-]
-const compileResult = spawnSync(bunExecutable, bunArgs, { cwd: ROOT, stdio: 'inherit' })
+const compileResult = runBunAotBuild(
+  bunExecutable,
+  {
+    ...bunBuildConfig,
+    compile: {
+      ...bunBuildConfig.compile,
+      ...(aotOrderConfig.useAotOrder ? { aotOrder: aotOrderConfig.orderFilePath } : {})
+    }
+  },
+  ROOT
+)
 if (compileResult.status !== 0) {
   throw new Error(`bun build --compile failed with exit code ${compileResult.status ?? 'unknown'}`)
 }

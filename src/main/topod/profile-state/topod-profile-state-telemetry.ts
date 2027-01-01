@@ -5,7 +5,7 @@ export type { TopodProfileStateAuthoritySelection }
 
 type TopodProfileStateTelemetrySink = (line: string) => void
 
-export function formatTopodProfileStateAuthoritySelected(
+function formatTopodProfileStateAuthoritySelected(
   selection: TopodProfileStateAuthoritySelection
 ): string {
   // Select fields explicitly so structural typing cannot leak extra runtime data.

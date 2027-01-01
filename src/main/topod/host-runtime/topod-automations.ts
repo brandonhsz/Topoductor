@@ -15,6 +15,7 @@ export function startTopodAutomations(
   store: Store,
   usage: TopodUsageClients,
   registerCleanup: (cleanup: () => void) => void,
+  allowRemoteHostScheduling: boolean,
   onTelemetryTick?: () => unknown
 ): AutomationService {
   // Loaded before this host built its runtime.
@@ -22,7 +23,7 @@ export function startTopodAutomations(
     store,
     runtime,
     ...usage,
-    allowRemoteHostScheduling: true,
+    allowRemoteHostScheduling,
     ...(onTelemetryTick ? { onTelemetryTick } : {}),
     isHostQuitting: () => isHostShuttingDown() || runtime.parts.window.isFrozenForQuit()
   })

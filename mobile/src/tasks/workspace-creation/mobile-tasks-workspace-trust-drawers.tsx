@@ -267,6 +267,7 @@ export function renderMobileTasksTopoYamlTrustDrawer(model: WorkspaceCreationShe
         (topoYamlTrustPrompt.approving === true ||
           (!topoYamlTrustPrompt.created && creatingKey === topoYamlTrustPrompt.request.item.key))
       }
+      holdWhileBusy
       zIndex={TASK_SECONDARY_DRAWER_Z_INDEX + 1}
       onRunOnce={() => approve(false)}
       onAlwaysTrust={() => approve(true)}

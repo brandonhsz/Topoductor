@@ -1,8 +1,11 @@
 import type * as desktopPairing from './backend-desktop-pairing'
+import type { PluginDesktopCall, createPluginDesktop } from './backend-plugin-desktop'
+import type { BackendBootstrap } from '#shared/backend/backend-service-constants'
+import type { PluginStartupState } from '../startup/plugin-startup/plugin-startup-state'
 import type { RelayNetwork } from '../topod/topod-relay'
 import type { MobileRelayStatusPublisher } from '#shared/remote-runtime/relay/mobile-relay-status'
 import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
-import type { OpenAccountBrowser } from '../topo-profiles/cloud-console/cloud-console-link'
+import type { DesktopAccountBrowsers } from '../topod/topod-topo-account'
 import type { TopoAccountService } from '../topo-profiles/topo-account-service'
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
@@ -22,6 +25,7 @@ import { activateBackendServices, type BackendServiceCleanup } from './service-c
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
 export type BackendExposedCoreServices = {
+  plugins?: PluginStartupState & { desktop: ReturnType<typeof createPluginDesktop> }
   rpc: TopoRuntimeRpcServer
   topoAccount: TopoAccountService
   fenceCloudForRelaunch: () => void
@@ -40,13 +44,15 @@ export type BackendCoreHost = {
   startedByTopoServe?: boolean
   /** The desktop's own profile, which keeps the desktop's defaults; a server's does not get them. */
   desktopProfile?: boolean
+  callPluginDesktop?: PluginDesktopCall
   installMobileListeners?(rpc: TopoRuntimeRpcServer): void
   publishRelayStatus?: MobileRelayStatusPublisher
   windowRestoresTerminals?: boolean
   onRuntimeRpcStartFailure?(failure: { message: string; code: string | null }): void
   elevatedTerminalRestart?: { signal: AbortSignal; confirm: () => Promise<boolean> }
+  pluginShortcuts?: BackendBootstrap['pluginShortcuts']
   relayNetwork?: () => RelayNetwork | undefined
-  openBrowser?: OpenAccountBrowser
+  browsers?: DesktopAccountBrowsers
   hasSavedTabWindows?: boolean
   options: TopodOptions
   agentHookEnv?: 'development' | 'production'
@@ -77,6 +83,7 @@ export type BackendCoreHost = {
   }
   startSkillTransactionRecovery?(): Promise<unknown>
   onPersistenceSaveDelayChanged?(delayed: boolean): void
+  onPersistenceFailure?(error: Error): void
   runQuitHandlers(): void
   onProgress?(stage: string): void
   exposeRuntime?(

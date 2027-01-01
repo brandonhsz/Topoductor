@@ -44,7 +44,11 @@ import { CLAUDE_HOOK_PLUGIN_DIR_ENV } from '../../../shared/agent-hook-listener/
 import { applyManagedDataAccountEnvironment } from '../../managed-data-accounts/launch-environment'
 import { applyOpenCodeStatusPluginEnv, captureOpenCodeSourceConfig } from './opencode-config'
 import { applyRemoteViewerClipboardEnv } from './remote-viewer-clipboard-env'
-import { applyCustomCliHookPresetEnv, expandCustomCliHomeEnv } from './custom-cli-hook-env'
+import {
+  applyCustomCliHookPresetEnv,
+  customCliNamesCodexHome,
+  expandCustomCliHomeEnv
+} from './custom-cli-hook-env'
 
 function ensureMuseManagedHooksForPty(
   museConfigHome: string | undefined,
@@ -313,7 +317,12 @@ export function buildPtyHostEnv(
       delete baseEnv.TOPO_CODEX_LAUNCH_PREFLIGHT
     }
   } else if (opts.stripInheritedTopoCodexHome) {
-    stripInheritedTopoCodexHomeOverride(baseEnv)
+    if (customCliNamesCodexHome(opts.explicitEnv)) {
+      // A matching inherited marker does not own the profile's explicit folder.
+      delete baseEnv.TOPO_CODEX_HOME
+    } else {
+      stripInheritedTopoCodexHomeOverride(baseEnv)
+    }
     delete baseEnv.TOPO_CODEX_LAUNCH_PREFLIGHT
   } else {
     delete baseEnv.TOPO_CODEX_LAUNCH_PREFLIGHT

@@ -27,7 +27,6 @@ import {
   topodSlotDir,
   resolveTopodSlotIdentity,
   slotLiveness,
-  type TopodSlotIdentity,
   type TopodSlotOptions
 } from '../activation/topod-recovery-slot'
 
@@ -217,9 +216,10 @@ async function wakeAfterPrior(
       if (!mayLaunch()) {
         return { outcome: 'launch-refused' }
       }
-      const identity = await resolveTopodSlotIdentity(options, active)
-      onStarting()
-      return { outcome: 'started', readiness: await startRepairingOnce(options, identity) }
+      return {
+        outcome: 'started',
+        readiness: await startRepairingOnce(options, active, onStarting)
+      }
     },
     (): TopodManagedWake => ({ outcome: 'fenced' })
   )
@@ -228,20 +228,23 @@ async function wakeAfterPrior(
 /** Still under the fence, so no other desktop starts or changes this server meanwhile. */
 async function startRepairingOnce(
   options: TopodSlotOptions,
-  identity: TopodSlotIdentity
+  version: string,
+  onStarting: () => void
 ): Promise<ServeReadiness> {
+  const start = async (): Promise<ServeReadiness> => {
+    // The launcher itself may be the file a repair replaced, so its hash is read for each start.
+    const identity = await resolveTopodSlotIdentity(options, version)
+    onStarting()
+    return ensureTopodSlotServing(options, identity)
+  }
   try {
-    return await ensureTopodSlotServing(options, identity)
+    return await start()
   } catch (failure) {
     const { repairAlteredTopodSlot } = await import('./topod-altered-slot-repair')
-    if (!(await repairAlteredTopodSlot(options, identity, failure))) {
+    if (!(await repairAlteredTopodSlot(options, version, failure))) {
       throw failure
     }
-    // The launcher itself may have been the altered file, so its hash is read again.
-    return ensureTopodSlotServing(
-      options,
-      await resolveTopodSlotIdentity(options, identity.version)
-    )
+    return start()
   }
 }
 

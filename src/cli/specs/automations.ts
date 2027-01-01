@@ -99,7 +99,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'topo automations create --name "Daily review" --trigger daily --prompt "Review open changes" --provider codex',
       'topo automations create --name "Weekday triage" --trigger "0 9 * * 1-5" --prompt "Triage issues" --provider claude --repo my-repo',
-      'topo automations create --name "PR review" --trigger hourly --precheck "gh pr list --json number -q .[0].number" --prompt "Review requested PRs" --provider codex',
+      'topo automations create --name "PR review" --trigger hourly --precheck "gh pr list --search review-requested:@me --limit 1 --json number --jq first//error" --prompt "Review requested PRs" --provider codex',
       'topo automations create --name "Docs pass" --trigger daily --prompt "Tidy the docs" --provider claude --extra-agent-args="--model opus --effort high --add-dir docs"',
       'topo automations create --name "Nora\'s reply in #topo" --bot ranger --once --by <deadline, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Tell me what Nora said; if the deadline came first, remind me he hasn\'t replied" --on "slack.message subject=<thread link> from=@nora"',
       'topo automations create --name "Stretch break" --bot ranger --once --by <now plus 10 minutes, as YYYY-MM-DDTHH:MM:SS±HH:MM> --prompt "Remind me to stretch"',

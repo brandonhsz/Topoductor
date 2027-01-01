@@ -73,6 +73,8 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
 
 /** Methods in namespaces that also hold allowed methods, each reviewed and refused. */
 export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
+  'customCliAgent.launch',
+  'customAcpAgent.launch',
   'project.update',
   'projectGroup.create',
   'projectGroup.update',

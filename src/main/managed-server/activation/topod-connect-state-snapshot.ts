@@ -38,7 +38,7 @@ export type TopodConnectStateSnapshot = {
   fenceOpen: boolean
 }
 
-export type TopodConnectStateTarget = {
+type TopodConnectStateTarget = {
   conn: TopodHostTransport
   host: RemoteHostPlatform
   signal?: AbortSignal
@@ -109,7 +109,7 @@ export function parseTopodConnectState(output: string): TopodConnectStateSnapsho
     : null
 }
 
-export type TopodConnectStateRead<S extends TopodConnectStateSnapshot> = {
+type TopodConnectStateRead<S extends TopodConnectStateSnapshot> = {
   command: (target: TopodConnectStateTarget) => string
   parse: (output: string) => S | null
 }

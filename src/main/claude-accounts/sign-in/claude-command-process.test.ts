@@ -1,3 +1,4 @@
+import type * as ProcessHost from '@topo/process-host'
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,6 +23,9 @@ const { spawnProcess, resolveClaudeCommand, readExitCode } = vi.hoisted(() => ({
 }))
 
 vi.mock('@topo/process-host', () => ({ spawnProcess }))
+vi.mock('../../runtime/agent-session/environment/structured-agent-shell-environment', () => ({
+  refreshHostAgentBaseEnvironmentAfterMiss: async () => {}
+}))
 vi.mock('../../codex-cli/command', () => ({ resolveClaudeCommand }))
 vi.mock('../../providers/shell-launch/windows/windows-interactive-login-spawn', () => ({
   buildWindowsHostInteractiveLoginSpawn: () => ({
@@ -36,9 +40,11 @@ vi.mock('../../providers/shell-launch/windows/windows-interactive-login-spawn', 
   })
 }))
 
+import { noteLaunchReleasesRecorded } from '../../managed-agent-cli/managed-agent-cli-registry'
 import { signInReason } from '../../telemetry/sign-in-failure'
 import { runClaudeCommandProcess } from './claude-command-process'
 
+const host = await vi.importActual<typeof ProcessHost>('@topo/process-host')
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
 const roots: string[] = []
 
@@ -377,7 +383,7 @@ describe('Claude host sign-in network', () => {
       Object.defineProperty(process, 'platform', { configurable: true, value: 'linux' })
       vi.stubEnv('HTTPS_PROXY', 'http://stale.test')
       vi.stubEnv('CLAUDE_CODE_OAUTH_REFRESH_TOKEN', undefined)
-      resolveClaudeCommand.mockReturnValue('claude')
+      resolveClaudeCommand.mockReturnValue('/bin/claude')
       spawnProcess.mockImplementationOnce(() => {
         const child = Object.assign(new EventEmitter(), {
           stdout: new EventEmitter(),
@@ -407,6 +413,47 @@ describe('Claude host sign-in network', () => {
       })
       expect(env.HTTPS_PROXY).toBe(httpProxyUrl)
       expect(env.CLAUDE_CODE_OAUTH_REFRESH_TOKEN).toBeUndefined()
+    }
+  )
+
+  it
+    .skipIf(process.platform === 'win32')
+    .each(['claude', '/proc/topo-agent-cli-installed-only-on-windows/claude'])(
+    'launches a new shell PATH install with a separate runtime and refreshed proxy after missing %s',
+    async (missing) => {
+      const home = mkdtempSync(join(tmpdir(), 'account cli '))
+      try {
+        noteLaunchReleasesRecorded()
+        vi.stubEnv('PATH', home)
+        const bin = join(home, 'new bin')
+        const runtime = join(home, 'new runtime')
+        mkdirSync(bin)
+        mkdirSync(runtime)
+        writeFileSync(join(bin, 'claude'), '#!/usr/bin/env probe-node\n', { mode: 0o755 })
+        writeFileSync(
+          join(runtime, 'probe-node'),
+          '#!/bin/sh\nprintf "%s %s %s %s" "$2" "$3" "$HTTPS_PROXY" "$SSL_CERT_FILE"\n',
+          {
+            mode: 0o755
+          }
+        )
+        resolveClaudeCommand.mockReturnValue(missing)
+        spawnProcess.mockImplementationOnce(host.spawnProcess)
+        const result = await runClaudeCommandProcess(['auth', 'login'], folder, 60000, {
+          resolveBaseEnvironment: vi
+            .fn()
+            .mockRejectedValueOnce(new Error('Shell unavailable'))
+            .mockResolvedValue({
+              HOME: home,
+              PATH: `${bin}:${runtime}`,
+              HTTPS_PROXY: 'http://corp:1',
+              SSL_CERT_FILE: '/corp.pem'
+            })
+        })
+        expect(result).toBe('auth login http://corp:1 /corp.pem')
+      } finally {
+        rmSync(home, { recursive: true, force: true })
+      }
     }
   )
 

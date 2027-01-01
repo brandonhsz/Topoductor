@@ -5,6 +5,7 @@ import {
   subscribeHostTopoUpdates,
   type HostTopoUpdate
 } from './host-topo-update'
+import { isHostTopoUpdateWaiting, subscribeHostTopoUpdateWaiting } from './host-topo-update-run'
 
 /** The version a restart the phone asked for is heading to, while the computer is away. */
 export function useHostTopoRestartingTo(key: string): string | null {
@@ -28,6 +29,16 @@ export function useDueHostTopoUpdateKeys(
 export function useHostTopoUpdate(key: string): HostTopoUpdate {
   const snapshot = (): HostTopoUpdate => readHostTopoUpdateState(key)
   return useSyncExternalStore(useKeySubscription(key), snapshot, snapshot)
+}
+
+/** Whether this update's restart waits until nothing it would stop is running. */
+export function useHostTopoUpdateWaiting(key: string): boolean {
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeHostTopoUpdateWaiting(key, listener),
+    [key]
+  )
+  const waiting = (): boolean => isHostTopoUpdateWaiting(key)
+  return useSyncExternalStore(subscribe, waiting, waiting)
 }
 
 function useKeySubscription(key: string): (listener: () => void) => () => void {

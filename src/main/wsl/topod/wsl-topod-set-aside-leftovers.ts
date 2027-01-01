@@ -2,13 +2,14 @@
 import {
   wslHostStatusDetailText,
   type WslHostCopyParams,
-  type WslHostCodedText,
   type WslHostStatusDetailCode
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
 import { TOPOD_LAUNCH_BLOCKED_FOLDER_KEY } from '../../managed-server/install/topod-loopback-owner-gone-script'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
+import { WslSetAsideRefusedError } from './wsl-set-aside-refused-error'
+export { offersSetAsideLeftovers, WslSetAsideRefusedError } from './wsl-set-aside-refused-error'
 
 /** Every launch of this one deploy may set the last server's files aside, under the guard's lock. */
 export function withLeftoversSetAside<T extends TopodHostTransport>(
@@ -16,25 +17,6 @@ export function withLeftoversSetAside<T extends TopodHostTransport>(
   { setAsideLeftovers }: { setAsideLeftovers?: boolean }
 ): T {
   return setAsideLeftovers ? Object.create(conn, { topodSetAsideLeftovers: { value: true } }) : conn
-}
-
-/** A set-aside connect the guard refused; `cause` keeps the refusal for retry ladders. */
-export class WslSetAsideRefusedError extends Error {
-  constructor(
-    readonly coded: WslHostCodedText,
-    cause: unknown
-  ) {
-    super(coded.text, { cause })
-    this.name = 'WslSetAsideRefusedError'
-  }
-}
-
-/** Topo couldn't tell whether an earlier server stopped (or a set-aside try said why): offer the button. */
-export function offersSetAsideLeftovers(error: unknown): boolean {
-  return (
-    error instanceof WslSetAsideRefusedError ||
-    /^[FU]:UNKNOWN(:|$)/u.test(topodLaunchBlockedCause(error)?.reason ?? '')
-  )
 }
 
 /** A set-aside connect's failure in words the user can act on; any other failure is unchanged. */

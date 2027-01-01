@@ -9,7 +9,7 @@ import { writeSecureFile } from '#shared/secure-storage/secure-file'
 import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import type { TopodDaemonRetirement } from '../daemon/topod-daemon-retirement'
 
-export function topodWslHolderReleasePath(userDataPath: string): string {
+function topodWslHolderReleasePath(userDataPath: string): string {
   return join(userDataPath, TOPOD_WSL_HOLDER_RELEASE_FILENAME)
 }
 

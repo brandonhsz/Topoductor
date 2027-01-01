@@ -45,7 +45,11 @@ export type CommitMessagePlanInput = {
   /** Default POSIX escapes; use literal backslashes only for known native-Windows execution, where they separate paths (#11375). */
   backslash?: CommandTemplateBackslash
   model: string
+  /** Let the CLI use its own configured default model instead of passing Topo's fallback `--model`. */
+  omitDefaultModel?: boolean
   thinkingLevel?: string
+  /** `thinkingLevel` is Topo's own default, so `omitDefaultModel` drops it too; a picked effort stays. */
+  usesTopoDefaultEffort?: boolean
   customAgentCommand?: string
   agentCommandOverride?: string
   agentArgs?: string
@@ -176,8 +180,9 @@ export function planCommitMessageGeneration(
   const baseArgs = spec.buildArgs({
     ...options,
     prompt: argvPrompt,
-    model: input.model,
-    thinkingLevel: input.thinkingLevel,
+    model: input.omitDefaultModel ? '' : input.model,
+    thinkingLevel:
+      input.omitDefaultModel && input.usesTopoDefaultEffort ? undefined : input.thinkingLevel,
     toolFree: input.toolFree,
     systemPrompt: input.systemPrompt,
     userArgs: [...prefixArgs, ...recipeArgs]

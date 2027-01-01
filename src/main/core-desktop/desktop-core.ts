@@ -57,6 +57,7 @@ export class DesktopCore {
   repoMaintenanceShutdown: Promise<void> = Promise.resolve()
   watcherShutdownDone = false
   automations: AutomationServiceHandle | null = null
+  stopDailyUsageTelemetry: (() => void) | null = null
   pluginService: PluginService | null = null
   // Not yet reintroduced after the Orca plugin catalog removal (#110); always null today, kept so
   // the lazy plugin-startup disposal path below has somewhere safe to clear on an aborted init.

@@ -19,9 +19,9 @@ export function sentRequestHeading(purpose: BotRequestCard['purpose']): 'asked' 
   return purpose === 'question' ? 'asked' : 'handedTo'
 }
 
-type BotRequestCardDot = 'done' | 'interrupted' | 'permission' | 'working'
+export type BotRequestCardDot = 'done' | 'interrupted' | 'permission' | 'working'
 
-type BotRequestCardView = {
+export type BotRequestCardView = {
   heading: string
   /** The subject when sent, else why Topo didn't send it. */
   line: string

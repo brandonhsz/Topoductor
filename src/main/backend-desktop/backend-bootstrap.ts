@@ -53,14 +53,16 @@ export function captureBackendBootstrap(): void {
 }
 
 /** Carries main's identity, so the backend can tell main's death from a reused pid. */
+// oxlint-disable-next-line max-params -- upstream Orca's signature; kept to ease syncs
 export function sendBackendBootstrap(
   child: UtilityProcess,
   port: MessagePortMain,
   isCurrent: () => boolean,
   role: BackendSupervisorRole,
-  readWindowRestore: BackendSupervisorOptions['readWindowRestore'],
+  options: BackendSupervisorOptions | undefined,
   onFailure: () => void,
-  windowRestoresTerminals: boolean
+  windowRestoresTerminals: boolean,
+  coreReadyAt?: number
 ): () => void {
   const restartElevatedTerminals =
     role === 'runtime' && !hasBootstrappedRuntime && hasPendingElevatedTerminalRestart()
@@ -103,9 +105,12 @@ export function sendBackendBootstrap(
                 desktopPid: process.pid,
                 topoRootTrace: topoRootTraceAtEntry(),
                 systemPrefersDark: nativeTheme.shouldUseDarkColors,
-                windowRestore: readWindowRestore?.(),
+                terminalViewAttributes: options?.readTerminalViewAttributes?.(),
+                windowRestore: options?.readWindowRestore?.(),
                 windowRestoresTerminals,
-                sshHolds: backendSshHolds
+                coreReadyAt,
+                sshHolds: backendSshHolds,
+                pluginShortcuts: options?.readPluginShortcuts?.()
               }
             : {}),
           ...(role === 'runtime' && hasBootstrappedRuntime ? { backendRestarted: true } : {}),

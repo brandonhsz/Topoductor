@@ -26,6 +26,7 @@ export type CodexLoginSpawnRequest = {
 }
 
 export type CodexLoginSessionDependencies = {
+  configuredCommand?: string
   resolveBaseEnvironment?: () => Promise<Record<string, string>>
   proxyEnv: Record<string, string>
   copyLink?: boolean
@@ -39,8 +40,8 @@ export type CodexLoginSessionDependencies = {
   setCancel: (cancel: () => boolean) => void
   /** The browser link codex printed, published as soon as it is complete. */
   onAuthUrl: (url: string) => void
-  /** Opens a WSL login's link on this computer; absent where Topo cannot open one. */
-  openWslAuthUrl?: ((url: string) => void) | null
+  /** Opens the login link on this computer; absent where Topo cannot open one. */
+  openAuthUrl?: ((url: string) => void) | null
   /** Runs `codex login --device-auth` for a person on another device. */
   deviceAuth?: { onPrompt: (prompt: { url: string; userCode: string }) => void }
 }

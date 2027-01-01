@@ -20,6 +20,7 @@ import {
   resolveTopoInternalChildName
 } from '#shared/runtime/topod-internal-child'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
+import { removeTopoVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { hostMallocTunablesDaemonEnv } from '../../memory/host-malloc-tunables'
 import {
   appImageDaemonIdentityPath,
@@ -265,6 +266,7 @@ export function spawnDaemonChildProcess(
   }
   // Every PTY inherits this environment (#21119).
   removeChromiumDisabledSessionBus(daemonEnv)
+  removeTopoVirtualDisplayEnv(daemonEnv)
   // Use durable cwd: detached daemons outlive their dev worktrees.
   // Detach from Electron; ignore stdout to allow exit and pipe stderr for startup failures.
   const childOptions: Pick<ForkSpec, 'cwd' | 'detached' | 'stdio'> = {

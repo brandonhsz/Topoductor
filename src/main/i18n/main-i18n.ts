@@ -1,4 +1,5 @@
 import { getSystemLanguageDetection } from './system-language'
+import { setMainLanguageTag } from './main-language-tag'
 import type { i18n as I18nInstance } from 'i18next'
 
 import { createTopoI18n } from '#shared/i18n/topo-i18n-instance'
@@ -34,6 +35,7 @@ const topoI18n = createTopoI18n({
 })
 
 export const mainI18n: I18nInstance = topoI18n.i18n
+mainI18n.on('languageChanged', setMainLanguageTag)
 export const translateMain = topoI18n.translate
 export const setMainPluginLanguagePacks = topoI18n.setPluginLanguagePacks
 

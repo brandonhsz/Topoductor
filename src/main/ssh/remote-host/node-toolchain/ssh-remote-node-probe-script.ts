@@ -10,12 +10,15 @@ topo_dotfile_dirs() {
   do
     [ -r "$topo_file" ] || continue
     topo_dir_from_file=$(sed -n "s/^[[:space:]]*export[[:space:]][[:space:]]*$topo_var_name[[:space:]]*=[[:space:]]*//p; s/^[[:space:]]*$topo_var_name[[:space:]]*=[[:space:]]*//p" "$topo_file" | tail -n 1)
+    topo_single_quoted=no
     case "$topo_dir_from_file" in
       \\"*\\") topo_dir_from_file=\${topo_dir_from_file#\\"}; topo_dir_from_file=\${topo_dir_from_file%%\\"*} ;;
-      \\'*\\') topo_dir_from_file=\${topo_dir_from_file#\\'}; topo_dir_from_file=\${topo_dir_from_file%%\\'*} ;;
+      \\'*\\') topo_single_quoted=yes; topo_dir_from_file=\${topo_dir_from_file#\\'}; topo_dir_from_file=\${topo_dir_from_file%%\\'*} ;;
       *) topo_dir_from_file=\${topo_dir_from_file%%[[:space:]]*} ;;
     esac
     case "$topo_dir_from_file" in
+      '\${XDG_DATA_HOME}'*) [ "$topo_single_quoted" = yes ] || topo_dir_from_file="\${XDG_DATA_HOME:-$HOME/.local/share}\${topo_dir_from_file#*\\}}" ;;
+      '\${HOME}'*) [ "$topo_single_quoted" = yes ] || topo_dir_from_file="$HOME\${topo_dir_from_file#*\\}}" ;;
       '$XDG_DATA_HOME'*) topo_dir_from_file="\${XDG_DATA_HOME:-$HOME/.local/share}\${topo_dir_from_file#'$XDG_DATA_HOME'}" ;;
       '$HOME'*) topo_dir_from_file="$HOME\${topo_dir_from_file#'$HOME'}" ;;
       "~/"*) topo_dir_from_file="$HOME/\${topo_dir_from_file#\\~/}" ;;

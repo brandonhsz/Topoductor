@@ -13,7 +13,7 @@ import {
 } from './topod-migration-request'
 
 /** Unlike migration-unsupported, this refusal cannot prove no earlier stage exists. */
-export const TOPOD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
+const TOPOD_MIGRATION_DESTINATION_ABORT_BY_REFERENCE_UNSUPPORTED =
   'topod_migration_destination_abort_by_reference_unsupported:Update Topo on this host to cancel this move.'
 
 /** Abort by manifest identity when the full request cannot fit the sealed frame. */

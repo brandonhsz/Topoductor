@@ -75,7 +75,7 @@ export function workspace(input: {
   }
 }
 
-const FLAKY_WORKSPACE = workspace({
+export const FLAKY_WORKSPACE = workspace({
   repoId: TOPO_REPO,
   repo: 'topo',
   name: 'fix-flaky-scrollback-test',

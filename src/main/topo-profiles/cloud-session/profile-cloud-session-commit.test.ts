@@ -82,6 +82,7 @@ import {
 import { readFreshTopoCloudSession, settleCloudSessions } from './profile-cloud-session-refresh'
 import { onTopoCloudSessionInvalidated } from './profile-cloud-session-invalidation'
 import {
+  clearMemoryCloudSession,
   clearTopoCloudSession,
   getTopoCloudSessionPath,
   loadDesktopSession,
@@ -197,6 +198,52 @@ describe('commitExchangedCloudSession', () => {
     expect((await revokedTokens()).sort()).toEqual(['a-token', 'b-token'])
   })
 
+  it('allows only the linked account to reconnect while a legacy sealed session remains', async () => {
+    vi.stubEnv('TOPO_CLOUD_API_URL', 'https://auth.example.test')
+    vi.stubEnv('TOPO_CLOUD_CLIENT_ID', 'client-sample')
+    const legacy = sessionFromExchange(exchangeFor('user-a', 'legacy-a'))
+    delete legacy.identity
+    saveTopoCloudSession(profileId, userDataPath, legacy)
+    const path = getTopoCloudSessionPath(profileId, userDataPath)
+    const saved = readFileSync(path)
+    clearMemoryCloudSession(profileId, userDataPath)
+    const secrets = getSecretStore()
+    setSecretStore({
+      ...secrets,
+      isEncryptionAvailable: () => false,
+      encryptStringAsync: async (value) => secrets.encryptString(value),
+      decryptStringAsync: async (value) => secrets.decryptString(value)
+    })
+    await loadDesktopSession(profileId, userDataPath)
+    expect(getCurrentTopoProfileAuthStatus(userDataPath)).toMatchObject({
+      state: 'reconnect-required',
+      cloud: { userId: 'user-a' }
+    })
+    expect((await commit(exchangeFor('user-b', 'other'))).status).toBe('refused')
+    expect(readFileSync(path).equals(saved)).toBe(true)
+    const relink = exchangeFor('user-a', 'failed')
+    relink.cloud.cloudProfileId = 'another-profile'
+    cleanup.failBeforeIndex = true
+    expect(await commit(relink)).toMatchObject({
+      status: 'refused',
+      error: 'EIO: i/o error'
+    })
+    expect(readFileSync(path).equals(saved)).toBe(true)
+    expect(storedRefreshToken()).toBeNull()
+    cleanup.failBeforeIndex = false
+    expect((await commit(exchangeFor('user-a', 'new-token'))).status).toBe('committed')
+    expect(readCloudSession(profileId, userDataPath)).toMatchObject({
+      persistence: 'memory-only',
+      session: { refreshToken: 'new-token' }
+    })
+    expect((await commit(exchangeFor('user-b', 'second'))).status).toBe('refused')
+    expect(storedRefreshToken()).toBe('new-token')
+    expect(readFileSync(path).equals(saved)).toBe(true)
+    await signOutCurrentTopoProfile(userDataPath)
+    expect((await commit(exchangeFor('user-b', 'after-signout'))).status).toBe('committed')
+    expect((await commit(exchangeFor('user-c', 'no-file'))).status).toBe('committed')
+  })
+
   it('retries a failed session load before revoking the saved account on sign-out', async () => {
     vi.stubEnv('TOPO_CLOUD_API_URL', 'https://example.invalid')
     vi.stubEnv('TOPO_CLOUD_CLIENT_ID', 'client-sample')
@@ -215,6 +262,30 @@ describe('commitExchangedCloudSession', () => {
     expect((await loadDesktopSession(profileId, userDataPath))?.status).toBe('unreadable')
     expect((await signOutCurrentTopoProfile(userDataPath)).auth.state).toBe('local')
     expect(await revokedTokens()).toEqual(['a-token'])
+  })
+
+  it('does not restore a temporary session when sign-out never reached the desktop', async () => {
+    clearTopoCloudSession(profileId, userDataPath)
+    let retained: string | null = null
+    setSecretStore({
+      ...getSecretStore(),
+      isEncryptionAvailable: () => false,
+      encryptStringAsync: async () => {
+        throw new Error('no keyring')
+      },
+      sessionMemory: {
+        read: async () => retained,
+        write: async (_, value) => {
+          retained = value
+        },
+        delete: () => {}
+      }
+    })
+    expect((await commit(exchangeFor('user-b', 'b-token'))).status).toBe('committed')
+    expect(retained).toContain('b-token')
+    await signOutCurrentTopoProfile(userDataPath)
+    expect(retained).toContain('b-token')
+    expect((await loadDesktopSession(profileId, userDataPath))?.status).toBe('missing')
   })
 
   it('retains the rotation across a lost sealing reply without writing plaintext', async () => {

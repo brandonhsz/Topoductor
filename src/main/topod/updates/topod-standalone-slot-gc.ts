@@ -76,7 +76,7 @@ async function readSlotRuntimePins(
   return [...pins]
 }
 
-export type StandaloneTopodGcResult =
+type StandaloneTopodGcResult =
   | { state: 'collected' }
   /** Nothing was removed because something live could not be tied to a slot. */
   | { state: 'blocked'; reason: string }

@@ -5,14 +5,16 @@ import { Fragment, memo, useCallback, useState } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
 import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
 import { AgentAgedPressable, AgentRelativeTime } from './presentation/AgentRelativeTime'
-import { AgentSpinner, type AgentSpinnerStatus } from './presentation/AgentSpinner'
+import { AgentSpinner } from './presentation/AgentSpinner'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
 import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
 import { hostBotsKey } from '../bots/core/host-bots-read'
+import { LitRow } from '../components/list/LitRow'
 import { PressWash } from '../components/list/PressWash'
 import { SwipeRowActions } from '../components/list/SwipeRowActions'
 import { HOME_ROW_TEXT_INSET, homeListStylesSheet } from '../home/home-list-styles'
+import { useIsBeside } from '../navigation/open-beside'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { triggerMediumImpact } from '../platform/haptics/haptics'
 import { spacing, type } from '../theme/mobile-theme'
@@ -20,7 +22,7 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { HostProfile } from '../host-catalog/host-profile'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
-import { agentStateLabel, type AgentDotState } from '../worktree/agent-lineage/agent-row-display'
+import { agentStateLabel } from '../worktree/agent-lineage/agent-row-display'
 import {
   isDisclosureOpen,
   toggleDisclosure
@@ -30,21 +32,7 @@ import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
 import type { AgentListSection } from './agent-list-model'
 import { agentStatusGroup, type AgentListRow } from './agent-list-rows'
 import { agentListPreview } from './agent-list-row-text'
-
-// The Home rollup glyph is the list's size; this maps a per-agent state onto its palette.
-const GLYPH_STATUS: Record<AgentDotState, AgentSpinnerStatus> = {
-  working: 'working',
-  monitoring: 'monitoring',
-  blocked: 'blocked',
-  waiting: 'waiting',
-  permission: 'permission',
-  failed: 'failed',
-  done: 'done',
-  interrupted: 'interrupted',
-  unconfirmed: 'unconfirmed',
-  idle: 'inactive',
-  unverifiable: 'inactive'
-}
+import { agentRowGlyph } from './agent-row-glyph'
 
 export const WORKER_INDENT = 22
 const TOGGLE_HIT_SLOP = { top: 10, bottom: 10, left: 12, right: 12 } as const
@@ -227,6 +215,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   const hasDetail = Boolean(stateWord || shownPreview)
   const actionsLabel = t('agents.list.actions', 'Actions for {{title}}', { title })
   const unread = row.unread === true
+  const beside = useIsBeside(props.host?.id, row.entry.worktreeId, agent.paneKey)
   return (
     <SwipeRowActions
       leading={
@@ -267,7 +256,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
               importantForAccessibility="no-hide-descendants"
             >
               <AgentSpinner
-                status={row.stale && props.staleStateEmpty ? null : GLYPH_STATUS[row.dotState]}
+                status={row.stale && props.staleStateEmpty ? null : agentRowGlyph(row)}
                 visibilityKey={props.visibilityKey}
                 largeQuestion
               />
@@ -359,6 +348,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
             accessibilityState={
               props.workersOpen === undefined ? undefined : { expanded: props.workersOpen }
             }
+            aria-current={beside || undefined}
             accessibilityActions={[
               { name: 'longpress', label: actionsLabel },
               ...(workersAction ? [workersAction] : [])
@@ -381,6 +371,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
           >
             {({ pressed }) => (
               <>
+                {beside ? <LitRow onGroup /> : null}
                 {pressed ? <PressWash /> : null}
                 {rowContent}
               </>

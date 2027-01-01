@@ -5,6 +5,7 @@ import type { TopoCloudCapabilities } from './topo-cloud-capabilities'
 import type { TopoManagedAuthGateState } from './topo-managed-policy'
 
 export const TOPO_PROFILE_INDEX_SCHEMA_VERSION = 1
+export const MAX_MEMORY_CLOUD_SESSIONS = 64
 export const DEFAULT_LOCAL_TOPO_PROFILE_ID = 'local-default'
 export const DEFAULT_LOCAL_TOPO_PROFILE_NAME = 'Personal'
 export {

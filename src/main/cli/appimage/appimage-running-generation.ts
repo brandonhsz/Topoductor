@@ -3,7 +3,7 @@ import { isAbsolute, join } from 'node:path'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 
 export const TOPO_APPIMAGE_GENERATION_ROOT_ENV = 'TOPO_APPIMAGE_GENERATION_ROOT'
-export const TOPO_APPIMAGE_APP_VERSION_ENV = 'TOPO_APPIMAGE_APP_VERSION'
+const TOPO_APPIMAGE_APP_VERSION_ENV = 'TOPO_APPIMAGE_APP_VERSION'
 
 type RunningAppImageGeneration = { rootPath: string; appVersion: string }
 

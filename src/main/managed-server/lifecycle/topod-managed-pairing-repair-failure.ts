@@ -1,4 +1,4 @@
-export const TOPOD_PAIRING_REPAIR_FAILED_CODE = 'topod_pairing_repair_failed'
+const TOPOD_PAIRING_REPAIR_FAILED_CODE = 'topod_pairing_repair_failed'
 
 export class TopodManagedPairingRepairFailedError extends Error {
   readonly code = TOPOD_PAIRING_REPAIR_FAILED_CODE

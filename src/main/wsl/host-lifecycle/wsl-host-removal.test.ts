@@ -8,7 +8,7 @@ import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../topod/wsl-topod-host-user'
 import { createWslTopodHostTransport } from '../topod/wsl-topod-host-transport'
-import { decommissionWslHostTopod } from './wsl-host-server-stop'
+import { decommissionWslHostTopod, stopWslHostServer } from './wsl-host-server-stop'
 import { WslDistroReplacedError } from '../topod/wsl-topod-replaced-distro'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 
@@ -162,6 +162,60 @@ describe('removing a WSL host whose server Topo cannot reach', () => {
     )
     expect(started).toBe(1)
     transport.dispose()
+  })
+
+  it.each([
+    {
+      name: 'a kept chat',
+      refuseFirstFor: 'remove' as const,
+      counts: [{ liveSessions: 2, liveRelays: 1 }]
+    },
+    {
+      name: 'a kept chat that later counts miss',
+      refuseFirstFor: 'remove' as const,
+      counts: [{ liveSessions: 2, liveRelays: 1 }, { liveSessions: null }]
+    },
+    {
+      name: 'a kept chat found after a failed count',
+      refuseFirstFor: 'remove' as const,
+      counts: [
+        { liveSessions: null, answered: true as const },
+        { liveSessions: 2, liveRelays: 1, answered: true as const }
+      ]
+    },
+    {
+      name: 'an unanswered count before a restart',
+      refuseFirstFor: 'restart' as const,
+      counts: [{ liveSessions: null }]
+    }
+  ])('ends no terminal when $name keeps the server from stopping', async (stopCase) => {
+    const { name, refuseFirstFor, counts } = stopCase
+    const ended: string[] = []
+    let reads = 0
+    const stop = await stopWslHostServer({
+      peerDesktops: async () => ({ kind: 'none' }),
+      endTerminals: async () => {
+        ended.push(name)
+        return []
+      },
+      census: async () => ({
+        ...counts[Math.min(reads++, counts.length - 1)],
+        startedSinceActivation: 0,
+        daemonProtocolVersion: null
+      }),
+      refuseFirstFor,
+      sleep: async () => {},
+      servingRuntimeId: async () => 'runtime',
+      closeBridge: async () => {},
+      decommission: async () => ({
+        outcome: 'refused',
+        verdict: 'live',
+        code: 'topod_decommission_terminals_running',
+        reason: 'refused'
+      })
+    })
+    expect(stop.stopped).toBe(false)
+    expect(ended).toEqual([])
   })
 
   it('forgets it without contacting the distro', async () => {

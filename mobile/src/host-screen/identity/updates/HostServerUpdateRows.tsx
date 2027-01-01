@@ -25,11 +25,7 @@ import { hasReachedAppVersion } from '#shared/app-lifecycle/identity/app-version
 import { isRemoteServerCurrentButOlderThanClient } from '#shared/remote-runtime/host-updates/remote-server-version-skew'
 import {
   discardHostTopoUpdate,
-  downloadHostTopoUpdate,
-  prepareHostTopoUpdateSheet,
   readHostTopoUpdateState,
-  recheckHostTopoUpdate,
-  restartHostTopoUpdate,
   settleHostTopoUpdate,
   type HostTopoUpdate
 } from './host-topo-update'
@@ -38,7 +34,12 @@ import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
 import { hostTopoUpdateKey } from './host-topo-update-transport'
 import { offeredTopoVersion } from './host-topo-update-snapshot'
-import { useDueHostTopoUpdateKeys, useHostTopoUpdate } from './use-host-topo-update'
+import { hostTopoUpdateSheetActions, openHostTopoUpdate } from './host-topo-update-run'
+import {
+  useDueHostTopoUpdateKeys,
+  useHostTopoUpdate,
+  useHostTopoUpdateWaiting
+} from './use-host-topo-update'
 import {
   environmentIdOf,
   relaysServerUpdates,
@@ -101,6 +102,7 @@ function RelayedServerRow(props: {
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
+  const waiting = useHostTopoUpdateWaiting(props.updateKey)
   const installed = props.update.snapshot?.appVersion ?? ''
   const offered = offeredTopoVersion(props.update.snapshot)
   const latest =
@@ -149,7 +151,7 @@ function RelayedServerRow(props: {
       title={props.host.label}
       leading={<Server size={18} color={colors.textPrimary} />}
       subtitle={t('host.updates.versions', '{{installed}} → {{latest}}', { installed, latest })}
-      {...hostTopoUpdateRowValue(props.update, t, colors)}
+      {...hostTopoUpdateRowValue(props.update, t, colors, waiting)}
       disabled={!props.online}
       onPress={() => props.onOpenSheet(props.updateKey, props.host.label)}
     />
@@ -357,13 +359,14 @@ export function useHostServerUpdates(props: {
   const dueHosts = listed.filter((host) => due.has(keyOf(host)))
   const [open, setOpen] = useState<{ key: string; name: string } | null>(null)
   const sheetUpdate = useHostTopoUpdate(open?.key ?? '')
+  const sheetWaiting = useHostTopoUpdateWaiting(open?.key ?? '')
   const openSheet = (key: string, name: string) => {
     // A failure the server has since moved past would hide the newer offer this row shows.
     if (failureReached(readHostTopoUpdateState(key))) {
       discardHostTopoUpdate(key)
     }
     setOpen({ key, name })
-    prepareHostTopoUpdateSheet(connections, key, name)
+    openHostTopoUpdate(connections, key, name)
   }
   const close = () => {
     if (open && sheetUpdate.entry?.phase === 'updated') {
@@ -404,9 +407,8 @@ export function useHostServerUpdates(props: {
         clientVersion={props.computerVersion}
         clientName={props.computerName}
         onClose={close}
-        onDownload={() => open && void downloadHostTopoUpdate(connections, open.key, open.name)}
-        onRecheck={() => open && void recheckHostTopoUpdate(connections, open.key, open.name)}
-        onRestart={() => open && void restartHostTopoUpdate(connections, open.key)}
+        waiting={sheetWaiting}
+        {...hostTopoUpdateSheetActions(connections, open?.key ?? '', open?.name ?? '')}
       />
     )
   }

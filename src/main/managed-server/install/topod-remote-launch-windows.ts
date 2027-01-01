@@ -27,7 +27,7 @@ import {
 import { topodManagedLaunchEnv, type TopodLaunchSpec } from './topod-remote-launch'
 import { TOPOD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../topod/diagnostics/topod-host-unavailable'
 
-export class TopodWindowsLaunchRefusedError extends Error {
+class TopodWindowsLaunchRefusedError extends Error {
   readonly code = TOPOD_WINDOWS_LAUNCH_REFUSED_CODE
   constructor(reason: string) {
     super(

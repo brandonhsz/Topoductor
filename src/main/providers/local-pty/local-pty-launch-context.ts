@@ -12,6 +12,8 @@ const PANE_IDENTITY_ENV_KEYS = [
   'TOPO_TAB_ID',
   'TOPO_WORKTREE_ID',
   'TOPO_AGENT_LAUNCH_TOKEN',
+  'TOPO_CUSTOM_CLI_AGENT_ID',
+  'TOPO_CUSTOM_CLAUDE_OWN_LOGIN',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
   // Per-viewer: a Topo started from a remote viewer's pane must not mark its own local panes.
@@ -61,9 +63,7 @@ export function normalizeLocalCallerSessionId(
   return !requested || (!allowNumeric && isLocalCounterPtyId(requested)) ? null : requested
 }
 
-export function normalizeForegroundProcessName(
-  processName: string | null | undefined
-): string | null {
+function normalizeForegroundProcessName(processName: string | null | undefined): string | null {
   const trimmed = processName?.trim().replace(/^["']|["']$/g, '') ?? ''
   return !trimmed || trimmed === 'xterm-256color' ? null : trimmed.split(/[\\/]/).pop() || null
 }

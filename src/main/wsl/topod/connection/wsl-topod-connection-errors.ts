@@ -3,10 +3,10 @@ import { wslDistroHolderKey } from '../../discovery/wsl-distro-holder-record'
 import type { WslTopodLaunch } from '../wsl-topod-launch-contract'
 import { noteQuotedError } from '../../../managed-server/activation/topod-quoted-error'
 import { confirmsRunning } from '../liveness/wsl-topod-liveness-evidence'
-import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-topod-set-aside-leftovers'
+import { offersSetAsideLeftovers, WslSetAsideRefusedError } from '../wsl-set-aside-refused-error'
 import { errorMessage } from '#shared/errors/error-message'
 import { wslHostStatusDetailText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import { WslTopodUnrecordedInstanceError } from '../wsl-topod-instance-adoption'
+import { WslTopodUnrecordedInstanceError } from '../wsl-topod-unrecorded-instance-error'
 import {
   wslConnectFailedStatus,
   type WslTopodConnectionStatus

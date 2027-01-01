@@ -7,7 +7,7 @@ import {
   type WindowsNativeRegistryValue
 } from '../../windows/windows-native-registry'
 
-export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.brandonhsz.topo'
+const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.brandonhsz.topo'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
 export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\Topoductor\\Topo'
 export const LINUX_MANAGED_POLICY_PATH = '/etc/topo/managed-policy.json'
