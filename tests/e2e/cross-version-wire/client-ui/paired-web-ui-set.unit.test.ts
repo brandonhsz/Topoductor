@@ -14,7 +14,7 @@ vi.mock('@/web/runtime/client/web-runtime-session', async (original) => ({
 let older: Pick<typeof UiUpdate, 'parse'>
 beforeAll(async () => {
   const checkout = await release.materializeReleaseCheckout('v1.4.327')
-  expect(checkout.commit).toBe('34283ef696c52425cdcc9b72a966585890ca8aef')
+  expect(checkout.commit).toBe('58765c151291d7cf1dc33752afa9c6b901b6831a')
   const path = 'src/shared/rpc-contract/client-ui/client-ui-params.ts'
   const module = await release.importReleaseCheckoutModule(checkout, path)
   older = release.releaseModuleExport(module, 'UiUpdate')

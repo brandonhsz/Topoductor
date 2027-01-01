@@ -20,7 +20,8 @@ const mocks = vi.hoisted(() => {
   const host = {
     automationRun: vi.fn(),
     observeConversationPublications: vi.fn(),
-    queuedSendAnswer: vi.fn(async () => null)
+    queuedSendAnswer: vi.fn(async () => null),
+    usageLimitContinue: { onDispositionChange: () => () => {}, awaitLimitSwitch: async () => null }
   }
   return { host: { ...host, reads: host } }
 })
