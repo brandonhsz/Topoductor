@@ -33,13 +33,13 @@ function FeedIcon({ size, color, active }: HomeTabIconProps) {
 
 function BotsIcon({ size, color, active }: HomeTabIconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 256 256">
+    <Svg width={size} height={size} viewBox="0 0 24 24">
       {active ? (
         // One evenodd path, so the eyes cut out without a mask id per instance.
         <Path fill={color} fillRule="evenodd" d={BOT_FACE_PATH + BOT_EYES_PATH} />
       ) : (
         <>
-          <Path d={BOT_FACE_PATH} fill="none" stroke={color} strokeWidth={16} />
+          <Path d={BOT_FACE_PATH} fill="none" stroke={color} strokeWidth={1.5} />
           <Path d={BOT_EYES_PATH} fill={color} />
         </>
       )}
