@@ -6,6 +6,9 @@ vi.mock('electron', async (original) => {
   return { ...electron, app: { ...electron.app, isPackaged: true, getVersion: () => '1.0.0' } }
 })
 vi.mock('../topo-profiles/profile-index-store', () => ({ ensureActiveTopoProfile: () => ({}) }))
+vi.mock('./orca-user-data-import-startup', () => ({
+  ensureActiveTopoProfileAfterOrcaImport: async () => ({})
+}))
 vi.mock('../cli/wsl/wsl-cli-registration-reconciliation', () => ({
   reconcileManagedWslCliRegistrations: mocks.reconcile,
   logWslCliReconciliationResults: () => {}
