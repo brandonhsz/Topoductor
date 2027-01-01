@@ -7570,6 +7570,7 @@
       "issueTriage": "Sorunları sınıflandırma",
       "feedbackThemes": "Geri bildirim konuları",
       "statusBrief": "Kısa durum özeti",
+      "personalBrief": "personal-brief",
       "specFormat": "Teknik tanım biçimi",
       "incidentTimeline": "Olay zaman çizelgesi",
       "workspaceHygiene": "Çalışma alanı bakımı",
@@ -7584,6 +7585,7 @@
         "issue-triage": "Etiket ekleyin, yinelenen kayıtları bulun ve eksik yeniden üretme bilgilerini tek bir yorumda isteyin.",
         "feedback-themes": "Geri bildirimleri konularına göre gruplayın, sayıları ve kısa alıntıları ekleyin, mevcut sorunlara bağlantı verin.",
         "status-brief": "Nelerin değiştiğini, hangi işlerin ilerleyemediğini ve neyin karar beklediğini on satırdan kısa bir özette anlatın.",
+        "personal-brief": "Gününüzün sabah özeti, gelenlerin önceliklendirilmesi ve göndermeden ya da ayırtmadan önce sorma.",
         "spec-format": "Tek sayfalık teknik tanım: sorun, karar, kapsam ve açık sorular.",
         "incident-timeline": "Gelişmeleri saatleriyle kaydedin, ardından kişileri suçlamadan süreci açıklayan bir rapor taslağı hazırlayın.",
         "workspace-hygiene": "Bir çalışma alanının tamamlandığı veya terk edildiği nasıl anlaşılır ve kaldırılmadan önce neler kontrol edilir?"
@@ -8733,6 +8735,26 @@
           "meeting-soon": {
             "trigger": "Toplantıdan 15 dakika önce",
             "action": "Hazırlık notu"
+          }
+        }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Kişisel asistanınız: her sabah bir özet ve yalnızca bir şey size ihtiyaç duyduğunda bir mesaj.",
+        "firstChat": "Sizin için neyin önemli olduğunu ve ne zaman rahatsız edilmek istemediğinizi sorar, gelen kutunuzu ve takviminizi kontrol eder ve ilk özetinizi yazar.",
+        "watches": "Gelen kutunuz, takviminiz ve bağladığınız uygulamalar",
+        "does": "Her sabah bir özet yazar, iki saatte bir kontrol eder, yanıt taslakları hazırlar ve bir şey göndermeden, ayırtmadan ya da silmeden önce sorar.",
+        "reports": "Burada, her sabah ve bir şey size ihtiyaç duyar duymaz",
+        "example1": "Günaydın. 11:00’de Ana ile görüşme var; gündemi hazırladım. R2 faturasının son günü cuma.",
+        "example2": "Onayınız gerekiyor: 11:00’i onaylayan Ana’ya yanıt.",
+        "schedules": {
+          "brief": {
+            "when": "Her gün 07:30’da",
+            "what": "Sabah özeti"
+          },
+          "check": {
+            "when": "09:00–21:00 arası, 2 saatte bir",
+            "what": "Size ihtiyaç duyulanları kontrol et"
           }
         }
       },
@@ -10797,5 +10819,73 @@
   "whatsNew": {
     "title": "Yenilikler",
     "page": "Sayfa {{number}}/{{count}}"
+  },
+  "madriguera": {
+    "mode": {
+      "code": "Kod",
+      "madriguera": "Madriguera"
+    },
+    "tabs": {
+      "today": "Bugün",
+      "chat": "Sohbet",
+      "journal": "Etkinlik",
+      "settings": "Ayarlar"
+    },
+    "when": {
+      "tomorrow": "yarın {{time}}",
+      "yesterday": "dün {{time}}"
+    },
+    "today": {
+      "morning": "Günaydın",
+      "afternoon": "İyi günler",
+      "evening": "İyi akşamlar",
+      "onHostChecked": "{{host}} üzerinde · {{when}} kontrol edildi",
+      "onHost": "{{host}} üzerinde",
+      "hostAway": "{{host}} yanıt vermiyor",
+      "latest": "En son",
+      "noMessages": "Henüz yeni bir şey yok",
+      "needsYou": "Onayınızı bekliyor",
+      "nothingWaits": "Sizi bekleyen bir şey yok",
+      "upNext": "Sırada",
+      "ask": "Madriguera’ya sor…"
+    },
+    "away": {
+      "title": "Madriguera duraklatıldı",
+      "line": "{{host}} üzerinde çalışıyor, bu yüzden o bilgisayar geri gelene kadar hiçbir şeyi kontrol edemez. Bildiği son durum bu."
+    },
+    "journal": {
+      "needsYou": "Sizi bekliyor",
+      "working": "Devam ediyor",
+      "planned": "Planlandı",
+      "done": "Bu hafta yapılanlar",
+      "failed": "Tamamlanmadı",
+      "loading": "Madriguera’nın yaptıkları okunuyor…",
+      "empty": "Henüz bir şey yok. İlk özet yarın sabah gelecek."
+    },
+    "settings": {
+      "saveFailed": "Kaydedilemedi",
+      "where": "Nerede çalışıyor",
+      "whereNote": "Madriguera bulutta değil, bilgisayarınızda çalışır. O bilgisayar kapalı ya da uykudayken hiçbir şeyi kontrol edemez.",
+      "away": "Yanıt vermiyor",
+      "elsewhere": "Başka bir bilgisayarda kur",
+      "rhythm": "Ritim",
+      "rhythmNote": "Kontroller arasında yalnızca bir şey size ihtiyaç duyduğunda yazar; gerisi sabah özetini bekler.",
+      "reading": "Zamanlamalar okunuyor…",
+      "noSchedules": "Zamanlama yok",
+      "next": "Sonraki: {{when}}",
+      "off": "Kapalı",
+      "askFirst": "Önce bana sor",
+      "askFirstNote": "Taslakları kendisi hazırlar; e-posta göndermek ya da takviminizi değiştirmek onayınızı bekler.",
+      "send": "E-posta göndermek ve takvimi değiştirmek",
+      "more": "Bağlayıcılar, bellek ve uyarılar",
+      "moreNote": "Madriguera sohbetinin ayarlarında"
+    },
+    "setup": {
+      "origin": "Madriguera, kişisel asistanınız",
+      "lead": "Kişisel asistanınız. Her sabah gününüzün özetini yazar, iki saatte bir gelen kutunuzu ve takviminizi kontrol eder ve yalnızca bir şey size ihtiyaç duyduğunda yazar. Taslakları kendisi hazırlar, bir şey göndermeden ya da ayırtmadan önce sorar.",
+      "where": "Hangi bilgisayarda çalışsın?",
+      "whereNote": "Bulutta değil, orada çalışır: sürekli açık kalan birini seçin. Google’ı ilk sohbette bağlayacaksınız.",
+      "pair": "Bilgisayar bağla"
+    }
   }
 }

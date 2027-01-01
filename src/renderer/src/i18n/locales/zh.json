@@ -32463,6 +32463,26 @@
             "action": "准备笔记"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "你的个人助理：每天早上一份简报，只在有事需要你时才发消息。",
+        "firstChat": "询问你在意什么、什么时候不想被打扰，查看你的收件箱和日历，然后写下第一份简报。",
+        "watches": "你的收件箱、日历和你连接的应用",
+        "does": "每天早上写简报，每两小时检查一次，起草回复，在发送、预订或删除任何内容前先问你。",
+        "reports": "在这里，每天早上，以及有事需要你时立即",
+        "example1": "早上好。11:00 与 Ana 通话，我起草了议程。R2 的账单周五到期。",
+        "example2": "需要你确认：回复 Ana 确认 11:00。",
+        "schedules": {
+          "brief": {
+            "when": "每天上午 7:30",
+            "what": "早间简报"
+          },
+          "check": {
+            "when": "上午 9 点到晚上 9 点，每 2 小时",
+            "what": "检查需要你处理的事"
+          }
+        }
       }
     },
     "new": {
@@ -33372,6 +33392,7 @@
       "issueTriage": "议题分诊",
       "feedbackThemes": "反馈主题归纳",
       "statusBrief": "状态简报",
+      "personalBrief": "personal-brief",
       "specFormat": "规格说明格式",
       "incidentTimeline": "事故时间线",
       "workspaceHygiene": "工作区整理规范",
@@ -33386,6 +33407,7 @@
         "issue-triage": "添加标签、查找重复项，并在一条评论中索取缺失的复现细节",
         "feedback-themes": "将反馈按主题归类，附上数量和简短引述；关联已有议题",
         "status-brief": "变化、受阻、待决策：不到十行的简报",
+        "personal-brief": "每天早上的当日简报、对新消息的分拣，以及发送或预订前先询问。",
         "spec-format": "一页规格说明：问题、决策、范围、待定问题",
         "incident-timeline": "维护带时间戳的时间线，然后起草不追责的事后报告",
         "workspace-hygiene": "工作区何时算已完成或已废弃，以及移除前要检查什么"

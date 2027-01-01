@@ -33096,6 +33096,26 @@
         "reports": "Aqui, antes de cada reunião",
         "watches": "Sua agenda"
       },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Seu assistente pessoal: um resumo toda manhã e uma mensagem só quando algo precisa de você.",
+        "firstChat": "Pergunta o que importa para você e quando não quer ser incomodado, verifica seu e-mail e sua agenda e escreve seu primeiro resumo.",
+        "watches": "Seu e-mail, sua agenda e os apps que você conectar",
+        "does": "Escreve um resumo pela manhã, verifica a cada duas horas, prepara respostas e pergunta antes de enviar, agendar ou apagar algo.",
+        "reports": "Aqui, toda manhã, e assim que algo precisar de você",
+        "example1": "Bom dia. Ligação com a Ana às 11:00; preparei a pauta. A fatura do R2 vence na sexta.",
+        "example2": "Precisa do seu ok: responder à Ana confirmando as 11:00.",
+        "schedules": {
+          "brief": {
+            "when": "Todos os dias às 7:30",
+            "what": "Resumo da manhã"
+          },
+          "check": {
+            "when": "A cada 2 horas, das 9:00 às 21:00",
+            "what": "Verificar o que precisa de você"
+          }
+        }
+      },
       "oncall-handoff": {
         "does": "Resume os alertas e incidentes da semana e lista acompanhamentos abertos.",
         "example1": "12 alertas, 2 incidentes. O alerta de disco em cell-3 disparou 5 vezes.",
@@ -36066,6 +36086,7 @@
         "security-checklist": "Segredos, injeção, verificações de autenticação e padrões inseguros a procurar em uma alteração.",
         "spec-format": "Uma especificação de uma página: problema, decisão, escopo e perguntas em aberto.",
         "status-brief": "Alterado, bloqueado, precisa de uma decisão: um briefing em menos de dez linhas.",
+        "personal-brief": "Um resumo do seu dia pela manhã, triagem do que chega e perguntar antes de enviar ou agendar.",
         "workspace-hygiene": "Quando um espaço de trabalho está concluído ou abandonado, e o que verificar antes de removê-lo."
       },
       "nameWithFolder": "{{name}} ({{folder}})",
@@ -36075,6 +36096,7 @@
       "securityChecklist": "Checklist de segurança",
       "specFormat": "Formato de especificação",
       "statusBrief": "Resumo de status",
+      "personalBrief": "personal-brief",
       "workspaceHygiene": "Manutenção de espaços de trabalho"
     },
     "teamShare": {

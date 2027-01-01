@@ -12,6 +12,14 @@ export const HOME_TABS: readonly HomeTabId[] = [
   'more'
 ]
 
+/** Madriguera's tabs: Chat opens the assistant's Home Chat rather than a pane. */
+export type MadrigueraTabId = 'today' | 'chat' | 'journal' | 'settings'
+
+export const MADRIGUERA_TABS: readonly MadrigueraTabId[] = ['today', 'chat', 'journal', 'settings']
+
+/** Any tab the bar shows, in either Home mode. */
+export type HomeBarTabId = HomeTabId | MadrigueraTabId
+
 /** The desktop sections More opens in its place, each with a back to the list. */
 export type HomeMoreSectionId =
   | 'usage'

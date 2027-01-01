@@ -32803,6 +32803,26 @@
             "action": "Vorbereitungsnotizen"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Dein persönlicher Assistent: morgens ein Überblick, sonst nur eine Nachricht, wenn etwas dich braucht.",
+        "firstChat": "Fragt, was dir wichtig ist und wann du nicht gestört werden willst, prüft Posteingang und Kalender und schreibt deinen ersten Überblick.",
+        "watches": "Dein Posteingang, dein Kalender und die Apps, die du verbindest",
+        "does": "Schreibt morgens einen Überblick, prüft alle zwei Stunden, entwirft Antworten und fragt, bevor es etwas sendet, bucht oder löscht.",
+        "reports": "Hier, jeden Morgen und sobald etwas dich braucht",
+        "example1": "Guten Morgen. 11:00 Call mit Ana; ich habe die Agenda entworfen. Die R2-Rechnung ist am Freitag fällig.",
+        "example2": "Braucht dein Okay: Antwort an Ana, die 11:00 bestätigt.",
+        "schedules": {
+          "brief": {
+            "when": "Täglich um 7:30 Uhr",
+            "what": "Morgenüberblick"
+          },
+          "check": {
+            "when": "Alle 2 Stunden, 9 bis 21 Uhr",
+            "what": "Prüfen, was dich braucht"
+          }
+        }
       }
     },
     "options": {
@@ -35153,6 +35173,7 @@
       "issueTriage": "Issues sichten",
       "feedbackThemes": "Feedback-Themen",
       "statusBrief": "Kurzer Statusbericht",
+      "personalBrief": "personal-brief",
       "specFormat": "Aufbau einer Spezifikation",
       "incidentTimeline": "Vorfallsablauf",
       "workspaceHygiene": "Arbeitsbereiche pflegen",
@@ -35167,6 +35188,7 @@
         "issue-triage": "Vergib Labels, finde Duplikate und frage in einem Kommentar nach fehlenden Angaben zum Nachstellen.",
         "feedback-themes": "Bündele Feedback nach Themen, ergänze Zahlen und kurze Zitate und verlinke vorhandene Issues.",
         "status-brief": "Was sich geändert hat, was blockiert ist und was entschieden werden muss. In weniger als zehn Zeilen.",
+        "personal-brief": "Ein Morgenüberblick über deinen Tag, Triage des Eingangs und Nachfragen vor dem Senden oder Buchen.",
         "spec-format": "Eine einseitige Spezifikation mit Problem, Entscheidung, Umfang und offenen Fragen.",
         "incident-timeline": "Halte Ereignisse mit Uhrzeit fest und entwirf danach einen Bericht ohne Schuldzuweisungen.",
         "workspace-hygiene": "Woran du abgeschlossene oder aufgegebene Arbeitsbereiche erkennst und was du vor dem Entfernen prüfst."

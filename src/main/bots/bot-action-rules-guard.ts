@@ -30,6 +30,10 @@ const KIND_PATTERNS: Record<BotActionKind, readonly RegExp[]> = {
     new RegExp(String.raw`${TOPO}\s+bot\s+reply\b`),
     new RegExp(String.raw`${TOPO}\s+slack\s+(?:post|edit|delete|attach|canvas|scheduled|pin)\b`),
     new RegExp(String.raw`${GH}(?:issue|pr)\s+comment\b`)
+  ],
+  send: [
+    new RegExp(String.raw`${TOPO}\s+gmail\s+send\b`),
+    new RegExp(String.raw`${TOPO}\s+calendar\s+(?:create|update|delete|respond)\b`)
   ]
 }
 
@@ -38,7 +42,8 @@ const KIND_NAMES: Record<BotActionKind, string> = {
   review: 'approving or requesting changes on a pull request',
   close: 'closing an issue or pull request',
   forcePush: 'force-pushing',
-  post: 'posting or changing a message or comment'
+  post: 'posting or changing a message or comment',
+  send: 'sending email or changing the calendar'
 }
 
 /** The held-back kinds of action a shell command takes, as far as its text shows. */

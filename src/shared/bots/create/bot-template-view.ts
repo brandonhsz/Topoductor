@@ -30,6 +30,8 @@ export const BOT_TEMPLATE_SKILL_LINES: Record<BotTemplateSkill, string> = {
   'feedback-themes':
     'Group feedback into themes with counts and short quotes; link existing issues.',
   'status-brief': 'Changed, blocked, needs a decision: a brief in under ten lines.',
+  'personal-brief':
+    'A morning brief of your day, triage of what comes in, and asking before sending or booking.',
   'spec-format': 'A one-page spec: problem, decision, scope, open questions.',
   'incident-timeline': 'Keep a timestamped timeline, then draft a blameless write-up.',
   'workspace-hygiene':

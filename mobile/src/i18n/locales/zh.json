@@ -8149,6 +8149,26 @@
           }
         }
       },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "你的个人助理：每天早上一份简报，只在有事需要你时才发消息。",
+        "firstChat": "询问你在意什么、什么时候不想被打扰，查看你的收件箱和日历，然后写下第一份简报。",
+        "watches": "你的收件箱、日历和你连接的应用",
+        "does": "每天早上写简报，每两小时检查一次，起草回复，在发送、预订或删除任何内容前先问你。",
+        "reports": "在这里，每天早上，以及有事需要你时立即",
+        "example1": "早上好。11:00 与 Ana 通话，我起草了议程。R2 的账单周五到期。",
+        "example2": "需要你确认：回复 Ana 确认 11:00。",
+        "schedules": {
+          "brief": {
+            "when": "每天上午 7:30",
+            "what": "早间简报"
+          },
+          "check": {
+            "when": "上午 9 点到晚上 9 点，每 2 小时",
+            "what": "检查需要你处理的事"
+          }
+        }
+      },
       "byTopo": "{{category}} · 由 Topo 提供",
       "exampleReply": "回复示例"
     },
@@ -8652,6 +8672,7 @@
       "issueTriage": "议题分诊",
       "feedbackThemes": "反馈主题归纳",
       "statusBrief": "状态简报",
+      "personalBrief": "personal-brief",
       "specFormat": "规格说明格式",
       "incidentTimeline": "事故时间线",
       "workspaceHygiene": "工作区整理规范",
@@ -8666,6 +8687,7 @@
         "issue-triage": "添加标签、查找重复项，并在一条评论中索取缺失的复现细节",
         "feedback-themes": "将反馈按主题归类，附上数量和简短引述；关联已有议题",
         "status-brief": "变化、受阻、待决策：不到十行的简报",
+        "personal-brief": "每天早上的当日简报、对新消息的分拣，以及发送或预订前先询问。",
         "spec-format": "一页规格说明：问题、决策、范围、待定问题",
         "incident-timeline": "维护带时间戳的时间线，然后起草不追责的事后报告",
         "workspace-hygiene": "工作区何时算已完成或已废弃，以及移除前要检查什么"
@@ -10793,5 +10815,73 @@
   "whatsNew": {
     "title": "新功能",
     "page": "第 {{number}} 页，共 {{count}} 页"
+  },
+  "madriguera": {
+    "mode": {
+      "code": "代码",
+      "madriguera": "Madriguera"
+    },
+    "tabs": {
+      "today": "今天",
+      "chat": "聊天",
+      "journal": "动态",
+      "settings": "设置"
+    },
+    "when": {
+      "tomorrow": "明天 {{time}}",
+      "yesterday": "昨天 {{time}}"
+    },
+    "today": {
+      "morning": "早上好",
+      "afternoon": "下午好",
+      "evening": "晚上好",
+      "onHostChecked": "在 {{host}} 上 · {{when}} 检查过",
+      "onHost": "在 {{host}} 上",
+      "hostAway": "{{host}} 没有响应",
+      "latest": "最新",
+      "noMessages": "还没有新消息",
+      "needsYou": "需要你确认",
+      "nothingWaits": "没有等你处理的事",
+      "upNext": "接下来",
+      "ask": "让 Madriguera 帮你…"
+    },
+    "away": {
+      "title": "Madriguera 已暂停",
+      "line": "它在 {{host}} 上运行，那台电脑回来之前无法检查任何内容。以下是它最后知道的情况。"
+    },
+    "journal": {
+      "needsYou": "等你处理",
+      "working": "进行中",
+      "planned": "已计划",
+      "done": "本周已完成",
+      "failed": "未完成",
+      "loading": "正在读取 Madriguera 做过的事…",
+      "empty": "还没有。第一份简报明天早上送达。"
+    },
+    "settings": {
+      "saveFailed": "无法保存",
+      "where": "运行位置",
+      "whereNote": "Madriguera 在你的电脑上运行，从不在云端。那台电脑关机或睡眠时，它无法检查任何内容。",
+      "away": "无响应",
+      "elsewhere": "在另一台电脑上设置",
+      "rhythm": "节奏",
+      "rhythmNote": "两次检查之间，只有需要你时才会联系你；其余的留到早间简报。",
+      "reading": "正在读取日程…",
+      "noSchedules": "没有日程",
+      "next": "下次 {{when}}",
+      "off": "已关闭",
+      "askFirst": "先问我",
+      "askFirstNote": "草稿由它自己完成；发送邮件或更改日历要等你确认。",
+      "send": "发送邮件和更改日历",
+      "more": "连接器、记忆和提醒",
+      "moreNote": "在 Madriguera 聊天的设置中"
+    },
+    "setup": {
+      "origin": "Madriguera，你的个人助理",
+      "lead": "你的个人助理。每天早上为你写一份当日简报，每两小时检查一次收件箱和日历，只在有事需要你时才联系你。它会自己起草，在发送或预订前先问你。",
+      "where": "它要在哪台电脑上运行？",
+      "whereNote": "它在那里运行，而不是云端：请选一台一直开着的电脑。你将在第一次聊天中连接 Google。",
+      "pair": "连接电脑"
+    }
   }
 }

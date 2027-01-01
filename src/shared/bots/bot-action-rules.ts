@@ -3,7 +3,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
-export const BOT_ACTION_KINDS = ['merge', 'review', 'close', 'forcePush', 'post'] as const
+export const BOT_ACTION_KINDS = ['merge', 'review', 'close', 'forcePush', 'post', 'send'] as const
 export type BotActionKind = (typeof BOT_ACTION_KINDS)[number]
 
 export const BOT_ACTION_CHOICES = ['allow', 'ask', 'never'] as const
@@ -16,7 +16,8 @@ export const BotActionRulesSchema = lazyZodSchema(() =>
       review: z.enum(BOT_ACTION_CHOICES).optional(),
       close: z.enum(BOT_ACTION_CHOICES).optional(),
       forcePush: z.enum(BOT_ACTION_CHOICES).optional(),
-      post: z.enum(BOT_ACTION_CHOICES).optional()
+      post: z.enum(BOT_ACTION_CHOICES).optional(),
+      send: z.enum(BOT_ACTION_CHOICES).optional()
     })
     .strict()
 )

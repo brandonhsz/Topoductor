@@ -33001,6 +33001,26 @@
             "action": "會議準備筆記"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "你的個人助理：每天早上一份簡報，只在有事需要你時才傳訊息。",
+        "firstChat": "詢問你在意什麼、什麼時候不想被打擾，查看你的收件匣和行事曆，然後寫下第一份簡報。",
+        "watches": "你的收件匣、行事曆和你連接的應用程式",
+        "does": "每天早上寫簡報，每兩小時檢查一次，草擬回覆，在傳送、預訂或刪除任何內容前先問你。",
+        "reports": "在這裡，每天早上，以及有事需要你時立即",
+        "example1": "早安。11:00 與 Ana 通話，我草擬了議程。R2 的帳單週五到期。",
+        "example2": "需要你確認：回覆 Ana 確認 11:00。",
+        "schedules": {
+          "brief": {
+            "when": "每天上午 7:30",
+            "what": "早晨簡報"
+          },
+          "check": {
+            "when": "上午 9 點到晚上 9 點，每 2 小時",
+            "what": "檢查需要你處理的事"
+          }
+        }
       }
     },
     "options": {
@@ -35313,6 +35333,7 @@
       "issueTriage": "議題分流",
       "feedbackThemes": "意見回饋主題",
       "statusBrief": "進度摘要",
+      "personalBrief": "personal-brief",
       "specFormat": "規格格式",
       "incidentTimeline": "事件時間軸",
       "workspaceHygiene": "工作區維護",
@@ -35327,6 +35348,7 @@
         "issue-triage": "加上標籤、找出重複議題，並在一則留言中詢問缺少的重現細節。",
         "feedback-themes": "依主題整理意見，附上數量、簡短引文和現有議題的連結。",
         "status-brief": "用不到十行簡述有哪些變更、哪些事項受阻、哪些需要做決定。",
+        "personal-brief": "每天早上的當日簡報、對新訊息的分揀，以及傳送或預訂前先詢問。",
         "spec-format": "一頁規格：問題、決定、範圍、待釐清事項。",
         "incident-timeline": "按時間記錄進展，再草擬不究責的報告。",
         "workspace-hygiene": "如何判斷工作區已完成或已擱置，以及移除前要確認什麼。"
