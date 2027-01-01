@@ -34193,6 +34193,26 @@
             "action": "Nota de preparación"
           }
         }
+      },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Tu asistente personal: un brief cada mañana y un mensaje solo cuando algo te necesita.",
+        "firstChat": "Te pregunta qué te importa y cuándo no quieres que te molesten, revisa tu correo y tu calendario, y escribe tu primer brief.",
+        "watches": "Tu correo, tu calendario y las apps que conectes",
+        "does": "Escribe un brief cada mañana, revisa cada dos horas, prepara respuestas y te pregunta antes de enviar, agendar o borrar algo.",
+        "reports": "Aquí, cada mañana, y en cuanto algo te necesite",
+        "example1": "Buenos días. Llamada con Ana a las 11:00; preparé la agenda. La factura de R2 vence el viernes.",
+        "example2": "Necesita tu ok: responder a Ana confirmando las 11:00.",
+        "schedules": {
+          "brief": {
+            "when": "Todos los días a las 7:30",
+            "what": "Brief de la mañana"
+          },
+          "check": {
+            "when": "Cada 2 horas, de 9:00 a 21:00",
+            "what": "Revisar lo que te necesita"
+          }
+        }
       }
     },
     "options": {
@@ -36556,6 +36576,7 @@
       "issueTriage": "Clasificación de issues",
       "feedbackThemes": "Temas de los comentarios",
       "statusBrief": "Resumen de estado",
+      "personalBrief": "personal-brief",
       "specFormat": "Formato de especificación",
       "incidentTimeline": "Cronología de incidentes",
       "workspaceHygiene": "Mantenimiento de espacios de trabajo",
@@ -36570,6 +36591,7 @@
         "issue-triage": "Etiqueta, detecta duplicados y pide en un solo comentario los datos que faltan para reproducir el error.",
         "feedback-themes": "Agrupa los comentarios por temas, incluye recuentos y citas breves y enlaza los issues existentes.",
         "status-brief": "Qué cambió, qué está bloqueado y qué requiere una decisión, en menos de diez líneas.",
+        "personal-brief": "Un brief de tu día cada mañana, triaje de lo que llega, y preguntar antes de enviar o agendar.",
         "spec-format": "Una especificación de una página con el problema, la decisión, el alcance y las preguntas abiertas.",
         "incident-timeline": "Registra la hora de cada evento y redacta un informe sin buscar culpables.",
         "workspace-hygiene": "Cómo saber si un espacio de trabajo está terminado o abandonado y qué comprobar antes de eliminarlo."

@@ -59,6 +59,14 @@ function kindText(kind: BotActionKind, t: Translate): { label: string; detail: s
           'Replies in Slack and other connectors, and comments on GitHub issues and pull requests'
         )
       }
+    case 'send':
+      return {
+        label: t('settings.bots.actionRules.send', 'Send email and change the calendar'),
+        detail: t(
+          'settings.bots.actionRules.sendDetail',
+          'topo gmail send, and creating, changing or answering calendar events'
+        )
+      }
   }
 }
 

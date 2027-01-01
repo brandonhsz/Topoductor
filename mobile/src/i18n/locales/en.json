@@ -7767,6 +7767,26 @@
           }
         }
       },
+      "madriguera": {
+        "name": "Madriguera",
+        "line": "Your personal assistant: a morning brief, and a message only when something needs you.",
+        "firstChat": "Asks what matters to you and when you don’t want to be disturbed, checks your inbox and calendar, and writes your first brief.",
+        "watches": "Your inbox, your calendar and the apps you connect",
+        "does": "Writes a morning brief, checks every two hours, drafts replies and asks before it sends, books or deletes anything.",
+        "reports": "Here, every morning, and as soon as something needs you",
+        "example1": "Good morning. 11:00 call with Ana; I drafted the agenda. The R2 invoice is due Friday.",
+        "example2": "Needs your ok: reply to Ana confirming 11:00.",
+        "schedules": {
+          "brief": {
+            "when": "Every day at 7:30 AM",
+            "what": "Morning brief"
+          },
+          "check": {
+            "when": "Every 2 hours, 9 AM to 9 PM",
+            "what": "Check for what needs you"
+          }
+        }
+      },
       "byTopo": "{{category}} · by Topo",
       "exampleReply": "Example reply"
     },
@@ -8354,6 +8374,7 @@
       "issueTriage": "issue-triage",
       "feedbackThemes": "feedback-themes",
       "statusBrief": "status-brief",
+      "personalBrief": "personal-brief",
       "specFormat": "spec-format",
       "incidentTimeline": "incident-timeline",
       "workspaceHygiene": "workspace-hygiene",
@@ -8368,6 +8389,7 @@
         "issue-triage": "Label, find duplicates, ask for missing repro details in one comment.",
         "feedback-themes": "Group feedback into themes with counts and short quotes; link existing issues.",
         "status-brief": "Changed, blocked, needs a decision: a brief in under ten lines.",
+        "personal-brief": "A morning brief of your day, triage of what comes in, and asking before sending or booking.",
         "spec-format": "A one-page spec: problem, decision, scope, open questions.",
         "incident-timeline": "Keep a timestamped timeline, then draft a blameless write-up.",
         "workspace-hygiene": "When a workspace is done or abandoned, and what to check before removing it."
@@ -11011,5 +11033,73 @@
   "whatsNew": {
     "title": "What’s new",
     "page": "Page {{number}} of {{count}}"
+  },
+  "madriguera": {
+    "mode": {
+      "code": "Code",
+      "madriguera": "Madriguera"
+    },
+    "tabs": {
+      "today": "Today",
+      "chat": "Chat",
+      "journal": "Activity",
+      "settings": "Settings"
+    },
+    "when": {
+      "tomorrow": "tomorrow {{time}}",
+      "yesterday": "yesterday {{time}}"
+    },
+    "today": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "onHostChecked": "On {{host}} · checked {{when}}",
+      "onHost": "On {{host}}",
+      "hostAway": "{{host}} isn’t answering",
+      "latest": "Latest",
+      "noMessages": "Nothing new yet",
+      "needsYou": "Needs your ok",
+      "nothingWaits": "Nothing is waiting on you",
+      "upNext": "Up next",
+      "ask": "Ask Madriguera…"
+    },
+    "away": {
+      "title": "Madriguera is paused",
+      "line": "It runs on {{host}}, so it can’t check anything until that computer is back. This is what it knew last."
+    },
+    "journal": {
+      "needsYou": "Waiting on you",
+      "working": "Under way",
+      "planned": "Planned",
+      "done": "Done this week",
+      "failed": "Didn’t finish",
+      "loading": "Reading what Madriguera did…",
+      "empty": "Nothing yet. Its first brief comes tomorrow morning."
+    },
+    "settings": {
+      "saveFailed": "Couldn’t save",
+      "where": "Where it lives",
+      "whereNote": "Madriguera runs on your computer, never in the cloud. While that computer is off or asleep, it can’t check anything.",
+      "away": "Not answering",
+      "elsewhere": "Set up on another computer",
+      "rhythm": "Rhythm",
+      "rhythmNote": "Between checks it only writes when something needs you; the rest waits for the morning brief.",
+      "reading": "Reading its schedules…",
+      "noSchedules": "No schedules",
+      "next": "Next {{when}}",
+      "off": "Off",
+      "askFirst": "Ask me first",
+      "askFirstNote": "It drafts on its own; sending email or changing your calendar waits for your ok.",
+      "send": "Send email and change the calendar",
+      "more": "Connectors, memory and alerts",
+      "moreNote": "In the settings of Madriguera’s chat"
+    },
+    "setup": {
+      "origin": "Madriguera, your personal assistant",
+      "lead": "Your personal assistant. Every morning it writes you a brief of your day, checks your inbox and calendar every two hours, and writes only when something needs you. It drafts on its own and asks before it sends or books anything.",
+      "where": "Which computer should it live on?",
+      "whereNote": "It runs there, not in the cloud: pick one that stays on. You’ll connect Google in its first chat.",
+      "pair": "Connect a computer"
+    }
   }
 }

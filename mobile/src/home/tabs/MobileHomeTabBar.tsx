@@ -14,13 +14,14 @@ import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { HOME_TAB_ICONS, type HomeTabIconProps } from './home-tab-icons'
-import { HOME_EASE_OUT, type HomeTabId } from './home-tabs'
+import { MADRIGUERA_TAB_ICONS } from '../../madriguera/madriguera-tab-icons'
+import { HOME_EASE_OUT, type HomeBarTabId } from './home-tabs'
 
 export const HOME_TAB_BAR_HEIGHT = 52
 
 export function MobileHomeTabBar(props: {
-  tabs: readonly HomeTabId[]
-  active: HomeTabId
+  tabs: readonly HomeBarTabId[]
+  active: HomeBarTabId
   bottomInset: number
   /** Everything waiting on you; shown on Activity. */
   activityBadge: number
@@ -28,18 +29,26 @@ export function MobileHomeTabBar(props: {
   botsBadge: number
   /** Workflow runs at «Your turn»; shown on Workflows. */
   workflowsBadge: number
-  onSelect: (tab: HomeTabId) => void
+  /** Madriguera's Needs you; shown on Hoy. */
+  madrigueraBadge?: number
+  onSelect: (tab: HomeBarTabId) => void
 }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
-  const labels: Record<HomeTabId, string> = {
+  const labels: Record<HomeBarTabId, string> = {
     activity: t('home.tabs.activity', 'Activity'),
     workspaces: t('home.tabs.workspaces', 'Workspaces'),
     bots: t('home.tabs.topos', 'Topos'),
     workflows: t('home.tabs.workflows', 'Workflows'),
-    more: t('home.tabs.more', 'More')
+    more: t('home.tabs.more', 'More'),
+    today: t('madriguera.tabs.today', 'Today'),
+    chat: t('madriguera.tabs.chat', 'Chat'),
+    journal: t('madriguera.tabs.journal', 'Activity'),
+    settings: t('madriguera.tabs.settings', 'Settings')
   }
-  const badges: Partial<Record<HomeTabId, number>> = {
+  const icons = { ...HOME_TAB_ICONS, ...MADRIGUERA_TAB_ICONS }
+  const badges: Partial<Record<HomeBarTabId, number>> = {
+    today: props.madrigueraBadge,
     activity: props.activityBadge,
     bots: props.botsBadge,
     workflows: props.workflowsBadge
@@ -54,7 +63,7 @@ export function MobileHomeTabBar(props: {
       {props.tabs.map((tab) => (
         <TabButton
           key={tab}
-          icon={HOME_TAB_ICONS[tab]}
+          icon={icons[tab]}
           label={labels[tab]}
           selected={tab === props.active}
           badge={badges[tab] ?? 0}

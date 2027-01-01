@@ -6,6 +6,7 @@ import { SKILL as dependencyUpgrade } from './dependency-upgrade'
 import { SKILL as feedbackThemes } from './feedback-themes'
 import { SKILL as incidentTimeline } from './incident-timeline'
 import { SKILL as issueTriage } from './issue-triage'
+import { SKILL as personalBrief } from './personal-brief'
 import { SKILL as prReviewChecklist } from './pr-review-checklist'
 import { SKILL as releaseNotesStyle } from './release-notes-style'
 import { SKILL as releaseReadiness } from './release-readiness'
@@ -21,6 +22,7 @@ export const BOT_TEMPLATE_SKILL_TEXT: Record<BotTemplateSkill, string> = {
   'feedback-themes': feedbackThemes,
   'incident-timeline': incidentTimeline,
   'issue-triage': issueTriage,
+  'personal-brief': personalBrief,
   'pr-review-checklist': prReviewChecklist,
   'release-notes-style': releaseNotesStyle,
   'release-readiness': releaseReadiness,

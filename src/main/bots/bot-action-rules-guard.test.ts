@@ -19,6 +19,8 @@ describe('commandActionKinds', () => {
     ['"${TOPO_CLI_COMMAND:-topo}" bot reply --text "done"', ['post']],
     ['topo slack post --ref C1 --text hi', ['post']],
     ['gh issue comment 12 --body "on it"', ['post']],
+    ['topo gmail send gmail:draft:r-1', ['send']],
+    ['"${TOPO_CLI_COMMAND:-topo}" calendar respond ev-1 --accept', ['send']],
     [`bash -c 'cd web && gh pr merge 41'`, ['merge']],
     ['git status && gh pr merge 41', ['merge']]
   ])('reads %s', (command, kinds) => {
@@ -31,7 +33,9 @@ describe('commandActionKinds', () => {
     'git push origin fix',
     'git push --set-upstream origin fix',
     'topo slack read --ref C1',
-    'gh issue list'
+    'gh issue list',
+    'topo gmail draft --to a@b.c --subject hi',
+    'topo calendar list'
   ])('takes no held-back action in %s', (command) => {
     expect(commandActionKinds(command)).toEqual([])
   })
