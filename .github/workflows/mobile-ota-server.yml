@@ -92,7 +92,7 @@ jobs:
           $WRANGLER d1 migrations list "$DB_NAME" --remote
           $WRANGLER d1 migrations apply "$DB_NAME" --remote
 
-      # --keep-vars keeps the Worker's existing secrets (R2 keys, API key hash).
+      # --keep-vars keeps the Worker's plain vars; secrets survive a deploy on their own.
       - name: Deploy Worker
         if: inputs.deploy_worker
         env:
@@ -102,4 +102,26 @@ jobs:
           set -euo pipefail
           cd "$WORKER_ROOT"
           $WRANGLER deploy --name "$WORKER_NAME" --keep-vars
+
+      # The Worker presigns R2 download URLs with these, as `hot-updater init` sets them; R2's S3 API takes
+      # the API token's id as access key and the SHA-256 of its value as secret (same as mobile-ota.yml).
+      - name: Set the Worker's R2 secrets
+        if: inputs.deploy_worker
+        env:
+          WORKER_NAME: ${{ steps.stage.outputs.worker_name }}
+          WORKER_ROOT: ${{ steps.stage.outputs.worker_root }}
+        run: |
+          set -euo pipefail
+          cd "$WORKER_ROOT"
+          echo 'Secrets before:'
+          $WRANGLER secret list --name "$WORKER_NAME" | node -e 'for (const s of JSON.parse(require("fs").readFileSync(0, "utf8"))) console.log(`- ${s.name}`)'
+          verify() {
+            curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$1/tokens/verify"
+          }
+          token_id="$({ verify "accounts/$CLOUDFLARE_ACCOUNT_ID" || verify user; } \
+            | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).result.id)')"
+          secret="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1)"
+          echo "::add-mask::$secret"
+          printf '%s' "$token_id" | $WRANGLER secret put R2_ACCESS_KEY_ID --name "$WORKER_NAME"
+          printf '%s' "$secret" | $WRANGLER secret put R2_SECRET_ACCESS_KEY --name "$WORKER_NAME"
           curl -fsS -o /dev/null -w 'Worker answered %{http_code}\n' "$BASE_URL/version" || true
