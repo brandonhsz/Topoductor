@@ -31,9 +31,10 @@ import {
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
 import { refreshManagedTopodSshAuthSock } from '../install/topod-ssh-auth-sock'
+import { topodBoundPort } from '../install/topod-endpoint-port'
+export { topodBoundPort } from '../install/topod-endpoint-port'
 import {
   TOPOD_RUNTIME_METADATA_MAX_BYTES,
-  parseEndpointPort,
   parseTopodRuntimeMetadataEndpoint,
   posixMetadataIncarnationCheckShell
 } from '../install/topod-runtime-metadata-parse'
@@ -45,10 +46,6 @@ export type TopodTunnelPortInput = {
   target: SshTarget
   connection: TopodHostTransport
   signal?: AbortSignal
-}
-
-export function topodBoundPort(readiness: Pick<ServeReadiness, 'boundEndpoint'>): number | null {
-  return parseEndpointPort(readiness.boundEndpoint)
 }
 
 async function readLiveRuntimeMetadataPort(

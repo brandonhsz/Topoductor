@@ -120,7 +120,7 @@ export function persistTopodCompletedStopReceipt(
   return receipt
 }
 
-export function readTopodDaemonRetirementRecord(
+function readTopodDaemonRetirementRecord(
   request: TopodManagedStopRequest
 ): TopodDaemonRetirementRecord | null {
   return readTopodStopReceipt(request, 'retirement', TopodDaemonRetirementRecordSchema)

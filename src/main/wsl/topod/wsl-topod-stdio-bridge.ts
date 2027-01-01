@@ -4,6 +4,7 @@ import {
   observeWslTopodBridgeChannel,
   type WslTopodBridgeChannelEvents
 } from './wsl-topod-bridge-activity'
+import { watchWslTopodBridgeDial } from './wsl-topod-bridge-dials'
 import {
   noteWslTopodBridgeDrop,
   timeWslTopodRunningCheck,
@@ -78,7 +79,9 @@ export async function listenWslTopodStdioBridge(
         noteDrop('server_not_listening')
         onRefused?.(openedAt.get(channel) ?? performance.now())
       },
-      openChannel: async (conn, bridge) => {
+      ...(events ? { watchDial: () => watchWslTopodBridgeDial(distro) } : {}),
+      openChannel: async (conn, bridge, dial) => {
+        dial?.waitFor('running_check')
         // Without a live bridge, an external stop can go unnoticed and the next spawn would boot WSL.
         const bridgeProvesRunning = (): boolean =>
           events?.proving() === true &&
@@ -101,6 +104,7 @@ export async function listenWslTopodStdioBridge(
             throw error
           })
         }
+        dial?.waitFor('bridge_not_ready')
         const channel = noteWslTopodBridgeKilledUnasked(
           await dependencies.openChannel(conn, bridge).catch((error: unknown) => {
             noteDrop('bridge_start_failed')

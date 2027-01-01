@@ -121,11 +121,47 @@ export function stripInheritedAgentSessionEnv(
   stripAutoAppliedWindowsCompatLayers(env, platform)
 }
 
+type AdoptedVirtualDisplay = {
+  readonly display: string
+  readonly xauthority: string | null
+}
+
+let adoptedVirtualDisplay: AdoptedVirtualDisplay | null = null
+
+export function setAdoptedVirtualDisplay(adopted: AdoptedVirtualDisplay | null): void {
+  adoptedVirtualDisplay = adopted
+}
+
+export function getAdoptedVirtualDisplay(): AdoptedVirtualDisplay | null {
+  return adoptedVirtualDisplay
+}
+
+/** Drop Topo's private headless Xvfb display and cookie unless the caller requested them. */
+export function removeTopoVirtualDisplayEnv(
+  env: NodeJS.ProcessEnv,
+  explicitEnv?: Readonly<Record<string, string | undefined>>
+): void {
+  if (!adoptedVirtualDisplay) {
+    return
+  }
+  if (env.DISPLAY === adoptedVirtualDisplay.display && explicitEnv?.DISPLAY === undefined) {
+    delete env.DISPLAY
+  }
+  if (
+    adoptedVirtualDisplay.xauthority !== null &&
+    env.XAUTHORITY === adoptedVirtualDisplay.xauthority &&
+    explicitEnv?.XAUTHORITY === undefined
+  ) {
+    delete env.XAUTHORITY
+  }
+}
+
 /** Topo's own environment as an independent child's base, without the agent session that launched Topo. */
 export function processEnvWithoutAgentSession(
   platform: NodeJS.Platform = process.platform
 ): NodeJS.ProcessEnv {
   const env = { ...process.env }
   stripInheritedAgentSessionEnv(env, { platform })
+  removeTopoVirtualDisplayEnv(env)
   return env
 }

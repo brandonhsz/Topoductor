@@ -31,16 +31,21 @@ export type WslMoveBrowserCookieCopyDependencies = {
    * window exists, so destroying the copy's hidden windows never closes the last one.
    */
   sessionsReady: () => boolean | Promise<boolean>
-  topoProfileId: () => string | null
+  topoProfileId: () => string | null | Promise<string | null>
   listEnvironments: () =>
     | readonly KnownRuntimeEnvironment[]
     | Promise<readonly KnownRuntimeEnvironment[]>
-  listBrowserProfiles: () => readonly { id: string; partition: string }[]
+  listBrowserProfiles: () =>
+    | readonly { id: string; partition: string }[]
+    | Promise<readonly { id: string; partition: string }[]>
   resolveHostStorage: (
     topoProfileId: string,
     environment: KnownRuntimeEnvironment
-  ) => WslHostBrowserRouteStorageResult
-  bindHostPartition: (storage: WslHostBrowserRouteStorage, browserProfileId: string) => string
+  ) => WslHostBrowserRouteStorageResult | Promise<WslHostBrowserRouteStorageResult>
+  bindHostPartition: (
+    storage: WslHostBrowserRouteStorage,
+    browserProfileId: string
+  ) => string | Promise<string>
   copyCookies: (
     sourcePartition: string,
     destinationPartition: string
@@ -53,15 +58,15 @@ export type WslMoveBrowserCookieCopyPreview =
   | { kind: 'fresh-partition'; reason: WslMoveBrowserCookieFreshPartitionReason }
 
 /** What a move into `environment` would do with the logins; the move preview shows the reason. */
-export function previewWslMoveBrowserCookieCopy(
+export async function previewWslMoveBrowserCookieCopy(
   dependencies: Pick<WslMoveBrowserCookieCopyDependencies, 'resolveHostStorage'>,
   topoProfileId: string,
   environment: KnownRuntimeEnvironment | undefined
-): WslMoveBrowserCookieCopyPreview {
+): Promise<WslMoveBrowserCookieCopyPreview> {
   if (!environment) {
     return { kind: 'fresh-partition', reason: 'destination-environment-missing' }
   }
-  const storage = dependencies.resolveHostStorage(topoProfileId, environment)
+  const storage = await dependencies.resolveHostStorage(topoProfileId, environment)
   return storage.kind === 'stable'
     ? { kind: 'copy' }
     : { kind: 'fresh-partition', reason: storage.reason }
@@ -75,22 +80,22 @@ export function previewWslMoveBrowserCookieCopy(
 export async function ensureWslMoveDestinationBrowserLogins(dependencies: {
   resolveEnvironment: () => KnownRuntimeEnvironment | Promise<KnownRuntimeEnvironment>
   resaveConnection: () => void | Promise<void>
-  topoProfileId: () => string | null
+  topoProfileId: WslMoveBrowserCookieCopyDependencies['topoProfileId']
   resolveHostStorage: WslMoveBrowserCookieCopyDependencies['resolveHostStorage']
 }): Promise<{
   environment: KnownRuntimeEnvironment
   notCarried?: WslMoveBrowserCookieFreshPartitionReason
 }> {
+  const topoProfileId = await dependencies.topoProfileId()
   let environment = await dependencies.resolveEnvironment()
   if (!environment.topodDeployment) {
     await dependencies.resaveConnection()
     environment = await dependencies.resolveEnvironment()
   }
-  const topoProfileId = dependencies.topoProfileId()
   if (!topoProfileId) {
     return { environment }
   }
-  const preview = previewWslMoveBrowserCookieCopy(dependencies, topoProfileId, environment)
+  const preview = await previewWslMoveBrowserCookieCopy(dependencies, topoProfileId, environment)
   return preview.kind === 'copy' ? { environment } : { environment, notCarried: preview.reason }
 }
 
@@ -107,7 +112,7 @@ export async function runWslMoveBrowserCookieCopy(
     // No ledger entry: the pass after the first window shows retries it.
     throw new Error('wsl_move_browser_sessions_not_ready')
   }
-  const topoProfileId = dependencies.topoProfileId()
+  const topoProfileId = await dependencies.topoProfileId()
   if (!topoProfileId) {
     throw new Error('wsl_move_browser_sessions_not_ready')
   }
@@ -122,7 +127,7 @@ export async function runWslMoveBrowserCookieCopy(
     })
     return []
   }
-  const storage = dependencies.resolveHostStorage(topoProfileId, environment)
+  const storage = await dependencies.resolveHostStorage(topoProfileId, environment)
   if (storage.kind !== 'stable') {
     recordOutcome(dependencies.userDataPath, cutover.migrationId, {
       outcome: 'fresh-partition',
@@ -130,13 +135,14 @@ export async function runWslMoveBrowserCookieCopy(
     })
     return []
   }
-  const profiles = dependencies.listBrowserProfiles()
+  const profiles = await dependencies.listBrowserProfiles()
   let destinations: string[]
   try {
     // Every binding before any copy, so a conflict copies nothing; bindings match what a page makes.
-    destinations = profiles.map((profile) =>
-      dependencies.bindHostPartition(storage.storage, profile.id)
-    )
+    destinations = []
+    for (const profile of profiles) {
+      destinations.push(await dependencies.bindHostPartition(storage.storage, profile.id))
+    }
   } catch (error) {
     if (error instanceof Error && error.message === 'browser_route_partition_binding_conflict') {
       recordOutcome(dependencies.userDataPath, cutover.migrationId, {

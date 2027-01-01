@@ -21,7 +21,7 @@ import {
 import { topodSnapshotPath } from './topod-incumbent-recovery'
 import type { TopodSlotOptions } from './topod-recovery-slot'
 
-export type TopodUnchangedStateRollback =
+type TopodUnchangedStateRollback =
   | { outcome: 'rolled-back'; record: TopodActivationRecord }
   /** `retry` marks a refusal another run or a later boot may clear by itself. */
   | { outcome: 'refused'; code: string; retry: boolean; reason: string }

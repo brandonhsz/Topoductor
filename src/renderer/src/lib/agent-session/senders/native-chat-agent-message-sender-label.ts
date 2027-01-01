@@ -47,8 +47,6 @@ export function systemSenderDisplayLabel(address: string, t: Translate = transla
   switch (own) {
     case 'topo:automations':
       return `${t('components.native-chat.agentMessage.automationsSender', 'Automations')}${suffix}`
-    case 'topo:items':
-      return `${t('components.native-chat.agentMessage.itemsSender', 'Items')}${suffix}`
     case 'topo:background-tasks':
       return `${t('components.native-chat.agentMessage.backgroundTasksSender', 'Background tasks')}${suffix}`
     case 'topo:side-chat':

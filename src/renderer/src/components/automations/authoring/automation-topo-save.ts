@@ -19,6 +19,8 @@ import {
   type AutomationDispatchResult
 } from '../hosts/automation-row-action-dispatch'
 import { buildDraftPrecheck, buildDraftSchedule, draftEdits } from './automation-draft-model'
+import { automationMoveKey } from './automation-move-attempt'
+import { resumeAutomationMove } from './automation-move-resume'
 import { buildAutomationRunContextForRepo } from './automation-run-context'
 import { resolveAutomationSetupDecisionForSave } from './automation-setup-decision'
 import { confirmAutomationSaveSetup } from './automation-setup-review'
@@ -41,14 +43,13 @@ export async function saveTopoAutomation(
   const { store, local, setup, destination, destinationForm } = context
   const { projectHostSetups } = store
   const {
-    draft,
     editingAutomationId,
     editingRowKey,
-    draftAtOpen,
     setEditorNotice,
     setEditorNoticeHost,
-    moveCreationKeysRef
+    moveAttemptsRef
   } = local
+  let { draft, draftAtOpen } = local
   const {
     automationHostTarget,
     automationDispatchContext,
@@ -84,6 +85,36 @@ export async function saveTopoAutomation(
     if (!currentAutomation) {
       throw new Error('This automation is no longer available. Refresh and try again.')
     }
+  }
+
+  const destinationResult = resolveAutomationEditDestination({
+    currentAutomation,
+    editingAutomationId,
+    editingDestination,
+    draft,
+    targetEdited: local.targetEdited,
+    rowKey: editingRowKey,
+    automationDialogTarget,
+    editHostEntries: destinationForm.editHostEntries,
+    rowRecoveryHost
+  })
+  if (!destinationResult.ok) {
+    setEditorNotice(destinationResult.notice)
+    return
+  }
+  const { editDestination, moveTarget } = destinationResult
+
+  const source = currentAutomation
+  if (moveTarget && source) {
+    const resumed = await resumeAutomationMove(
+      moveAttemptsRef.current,
+      automationMoveKey(automationDialogTarget, source.id, moveTarget.entry.stableKey),
+      moveTarget,
+      { automation: source, draft, draftAtOpen }
+    )
+    currentAutomation = resumed.automation
+    draft = resumed.draft
+    draftAtOpen = resumed.draftAtOpen
   }
 
   const { edited, scheduleEdited } = draftEdits(draft, draftAtOpen)
@@ -232,23 +263,6 @@ export async function saveTopoAutomation(
     now: time.now
   })
 
-  const destinationResult = resolveAutomationEditDestination({
-    currentAutomation,
-    editingAutomationId,
-    editingDestination,
-    draft,
-    targetEdited: local.targetEdited,
-    rowKey: editingRowKey,
-    automationDialogTarget,
-    editHostEntries: destinationForm.editHostEntries,
-    rowRecoveryHost
-  })
-  if (!destinationResult.ok) {
-    setEditorNotice(destinationResult.notice)
-    return
-  }
-  const { editDestination, moveTarget } = destinationResult
-
   let saved: AutomationDispatchResult<Automation>
   let originalRemoved = true
   if (moveTarget) {
@@ -257,14 +271,16 @@ export async function saveTopoAutomation(
         automationDispatchContext,
         editingRowKey,
         automationDialogTarget,
-        moveCreationKeysRef,
+        draftAtOpen: local.draftAtOpen,
+        moveAttemptsRef,
         invalidateWrittenHost
       },
-      currentAutomation,
+      source,
       moveTarget,
       {
         ...createInput,
         dtstart: updates.dtstart ?? currentAutomation?.dtstart ?? createInput.dtstart,
+        timezoneExplicit: currentAutomation?.timezoneExplicit,
         enabled: currentAutomation?.enabled ?? true,
         sourceContext: currentAutomation?.sourceContext ?? null
       }

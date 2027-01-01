@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import type { EnvironmentDoctorCheck } from '#shared/workspace-setup/environment-doctor/environment-doctor-types'
-import { parseTopoYaml } from '#shared/workspace-setup/topo-yaml'
+import { parseTopoYamlFile } from '#shared/workspace-setup/topo-yaml'
 import { errorMessage } from '#shared/errors/error-message'
 import {
   check,
@@ -26,7 +26,11 @@ export async function checkSetup(
   }
 ): Promise<EnvironmentDoctorCheck[]> {
   const yaml = await context.readRepoFile('topo.yaml')
-  const script = yaml ? parseTopoYaml(yaml)?.scripts.setup?.trim() : undefined
+  const hooks = yaml ? parseTopoYamlFile(yaml) : null
+  if (hooks === undefined) {
+    return [check('setup', 'setup.script', 'warn', 'topo.yaml could not be parsed.')]
+  }
+  const script = hooks?.scripts.setup?.trim()
   if (!script) {
     return [
       context.impliesInstall

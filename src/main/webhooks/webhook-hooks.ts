@@ -26,7 +26,7 @@ type HookChange = NonNullable<LedgerHook['change']>
 const STALE_INTENT_MS = 10 * 60 * 1000
 const MINT_ATTEMPTS = 3
 
-export const WEBHOOKS_UNSUPPORTED = "Topo Cloud doesn't support webhooks yet."
+const WEBHOOKS_UNSUPPORTED = "Topo Cloud doesn't support webhooks yet."
 export const WEBHOOKS_NOT_CONNECTED =
   "This Topo isn't connected to Topo Cloud, so it can't make a webhook. Sign in to Topo and try again."
 
@@ -71,7 +71,7 @@ export function dropWebhookRule<T>(
       )
 }
 
-export type WebhookHooksDeps = {
+type WebhookHooksDeps = {
   ledger: WebhookHostLedger
   cloud: WebhookCloudCalls
   automations: {

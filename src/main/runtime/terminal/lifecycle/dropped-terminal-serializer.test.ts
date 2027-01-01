@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { RendererTerminalSerializerReadiness } from '../../../ipc/pty/pane/renderer-terminal-serializer-readiness'
+import { RendererTerminalSerializerReadiness } from '../../../pty/pane/renderer-terminal-serializer-readiness'
 import { TopoRuntimeService } from '../../topo-runtime'
 
 const RETAINED = 128

@@ -24,7 +24,7 @@ import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shel
 
 const SHIM_DIR_NAME = 'linux-topo-cli-shim'
 
-export type LinuxTerminalTopoCliShimOptions = {
+type LinuxTerminalTopoCliShimOptions = {
   userDataPath: string
   /** Test seam — defaults to the packaged resources root. */
   resourcesPath?: string | null

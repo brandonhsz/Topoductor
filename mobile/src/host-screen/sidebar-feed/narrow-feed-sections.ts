@@ -1,3 +1,4 @@
+import { foldSearchText } from '#shared/locale-lowercase-index'
 import {
   type ComposedSearchQuery,
   includesComposedSearchText,
@@ -6,9 +7,9 @@ import {
 import type { Section, Worktree } from '../../worktree/workspace-list/workspace-list-types'
 
 const matchesRow = (row: Worktree, query: ComposedSearchQuery): boolean =>
-  includesComposedSearchText(row.displayName.toLowerCase(), query) ||
-  includesComposedSearchText(row.branch.toLowerCase(), query) ||
-  includesComposedSearchText(row.repo.toLowerCase(), query)
+  includesComposedSearchText(foldSearchText(row.displayName.toLowerCase()), query) ||
+  includesComposedSearchText(foldSearchText(row.branch.toLowerCase()), query) ||
+  includesComposedSearchText(foldSearchText(row.repo.toLowerCase()), query)
 
 const rowIdentity = (row: Worktree): string => `${row.hostId ?? ''}\0${row.worktreeId}`
 
@@ -19,7 +20,7 @@ export function narrowFeedSections(
   hostHeaderKeys: ReadonlySet<string>,
   extraRowMatch?: (worktree: Worktree) => boolean
 ): Section[] {
-  const searchQuery = toComposedSearchQuery(query)
+  const searchQuery = toComposedSearchQuery(foldSearchText(query.trim()))
   const result: Section[] = []
   let host: {
     section: Section
@@ -82,7 +83,10 @@ export function narrowFeedSections(
   for (const section of sections) {
     if (hostHeaderKeys.has(section.key)) {
       groups.length = 0
-      const matchedByTitle = includesComposedSearchText(section.title.toLowerCase(), searchQuery)
+      const matchedByTitle = includesComposedSearchText(
+        foldSearchText(section.title.toLowerCase()),
+        searchQuery
+      )
       const data = filterData(section, matchedByTitle)
       const matchedIds = new Set(data.map((item) => rowIdentity(item.row)))
       host = {
@@ -102,7 +106,8 @@ export function narrowFeedSections(
       groups.pop()
     }
     const matchedByTitle =
-      inMatchedAncestor() || includesComposedSearchText(section.title.toLowerCase(), searchQuery)
+      inMatchedAncestor() ||
+      includesComposedSearchText(foldSearchText(section.title.toLowerCase()), searchQuery)
     if (section.isProjectGroup) {
       const data = filterData(section, matchedByTitle)
       const folderCount = data.filter(

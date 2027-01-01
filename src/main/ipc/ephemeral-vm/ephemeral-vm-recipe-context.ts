@@ -1,5 +1,5 @@
 import type { Store } from '../../persistence/loading-store/store'
-import { loadHooksAsync } from '../../workspace-hooks/hooks'
+import { loadHooksAsync, readHooksFileAsync } from '../../workspace-hooks/hooks'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import type { TopoHooks, TopoVmRecipe } from '../../../shared/workspace-setup/topo-yaml-hook-types'
 import type { EphemeralVmRecipeDoctorResult } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
@@ -53,7 +53,13 @@ export async function listRecipes(
   if (repo.connectionId) {
     return failedRecipeList(repo.path, ephemeralVmFailure('remoteRepoUnsupported'))
   }
-  const hooks = await loadHooksAsync(repo.path)
+  const { hooks, invalidVersion } = await readHooksFileAsync(repo.path)
+  if (invalidVersion !== undefined) {
+    return {
+      ...failedRecipeList(repo.path, ephemeralVmFailure('topoYamlParseFailed')),
+      recipes: [...pluginRecipes]
+    }
+  }
   return {
     status: 'ok',
     repoPath: repo.path,

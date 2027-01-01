@@ -18,7 +18,7 @@ import {
 import { topodCompileCacheEnv } from '../runtime-launch/topod-compile-cache'
 
 // The native Windows launcher selects server mode when this sibling config exists.
-export const TOPOD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'topo-launcher.cfg'
+const TOPOD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'topo-launcher.cfg'
 const RETIRED_LAUNCHER_SUFFIX = '.retired'
 
 let launcherPath: string | null = null
@@ -64,7 +64,7 @@ export async function prepareTopodCliLauncher(): Promise<void> {
   launcherPath = join(binDir, 'topo')
 }
 
-export function buildWindowsCliLauncherConfig(
+function buildWindowsCliLauncherConfig(
   nodePath: string,
   cliEntryPath: string,
   userDataPath: string,

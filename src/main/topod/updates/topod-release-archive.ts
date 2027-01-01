@@ -27,7 +27,7 @@ const SHA256_PATTERN = /^[a-f0-9]{64}$/
 const FULL_VERSION_PATTERN = /^\d+\.\d+\.\d+\+[a-f0-9]{12}$/
 
 /** Where a Bun release keeps the Node server of the same version. */
-export const TOPOD_RELEASE_FALLBACK_DIRNAME = 'topod-node'
+const TOPOD_RELEASE_FALLBACK_DIRNAME = 'topod-node'
 
 export type ExtractedNodeTopod = {
   runtime: 'node'

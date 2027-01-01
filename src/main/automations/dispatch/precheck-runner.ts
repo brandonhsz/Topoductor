@@ -17,6 +17,7 @@ import { terminateWindowsProcessTree } from '../../pty/process-retirement/window
 import { errorMessage } from '#shared/errors/error-message'
 import { sliceTailAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { applyHostHookTopoCliEnv } from '../../workspace-hooks/hook-topo-cli-env'
+import { removeTopoVirtualDisplayEnv } from '#shared/agent-launch/startup/parent-agent-session-env'
 import { resolveHookCommand } from '../../workspace-hooks/windows-hook-command'
 import {
   decodeShellOutputTail,
@@ -166,6 +167,7 @@ function spawnLocalPrecheck(
     let unsubscribeShutdown: (() => void) | undefined
 
     const childEnv = { ...localPrecheckEnv(), ...env }
+    removeTopoVirtualDisplayEnv(childEnv, env)
     applyHostHookTopoCliEnv(childEnv)
     const child = spawn(command, {
       cwd: target.cwd,

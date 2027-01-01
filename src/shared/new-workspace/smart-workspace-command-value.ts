@@ -11,6 +11,7 @@ type SmartWorkspaceCommandRowKind =
 type SmartWorkspaceCommandRow = {
   kind: SmartWorkspaceCommandRowKind
   value: string
+  item?: { number: number }
 }
 
 export type SmartWorkspaceSourceIntent = 'github' | 'gitlab' | 'linear' | 'jira' | null
@@ -19,11 +20,13 @@ export function resolveSmartWorkspaceCommandValue({
   currentValue,
   rows,
   isQueryStale,
+  githubNumber = null,
   sourceIntent
 }: {
   currentValue: string
   rows: readonly SmartWorkspaceCommandRow[]
   isQueryStale: boolean
+  githubNumber?: number | null
   sourceIntent: SmartWorkspaceSourceIntent
 }): string {
   if (rows.length === 0) {
@@ -39,6 +42,24 @@ export function resolveSmartWorkspaceCommandValue({
     return rows.some((row) => row.value === currentValue) ? currentValue : (rows[0]?.value ?? '')
   }
 
+  if (sourceIntent === 'github') {
+    let firstGitHubValue: string | undefined
+    for (const row of rows) {
+      if (row.kind !== 'github') {
+        continue
+      }
+      firstGitHubValue ??= row.value
+      if (
+        githubNumber === null ||
+        (row.value === currentValue && row.item?.number === githubNumber)
+      ) {
+        return row.value
+      }
+    }
+    if (firstGitHubValue !== undefined) {
+      return firstGitHubValue
+    }
+  }
   const intentRow = sourceIntent ? rows.find((row) => row.kind === sourceIntent) : undefined
   if (intentRow) {
     return intentRow.value

@@ -9,14 +9,16 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ScrollView, Text, View, type HostInstance } from 'react-native'
 import { Copy, Ellipsis, SquareTerminal } from 'lucide-react-native'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { getAutomationRunOccurrenceAt } from '#shared/automations/history/automation-run'
 import { getAutomationRunContent } from '#shared/automations/history/automation-run-content'
 import { mobileSessionRouteTarget } from '../session/mobile-session-route'
 import { hostStackRouteHref } from '../navigation/host-stack-navigation'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
-import { NavBarButton } from '../components/nav-bar/NavBarButton'
+import { asNavBarButton, NavBarButton } from '../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
+import { RailMainAction } from '../components/nav-bar/RailMainAction'
 import { SheetPrimaryButton } from '../components/sheets/SheetPrimaryButton'
 import { MobileMarkdown } from '../components/markdown/MobileMarkdown'
 import { TransientToast } from '../components/feedback/TransientToast'
@@ -27,7 +29,8 @@ import { mobileUsageLimitClock } from '../bots/core/mobile-usage-limit-copy'
 import {
   automationRunErrorText,
   automationRunStartedAt,
-  automationRunStatusLabel
+  automationRunStatusLabel,
+  runMatchesOutcome
 } from './automation-run-presentation'
 import { automationRunWaitText } from './automation-run-wait-text'
 import { AutomationRunWorkflowSteps } from './AutomationRunWorkflowSteps'
@@ -37,6 +40,7 @@ import type { MobileAutomationRun } from './automation-reply-schema'
 import type { AutomationRunObservation } from './use-automation-runs'
 import { useFullAutomationRun } from './use-full-automation-run'
 import { automationStylesSheet as stylesSheet } from './automation-styles'
+import { useNavRail } from '../layout/nav-rail'
 import { useThemedStyles } from '../theme/themed-styles'
 import {
   nativeChatFontScale,
@@ -189,6 +193,16 @@ export function AutomationRunDetails(props: {
   const reply = Boolean(run.outputSnapshot?.content.trim())
   // Open agent shows only when the run's pane can open; a gone pane reads as an error on tap.
   const canOpen = props.connected && Boolean(paneKey) && Boolean(run.workspaceId)
+  const inRail = useNavRail()
+  const open = {
+    label:
+      waitText && run.waitingForInput?.kind !== 'workflow_approval'
+        ? t('automations.mobile.openSessionToAnswer', 'Open session to answer')
+        : t('automations.mobile.openAgent', 'Open agent'),
+    icon: SquareTerminal,
+    busy: opening,
+    onPress: () => void openAgent()
+  }
   return (
     <>
       <ScrollView style={styles.screen} contentContainerStyle={styles.grouped}>
@@ -216,7 +230,14 @@ export function AutomationRunDetails(props: {
                 ? t('automations.mobile.started', 'Started')
                 : t('automations.mobile.scheduledFor', 'Scheduled for')
             }
-            value={mobileUsageLimitClock(startedAt ?? run.scheduledFor, openedAt, intlLocale)}
+            value={mobileUsageLimitClock(
+              startedAt ??
+                (runMatchesOutcome(run, 'skipped')
+                  ? getAutomationRunOccurrenceAt(run)
+                  : run.scheduledFor),
+              openedAt,
+              intlLocale
+            )}
           />
           <ListRow title={t('automations.mobile.trigger', 'Trigger')} value={trigger} />
           {workspace ? (
@@ -266,24 +287,17 @@ export function AutomationRunDetails(props: {
         ) : null}
         {error ? <SettingsNote error>{error}</SettingsNote> : null}
       </ScrollView>
-      {canOpen ? (
+      {!canOpen ? null : inRail ? (
+        <RailMainAction {...open} />
+      ) : (
         <View
           style={styles.bottomBar}
           onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
         >
-          <SheetPrimaryButton
-            label={
-              waitText && run.waitingForInput?.kind !== 'workflow_approval'
-                ? t('automations.mobile.openSessionToAnswer', 'Open session to answer')
-                : t('automations.mobile.openAgent', 'Open agent')
-            }
-            icon={SquareTerminal}
-            busy={opening}
-            onPress={() => void openAgent()}
-          />
+          <SheetPrimaryButton {...open} />
         </View>
-      ) : null}
-      <TransientToast message={props.toast} bottomInset={canOpen ? barHeight : 0} />
+      )}
+      <TransientToast message={props.toast} bottomInset={canOpen && !inRail ? barHeight : 0} />
     </>
   )
 }
@@ -291,7 +305,7 @@ export function AutomationRunDetails(props: {
 /** The run's bar: its title over its status, and ⋯ with Copy run ID. */
 export function automationRunBar(
   run: MobileAutomationRun,
-  onBack: () => void,
+  onBack: (() => void) | null,
   showToast: (message: string) => void,
   t: Translate
 ): AutomationHeaderBar {
@@ -336,3 +350,4 @@ function AutomationRunMenu(props: { runId: string; showToast: (message: string) 
     </>
   )
 }
+asNavBarButton(AutomationRunMenu)

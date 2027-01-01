@@ -43,7 +43,12 @@ function assertValidEnglishCatalogTree(root: unknown): asserts root is Record<st
   }
 }
 
+declare const __TOPO_TOPOD_STANDALONE__: boolean | undefined
+
 async function buildEnglishSource(): Promise<EnglishSource> {
+  if (typeof __TOPO_TOPOD_STANDALONE__ === 'boolean' && __TOPO_TOPOD_STANDALONE__) {
+    throw new Error('Standalone topod does not ship the English catalog')
+  }
   // Why ?asset: main builds subset plain locale imports, so coverage and policy need the shipped full file.
   const [{ default: englishCatalogPath }, { translatableCatalogPaths }, { englishSourceLookup }] =
     await Promise.all([

@@ -34,7 +34,7 @@ export type PersistedPlaintextSession = {
   session: TopoCloudSession
 }
 
-function isTopoCloudSession(value: unknown): value is TopoCloudSession {
+export function isTopoCloudSession(value: unknown): value is TopoCloudSession {
   if (
     !isPlainRecord(value) ||
     !isPlainRecord(value.capabilities) ||
@@ -168,14 +168,13 @@ function decodeStoredTopoCloudSessionWith<
         ? 'electron-sync'
         : undefined
     if (!secrets.isEncryptionAvailable(format)) {
-      return {
-        status: format ? 'unreadable' : 'decrypt-failed',
-        persistence: 'none',
-        error: translate(
-          'topoProfiles.session.errors.osEncryptionUnavailable',
-          'OS-backed encryption is unavailable.'
-        )
-      }
+      const error = translate(
+        'topoProfiles.session.errors.osEncryptionUnavailable',
+        'OS-backed encryption is unavailable.'
+      )
+      return format
+        ? { status: 'unreadable', persistence: 'none', error, encryptionUnavailable: true }
+        : { status: 'decrypt-failed', persistence: 'none', error }
     }
     if (typeof parsed.ciphertext !== 'string') {
       return {

@@ -10,7 +10,7 @@ import { quotePosixDoubleQuotedUnlessPlain } from '#shared/shell/launch/shell-ar
 import { stripAnsiEscapeSequences } from '#shared/terminal/protocol/escape/ansi-escape-sequences'
 import { isSafeDisplayText, toSafeDisplayLine } from '#shared/text/display-text-safety'
 import type { BotWorkCheck } from './bot-work-types'
-import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import { sliceAtGraphemeCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 
 const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   working: 'still working',
@@ -35,7 +35,7 @@ function isSafeRemoteCommandArg(value: string): boolean {
 /** One line, at most 120 characters; nothing in it reads as Topo's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
   const safe = toSafeDisplayLine(stripAnsiEscapeSequences(text))
-  return sliceAtCodeUnitLimit(safe.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
+  return sliceAtGraphemeCodeUnitLimit(safe.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
 }
 
 export function botWorkTurnNote(

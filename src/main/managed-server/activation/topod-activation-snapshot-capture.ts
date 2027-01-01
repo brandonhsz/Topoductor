@@ -12,7 +12,7 @@ import type { TopodActivateTransaction } from './topod-activation-transaction'
 import { topodSnapshotPath } from './topod-incumbent-recovery'
 import type { TopodSlotOptions } from './topod-recovery-slot'
 
-export type TopodActivationSnapshotCapture =
+type TopodActivationSnapshotCapture =
   | { state: 'captured' | 'empty'; snapshot: TopodStateSnapshot | null }
   | { state: 'failed'; reason: string | null }
 

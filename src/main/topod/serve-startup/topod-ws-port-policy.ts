@@ -13,8 +13,7 @@ type TopodWsPortOptions = {
 }
 
 /** First port past the desktop runtime's default and its whole fallback ladder. */
-export const MANAGED_TOPOD_PREFERRED_WS_PORT =
-  Math.max(...wsFallbackPortLadder(DEFAULT_WS_PORT)) + 1
+const MANAGED_TOPOD_PREFERRED_WS_PORT = Math.max(...wsFallbackPortLadder(DEFAULT_WS_PORT)) + 1
 
 const isDesktopRuntimePort = (port: number): boolean =>
   port >= DEFAULT_WS_PORT && port < MANAGED_TOPOD_PREFERRED_WS_PORT

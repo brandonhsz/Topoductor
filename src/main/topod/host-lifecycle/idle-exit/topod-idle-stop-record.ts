@@ -13,7 +13,7 @@ import { isFileMissing } from '#shared/errors/errno-code'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
-export function topodIdleStopRecordPath(userDataPath: string): string {
+function topodIdleStopRecordPath(userDataPath: string): string {
   return join(userDataPath, TOPOD_IDLE_STOP_RECORD_FILENAME)
 }
 

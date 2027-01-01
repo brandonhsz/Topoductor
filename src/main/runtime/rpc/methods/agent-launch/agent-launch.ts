@@ -62,6 +62,8 @@ import {
 } from './agent-launch-tab-publication'
 import { legacyAgentLaunchCreateDedupeOptions } from '../../../workspaces/creation/worktree-create-idempotency'
 import { activeAgentLaunchesFor } from './agent-launch-active'
+import { CUSTOM_CLI_AGENT_METHODS } from './custom-cli-agent-methods'
+import { CUSTOM_ACP_AGENT_METHODS } from './custom-acp-agent-methods'
 
 async function runAgentLaunch(
   { intent, decidedMode }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
@@ -315,7 +317,9 @@ export const AGENT_LAUNCH_METHODS = [
     params: AgentLaunch,
     handler: (params, context) =>
       launchAgentOnHost(params, context, pluginAgentLaunchPolicy(context))
-  })
+  }),
+  ...CUSTOM_CLI_AGENT_METHODS,
+  ...CUSTOM_ACP_AGENT_METHODS
 ]
 
 /** In-process schedules and RPC callers share admission, factories and prompt settlement. */

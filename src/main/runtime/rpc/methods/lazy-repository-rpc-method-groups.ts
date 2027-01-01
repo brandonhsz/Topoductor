@@ -35,6 +35,9 @@ export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
     ['topod.migration.'],
     async () => (await import('./topod/topod-migration')).TOPOD_MIGRATION_METHODS
   ),
+  group([], async () => (await import('./files/files-list-method')).FILES_LIST_METHODS, {
+    exactNames: ['files.list']
+  }),
   group(['files.'], async () => (await import('./files/files')).FILE_METHODS),
   group(['git.'], async () => (await import('./source-control/git/git')).GIT_METHODS),
   group(['clipboard.'], async () => (await import('./clipboard/clipboard')).CLIPBOARD_METHODS)

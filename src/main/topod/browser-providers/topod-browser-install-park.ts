@@ -21,7 +21,7 @@ type TopodBrowserHelper = {
   stop: () => Promise<void>
 }
 
-export type TopodBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
+type TopodBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
   holds: () => boolean | Promise<boolean>
   /** When set, steady idle watches directory changes instead of polling; polling runs only while parked. */
   watch?: (onChange: () => void, onError: () => void) => Promise<(() => void) | null>

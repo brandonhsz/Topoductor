@@ -9,13 +9,19 @@ import { cn } from '@/lib/class-names'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import type { MobileRelayStatus } from '#shared/remote-runtime/relay/mobile-relay-status'
+import type { MobileRelayMintFailure } from '#shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { MobilePairingConnectionMode } from '#shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import { MobilePairingPathOption } from './MobilePairingPathOption'
 import { MobileRelaySignInPanel } from './MobileRelaySignInPanel'
 import { relayClockSkewMessage } from '../relay-clock-skew-message'
+import { relayMintFailureReason, relayOfflineReason } from '../relay-unavailable-reason'
 import { useMobileRelayStatus } from '../use-mobile-relay-status'
+import { RelayUnavailableBadge } from './RelayUnavailableBadge'
 
-function relayStatusLabel(status: MobileRelayStatus, t: Translate = translate): string {
+function relayStatusLabel(
+  status: Exclude<MobileRelayStatus, 'offline'>,
+  t: Translate = translate
+): string {
   if (status === 'registered') {
     return t('auto.components.settings.MobilePairingConnectionOptions.ready', 'Ready')
   }
@@ -25,10 +31,7 @@ function relayStatusLabel(status: MobileRelayStatus, t: Translate = translate): 
   if (status === 'standby') {
     return t('auto.components.settings.MobilePairingConnectionOptions.available', 'Available')
   }
-  if (status === 'draining') {
-    return t('auto.components.settings.MobilePairingConnectionOptions.reconnecting', 'Reconnecting')
-  }
-  return t('auto.components.settings.MobilePairingConnectionOptions.unavailable', 'Unavailable')
+  return t('auto.components.settings.MobilePairingConnectionOptions.reconnecting', 'Reconnecting')
 }
 
 // Show the landed Relay cell for support; the scheme offers no actionable detail.
@@ -44,14 +47,14 @@ export function MobilePairingConnectionOptions({
   value,
   onChange,
   compact = false,
-  relayMintFailed = false,
+  relayMintFailure = null,
   relayMintRetrying = false
 }: {
   value: MobilePairingConnectionMode
   onChange: (value: MobilePairingConnectionMode) => void
   compact?: boolean
-  /** When true, show Unavailable on the Relay row (mint failed; no QR). */
-  relayMintFailed?: boolean
+  /** Shows Unavailable on the Relay row (mint failed; no QR). */
+  relayMintFailure?: MobileRelayMintFailure | null
   relayMintRetrying?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -77,7 +80,7 @@ export function MobilePairingConnectionOptions({
       return
     }
     const target = event.target
-    if (!(target instanceof HTMLElement) || target.getAttribute('role') !== 'radio') {
+    if (!(target instanceof HTMLElement) || !target.closest('[role="radio"]')) {
       return
     }
     if (relayDisabled && value !== 'automatic') {
@@ -133,33 +136,29 @@ export function MobilePairingConnectionOptions({
           description={relayDescription}
           trailing={
             relayUnavailable ? (
-              <Badge variant="outline" className="text-[11px]">
-                {t(
-                  'auto.components.settings.MobilePairingConnectionOptions.unavailable',
-                  'Unavailable'
-                )}
-              </Badge>
+              <RelayUnavailableBadge />
             ) : signedIn && value === 'automatic' ? (
-              <Badge variant="outline" className="text-[11px]">
-                {relayMintRetrying
-                  ? t(
-                      'auto.components.settings.MobilePairingConnectionOptions.retrying',
-                      'Retrying'
-                    )
-                  : relayMintFailed
-                    ? t(
-                        'auto.components.settings.MobilePairingConnectionOptions.unavailable',
-                        'Unavailable'
-                      )
-                    : relayStatusLabel(relayStatus.status, t)}
-              </Badge>
+              relayMintRetrying ? (
+                <Badge variant="compactOutline">
+                  {t(
+                    'auto.components.settings.MobilePairingConnectionOptions.retrying',
+                    'Retrying'
+                  )}
+                </Badge>
+              ) : relayMintFailure ? (
+                <RelayUnavailableBadge reason={relayMintFailureReason(relayMintFailure, t)} />
+              ) : relayStatus.status === 'offline' ? (
+                <RelayUnavailableBadge reason={relayOfflineReason(relayStatus, t)} />
+              ) : (
+                <Badge variant="compactOutline">{relayStatusLabel(relayStatus.status, t)}</Badge>
+              )
             ) : null
           }
         />
         {needsSignIn ? <MobileRelaySignInPanel reconnectRequired={reconnectRequired} /> : null}
         {signedIn &&
         value === 'automatic' &&
-        !relayMintFailed &&
+        relayMintFailure === null &&
         relayStatus.clockOffsetMs !== undefined ? (
           <p className="border-t border-border/60 px-3 py-2 text-xs text-destructive" role="alert">
             {relayClockSkewMessage(relayStatus.clockOffsetMs, t)}

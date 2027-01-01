@@ -37,6 +37,8 @@ const PANE_IDENTITY_ENV_KEYS = [
   'TOPO_TAB_ID',
   'TOPO_WORKTREE_ID',
   'TOPO_AGENT_LAUNCH_TOKEN',
+  'TOPO_CUSTOM_CLI_AGENT_ID',
+  'TOPO_CUSTOM_CLAUDE_OWN_LOGIN',
   // Not identity but equally per-spawn: an inherited copy names another launch's CLI.
   'TOPO_WSL_CLI_DIR',
   'JCODE_RUNTIME_DIR',

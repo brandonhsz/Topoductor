@@ -1,4 +1,5 @@
 import { createServer, type Socket } from 'node:net'
+import type { WslMoveConnectWait } from '#shared/wsl-move/wsl-move-host-drop'
 import type { TopodStdioBridgeMode } from './topod-stdio-bridge-script'
 import {
   TopodStdioBridgeBase64Encoder,
@@ -13,13 +14,20 @@ import type {
 import { listenForPortForward } from '../../../ssh/port-forwarding/ssh2-port-forward-provider'
 
 // OpenSSH defaults to 10 sessions; cap bridges at 8 to leave capacity for exec work.
-export const TOPOD_STDIO_BRIDGE_MAX_CHANNELS = 8
+const TOPOD_STDIO_BRIDGE_MAX_CHANNELS = 8
 const TOPOD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS = 30_000
 
 /** Fails every waiting connection too: admitting them would ask again for the login that was just refused. */
 export class TopodStdioBridgeLoginLostError extends Error {}
 
-type TopodStdioBridgeChannelFactory = () => Promise<{
+/** Follows one socket until the server's first byte. */
+export type TopodStdioBridgeDial = {
+  waitFor: (wait: WslMoveConnectWait) => void
+  answered: () => void
+  closed: () => void
+}
+
+type TopodStdioBridgeChannelFactory = (dial?: TopodStdioBridgeDial) => Promise<{
   channel: RemoteCommandChannel
   mode: TopodStdioBridgeMode
 }>
@@ -28,11 +36,16 @@ export async function listenTopodStdioBridge(
   options: PortForwardStartOptions,
   openChannel: TopodStdioBridgeChannelFactory,
   maxChannels = TOPOD_STDIO_BRIDGE_MAX_CHANNELS,
-  onRefused?: (channel: RemoteCommandChannel) => void
+  onRefused?: (channel: RemoteCommandChannel) => void,
+  watchDial?: () => TopodStdioBridgeDial
 ): Promise<StartedPortForward> {
   const sockets = new Set<Socket>()
   const channels = new Set<RemoteCommandChannel>()
-  const waiting: { socket: Socket; timer: ReturnType<typeof setTimeout> }[] = []
+  const waiting: {
+    socket: Socket
+    dial: TopodStdioBridgeDial | undefined
+    timer: ReturnType<typeof setTimeout>
+  }[] = []
   let open = 0
   let closed = false
 
@@ -43,7 +56,7 @@ export async function listenTopodStdioBridge(
         return
       }
       clearTimeout(next.timer)
-      void bridgeSocket(next.socket)
+      void bridgeSocket(next.socket, next.dial)
     }
   }
   const release = (): void => {
@@ -51,14 +64,14 @@ export async function listenTopodStdioBridge(
     admitNext()
   }
 
-  const bridgeSocket = async (socket: Socket): Promise<void> => {
+  const bridgeSocket = async (socket: Socket, dial?: TopodStdioBridgeDial): Promise<void> => {
     if (closed || socket.destroyed) {
       return
     }
     open += 1
     let opened: Awaited<ReturnType<TopodStdioBridgeChannelFactory>>
     try {
-      opened = await openChannel()
+      opened = await openChannel(dial)
     } catch (error) {
       console.warn(`[ssh] topo stdio bridge channel open failed for ${options.connectionId}`, error)
       socket.destroy()
@@ -81,15 +94,17 @@ export async function listenTopodStdioBridge(
     }
     channels.add(channel)
     channel.once('close', () => channels.delete(channel))
-    pipeSocketThroughBridge(socket, channel, mode, options.connectionId, onRefused)
+    pipeSocketThroughBridge(socket, channel, mode, options.connectionId, onRefused, dial)
   }
 
   // Why noDelay: bridged topod RPC carries keystroke echo; Nagle would hold small writes behind an unacked segment.
   const server = createServer({ noDelay: true }, (socket) => {
     sockets.add(socket)
     socket.on('error', () => socket.destroy())
+    const dial = watchDial?.()
     const entry = {
       socket,
+      dial,
       timer: setTimeout(() => {
         console.warn(
           `[ssh] topo stdio bridge socket for ${options.connectionId} timed out waiting for a channel`
@@ -99,6 +114,7 @@ export async function listenTopodStdioBridge(
     }
     socket.on('close', () => {
       sockets.delete(socket)
+      dial?.closed()
       clearTimeout(entry.timer)
       const index = waiting.indexOf(entry)
       if (index !== -1) {
@@ -145,12 +161,15 @@ function pipeSocketThroughBridge(
   channel: RemoteCommandChannel,
   mode: TopodStdioBridgeMode,
   connectionId: string,
-  onRefused?: (channel: RemoteCommandChannel) => void
+  onRefused?: (channel: RemoteCommandChannel) => void,
+  dial?: TopodStdioBridgeDial
 ): void {
   const decoder = new TopodStdioBridgeDecoder(mode)
   // Refused dials close only their socket, matching forwarding-channel refusal.
   decoder.once('signal', (signal: TopodStdioBridgeSignal) => {
-    if (signal !== 'ready') {
+    if (signal === 'ready') {
+      dial?.waitFor('server_silent')
+    } else {
       console.warn(`[ssh] topo stdio bridge refused by host for ${connectionId}: ${signal}`)
       socket.destroy()
       closeChannel(channel)
@@ -165,6 +184,9 @@ function pipeSocketThroughBridge(
     closeChannel(channel)
   })
   channel.pipe(decoder).pipe(socket)
+  if (dial) {
+    decoder.once('data', dial.answered)
+  }
   if (mode === 'base64') {
     socket.pipe(new TopodStdioBridgeBase64Encoder()).pipe(channel)
   } else {

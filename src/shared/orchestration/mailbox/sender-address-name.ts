@@ -1,6 +1,7 @@
 import { agentMessageSenderName } from '../../agent-session/journal/agent-session-message-source'
 import { parseTopoSessionAddress } from '../../agent-session/identity/topo-session-address'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '../../agent-session/identity/topo-session-address-prefix'
+import { BOT_ITEM_MAIL_SENDER } from '../../bots/items/bot-item-mail-sender'
 import { isTerminalHandle } from '../../terminal/terminal-handle-prefix'
 
 const SHOWN_SESSION_ID_LENGTH = 8
@@ -25,6 +26,10 @@ export function senderAddressName(address: string): string | null {
     return null
   }
   const { own, suffix } = pairedLabelParts(address)
+  // Item mail names its bot instead; this is Topo's other mail to a chat.
+  if (own === BOT_ITEM_MAIL_SENDER) {
+    return `Topo${suffix}`
+  }
   const sessionId = parseTopoSessionAddress(own)
   const name = sessionId
     ? sessionId.slice(0, SHOWN_SESSION_ID_LENGTH)

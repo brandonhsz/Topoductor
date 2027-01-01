@@ -28,12 +28,15 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
       '--worktree defaults to the native folder workspace or worktree containing the current directory. For a new checkout with its agent, use `topo worktree create --agent`.',
       '--model takes a provider model id (OMP also takes its model roles and selectors) and --effort a reasoning effort for that model; --effort requires --model. Pi takes a `provider/id` model and maps --effort to `--thinking` (off, minimal, low, medium, high, xhigh, max). DeepSeek Harness (dsh) takes a listed model id, `provider/model`, or bare model id and optional --effort in Chat mode only (switch dsh to Chat mode or pass --surface chat). OpenCode 2 (opencode2) takes a `provider/model` id and optional --effort in Chat mode only (switch opencode2 to Chat mode or pass --surface chat); other supported agents apply them to either surface.',
       'The tab opens without switching focus; pass --focus to switch to it.',
-      'If the launch reply is lost, re-issue the same command from the same directory on the same host with --retry-launch <operationId> from the error. Never retry as a fresh launch; older hosts require inspecting the workspace first.'
+      'If the launch reply is lost, re-issue the same command from the same directory on the same host with --retry-launch <operationId> from the error. Never retry as a fresh launch; older hosts require inspecting the workspace first.',
+      'Custom CLI agents from Settings → Agents can be passed to --agent by id or unique name. They launch in a terminal with their configured command, arguments, and environment; --surface chat, --model/--effort, and --retry-launch are refused for them.',
+      'Custom ACP agents from Settings → Agents can be passed to --agent by id or unique name (with or without --surface chat). They open a native chat session and accept --prompt, --model, --effort, and --focus; --surface terminal and --retry-launch are refused for them.'
     ],
     examples: [
       'topo agent launch --agent codex --json',
       'topo agent launch --agent codex --model gpt-6-astra --effort high --prompt "Write the design doc" --json',
-      'topo agent launch --agent claude --worktree path:/projects/myapp --focus'
+      'topo agent launch --agent claude --worktree path:/projects/myapp --focus',
+      'topo agent launch --agent "Team Wrapper" --worktree active --prompt "fix bug" --json'
     ]
   },
   {
@@ -46,7 +49,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
     usage: 'topo agent installed [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree'],
     notes: [
-      "Lists the agents Topo detects on the host that can start: ones turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `topo agent launch --agent` and `topo worktree create --agent` take; `default` marks the user's default agent.",
+      "Lists the agents Topo detects on the host that can start: ones turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each built-in `id` is what `topo agent launch --agent` and `topo worktree create --agent` take; custom CLI `id`s work with `topo agent launch --agent`. `default` marks the user's default agent.",
       'This lists installed agent CLIs, not running agents; use `topo agent list` for those.',
       '--worktree checks where that workspace runs agents, such as its SSH host or WSL distro. A stopped WSL distro is not started to check.'
     ],

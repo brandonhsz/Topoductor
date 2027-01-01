@@ -6,6 +6,7 @@ import { errorMessage } from '../../errors/error-message'
 export const EPHEMERAL_VM_FAILURE_COPY = {
   repoNotFound: 'Repo not found: {{repoId}}',
   remoteRepoUnsupported: 'Ephemeral VM recipes run on the local desktop host in v1.',
+  topoYamlParseFailed: 'topo.yaml could not be parsed',
   recipeNotFound: 'Recipe not found: {{recipeId}}',
   recipeTrustMismatch:
     'Recipe {{recipeId}} changed in topo.yaml and needs approval before running.',

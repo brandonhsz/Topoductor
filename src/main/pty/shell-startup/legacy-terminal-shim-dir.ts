@@ -18,7 +18,7 @@ const LEGACY_SHIM_ROOT_DIR = 'topo-terminal-attribution'
 // Distinguish retired version 7 so rollback rewrites tombstones instead of treating them as active wrappers.
 const LEGACY_SHIM_VERSION = '7-neutralized'
 const NEUTRALIZATION_RETRY_DELAYS_MS = [1_000, 5_000, 15_000, 30_000]
-export const LEGACY_TERMINAL_SHIM_ENV_KEYS = [
+const LEGACY_TERMINAL_SHIM_ENV_KEYS = [
   'TOPO_ENABLE_GIT_ATTRIBUTION',
   'TOPO_GIT_COMMIT_TRAILER',
   'TOPO_GH_PR_FOOTER',

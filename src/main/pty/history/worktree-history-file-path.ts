@@ -18,7 +18,7 @@ const TOPO_MINTED_HISTFILE = new RegExp(
     ')$'
 )
 
-export function isTopoMintedHistFile(value: string | undefined): boolean {
+function isTopoMintedHistFile(value: string | undefined): boolean {
   return typeof value === 'string' && TOPO_MINTED_HISTFILE.test(value.replace(/\\/g, '/'))
 }
 

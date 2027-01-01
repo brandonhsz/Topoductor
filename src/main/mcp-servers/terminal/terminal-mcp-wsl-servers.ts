@@ -63,7 +63,7 @@ export function wslGuestTopoLauncher(distro: string | null): string | null {
   return launcher ? wslGuestDrivePath(distro, launcher) : null
 }
 
-export type WslServerLaunch = {
+type WslServerLaunch = {
   agent: string
   workspaceId: string | null
   /** The guest launcher (`wslGuestTopoLauncher`); null leaves out every server that needs Topo. */

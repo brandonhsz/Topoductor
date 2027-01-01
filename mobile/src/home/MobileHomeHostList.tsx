@@ -12,9 +12,17 @@ import {
   type HomeHostConnections
 } from './home-host-connection-projection'
 import { homeListStylesSheet } from './home-list-styles'
+import { MobileBotTextButton } from '../bots/core/MobileBotTextButton'
+import { useHostDisplay } from '../host-descriptors/use-host-display'
 import { MobileHomeDesktopRow } from './MobileHomeDesktopRow'
 import type { HomeRelayedServer } from './home-relayed-servers'
 import { MobileHomeRelayedServerRow } from './MobileHomeRelayedServerRow'
+import { useHomeUpdateSheets } from './updates/HomeUpdateSheets'
+import {
+  useHomeComputerUpdate,
+  useReadHomeComputerUpdates,
+  useUnstartedHomeUpdates
+} from './updates/use-home-computer-updates'
 import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
 import { useThemedStyles } from '../theme/themed-styles'
 
@@ -34,6 +42,8 @@ type MobileHomeHostListProps = {
   onOpen: (host: HostCatalogEntry) => void
   onOpenActions: (host: HostCatalogEntry) => void
   onPairDesktop: () => void
+  /** The Feed is on screen, so its computers are asked for updates. */
+  shown: boolean
 }
 
 /** Home's Computers section: one row per paired computer, then servers they relay, then "Pair a computer". */
@@ -41,12 +51,37 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
   const homeListStyles = useThemedStyles(homeListStylesSheet)
+  useReadHomeComputerUpdates(props.hostStates, props.shown)
+  const updates = useHomeUpdateSheets((id) => props.hostStates[id] === 'connected')
+  const { openOne } = updates
+  const openUpdate = useCallback(
+    (host: HostCatalogEntry, name: string) => openOne({ id: host.id, name }),
+    [openOne]
+  )
+  const unstarted = useUnstartedHomeUpdates(
+    props.hosts.map((host) => host.id).filter((id) => props.hostStates[id] === 'connected')
+  )
   return (
     <>
       <MobileHomeSectionHeading
         flush
         title={t('home.listHeader.computersHeading', 'Computers')}
         first={props.first}
+        action={
+          unstarted.length > 1 ? (
+            <MobileBotTextButton
+              accent
+              label={t('host.updates.updateAll', 'Update all')}
+              onPress={() =>
+                updates.openAll(
+                  props.hosts
+                    .filter((host) => unstarted.includes(host.id))
+                    .map((host) => ({ id: host.id, name: host.name }))
+                )
+              }
+            />
+          ) : undefined
+        }
       />
       <View style={homeListStyles.group}>
         {props.hosts.map((host) => (
@@ -62,6 +97,8 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
               worktreeInfo={props.worktreeInfo}
               onOpen={props.onOpen}
               onOpenActions={props.onOpenActions}
+              onOpenUpdate={openUpdate}
+              updateSheetOpen={updates.isOpenFor(host.id)}
             />
             <View style={homeListStyles.separator} />
           </Fragment>
@@ -79,6 +116,7 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
           onPress={props.onPairDesktop}
         />
       </View>
+      {updates.sheets}
     </>
   )
 }
@@ -93,15 +131,28 @@ type MobileHomeHostRowProps = Pick<
   | 'worktreeInfo'
   | 'onOpen'
   | 'onOpenActions'
-> & { item: HostCatalogEntry; needsYou: number }
+> & {
+  item: HostCatalogEntry
+  needsYou: number
+  onOpenUpdate: (host: HostCatalogEntry, name: string) => void
+  updateSheetOpen: boolean
+}
 
 const MobileHomeHostRow = memo(function MobileHomeHostRow(props: MobileHomeHostRowProps) {
-  const { item, onOpen, onOpenActions } = props
+  const { item, onOpen, onOpenActions, onOpenUpdate } = props
   const t = useMobileTranslation()
   const { state, verdict } = classifyHomeHostConnection(item, props, t)
   const connection = props.hostConnections[item.id]
   const open = useCallback(() => onOpen(item), [item, onOpen])
   const openActions = useCallback(() => onOpenActions(item), [item, onOpenActions])
+  const name = useHostDisplay(item).title
+  const openUpdate = useCallback(() => onOpenUpdate(item, name), [item, name, onOpenUpdate])
+  const update = useHomeComputerUpdate(
+    item.id,
+    props.hostStates[item.id] === 'connected',
+    props.updateSheetOpen,
+    openUpdate
+  )
 
   return (
     <MobileHomeDesktopRow
@@ -112,6 +163,7 @@ const MobileHomeHostRow = memo(function MobileHomeHostRow(props: MobileHomeHostR
       path={connection?.path ?? 'lan'}
       worktreeInfo={props.worktreeInfo[item.id]}
       needsYou={props.needsYou}
+      update={update}
       onPress={open}
       onLongPress={openActions}
     />

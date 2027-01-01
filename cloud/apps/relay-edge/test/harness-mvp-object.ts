@@ -63,11 +63,12 @@ export async function mint(
   key: KeyLike,
   relayHostId: string,
   issuer = ISSUER,
-  expiresIn = '5m'
+  expiresIn = '5m',
+  userId = USER
 ): Promise<string> {
   return new SignJWT({ purpose: 'host-control', prof: `prof-${USER}`, relayHostId })
     .setProtectedHeader({ alg: 'ES256', kid: REMOTE ? 'spike' : 'mvp' })
-    .setSubject(USER)
+    .setSubject(userId)
     .setIssuer(issuer)
     .setAudience('topo-relay')
     .setIssuedAt()
@@ -80,7 +81,7 @@ export async function mint(
 export const SHIPPED_CAPS = 'pending-conn-details,idle-regional-rehome-v1'
 // `identity` replaces the director's test account (the solo relay names hosts by key).
 export type ControlIdentity = { userId: string; profileId: string; organizationId: string }
-export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (frame: string) => boolean; caps?: string; identity?: ControlIdentity; rebind?: { previousGeneration: number; controlResumeSecret: string } } = {}) {
+export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (frame: string) => boolean; caps?: string; identity?: ControlIdentity; rebind?: { previousGeneration: number; controlResumeSecret: string }; userId?: string } = {}) {
   const events = { closes: [] as number[], opens: [] as { connId: string }[], drains: [] as Record<string, unknown>[], dropped: 0, pings: 0, offers: 0, acks: 0 }
   let transport: CloudRelayTransport | null = null
   const client = new RelayControlClient({
@@ -88,7 +89,7 @@ export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (
     relayJwt: jwt,
     relayHostId: host.relayHostId,
     assignmentEpoch: epoch,
-    identity: opts.identity ?? { userId: USER, profileId: `prof-${USER}`, organizationId: '' },
+    identity: opts.identity ?? { userId: opts.userId ?? USER, profileId: `prof-${USER}`, organizationId: '' },
     keypair: host.keypair as never,
     appVersion: 'mvp',
     ...opts.rebind,

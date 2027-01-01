@@ -23,7 +23,7 @@ import {
   type TerminalMcpDelivery
 } from './terminal-mcp-delivery'
 
-export const PI_TERMINAL_MCP_SERVERS_ENV = 'TOPO_PI_MCP_SERVERS'
+const PI_TERMINAL_MCP_SERVERS_ENV = 'TOPO_PI_MCP_SERVERS'
 const PI_TERMINAL_MCP_EXTENSION_FILE = 'topo-mcp-servers.ts'
 
 /** Writes Topo's marked extension into the Pi agent dir; a user's own file of that name stays. */

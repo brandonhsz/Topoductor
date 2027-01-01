@@ -55,7 +55,7 @@ export function requireManagedTopodTargetStore() {
   return targetStore
 }
 
-export const WSL_HOST_SERVER_ACTION_MESSAGE =
+const WSL_HOST_SERVER_ACTION_MESSAGE =
   'Topo runs this server in a WSL distro for you. To stop it, remove the WSL host in Topo; to remove the host without contacting its distro, run `topo environment forget --environment <name> --yes`.'
 
 export async function requireManagedTopodEnvironment(

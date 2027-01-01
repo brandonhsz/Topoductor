@@ -95,6 +95,7 @@ export function createUiModalActions(set: AppStoreSet, get: AppStoreGet): Partia
   return {
     activeModal: 'none',
     modalData: {},
+    hookQuestionOverComposer: null,
     startPages: NO_START_PAGES,
     openStartPage: (data = {}) => {
       const state = get()
@@ -190,7 +191,11 @@ export function createUiModalActions(set: AppStoreSet, get: AppStoreGet): Partia
       if (modal === 'add-repo' || modal === 'create-worktree') {
         get().recordFeatureInteraction?.('workspace-creation')
       }
-      const evicted = get().modalData
+      const { modalData: evicted, hookQuestionOverComposer: evictedQuestion } = get()
+      if (evictedQuestion) {
+        set({ hookQuestionOverComposer: null })
+        settleEvictedModalData(evictedQuestion)
+      }
       if (opensStartPage) {
         // A modal focus hint must not distinguish otherwise identical start-page drafts.
         const { restoreBrowserFocus: _focus, ...pageData } = data
@@ -209,6 +214,26 @@ export function createUiModalActions(set: AppStoreSet, get: AppStoreGet): Partia
       const evicted = get().modalData
       set({ activeModal: 'none', modalData: {} })
       settleEvictedModalData(evicted)
+    },
+    askHookQuestion: (question) => {
+      const { activeModal, openModal } = get()
+      // While its chunk loads there is no text to keep, and it would mount over the question.
+      if (
+        activeModal === 'new-workspace-composer' &&
+        document.querySelector('[role="dialog"] [data-workspace-composer-root]')
+      ) {
+        set({ hookQuestionOverComposer: question })
+      } else {
+        openModal('confirm-topo-yaml-hooks', question)
+      }
+    },
+    closeHookQuestion: () => {
+      const { activeModal, closeModal, hookQuestionOverComposer } = get()
+      if (hookQuestionOverComposer) {
+        set({ hookQuestionOverComposer: null })
+      } else if (activeModal === 'confirm-topo-yaml-hooks') {
+        closeModal()
+      }
     }
   }
 }

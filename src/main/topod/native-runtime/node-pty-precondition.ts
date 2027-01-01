@@ -151,7 +151,12 @@ export function buildNodePtyLoadProbeScript(nodePtyDir: string): string {
   ].join('')
 }
 
+declare const __TOPO_BUN_AOT__: boolean | undefined
+
 function resolveNodePtyDir(): string | null {
+  if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
+    return null
+  }
   try {
     // Resolve without loading; native execution belongs only in the child.
     return dirname(require.resolve('node-pty/package.json'))

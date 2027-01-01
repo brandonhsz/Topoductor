@@ -156,7 +156,7 @@ export function topodWindowsHomeOpCommand(
   return topodWindowsHostOpCommand(host, topodRemoteBaseDir(host, remoteHome), op, args)
 }
 
-export type WindowsPreparationStep =
+type WindowsPreparationStep =
   | 'windows_script_write'
   | 'windows_script_exec'
   | 'windows_script_marker'

@@ -113,7 +113,7 @@ export function ShareUsageButton(props: ShareUsageButtonProps): React.JSX.Elemen
     const lines = [
       `My ${rangeLabel} ${providerName} usage via Topo`,
       '',
-      `${formatTokens(totalTokens)} tokens · ${costStr} est. cost`,
+      `${formatTokens(totalTokens, 'en-US')} tokens · ${costStr} est. cost`,
       '',
       'github.com/brandonhsz/Topoductor'
     ]

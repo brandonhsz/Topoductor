@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert, BackHandler, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useHasBeside } from '../navigation/open-beside'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { startsWithSignIn, usePhoneAccountState } from '../account/phone-account'
 import { AccountStartScreen } from '../account/screens/AccountStartScreen'
@@ -113,10 +114,11 @@ export function MobileHomeScreen() {
   }, [])
   useLaunchHomeTab(tab, selectTab)
 
+  const hasBeside = useHasBeside()
   // Android Back leaves a More section for its list, then another tab for Activity, before it leaves the app.
   useFocusEffect(
     useCallback(() => {
-      if (tab === 'activity' || atStart) {
+      if (tab === 'activity' || atStart || hasBeside) {
         return undefined
       }
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -128,7 +130,7 @@ export function MobileHomeScreen() {
         return true
       })
       return () => subscription.remove()
-    }, [atStart, moreSection, selectTab, tab])
+    }, [atStart, hasBeside, moreSection, selectTab, tab])
   )
 
   // Stable handlers keep the memoized Feed sections and desktop rows from redrawing on every Home update.

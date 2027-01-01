@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { parseTopoYaml } from '#shared/workspace-setup/topo-yaml'
+import { parseTopoYaml, parseTopoYamlFile } from '#shared/workspace-setup/topo-yaml'
 import {
   getEphemeralVmRecipeResultProjectRoot,
   type EphemeralVmRecipeDoctorCheck,
@@ -62,7 +62,22 @@ function doctorRecipe(repoPath: string, recipeId: string): DoctorResult {
     }
   }
 
-  const hooks = parseTopoYaml(readTextFile(yamlPath))
+  const hooks = parseTopoYamlFile(readTextFile(yamlPath))
+  if (hooks === undefined) {
+    return {
+      recipeId,
+      repoPath,
+      ok: false,
+      checks: [
+        {
+          id: 'topo_yaml.parse',
+          status: 'fail',
+          message: 'topo.yaml could not be parsed.'
+        }
+      ]
+    }
+  }
+
   const parseCheck: EphemeralVmRecipeDoctorCheck = {
     id: 'topo_yaml.parse',
     status: hooks ? 'pass' : 'fail',

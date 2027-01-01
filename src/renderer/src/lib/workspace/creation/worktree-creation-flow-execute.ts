@@ -1,5 +1,6 @@
 import { startHarnessRunForCreatedWorktree } from './worktree-creation-harness-start'
 import { prepareWorktreeCreationHooks, setupCreateArgs } from './worktree-creation-hook-preparation'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { useAppStore } from '@/store/index'
 import { appStoreActions } from '@/store/actions'
 import {
@@ -38,6 +39,7 @@ import {
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { isDirectUserPairedRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { dispatchWorktreeCreationInOwnerWindow } from '@/lib/workspace/creation/worktree-creation-cross-window-launch'
+import { whenTopoIsHere } from '@/runtime/topo-away/topo-away-status'
 import { launchCreatedWorktreeInWindow } from '@/lib/workspace/creation/worktree-creation-flow-launch'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 
@@ -46,6 +48,12 @@ export async function executeWorktreeCreation(
   request: WorktreeCreationRequest,
   originView: UISlice['activeView'] = 'terminal'
 ): Promise<void> {
+  await new Promise<void>((resolve) => {
+    whenTopoIsHere(resolve)
+  })
+  if (!useAppStore.getState().pendingWorktreeCreations[creationId]) {
+    return
+  }
   const trustedRequest = request.hookPreparation
     ? await prepareWorktreeCreationHooks(creationId, request)
     : request
@@ -77,7 +85,7 @@ export async function executeWorktreeCreation(
       linkedIssue: preparedRequest.linkedIssue,
       linkedPR: preparedRequest.linkedPR,
       pushTarget: preparedRequest.pushTarget,
-      createdWithAgent: preparedRequest.agent ?? undefined,
+      createdWithAgent: isTuiAgent(preparedRequest.agent) ? preparedRequest.agent : undefined,
       linkedLinearIssue: preparedRequest.linkedLinearIssue,
       branchNameOverride: preparedRequest.branchNameOverride,
       workspaceStatus: preparedRequest.workspaceStatus,

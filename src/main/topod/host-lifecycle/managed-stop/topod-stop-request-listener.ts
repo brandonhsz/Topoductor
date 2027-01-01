@@ -23,7 +23,7 @@ import { TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './topod-stop-deadlines'
 import { runBoundedTopodStopPrepare } from './topod-bounded-stop-prepare'
 import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 
-export type TopodStopRequestListener = { close(): void }
+type TopodStopRequestListener = { close(): void }
 
 const DEFAULT_POLL_INTERVAL_MS = 1_000
 

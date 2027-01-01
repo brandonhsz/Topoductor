@@ -83,7 +83,8 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'utility-worker-host-entry': 64 * 1024,
   'worker-thread-child-process-entry': 128 * 1024,
   'workspace-space-scan-worker-entry': 264 * 1024,
-  'page-metadata-worker-entry': 256 * 1024,
+  // Main had 1.5 KB free before the Windows helper's log redirect and pipe messages added 1.4 KB to shared worker code.
+  'page-metadata-worker-entry': 264 * 1024,
   'port-scan-command-worker-entry': 256 * 1024,
   'browser-extension-manifest-worker-entry': 256 * 1024,
   'cdp-screenshot-stitch-worker-entry': 256 * 1024
@@ -113,9 +114,9 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // (#60825: 2.86 s of sync SQLite off main), then past 1040 KB with multi-window ownership code;
   // splitting that bucket per consumer is the real lever. +4 KiB for Topo's shared code.
   'profile-state-writer-worker-entry': 1052 * 1024,
-  // Shares the packed-worker-zodfree bucket that multi-window ownership code grew by ~1 KB;
-  // Topo's shared code adds ~6 KB on top of upstream's 1032 KiB.
-  'codex-project-trust-worker-entry': 1040 * 1024,
+  // Shares packed-worker-zodfree, which grew ~1 KB for multi-window ownership and ~1.4 KB for the Windows helper;
+  // Topo's shared code adds ~6 KB on top of upstream's 1040 KiB.
+  'codex-project-trust-worker-entry': 1048 * 1024,
   'codex-history-disk-usage-worker-entry': 1024 * 1024,
   // Upstream's 1024 KiB plus Topo's shared worker code.
   'codex-rollout-history-references-worker-entry': 1030 * 1024,

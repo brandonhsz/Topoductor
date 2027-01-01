@@ -17,7 +17,11 @@ import {
   type HostWorktreeInfo
 } from '../worktree/catalog/home-worktree-info'
 import { homeListStylesSheet as stylesSheet } from './home-list-styles'
-import { useThemedStyles } from '../theme/themed-styles'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import {
+  HomeComputerUpdateButton,
+  type HomeComputerUpdate
+} from './updates/HomeComputerUpdateButton'
 
 const MACHINE_GLYPHS: Record<'laptop' | 'desktop' | 'server', LucideIcon> = {
   laptop: Laptop,
@@ -71,10 +75,13 @@ export function MobileHomeDesktopRow(props: {
   worktreeInfo?: HostWorktreeInfo
   /** Agents on this computer waiting on the user. */
   needsYou: number
+  /** Its Topo update, which takes the right of the row while there is one. */
+  update?: HomeComputerUpdate
   onPress: () => void
   onLongPress: () => void
 }) {
   const styles = useThemedStyles(stylesSheet)
+  const ownStyles = useThemedStyles(ownStylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const credentialUnavailable = props.credentialStatus === 'temporarily-unavailable'
@@ -127,6 +134,7 @@ export function MobileHomeDesktopRow(props: {
     ...tooLarge
   ]
   const statusLine = connected && worktreeSummary.visual ? worktreeSummary.visual : statusLabel
+  const { update } = props
   const needsYou = connected ? props.needsYou : 0
   const needsYouLabel =
     needsYou > 0
@@ -149,7 +157,7 @@ export function MobileHomeDesktopRow(props: {
     title: display.title
   })
 
-  return (
+  const row = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -159,13 +167,22 @@ export function MobileHomeDesktopRow(props: {
           props.onLongPress()
         }
       }}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      style={({ pressed }) => [
+        styles.row,
+        update && ownStyles.besideUpdate,
+        pressed && styles.rowPressed
+      ]}
       onPress={props.onPress}
       onLongPress={props.onLongPress}
       delayLongPress={400}
     >
       <View style={styles.status}>
-        <View style={[styles.statusDot, { backgroundColor: dotColor }]} />
+        <View
+          style={[
+            styles.statusDot,
+            { backgroundColor: update?.away ? colors.statusAmber : dotColor }
+          ]}
+        />
       </View>
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={1}>
@@ -176,7 +193,7 @@ export function MobileHomeDesktopRow(props: {
           <Text style={{ color: statusColor }}>{statusLine}</Text>
           {display.machineLine ? ` · ${display.machineLine}` : ''}
         </Text>
-        {details.map((line) => (
+        {(update?.away ? [] : details).map((line) => (
           <Text key={line.key} style={styles.detail} numberOfLines={3}>
             {line.text}
           </Text>
@@ -188,4 +205,17 @@ export function MobileHomeDesktopRow(props: {
       </View>
     </Pressable>
   )
+  return update ? (
+    <View style={ownStyles.withUpdate}>
+      {row}
+      <HomeComputerUpdateButton computer={display.title} update={update} />
+    </View>
+  ) : (
+    row
+  )
 }
+
+const ownStylesSheet = themedStyleSheet(() => ({
+  withUpdate: { flexDirection: 'row', alignItems: 'center' },
+  besideUpdate: { flex: 1, minWidth: 0 }
+}))

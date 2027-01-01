@@ -32,7 +32,7 @@ import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod
 import type { TopodServerRepository } from './topod-server-repositories'
 
 /** Match only server-local checkouts. Same-id rows can survive earlier moves into stopped-server profiles (#29560); nested remote rows identify different hosts. */
-export function repositoriesHeldByServer(
+function repositoriesHeldByServer(
   incoming: readonly TopodServerRepository[],
   server: readonly TopodServerRepository[]
 ): { otherId: string[]; sameId: string[] } {

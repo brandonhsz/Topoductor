@@ -1,6 +1,7 @@
 // Topo's entries in an agent's own MCP file, edited as text so every other byte stays as written.
-// Grok's TOML holds them in one marker block per Topo; the other agents' JSON can't carry a marker,
-// so an entry there is Topo's only while it still holds exactly what Topo wrote (the ledger's copy).
+// Grok's TOML holds them in one marker block per Topo, where Grok's own saves can land too; the
+// other agents' JSON can't carry a marker, so an entry there is Topo's only while it still holds
+// exactly what Topo wrote (the ledger's copy).
 import { isDeepStrictEqual } from 'node:util'
 import type { McpFileAgent } from '../../../shared/mcp-servers/mcp-servers'
 import {
@@ -10,11 +11,11 @@ import {
 } from '../../../shared/mcp/agent-mcp-config-entry'
 import {
   findManagedTomlBlocks,
-  stripManagedTomlRegions,
   type ManagedTomlMarkers
 } from '../../agent-hooks/installation/configuration/managed-toml-ownership'
 import { escapeTomlBasicString } from '../../codex/configuration/toml/config-toml-syntax'
 import { parseAgentMcpConfigText, valueAtKeyPath } from '../agent-configs/agent-mcp-config-read'
+import { removeTomlMcpServers } from '../agent-configs/toml-mcp-server-removal'
 import { insertJsonProperties } from '../agent-configs/json-property-insertion'
 import {
   removeEmptyJsonObjectProperty,
@@ -117,8 +118,54 @@ export function hasOwnAgentFileEntries(
   )
 }
 
+/** Takes out the block's markers and this Topo's tables; anything else in the block stays in place. */
+function withoutTopoTomlTables(
+  edit: McpAgentFileEdit,
+  text: string,
+  owned: Readonly<Record<string, unknown>>,
+  userDataPath: string
+): string {
+  const root = SERVERS_KEY[edit.agent]
+  const servers = valueAtKeyPath(parseAgentMcpConfigText(text, 'toml'), [root]) ?? {}
+  // Still Topo's after a hand edit, as long as it is pinned to this data folder under Topo's name.
+  const ours = Object.entries(servers)
+    .filter(([name, value]) => {
+      const pin = valueAtKeyPath(value, ['env', 'TOPO_USER_DATA_PATH'])
+      return (
+        pin === userDataPath &&
+        (Object.hasOwn(owned, name) ||
+          mcpHostServerNameOfEntry(name, { TOPO_USER_DATA_PATH: pin }, userDataPath) !== null)
+      )
+    })
+    .map(([name]) => name)
+  let next = ''
+  let cursor = 0
+  for (const block of findManagedTomlBlocks(text, edit.markers)) {
+    if (!block.terminated) {
+      continue
+    }
+    const bodyStart = text.indexOf('\n', block.markerOffset) + 1
+    const bodyEnd = text.lastIndexOf('\n', block.endOffset - 2) + 1
+    // One server at a time: removed together, a user's comment between two of them would go too.
+    const rest = ours.reduce<string | null>(
+      (body, name) => body && removeTomlMcpServers(body, root, new Set([name])),
+      text.slice(bodyStart, bodyEnd)
+    )
+    if (rest === null) {
+      continue
+    }
+    // An all-Topo block also takes the blank lines above it, which Topo added.
+    next +=
+      rest.trim() === ''
+        ? text.slice(cursor, block.startOffset)
+        : text.slice(cursor, block.markerOffset) + rest.replace(/^(?:[ \t]*\r?\n)+/, '')
+    cursor = block.endOffset
+  }
+  return next + text.slice(cursor)
+}
+
 /**
- * `text` without this Topo's entries: its marker block in TOML; in JSON each entry that still holds
+ * `text` without this Topo's entries: its tables in its TOML block; in JSON each that still holds
  * what the ledger says Topo wrote (`owned`) or what it would write now (`recognized`), or when no
  * ledger exists (`unrecordedUserDataPath`) entries identifiable as this Topo's, then the servers'
  * table when Topo added it (`addedTable`) and nothing else, not even a comment, is left in it.
@@ -129,11 +176,11 @@ export function withoutTopoEntries(
   owned: Readonly<Record<string, unknown>>,
   recognized: ReadonlyMap<string, unknown>,
   addedTable: boolean,
+  userDataPath: string,
   unrecordedUserDataPath?: string
 ): string {
   if (edit.format === 'toml') {
-    const blocks = findManagedTomlBlocks(text, edit.markers).filter((block) => block.terminated)
-    return stripManagedTomlRegions(text, blocks).text
+    return withoutTopoTomlTables(edit, text, owned, userDataPath)
   }
   const key = SERVERS_KEY[edit.agent]
   const parsed = parseAgentMcpConfigText(text, 'json')

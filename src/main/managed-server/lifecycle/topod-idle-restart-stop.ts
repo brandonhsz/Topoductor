@@ -22,7 +22,7 @@ import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-des
 
 const stopTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
 
-export type TopodIdleRestartStop =
+type TopodIdleRestartStop =
   | { state: 'retired'; version: string }
   /** The surviving daemon still spawns terminals with old attribution. */
   | { state: 'daemon-kept'; version: string; reason: string }

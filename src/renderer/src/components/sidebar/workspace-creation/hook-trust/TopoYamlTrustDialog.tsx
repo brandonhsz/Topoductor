@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -27,6 +27,7 @@ import {
   getDescription,
   getScriptHeading
 } from './topo-yaml-trust-copy'
+import { returnFocusFromBody, typingFocusTarget } from '@/components/languages/focus-return'
 
 type ScriptKind = TopoHookTrustKind
 
@@ -34,9 +35,12 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
   const t = useTranslate()
   useUiLanguageRevision()
   const activeModal = useAppStoreKey('activeModal')
-  const modalData = useAppStoreKey('modalData')
+  const ownModalData = useAppStoreKey('modalData')
+  const questionOverComposer = useAppStoreKey('hookQuestionOverComposer')
+  const modalData = questionOverComposer ?? ownModalData
+  const [composerField] = useState(() => (questionOverComposer ? typingFocusTarget() : null))
 
-  const isOpen = activeModal === 'confirm-topo-yaml-hooks'
+  const isOpen = questionOverComposer !== null || activeModal === 'confirm-topo-yaml-hooks'
   const repoId = typeof modalData.repoId === 'string' ? modalData.repoId : ''
   const repoName =
     typeof modalData.repoName === 'string'
@@ -97,7 +101,7 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
         }
       }
       onResolve?.(decision, persistence)
-      appStoreActions.closeModal()
+      appStoreActions.closeHookQuestion()
     },
     [versionOnly, contentHash, hostId, onResolve, pairedTrustPairing, repoId, scriptKind]
   )
@@ -113,7 +117,13 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent surface="security" className="max-w-md sm:max-w-md" showCloseButton={false}>
+      <DialogContent
+        surface="security"
+        className="max-w-md sm:max-w-md"
+        showCloseButton={false}
+        initialFocus="dialog"
+        onCloseAutoFocus={() => returnFocusFromBody(composerField)}
+      >
         <DialogHeader>
           <DialogTitle className="text-sm">
             {reviewCopy?.title ?? getTitle(scriptKind, repoName, previouslyApproved, t)}
@@ -172,7 +182,6 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
           {(!hideRunOnce || versionOnly) && (
             <Button
               variant={repoWideTrust ? 'secondary' : 'default'}
-              autoFocus={!repoWideTrust}
               onClick={() => resolveAndClose('run')}
             >
               {versionOnly
@@ -182,7 +191,7 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
           )}
           {/* Why: repo-wide trust is ignored for a repo id on several hosts. */}
           {repoWideTrust && (
-            <Button autoFocus onClick={() => resolveAndClose('trust')}>
+            <Button onClick={() => resolveAndClose('trust')}>
               {t('worktree.setupTrust.alwaysTrust', 'Always trust')}
             </Button>
           )}

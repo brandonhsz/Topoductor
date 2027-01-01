@@ -379,6 +379,7 @@ Restart=on-failure
 RestartSec=10
 TimeoutStopSec=90
 KillMode=process
+OOMPolicy=continue
 TasksMax=infinity
 
 [Install]

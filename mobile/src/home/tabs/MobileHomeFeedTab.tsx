@@ -246,6 +246,7 @@ export function MobileHomeFeedTab(props: {
               onOpen={props.onOpenHost}
               onOpenActions={props.onOpenHostActions}
               onPairDesktop={props.onPairDesktop}
+              shown={props.active}
             />
             <MobileHomeTasksSection
               connectedHosts={data.connectedHosts}

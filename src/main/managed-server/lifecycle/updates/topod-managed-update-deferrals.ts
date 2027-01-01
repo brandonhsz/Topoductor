@@ -4,7 +4,7 @@ import type { TopodActivationRecord } from '../../activation/topod-activation-re
 type RecordedDeferral = TopodManagedDeferral & { deferredAt: string }
 
 /** Which activation a host is on: a version alone repeats when a host moves away and back. */
-export type TopodIncumbent = Pick<TopodActivationRecord, 'active' | 'activatedAt'>
+type TopodIncumbent = Pick<TopodActivationRecord, 'active' | 'activatedAt'>
 
 type StoredDeferral = RecordedDeferral & {
   /** The host's activation when the deferral was recorded. */

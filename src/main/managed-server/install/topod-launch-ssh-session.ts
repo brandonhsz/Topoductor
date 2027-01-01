@@ -3,7 +3,7 @@ import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { TOPOD_PID_FILENAME } from './topod-remote-host-support'
 
-export const TOPOD_LAUNCH_SSH_SESSION_FILENAME = '.topod-launch-ssh-session'
+const TOPOD_LAUNCH_SSH_SESSION_FILENAME = '.topod-launch-ssh-session'
 
 const LOCAL_NETWORK_PRIVACY_MAJOR = 15
 // Bounds the ancestor walk; real chains are a few processes deep.
@@ -14,7 +14,7 @@ export function recordsTopodLaunchSshSession(host: RemoteHostPlatform): boolean 
 }
 
 /** Choose the nearest sshd ancestor, which exits with this session; a listener farther up would remain alive. */
-export function topodSshSessionAncestorShellFunction(): string {
+function topodSshSessionAncestorShellFunction(): string {
   return (
     'topod_ssh_session() { topod_sp=$1; topod_si=0; ' +
     `while [ "$topod_si" -lt ${MAX_ANCESTOR_DEPTH} ]; do ` +

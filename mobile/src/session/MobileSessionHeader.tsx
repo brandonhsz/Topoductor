@@ -67,8 +67,7 @@ export function MobileSessionHeader({
   const { handlePanelTap } = controller.panelRoutes
   const { terminalResume } = controller.subscriptions
   const { activeSessionTab } = controller.selection
-  const { activeSessionTabId, activeSessionTabIdRef } = controller.tabState
-  const { openAfterKeyboardDismiss } = controller.terminalSend
+  const { activeSessionTabId } = controller.tabState
   // A switched-back terminal shows its last screen at once; only a slow catch-up shows the refresh line.
   const catchingUp = useSyncExternalStore(terminalResume.subscribe, terminalResume.anyCatchingUp)
   // While offline the header already says so; a resume queued for the reconnect isn't a refresh.
@@ -79,14 +78,9 @@ export function MobileSessionHeader({
   const botItems = itemsOnPhone && routeBot ? routeBot : null
   const openMenu = () => {
     controller.terminalWebview.stopTerminalScroll()
-    const expectedTabId = activeSessionTab?.id ?? null
+    controller.terminalSend.dismissSoftwareKeyboard()
     const scopeKey = mobileSessionHeaderMenuScopeKey(hostId, worktreeId)
-    openAfterKeyboardDismiss(() => {
-      if (expectedTabId !== null && activeSessionTabIdRef.current !== expectedTabId) {
-        return
-      }
-      setHeaderMoreActionsTarget({ scopeKey, tabId: expectedTabId })
-    })
+    setHeaderMoreActionsTarget({ scopeKey, tabId: activeSessionTab?.id ?? null })
   }
   const revealSidebar = useHostSidebarReveal()
   const topChrome = useTopChromeSpace()

@@ -1,9 +1,9 @@
 import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 
 /** Startup phase timing: on in a WSL host, whose slow starts are hard to see from Windows (#87168), and in the real-distro lane. */
-export const TOPOD_STARTUP_TIMING_ENV = 'TOPO_E2E_TOPOD_STARTUP_TIMING'
+const TOPOD_STARTUP_TIMING_ENV = 'TOPO_E2E_TOPOD_STARTUP_TIMING'
 
-export const TOPOD_STARTUP_TIMING_PREFIX = '[topod] startup timing '
+const TOPOD_STARTUP_TIMING_PREFIX = '[topod] startup timing '
 
 /** Each phase's start and end, in ms since this process started. */
 type TopodStartupPhase = [name: string, startMs: number, endMs: number]

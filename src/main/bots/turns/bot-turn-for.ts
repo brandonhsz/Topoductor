@@ -1,4 +1,4 @@
-// Whom a bot's running turn acts for, as its Slack actions tell Topo Cloud (item 167): another Topo bot
+// Whom a bot's running turn acts for, as its Slack actions tell Topo Cloud: another Topo bot
 // hears a post as that person, and a read by the owner's turn reads as the owner. Only the owner's own
 // turn says owner. A request Topo didn't verify as the chat itself (another session, or none it could
 // verify) says none, so its post counts as no one, not even the person its turn started for.

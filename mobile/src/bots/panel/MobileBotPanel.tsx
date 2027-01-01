@@ -30,12 +30,16 @@ import {
 } from '../items/use-bot-items-page-landing'
 import { useMobileSessionKeyboardLift } from '../../terminal/session/input-controls/use-mobile-session-keyboard-lift'
 import { layout, spacing } from '../../theme/mobile-theme'
+import { NavRailGround, useNavRail } from '../../layout/nav-rail'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
+import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { MobileGroupRoomTarget } from '../../session/native-chat/agent-session/mobile-group-member-room'
+import { BotHostConnectedContext } from './bot-host-connected'
 import { MobileBotChatsTab, homeChatAction } from './MobileBotChatsTab'
 import { MobileBotSettingsTab } from '../settings/MobileBotSettingsTab'
 import { useNavBarScrollDivider } from '../../components/nav-bar/NavBar'
+import { SheetHeaderInRailContext } from '../../components/nav-bar/RailSheetHeader'
 import { SheetPageScroll } from '../../components/nav-bar/sheet-page-scroll'
 import { MobileBotUpNext } from '../automations/MobileBotUpNext'
 import { botAgentLabel } from '../core/mobile-bot-sheet-copy'
@@ -82,7 +86,9 @@ export function MobileBotPanel(props: {
   shown: boolean
   routeBot: RouteBot
   client: RpcClient | null
-  /** The host answers: off, writes wait and say so. */
+  /** The host answers right now (`BotHostConnectedContext`). */
+  connected: boolean
+  /** The host answers, a short drop aside: off, writes wait and say so. */
   online: boolean
   /** The computer the bot runs on, for "Studio Mac is offline." */
   hostName: string
@@ -110,6 +116,8 @@ export function MobileBotPanel(props: {
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
+  const colors = useMobileColors()
+  const inRail = useNavRail()
   const insets = useSafeAreaInsets()
   const panelRef = useRef<HostInstance>(null)
   const keyboardLift = useMobileSessionKeyboardLift(insets.bottom, panelRef)
@@ -186,7 +194,7 @@ export function MobileBotPanel(props: {
   const deleteActions = useMobileBotChatDelete(props, automations.present, showToast)
   const { asks, count: needsYou } = usePhonePanelNeedsYouAsks({
     client: listShown && pager.page !== 'settings' ? props.client : null,
-    panel: { ...props, accessRequests },
+    panel: { ...props, online: props.connected, accessRequests },
     chats: tree.kind === 'tree' ? tree.chats : null,
     items,
     staleDays,
@@ -441,7 +449,7 @@ export function MobileBotPanel(props: {
   )
   // The page stays outside the sheets' host, which moves its children into a Modal while one shows.
   return (
-    <>
+    <BotHostConnectedContext value={props.connected}>
       <View
         ref={panelRef}
         style={[
@@ -451,7 +459,10 @@ export function MobileBotPanel(props: {
           { paddingTop: props.docked ? 0 : insets.top, paddingBottom: insets.bottom + keyboardLift }
         ]}
       >
-        {direct ? detail : <OptionPager pager={pager} main={main} page={detail} fill />}
+        {inRail ? <NavRailGround color={colors.panelPage} /> : null}
+        <SheetHeaderInRailContext value>
+          {direct ? detail : <OptionPager pager={pager} main={main} page={detail} fill />}
+        </SheetHeaderInRailContext>
         <TransientToast
           message={message}
           action={action}
@@ -474,7 +485,7 @@ export function MobileBotPanel(props: {
         />
         {automations.sheets}
       </BottomDrawerModalHost>
-    </>
+    </BotHostConnectedContext>
   )
 }
 
@@ -492,7 +503,7 @@ function KeptTab({ active, children }: { active: boolean; children: ReactNode })
 const stylesSheet = themedStyleSheet((colors) => ({
   root: { flex: 1 },
   // As the MCP servers page: the sheet's surface, so its pages keep the colours they were drawn on.
-  screen: { backgroundColor: colors.sheetSurface },
+  screen: { backgroundColor: colors.panelPage },
   // Groups and pages sit at Settings' inset, as they did in the sheet.
   inset: { flex: 1, paddingHorizontal: layout.groupInset },
   scroll: { flex: 1 },

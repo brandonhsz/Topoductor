@@ -7,7 +7,7 @@ const SERVICE = 'topo-headless-secret-store'
 // Locked keychains must not hang startup.
 const KEYRING_TIMEOUT_MS = 5_000
 
-export type TopodLegacyKeyLookup = { key: string } | { failure: string }
+type TopodLegacyKeyLookup = { key: string } | { failure: string }
 export type TopodLegacyKeyringReader = (account: string) => Promise<TopodLegacyKeyLookup>
 
 function lookupArgv(platform: NodeJS.Platform, env: NodeJS.ProcessEnv): [string, string[]] | null {

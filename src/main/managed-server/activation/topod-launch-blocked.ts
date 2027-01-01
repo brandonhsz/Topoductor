@@ -104,19 +104,19 @@ export function describeTopodLaunchCheck(reason: string): string {
 }
 
 /** Self-clearing refusals on one host, since its last settled launch or recovery, before they are surfaced as lasting. */
-export const TOPOD_LAUNCH_BLOCK_RETRY_LIMIT = 3
+const TOPOD_LAUNCH_BLOCK_RETRY_LIMIT = 3
 /**
  * ...and how long they must have kept refusing since the first: past the guard's 30 s old-lock
  * pass (BAD_META), so a reconnect ladder gives a self-clearing check about as long as before.
  */
-export const TOPOD_LAUNCH_BLOCK_RETRY_FLOOR_MS = 35_000
+const TOPOD_LAUNCH_BLOCK_RETRY_FLOOR_MS = 35_000
 /**
  * A quiet gap longer than this since a host's last refusal starts a new streak (say, after the
  * advised wsl --shutdown, or a sleep the monotonic clock ran on through). The WSL reconnect
  * ladder's longest pause is 30 s plus up to 20% jitter (36 s), and the next deploy runs before
  * its launch refuses, so twice the floor keeps one ladder in one streak.
  */
-export const TOPOD_LAUNCH_BLOCK_STREAK_LAPSE_MS = 2 * TOPOD_LAUNCH_BLOCK_RETRY_FLOOR_MS
+const TOPOD_LAUNCH_BLOCK_STREAK_LAPSE_MS = 2 * TOPOD_LAUNCH_BLOCK_RETRY_FLOOR_MS
 
 const RESTART_WSL =
   'for WSL, run wsl --shutdown, which also stops every other distro and Docker Desktop'
@@ -198,9 +198,9 @@ export function topodRecoveryRefusalError(refusal: {
 }
 
 /** Where the refused launch ran: inside an interrupted activation's recovery, or any other start. */
-export type TopodLaunchBlockedContext = 'recovery' | 'launch'
+type TopodLaunchBlockedContext = 'recovery' | 'launch'
 
-export function describeTopodLaunchBlocked(
+function describeTopodLaunchBlocked(
   reason: string,
   retried = true,
   context: TopodLaunchBlockedContext = 'recovery',
@@ -277,7 +277,7 @@ export function topodLaunchBlockedCause(error: unknown): TopodLaunchBlockedError
 }
 
 /** Counts a refused launch on its host's streak; null when `error` is no guard refusal. */
-export function toTopodLaunchBlockedError(
+function toTopodLaunchBlockedError(
   error: unknown,
   hostKey: string,
   os?: string
