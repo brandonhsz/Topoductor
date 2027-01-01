@@ -1,5 +1,5 @@
-import { botTemplate } from '../../../src/shared/bots/create/bot-templates'
-import { MADRIGUERA_TEMPLATE_ID } from '../../../src/shared/bots/bot-template-catalog/personal-assistant'
+import { botTemplate } from '#shared/bots/create/bot-templates'
+import { MADRIGUERA_TEMPLATE_ID } from '#shared/bots/bot-template-catalog/personal-assistant'
 import type { Translate } from '../i18n/mobile-i18n'
 
 /** The host names a template's schedules "<template name>: <what>", in English. */

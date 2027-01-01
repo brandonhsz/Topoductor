@@ -1,4 +1,4 @@
-import type { BotItem } from '../../../src/shared/bots/items/bot-items'
+import type { BotItem } from '#shared/bots/items/bot-items'
 import type { SheetActivity } from '../bots/core/bot-sheet-operations'
 import { MADRIGUERA_TEMPLATE_NAME_PREFIX } from './madriguera-words'
 

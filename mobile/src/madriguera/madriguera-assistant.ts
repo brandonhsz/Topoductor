@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { MADRIGUERA_TEMPLATE_ID } from '../../../src/shared/bots/bot-template-catalog/personal-assistant'
+import { MADRIGUERA_TEMPLATE_ID } from '#shared/bots/bot-template-catalog/personal-assistant'
 import { peerBoundRpcClient } from '../worktree/execution-hosts/peer-bound-rpc-client'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { botPlaceClient, type BotHomePlace } from '../bots/chats/use-open-bot-home'
@@ -9,7 +9,7 @@ import { useMadrigueraBotKey } from './madriguera-preferences'
 export type MadrigueraRow = Extract<HomeBotRow, { kind: 'bot' }>
 
 /** Every Madriguera the phone sees, one per computer that runs one. */
-export function madrigueraRows(bots: HomeBots): MadrigueraRow[] {
+function madrigueraRows(bots: HomeBots): MadrigueraRow[] {
   return bots.rows.filter(
     (row): row is MadrigueraRow =>
       row.kind === 'bot' && row.bot.templateId === MADRIGUERA_TEMPLATE_ID

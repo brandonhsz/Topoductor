@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { BotItem } from '../../../src/shared/bots/items/bot-items'
+import type { BotItem } from '#shared/bots/items/bot-items'
 import { botActivityRead, type SheetActivity } from '../bots/core/bot-sheet-operations'
 import { readBotItems } from '../bots/items/bot-item-operations'
 import { readHostMethodReply } from '../host-screen/sidebar-feed/host-sidebar-feed-operations'

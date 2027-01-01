@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Animated as ScrollAnimated, View } from 'react-native'
-import { botActionChoice } from '../../../src/shared/bots/bot-action-rules'
+import { botActionChoice } from '#shared/bots/bot-action-rules'
 import { automationSetEnabled } from '../bots/automations/bot-automation-operations'
 import { botUpdate } from '../bots/core/bot-sheet-operations'
 import { ListRow } from '../components/list/ListRow'
