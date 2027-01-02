@@ -3569,6 +3569,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "El script de archivo de su proyecto necesita tu aprobación primero. Bórralo desde la lista de workspaces de la computadora.",
+      "deleted": "Se borró «{{name}}»",
+      "deleting": "Borrando «{{name}}»…",
+      "deletingRow": "Borrando…",
       "updateHost": "Actualiza Topo en esa computadora para borrar sus workspaces desde el teléfono."
     }
   },

@@ -3495,6 +3495,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Le script d’archivage du projet doit d’abord être approuvé. Supprime-le depuis la liste des espaces de travail de l’ordinateur.",
+      "deleted": "« {{name}} » supprimé",
+      "deleting": "Suppression de « {{name}} »…",
+      "deletingRow": "Suppression…",
       "updateHost": "Mets à jour Topo sur cet ordinateur pour supprimer ses espaces de travail depuis le téléphone."
     }
   },

@@ -3365,6 +3365,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "該專案的封存指令碼需要先取得你的核准。請在電腦的工作區清單中刪除它。",
+      "deleted": "已刪除「{{name}}」",
+      "deleting": "正在刪除「{{name}}」…",
+      "deletingRow": "正在刪除…",
       "updateHost": "請在那台電腦上更新 Topo，才能從手機刪除它的工作區。"
     }
   },

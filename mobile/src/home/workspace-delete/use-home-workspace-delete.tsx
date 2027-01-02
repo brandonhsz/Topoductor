@@ -45,8 +45,16 @@ function tell(row: Worktree, message: string, kept = false): void {
 
 /** The computer screen's delete, from Home: the same confirm, archive-script trust and host call.
  *  A script that still needs approval, or that failed, is left to the computer screen, which can ask. */
-async function deleteAsked(asked: Asked, force: boolean): Promise<boolean> {
+async function deleteAsked(
+  asked: Asked,
+  force: boolean,
+  notify: (message: string) => void
+): Promise<boolean> {
   const { pairedHostId, row, desktopClient, rowClient } = asked
+  const name = row.displayName || row.repo
+  // Shown at once: the archive-script check and the host's delete can take a while.
+  markRowDelete(pairedHostId, row, 'asked')
+  notify(translate('home.workspaceDelete.deleting', 'Deleting "{{name}}"…', { name }))
   const decision = await decideArchiveHookRun({
     hostId: pairedHostId,
     desktopClient,
@@ -55,10 +63,12 @@ async function deleteAsked(asked: Asked, force: boolean): Promise<boolean> {
     item: row
   })
   if (decision.kind === 'unreachable') {
+    markRowDelete(pairedHostId, row, 'failed')
     tell(row, unreachable())
     return false
   }
   if (decision.kind === 'ask') {
+    markRowDelete(pairedHostId, row, 'failed')
     tell(
       row,
       translate(
@@ -78,11 +88,11 @@ async function deleteAsked(asked: Asked, force: boolean): Promise<boolean> {
             : {})
         }
       : { runHooks: false }
-  markRowDelete(pairedHostId, row, 'asked')
   try {
     const result = await requestWorktreeRemove(rowClient, row, { ...hooks, force }, () => {})
     if (result.accepted) {
       markRowDelete(pairedHostId, row, 'accepted')
+      notify(translate('home.workspaceDelete.deleted', 'Deleted "{{name}}"', { name }))
       return true
     }
     markRowDelete(pairedHostId, row, 'failed')
@@ -117,8 +127,9 @@ async function deleteAsked(asked: Asked, force: boolean): Promise<boolean> {
 export function useHomeWorkspaceDelete(args: {
   clientOf: (pairedHostId: string) => RpcClient | null
   onDeleted: () => void
+  notify: (message: string) => void
 }): { ask: (target: HomeWorkspaceDeleteTarget) => void; sheet: ReactElement } {
-  const { clientOf, onDeleted } = args
+  const { clientOf, onDeleted, notify } = args
   const [asked, setAsked] = useState<Asked | null>(null)
   const ask = useCallback(
     (target: HomeWorkspaceDeleteTarget) => {
@@ -157,7 +168,7 @@ export function useHomeWorkspaceDelete(args: {
             onCancel={close}
             onDelete={(force) => {
               setAsked(null)
-              void deleteAsked(asked, force).finally(onDeleted)
+              void deleteAsked(asked, force, notify).finally(onDeleted)
             }}
           />
         ) : null}

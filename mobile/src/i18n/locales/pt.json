@@ -3494,6 +3494,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "O script de arquivamento do projeto precisa da sua aprovação primeiro. Apague-o pela lista de workspaces do computador.",
+      "deleted": "\"{{name}}\" excluído",
+      "deleting": "Excluindo \"{{name}}\"…",
+      "deletingRow": "Excluindo…",
       "updateHost": "Atualize o Topo nesse computador para apagar os workspaces dele pelo telefone."
     }
   },

@@ -3409,6 +3409,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Das Archivskript des Projekts braucht zuerst deine Freigabe. Lösche ihn in der Workspace-Liste des Computers.",
+      "deleted": "„{{name}}“ gelöscht",
+      "deleting": "„{{name}}“ wird gelöscht…",
+      "deletingRow": "Wird gelöscht…",
       "updateHost": "Aktualisiere Topo auf diesem Computer, um seine Workspaces vom Telefon aus zu löschen."
     }
   },

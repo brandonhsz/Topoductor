@@ -1310,6 +1310,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Its project's archive script needs your approval first. Delete it from the computer's workspace list.",
+      "deleted": "Deleted \"{{name}}\"",
+      "deleting": "Deleting \"{{name}}\"…",
+      "deletingRow": "Deleting…",
       "updateHost": "Update Topo on that computer to delete its workspaces from the phone."
     }
   },
