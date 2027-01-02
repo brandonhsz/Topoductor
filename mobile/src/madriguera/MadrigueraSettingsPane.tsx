@@ -113,7 +113,7 @@ export function MadrigueraSettingsPane(props: {
                 }
                 checked={entry.key === row.key}
                 accessibilityRole="radio"
-                onPress={() => setMadrigueraBotKey(entry.key)}
+                onPress={() => setMadrigueraBotKey(entry.bot.id)}
               />
             ))}
             <ListRow
