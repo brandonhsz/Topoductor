@@ -34,7 +34,13 @@ export function formatAutomationRunFollowUp(
   automationId: string,
   target: AutomationRunFollowUpTarget
 ): string {
-  const command = [resolveInvokedCliCommand(), 'automations', 'runs', '--id', quoteCliCommandArgument(automationId)]
+  const command = [
+    resolveInvokedCliCommand(),
+    'automations',
+    'runs',
+    '--id',
+    quoteCliCommandArgument(automationId)
+  ]
   // Windows shells can expand a label even inside double quotes.
   const safeEnvironment =
     target.environment &&
