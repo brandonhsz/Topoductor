@@ -57,7 +57,7 @@ export function MadrigueraHome(props: {
       {...(seed ? { seed } : {})}
       afterCreate={async (bot, created) => {
         // The new one is the one Home shows, whatever was picked before.
-        setMadrigueraBotKey('')
+        setMadrigueraBotKey(bot.id)
         setSettingUpElsewhere(false)
         await finishMadrigueraSetup(bot, created)
       }}

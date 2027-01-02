@@ -8,11 +8,15 @@ import { useMadrigueraBotKey } from './madriguera-preferences'
 
 export type MadrigueraRow = Extract<HomeBotRow, { kind: 'bot' }>
 
-/** Every Madriguera the phone sees, one per computer that runs one. */
-function madrigueraRows(bots: HomeBots): MadrigueraRow[] {
+/** Every Madriguera the phone sees: made from its template, set up or picked here, or so named
+ *  (a host that doesn't keep template ids, or one set up by hand in a chat). */
+function madrigueraRows(bots: HomeBots, picked: string): MadrigueraRow[] {
   return bots.rows.filter(
     (row): row is MadrigueraRow =>
-      row.kind === 'bot' && row.bot.templateId === MADRIGUERA_TEMPLATE_ID
+      row.kind === 'bot' &&
+      (row.bot.templateId === MADRIGUERA_TEMPLATE_ID ||
+        (picked !== '' && row.bot.id === picked) ||
+        row.bot.name.trim().toLocaleLowerCase() === MADRIGUERA_TEMPLATE_ID)
   )
 }
 
@@ -20,16 +24,18 @@ function madrigueraRows(bots: HomeBots): MadrigueraRow[] {
 export function useMadrigueraAssistant(bots: HomeBots): {
   row: MadrigueraRow | null
   all: readonly MadrigueraRow[]
+  /** Their bot ids, which the coding tool's Home leaves out. */
+  botIds: ReadonlySet<string>
 } {
   const picked = useMadrigueraBotKey()
   return useMemo(() => {
-    const all = madrigueraRows(bots)
+    const all = madrigueraRows(bots, picked)
     const row =
-      all.find((entry) => entry.key === picked) ??
+      all.find((entry) => entry.bot.id === picked) ??
       all.find((entry) => !entry.offline) ??
       all[0] ??
       null
-    return { row, all }
+    return { row, all, botIds: new Set(all.map((entry) => entry.bot.id)) }
   }, [bots, picked])
 }
 

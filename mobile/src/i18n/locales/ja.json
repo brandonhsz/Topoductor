@@ -3406,6 +3406,10 @@
     },
     "more": {
       "artifacts": "アーティファクト"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "このプロジェクトのアーカイブスクリプトは先に承認が必要です。コンピューターのワークスペース一覧から削除してください。",
+      "updateHost": "電話からワークスペースを削除するには、そのコンピューターの Topo をアップデートしてください。"
     }
   },
   "hooks": {
@@ -7523,7 +7527,8 @@
       "copyFailed": "タイトルをコピーできませんでした",
       "markRead": "既読にする",
       "markUnread": "未読にする",
-      "clear": "リストから消去"
+      "clear": "リストから消去",
+      "deleteWorkspace": "ワークスペースを削除"
     },
     "groupBy": {
       "status": "状態",

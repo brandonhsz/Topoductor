@@ -3348,6 +3348,10 @@
     },
     "more": {
       "artifacts": "Artifact'ler"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "Projenin arşiv betiği önce onayını bekliyor. Bilgisayarın çalışma alanı listesinden sil.",
+      "updateHost": "Çalışma alanlarını telefondan silmek için o bilgisayardaki Topo'yu güncelle."
     }
   },
   "hooks": {
@@ -10372,7 +10376,8 @@
       "copyFailed": "Başlık kopyalanamadı",
       "markRead": "Okundu olarak işaretle",
       "markUnread": "Okunmadı olarak işaretle",
-      "clear": "Listeden kaldır"
+      "clear": "Listeden kaldır",
+      "deleteWorkspace": "Çalışma alanını sil"
     },
     "groupBy": {
       "status": "Durum",

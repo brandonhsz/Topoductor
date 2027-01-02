@@ -3405,6 +3405,10 @@
     },
     "more": {
       "artifacts": "아티팩트"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "이 프로젝트의 보관 스크립트는 먼저 승인이 필요합니다. 컴퓨터의 워크스페이스 목록에서 삭제하세요.",
+      "updateHost": "휴대폰에서 워크스페이스를 삭제하려면 그 컴퓨터의 Topo를 업데이트하세요."
     }
   },
   "hooks": {
@@ -7521,7 +7525,8 @@
       "copyFailed": "제목을 복사하지 못했습니다",
       "markRead": "읽음으로 표시",
       "markUnread": "읽지 않음으로 표시",
-      "clear": "목록에서 지우기"
+      "clear": "목록에서 지우기",
+      "deleteWorkspace": "워크스페이스 삭제"
     },
     "groupBy": {
       "status": "상태",

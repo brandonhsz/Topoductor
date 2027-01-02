@@ -3498,6 +3498,10 @@
     },
     "more": {
       "artifacts": "Artefatos"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "O script de arquivamento do projeto precisa da sua aprovação primeiro. Apague-o pela lista de workspaces do computador.",
+      "updateHost": "Atualize o Topo nesse computador para apagar os workspaces dele pelo telefone."
     }
   },
   "hooks": {
@@ -7704,7 +7708,8 @@
       "copyFailed": "Não foi possível copiar o título",
       "markRead": "Marcar como lido",
       "markUnread": "Marcar como não lido",
-      "clear": "Remover da lista"
+      "clear": "Remover da lista",
+      "deleteWorkspace": "Apagar workspace"
     },
     "groupBy": {
       "status": "Status",

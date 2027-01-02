@@ -3413,6 +3413,10 @@
     },
     "more": {
       "artifacts": "Artefakte"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "Das Archivskript des Projekts braucht zuerst deine Freigabe. Lösche ihn in der Workspace-Liste des Computers.",
+      "updateHost": "Aktualisiere Topo auf diesem Computer, um seine Workspaces vom Telefon aus zu löschen."
     }
   },
   "hooks": {
@@ -7546,7 +7550,8 @@
       "copyFailed": "Titel konnte nicht kopiert werden",
       "markRead": "Als gelesen markieren",
       "markUnread": "Als ungelesen markieren",
-      "clear": "Aus Liste entfernen"
+      "clear": "Aus Liste entfernen",
+      "deleteWorkspace": "Workspace löschen"
     },
     "groupBy": {
       "status": "Status",

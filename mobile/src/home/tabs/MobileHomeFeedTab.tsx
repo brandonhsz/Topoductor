@@ -32,6 +32,7 @@ import { MobileHomeTasksSection } from '../MobileHomeTasksSection'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
 import { homeProjectGroups } from '../home-project-groups'
+import type { HomeWorkspaceRow } from '../home-project-groups'
 import { MobileHomeProjects } from '../MobileHomeProjects'
 import { MobileHomeWorkingAgents } from '../MobileHomeWorkingAgents'
 import { isWorkflowRunAsking, MobileHomeYourTurn } from '../MobileHomeYourTurn'
@@ -56,6 +57,8 @@ export function MobileHomeFeedTab(props: {
   onPastePairingCode: (code: string) => void
   onOpenTasks: (hostId: string) => void
   onOpenSettings: () => void
+  /** Hold a project's workspace to delete it. */
+  onDeleteWorkspace?: (entry: HomeWorkspaceRow) => void
   /** Feed is the shown tab. */
   active: boolean
 }) {
@@ -218,6 +221,7 @@ export function MobileHomeFeedTab(props: {
                 awaiting={awaitingProjects}
                 now={data.agentList.now}
                 first={!hasYourTurn && !hasWorking && !hasRecent}
+                {...(props.onDeleteWorkspace ? { onDelete: props.onDeleteWorkspace } : {})}
               />
             </FeedSection>
           ) : null}

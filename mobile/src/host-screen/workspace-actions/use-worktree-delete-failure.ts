@@ -64,7 +64,7 @@ function refusalText(message: string): string {
 }
 
 /** Why a delete left the row in place, or that the host is too old for this delete from a phone. */
-function deleteFailureReason(
+export function deleteFailureReason(
   cause: DeleteFailureCause
 ): { hostUpdate: boolean; message: string } | null {
   if (cause === undefined) {
@@ -76,7 +76,7 @@ function deleteFailureReason(
     : { hostUpdate: false, message: refusalText(cause.message) }
 }
 
-function keptMessage(kept: WorktreeKeptCertainty): string {
+export function keptMessage(kept: WorktreeKeptCertainty): string {
   return kept === 'unconfirmed'
     ? translate(
         'hostScreen.worktreeDelete.keptUnconfirmed',
