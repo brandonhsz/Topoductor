@@ -3416,6 +3416,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Das Archivskript des Projekts braucht zuerst deine Freigabe. Lösche ihn in der Workspace-Liste des Computers.",
+      "deleted": "„{{name}}“ gelöscht",
+      "deleting": "„{{name}}“ wird gelöscht…",
+      "deletingRow": "Wird gelöscht…",
       "updateHost": "Aktualisiere Topo auf diesem Computer, um seine Workspaces vom Telefon aus zu löschen."
     }
   },
@@ -11000,6 +11003,13 @@
       "where": "Auf welchem Computer soll es laufen?",
       "whereNote": "Es läuft dort, nicht in der Cloud: Wähle einen, der eingeschaltet bleibt. Google verbindest du im ersten Chat.",
       "pair": "Computer verbinden"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Später",
+      "restart": "Neu starten",
+      "title": "Update bereit"
     }
   }
 }

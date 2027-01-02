@@ -29,6 +29,8 @@ export type HomeWorkspaceRow = {
   needsYou: boolean
   working: boolean
   activityAt: number
+  /** The phone is deleting it and the host hasn't accepted yet. */
+  deleting?: true
 }
 
 export type HomeProjectSection = {
@@ -49,6 +51,8 @@ export type HomeProjectGroupsInput = {
   worktreeInfo: Readonly<Record<string, HostWorktreeInfo | undefined>>
   /** Each paired computer's catalog; absent until it answers. */
   catalogs: Readonly<Record<string, ComputerProjectCatalog | undefined>>
+  /** This phone's deletes by paired computer (`useRowDeletes`). */
+  deletes?: ReadonlyMap<string, ReadonlyMap<string, number>>
 }
 
 export type HomeProjectGroups = {
@@ -100,6 +104,8 @@ type Listed = {
   executionHost?: HomeWorkspaceRow['executionHost']
   computer: string
   rows: readonly Worktree[]
+  /** The last accepted write its read came after. */
+  writesSeen: number
 }
 
 function listedComputers(input: HomeProjectGroupsInput): Listed[] {
@@ -109,14 +115,16 @@ function listedComputers(input: HomeProjectGroupsInput): Listed[] {
       hostId: host.id,
       hostIndex,
       computer: host.name,
-      rows: info?.rows ?? []
+      rows: info?.rows ?? [],
+      writesSeen: info?.writesSeen ?? 0
     }
     const relayed = (info?.relayedRows ?? []).map((relay): Listed => ({
       hostId: host.id,
       hostIndex,
       executionHost: relay.host,
       computer: relay.host.label,
-      rows: relay.rows
+      rows: relay.rows,
+      writesSeen: info?.writesSeen ?? 0
     }))
     return [own, ...relayed]
   })
@@ -132,9 +140,16 @@ export function homeProjectGroups(input: HomeProjectGroupsInput): HomeProjectGro
     const scope = listed.executionHost
       ? `${listed.hostId}:${listed.executionHost.id}`
       : listed.hostId
+    const deletes = input.deletes?.get(listed.hostId)
     for (const row of listed.rows) {
       // A bot's home lists as the bot, in Bots.
       if (row.isArchived === true || row.botHome === true) {
+        continue
+      }
+      const identity = getWorktreeRowIdentity(row)
+      const deleteMark = deletes?.get(identity)
+      // Accepted, and this read came before: the host has let it go.
+      if (deleteMark !== undefined && deleteMark !== Infinity && deleteMark > listed.writesSeen) {
         continue
       }
       if (!listed.executionHost && catalog?.repoMap.get(row.repoId)?.hiddenAt !== undefined) {
@@ -146,7 +161,7 @@ export function homeProjectGroups(input: HomeProjectGroupsInput): HomeProjectGro
         : { key: `${scope}|workspace:${row.worktreeId}`, label: row.displayName || row.repo }
       const status = hasWorktreeAgentState(row) ? getWorktreeDotStatus(row) : null
       const item: HomeWorkspaceRow = {
-        key: `${listed.hostId}|${getWorktreeRowIdentity(row)}`,
+        key: `${listed.hostId}|${identity}`,
         hostId: listed.hostId,
         ...(listed.executionHost ? { executionHost: listed.executionHost } : {}),
         computer: listed.computer,
@@ -154,7 +169,8 @@ export function homeProjectGroups(input: HomeProjectGroupsInput): HomeProjectGro
         status,
         needsYou: isNeedsYou(status),
         working: isWorking(status),
-        activityAt: rowActivityAt(row)
+        activityAt: rowActivityAt(row),
+        ...(deleteMark === Infinity ? { deleting: true as const } : {})
       }
       computers.add(scope)
       const repoRank = listed.executionHost ? undefined : catalog?.repoRank?.get(row.repoId)

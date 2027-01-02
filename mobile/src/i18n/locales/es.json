@@ -371,6 +371,11 @@
       "copiedBody": "Pégalo en Signulous para instalar la nueva build.",
       "copiedTitle": "Enlace del IPA copiado",
       "title": "Nuevo IPA de Topo disponible"
+    },
+    "otaBanner": {
+      "later": "Luego",
+      "restart": "Reiniciar",
+      "title": "Actualización lista"
     }
   },
   "browser": {
@@ -3576,6 +3581,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "El script de archivo de su proyecto necesita tu aprobación primero. Bórralo desde la lista de workspaces de la computadora.",
+      "deleted": "Se borró «{{name}}»",
+      "deleting": "Borrando «{{name}}»…",
+      "deletingRow": "Borrando…",
       "updateHost": "Actualiza Topo en esa computadora para borrar sus workspaces desde el teléfono."
     }
   },

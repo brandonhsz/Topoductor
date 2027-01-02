@@ -3501,6 +3501,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "O script de arquivamento do projeto precisa da sua aprovação primeiro. Apague-o pela lista de workspaces do computador.",
+      "deleted": "\"{{name}}\" excluído",
+      "deleting": "Excluindo \"{{name}}\"…",
+      "deletingRow": "Excluindo…",
       "updateHost": "Atualize o Topo nesse computador para apagar os workspaces dele pelo telefone."
     }
   },
@@ -11199,6 +11202,13 @@
       "where": "Em qual computador ela vai viver?",
       "whereNote": "Ela roda lá, não na nuvem: escolha um que fique sempre ligado. Você vai conectar o Google no primeiro chat.",
       "pair": "Conectar um computador"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Depois",
+      "restart": "Reiniciar",
+      "title": "Atualização pronta"
     }
   }
 }

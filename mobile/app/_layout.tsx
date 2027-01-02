@@ -41,7 +41,7 @@ import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-r
 import { takeLaunchNotification } from '../src/navigation/initial-launch-intent'
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
-import { hotUpdater } from '../src/app-update/hot-updater-client'
+import { OtaUpdateBanner } from '../src/app-update/OtaUpdateBanner'
 import { phoneAccount } from '../src/account/phone-account'
 import { PhoneComputersUpkeep } from '../src/account/computers/PhoneComputersUpkeep'
 import { AppMoveScreen } from '../src/app-move/AppMoveScreen'
@@ -376,6 +376,7 @@ function RootLayout() {
             </ThemeProvider>
             {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
           </NativeScreenErrorBoundary>
+          <OtaUpdateBanner />
           {/* Outside the boundary: it asks over the recovery screen a failed render leaves. */}
           <MobileCrashReportPrompt />
         </View>
@@ -391,7 +392,5 @@ const stylesSheet = themedStyleSheet((colors) => ({
   }
 }))
 
-// Non-forced OTAs download in the background and apply on the next cold start.
-export default hotUpdater
-  ? hotUpdater.wrap({ updateStrategy: 'appVersion' })(RootLayout)
-  : RootLayout
+// OtaUpdateBanner owns OTA checks; HotUpdater.init already reports each launch as ready.
+export default RootLayout

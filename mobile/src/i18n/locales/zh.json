@@ -3342,6 +3342,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "该项目的归档脚本需要先获得你的批准。请在电脑的工作区列表中删除它。",
+      "deleted": "已删除“{{name}}”",
+      "deleting": "正在删除“{{name}}”…",
+      "deletingRow": "正在删除…",
       "updateHost": "请在那台电脑上更新 Topo，才能从手机删除它的工作区。"
     }
   },
@@ -10979,6 +10982,13 @@
       "where": "它要在哪台电脑上运行？",
       "whereNote": "它在那里运行，而不是云端：请选一台一直开着的电脑。你将在第一次聊天中连接 Google。",
       "pair": "连接电脑"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "稍后",
+      "restart": "重新启动",
+      "title": "更新已就绪"
     }
   }
 }

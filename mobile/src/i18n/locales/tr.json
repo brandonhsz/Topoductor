@@ -3351,6 +3351,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Projenin arşiv betiği önce onayını bekliyor. Bilgisayarın çalışma alanı listesinden sil.",
+      "deleted": "\"{{name}}\" silindi",
+      "deleting": "\"{{name}}\" siliniyor…",
+      "deletingRow": "Siliniyor…",
       "updateHost": "Çalışma alanlarını telefondan silmek için o bilgisayardaki Topo'yu güncelle."
     }
   },
@@ -10983,6 +10986,13 @@
       "where": "Hangi bilgisayarda çalışsın?",
       "whereNote": "Bulutta değil, orada çalışır: sürekli açık kalan birini seçin. Google’ı ilk sohbette bağlayacaksınız.",
       "pair": "Bilgisayar bağla"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Sonra",
+      "restart": "Yeniden başlat",
+      "title": "Güncelleme hazır"
     }
   }
 }

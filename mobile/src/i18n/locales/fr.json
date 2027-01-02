@@ -3502,6 +3502,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "Le script d’archivage du projet doit d’abord être approuvé. Supprime-le depuis la liste des espaces de travail de l’ordinateur.",
+      "deleted": "« {{name}} » supprimé",
+      "deleting": "Suppression de « {{name}} »…",
+      "deletingRow": "Suppression…",
       "updateHost": "Mets à jour Topo sur cet ordinateur pour supprimer ses espaces de travail depuis le téléphone."
     }
   },
@@ -11217,6 +11220,13 @@
       "where": "Sur quel ordinateur doit-il vivre ?",
       "whereNote": "Il tourne là, pas dans le cloud : choisissez un ordinateur qui reste allumé. Vous connecterez Google dans son premier chat.",
       "pair": "Connecter un ordinateur"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Plus tard",
+      "restart": "Redémarrer",
+      "title": "Mise à jour prête"
     }
   }
 }

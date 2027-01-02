@@ -3372,6 +3372,9 @@
     },
     "workspaceDelete": {
       "archiveApproval": "該專案的封存指令碼需要先取得你的核准。請在電腦的工作區清單中刪除它。",
+      "deleted": "已刪除「{{name}}」",
+      "deleting": "正在刪除「{{name}}」…",
+      "deletingRow": "正在刪除…",
       "updateHost": "請在那台電腦上更新 Topo，才能從手機刪除它的工作區。"
     }
   },
@@ -11052,6 +11055,13 @@
       "where": "它要在哪台電腦上執行？",
       "whereNote": "它在那裡執行，而不是雲端：請選一台一直開著的電腦。你將在第一次聊天中連接 Google。",
       "pair": "連接電腦"
+    }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "稍後",
+      "restart": "重新啟動",
+      "title": "更新已就緒"
     }
   }
 }
