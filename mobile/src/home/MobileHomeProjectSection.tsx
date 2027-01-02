@@ -46,6 +46,8 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
   first: boolean
   onToggle: (key: string) => void
   onOpen: (item: Worktree, paneKey?: string) => void
+  /** Hold a row to delete its workspace. */
+  onDelete?: (entry: HomeWorkspaceRow) => void
 }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
@@ -99,6 +101,7 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
               agentActivityDisplayMode="compact"
               onPress={props.onOpen}
               onAgentPress={props.onOpen}
+              {...(props.onDelete ? { onLongPress: () => props.onDelete?.(entry) } : {})}
               statusLive
               activityLabel={
                 entry.activityAt > 0 ? formatTimeAgo(entry.activityAt, props.now, t) : undefined

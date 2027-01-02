@@ -22,6 +22,7 @@ export function MobileHomeProjects(props: {
   now: number
   /** No section sits above it. */
   first: boolean
+  onDelete?: (entry: HomeWorkspaceRow) => void
 }) {
   const t = useMobileTranslation()
   const openMobileSession = useOpenMobileSession()
@@ -98,6 +99,7 @@ export function MobileHomeProjects(props: {
           first={!headed && props.first}
           onToggle={toggle}
           onOpen={open}
+          {...(props.onDelete ? { onDelete: props.onDelete } : {})}
         />
       ))}
     </>

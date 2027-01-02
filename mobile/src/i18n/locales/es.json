@@ -3566,6 +3566,10 @@
     },
     "more": {
       "artifacts": "Artefactos"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "El script de archivo de su proyecto necesita tu aprobación primero. Bórralo desde la lista de workspaces de la computadora.",
+      "updateHost": "Actualiza Topo en esa computadora para borrar sus workspaces desde el teléfono."
     }
   },
   "hooks": {
@@ -7793,7 +7797,8 @@
       "copyFailed": "No se pudo copiar el título",
       "markRead": "Marcar como leído",
       "markUnread": "Marcar como no leído",
-      "clear": "Quitar de la lista"
+      "clear": "Quitar de la lista",
+      "deleteWorkspace": "Borrar workspace"
     },
     "groupBy": {
       "status": "Estado",

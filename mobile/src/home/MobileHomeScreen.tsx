@@ -47,6 +47,7 @@ import { MadrigueraModeSwitch } from '../madriguera/MadrigueraModeSwitch'
 import { setHomeMode, useHomeMode } from '../madriguera/madriguera-preferences'
 import { useMadrigueraHomeTabs } from '../madriguera/use-madriguera-home-tabs'
 import { useCodeHomeData } from '../madriguera/use-code-home-data'
+import { useHomeWorkspaceDeletes } from './workspace-delete/use-home-workspace-deletes'
 import { MobileHomeAgentsTab } from './tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
@@ -120,7 +121,12 @@ export function MobileHomeScreen() {
     (codeTab === 'workspaces' ? agentsBarHeight : codeTab === 'bots' ? botsBarHeight : 0)
   // The pill floats over whatever screen is on top, so only a focused Home asks it to clear Home's bars.
   useMobileDictationClearance(focused && !atStart ? bottomCovered : 0)
-  const agentActions = useAgentListRowActions(sortedHosts, applyAgentActivity)
+  const workspaceDeletes = useHomeWorkspaceDeletes(data)
+  const agentActions = useAgentListRowActions(
+    sortedHosts,
+    applyAgentActivity,
+    workspaceDeletes.agentRows
+  )
 
   const selectTab = useCallback((next: HomeTabId) => {
     setTab(next)
@@ -333,6 +339,7 @@ export function MobileHomeScreen() {
                     onPastePairingCode={pastePairingCode}
                     onOpenTasks={openTasks}
                     onOpenSettings={openSettings}
+                    onDeleteWorkspace={workspaceDeletes.projectRow}
                     active={id === tab}
                   />
                 ) : id === 'bots' ? (
@@ -407,6 +414,7 @@ export function MobileHomeScreen() {
           </HomeTabBarUnderKeyboard>
         </View>
         {agentActions.sheet}
+        {workspaceDeletes.sheet}
         <HomeBottomNotices message={agentActions.message} bottomInset={bottomCovered} />
         <HomeNewBotSheet
           visible={newBotOpen}
