@@ -10892,5 +10892,12 @@
       "whereNote": "Bulutta değil, orada çalışır: sürekli açık kalan birini seçin. Google’ı ilk sohbette bağlayacaksınız.",
       "pair": "Bilgisayar bağla"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Sonra",
+      "restart": "Yeniden başlat",
+      "title": "Güncelleme hazır"
+    }
   }
 }

@@ -11108,5 +11108,12 @@
       "whereNote": "Ela roda lá, não na nuvem: escolha um que fique sempre ligado. Você vai conectar o Google no primeiro chat.",
       "pair": "Conectar um computador"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Depois",
+      "restart": "Reiniciar",
+      "title": "Atualização pronta"
+    }
   }
 }

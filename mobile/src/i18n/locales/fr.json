@@ -11126,5 +11126,12 @@
       "whereNote": "Il tourne là, pas dans le cloud : choisissez un ordinateur qui reste allumé. Vous connecterez Google dans son premier chat.",
       "pair": "Connecter un ordinateur"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Plus tard",
+      "restart": "Redémarrer",
+      "title": "Mise à jour prête"
+    }
   }
 }

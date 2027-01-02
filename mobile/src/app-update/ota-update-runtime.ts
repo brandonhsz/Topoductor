@@ -35,6 +35,9 @@ async function downloadLatest(client: HotUpdaterClient): Promise<OtaUpdatePhase>
     }
     setState({ phase: 'downloading', message: update.message })
     const downloaded = await update.updateBundle()
+    if (downloaded && update.shouldForceUpdate) {
+      await client.reload()
+    }
     const phase = downloaded ? 'ready' : 'failed'
     setState({ phase, message: update.message })
     return phase
