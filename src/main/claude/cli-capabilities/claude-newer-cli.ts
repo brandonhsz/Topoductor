@@ -8,7 +8,7 @@ import {
 } from '../structured/launch/claude-structured-child-env'
 import type { ClaudeCliFlagSupport } from './claude-cli-flag-support'
 
-export type RunningClaude = {
+type RunningClaude = {
   sessionId: string
   generation: string
   version: string | null

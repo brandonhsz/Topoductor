@@ -73,15 +73,15 @@ export function PaneActionButton({
   )
 }
 
-export type PaneSplitSide = 'right' | 'bottom'
+type PaneSplitSide = 'right' | 'bottom'
 
-export function PaneSplitIcon({ side }: { side: PaneSplitSide }) {
+function PaneSplitIcon({ side }: { side: PaneSplitSide }) {
   return side === 'right' ? <Columns2 /> : <Rows2 />
 }
 
 export type PaneMenuFocus = 'preserve' | (() => void)
 
-export type PaneControl = {
+type PaneControl = {
   label: string
   icon: ReactElement
   binding?: KeybindingActionId

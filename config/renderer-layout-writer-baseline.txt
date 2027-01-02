@@ -91,7 +91,7 @@
 1 src/renderer/src/store/slices/tabs/tabs-reconciliation.ts
 4 src/renderer/src/store/slices/tabs/tabs-session-actions.ts
 1 src/renderer/src/store/slices/tabs/tabs-split-ratio-actions.ts
-5 src/renderer/src/store/slices/tabs/tabs-surface.ts
+4 src/renderer/src/store/slices/tabs/tabs-surface.ts
 1 src/renderer/src/store/slices/tabs/unlisted-terminal-tabs.ts # split from tabs-reconciliation.ts (2 -> 1 + 1)
 19 src/renderer/src/store/slices/tabs/worktree-layout-lifecycle.ts
 3 src/renderer/src/store/slices/tabs/worktree-terminal-tab-respawn.ts

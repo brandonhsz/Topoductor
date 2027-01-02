@@ -33,7 +33,7 @@ export type PaletteChatRoom = Omit<PaletteChat, 'sessionId' | 'updatedAt'> & {
   sessionIds: readonly string[]
 }
 /** By their id. */
-export type PaletteChatRooms = ReadonlyMap<string, PaletteChatRoom>
+type PaletteChatRooms = ReadonlyMap<string, PaletteChatRoom>
 type NamedChat = PaletteChat & { folded: string }
 type Host = {
   hostId: ExecutionHostId

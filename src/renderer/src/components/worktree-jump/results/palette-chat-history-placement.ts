@@ -39,7 +39,7 @@ export type ChatHistoryPlacement = {
 }
 
 /** What a search has painted, so later names never move the selected row or one above it. */
-export type PaintedChatHistory = ChatHistoryPlacement & {
+type PaintedChatHistory = ChatHistoryPlacement & {
   search: object
   expanded: number
   /** A late row may join the slot without moving the selection or a section that starts below. */
@@ -75,7 +75,7 @@ export function createChatHistoryPaint() {
     }
   }
 }
-export type ChatHistoryPaint = ReturnType<typeof createChatHistoryPaint>
+type ChatHistoryPaint = ReturnType<typeof createChatHistoryPaint>
 
 /** One search's matching chats: names in their order, then those found by their messages. */
 export type ChatHistoryResults = {
