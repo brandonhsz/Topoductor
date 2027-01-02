@@ -3362,6 +3362,10 @@
     },
     "more": {
       "artifacts": "成品"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "該專案的封存指令碼需要先取得你的核准。請在電腦的工作區清單中刪除它。",
+      "updateHost": "請在那台電腦上更新 Topo，才能從手機刪除它的工作區。"
     }
   },
   "hooks": {
@@ -7514,7 +7518,8 @@
       "copyFailed": "無法複製標題",
       "markRead": "標為已讀",
       "markUnread": "標為未讀",
-      "clear": "從清單中清除"
+      "clear": "從清單中清除",
+      "deleteWorkspace": "刪除工作區"
     },
     "groupBy": {
       "status": "狀態",

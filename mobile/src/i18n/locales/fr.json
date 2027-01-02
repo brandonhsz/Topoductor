@@ -3492,6 +3492,10 @@
     },
     "more": {
       "artifacts": "Artefacts"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "Le script d’archivage du projet doit d’abord être approuvé. Supprime-le depuis la liste des espaces de travail de l’ordinateur.",
+      "updateHost": "Mets à jour Topo sur cet ordinateur pour supprimer ses espaces de travail depuis le téléphone."
     }
   },
   "hooks": {
@@ -7712,7 +7716,8 @@
       "copyFailed": "Impossible de copier le titre",
       "markRead": "Marquer comme lu",
       "markUnread": "Marquer comme non lu",
-      "clear": "Retirer de la liste"
+      "clear": "Retirer de la liste",
+      "deleteWorkspace": "Supprimer l’espace de travail"
     },
     "groupBy": {
       "status": "Statut",

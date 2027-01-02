@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Eye, EyeOff, Folder, X } from 'lucide-react-native'
+import { ArrowUpRight, Copy, Eye, EyeOff, Folder, Trash2, X } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
 import { Alert } from 'react-native'
 import { ActionSheetModal, type ActionSheetAction } from '../components/sheets/ActionSheetModal'
@@ -22,7 +22,9 @@ export function useAgentListRowActions(
   applyActivity: (
     rows: readonly AgentListRow[],
     change: AgentActivityChange
-  ) => Promise<AgentActivityFailure[]>
+  ) => Promise<AgentActivityFailure[]>,
+  /** Deletes the row's workspace, when Home can; absent where lists offer no delete. */
+  workspaceDelete?: { can: (row: AgentListRow) => boolean; ask: (row: AgentListRow) => void }
 ) {
   const t = useMobileTranslation()
   const openMobileSession = useOpenMobileSession()
@@ -145,6 +147,20 @@ export function useAgentListRowActions(
             label: t('agents.actions.clear', 'Clear from list'),
             icon: X,
             onPress: () => handlers.onClear([row])
+          }
+        ]
+      : []),
+    ...(workspaceDelete?.can(row)
+      ? [
+          {
+            id: 'delete-workspace',
+            label: t('agents.actions.deleteWorkspace', 'Delete workspace'),
+            icon: Trash2,
+            destructive: true,
+            disabled: row.offline,
+            hint: offlineHint,
+            closeBeforePress: true,
+            onPress: () => workspaceDelete.ask(row)
           }
         ]
       : [])

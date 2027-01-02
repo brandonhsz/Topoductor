@@ -1307,6 +1307,10 @@
     },
     "search": {
       "newThreadOrWorkspace": "New thread or workspace"
+    },
+    "workspaceDelete": {
+      "archiveApproval": "Its project's archive script needs your approval first. Delete it from the computer's workspace list.",
+      "updateHost": "Update Topo on that computer to delete its workspaces from the phone."
     }
   },
   "hooks": {
@@ -10559,7 +10563,8 @@
       "copyFailed": "Couldn’t copy the title",
       "markRead": "Mark as read",
       "markUnread": "Mark as unread",
-      "clear": "Clear from list"
+      "clear": "Clear from list",
+      "deleteWorkspace": "Delete workspace"
     },
     "groupBy": {
       "status": "Status",
