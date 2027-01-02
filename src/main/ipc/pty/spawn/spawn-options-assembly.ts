@@ -40,7 +40,7 @@ import type { BrainLaunchStore } from '../../../brain/brain-launch-instructions'
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
 export type PtySpawnLaunchOptionsInput = {
-  args: PtySpawnLaunchArgs
+  args: PtySpawnLaunchArgs & { userWroteCommand?: PtySpawnOptions['userWroteCommand'] }
   env: Record<string, string> | undefined
   /** Mutated: OpenCode prep may add the keys its launch must drop. */
   envToDelete: string[]
@@ -192,6 +192,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
     ...(input.isNewSession ? { isNewSession: true } : {}),
     ...(rootLaunch ? { startupNotice: rootLaunch.notice } : {}),
     ...(args.commandDelivery !== undefined ? { commandDelivery: args.commandDelivery } : {}),
+    ...(args.userWroteCommand ? { userWroteCommand: true } : {}),
     ...(args.worktreeId !== undefined ? { worktreeId: args.worktreeId } : {}),
     ...(startupIngress ? { startupIngress } : {}),
     envToDelete: input.envToDelete

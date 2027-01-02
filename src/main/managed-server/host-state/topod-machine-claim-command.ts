@@ -10,10 +10,10 @@ import { dfAvailableKb } from './remote-filesystem-space'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** Claim arbiter under ~/.topo-remote when hard links cannot elect an owner. */
-export const TOPOD_MACHINE_CLAIM_ARBITER_DIRNAME = 'topod-machine.arbiter'
+const TOPOD_MACHINE_CLAIM_ARBITER_DIRNAME = 'topod-machine.arbiter'
 
-export const TOPOD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
-export const TOPOD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'
+const TOPOD_MACHINE_CLAIM_FAILED = 'CLAIM_FAILED'
+const TOPOD_MACHINE_CLAIM_SPACE = 'CLAIM_SPACE'
 
 const CLAIM_STEP_TEXT = {
   mkdir: (base: string) => `could not create ${base}`,

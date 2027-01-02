@@ -35,7 +35,7 @@ import {
   parseTopodSlotProcess,
   stopNeverReadyTopodCommand,
   type TopodSlotProcess
-} from '../install/topod-never-ready-process'
+} from '../install/launch/topod-never-ready-process'
 import { execTopodRemote } from '../install/topod-remote-runtime-control'
 import { TOPOD_FENCE_OWNER_FILENAME, runWithTopodFence } from './topod-activation-fence-scope'
 

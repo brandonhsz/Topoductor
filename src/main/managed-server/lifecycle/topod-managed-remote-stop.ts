@@ -5,11 +5,11 @@ import {
   selectTopodSlotEntryCommand,
   selectTopodSlotRuntimeCommand
 } from '../install/topod-remote-runtime'
-import { readWindowsTopodSlotEntry } from '../install/topod-remote-launch-windows'
+import { readWindowsTopodSlotEntry } from '../install/launch/topod-remote-launch-windows'
 import {
   parseTopodReadinessWaitOutput,
   readTopodReadinessNowCommand
-} from '../install/topod-remote-readiness-wait'
+} from '../install/launch/topod-remote-readiness-wait'
 import { execTopodRemote } from '../install/topod-remote-runtime-control'
 import { readBoundedTopodRemoteRecord } from '../install/topod-remote-record-file'
 import { topodSlotDir, type TopodSlotOptions } from '../activation/topod-recovery-slot'

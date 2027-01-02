@@ -1,6 +1,6 @@
 /** Finishes an update whose app went away once the new server was up: it records what already runs, and never stops or starts a server. */
-import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
-import { topodLivenessProvenExited } from '../install/topod-remote-launch'
+import { RemoteInstallLockBusyError } from '../install/install-lock/remote-install-lock'
+import { topodLivenessProvenExited } from '../install/launch/topod-remote-launch'
 import {
   planTopodTransactionRecovery,
   type TopodActivationTransaction

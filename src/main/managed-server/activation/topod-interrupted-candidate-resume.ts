@@ -6,7 +6,7 @@ import type { TopodActivateTransaction } from './topod-activation-transaction'
 import { writeTopodActivationTransaction } from './topod-activation-transaction-store'
 import { withTopodActivationCandidateReady } from './topod-activation-transaction-transitions'
 import { TopodActiveReadinessError, TopodLaunchReadinessError } from './topod-active-readiness'
-import { topodLivenessProvenExited } from '../install/topod-remote-launch'
+import { topodLivenessProvenExited } from '../install/launch/topod-remote-launch'
 import {
   TOPOD_RECOVERY_CHANGED_STATE_CODE,
   type TopodManagedRefusal
@@ -22,11 +22,11 @@ import type { TopodIncumbentRecoveryOptions } from './topod-incumbent-recovery'
 import { clearTopodFailedStarts } from './topod-failed-starts'
 import { isTopodLaunchFailure } from './topod-launch-failure'
 import { readTopodSlotProcess, waitOutInterruptedStart } from './topod-interrupted-start'
-import type { TopodSlotProcess } from '../install/topod-never-ready-process'
+import type { TopodSlotProcess } from '../install/launch/topod-never-ready-process'
 import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 
 /** The candidate ran and did not pass its start; `process` is set while it may still run. */
-type TopodCandidateStartFailure = {
+export type TopodCandidateStartFailure = {
   startFailed: {
     reason: string
     process: TopodSlotProcess | null

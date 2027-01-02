@@ -43,6 +43,7 @@ import {
 import {
   TOPO_NATIVE_UNLOAD_FAILED_EVENT,
   TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
+  TOPO_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT,
   TOPO_RENDERER_UNLOAD_PREVENTED_EVENT
 } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
 
@@ -171,6 +172,7 @@ export function useAppSessionPersistence(): void {
       TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
       shutdownCheckpoint.abortAfterCheckpointFailure
     )
+    window.addEventListener(TOPO_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT, shutdownCheckpoint.renew)
     window.addEventListener(TOPO_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
     window.addEventListener(
       TOPO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
@@ -183,6 +185,10 @@ export function useAppSessionPersistence(): void {
       window.removeEventListener(
         TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT,
         shutdownCheckpoint.abortAfterCheckpointFailure
+      )
+      window.removeEventListener(
+        TOPO_RENDERER_SHUTDOWN_CHECKPOINT_RENEW_EVENT,
+        shutdownCheckpoint.renew
       )
       window.removeEventListener(TOPO_APP_RESTART_ABORTED_EVENT, shutdownCheckpoint.abandonAttempt)
       window.removeEventListener(

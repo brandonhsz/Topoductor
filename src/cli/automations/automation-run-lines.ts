@@ -1,3 +1,4 @@
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import { workflowRunAcknowledgement } from './automation-workflow-format'
@@ -33,7 +34,7 @@ export function formatAutomationRunFollowUp(
   automationId: string,
   target: AutomationRunFollowUpTarget
 ): string {
-  const command = ['topo', 'automations', 'runs', '--id', quoteCliCommandArgument(automationId)]
+  const command = [resolveInvokedCliCommand(), 'automations', 'runs', '--id', quoteCliCommandArgument(automationId)]
   // Windows shells can expand a label even inside double quotes.
   const safeEnvironment =
     target.environment &&

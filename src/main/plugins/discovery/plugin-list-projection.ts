@@ -282,7 +282,8 @@ export async function buildPluginList(
           ...projectPluginPanelIcon(panel.icon),
           ...(panel.sidebarEntry ? { sidebarEntry: true } : {}),
           tabKey: pluginPanelTabKey(plugin.pluginKey, panel.id),
-          ...projectPluginPanelRetention(panel)
+          ...projectPluginPanelRetention(panel),
+          ...(panel.placement === 'page' ? { placement: 'page' as const } : {})
         })),
         customEditors: plugin.manifest.contributes.customEditors.map((editor, index) => ({
           id: editor.id,

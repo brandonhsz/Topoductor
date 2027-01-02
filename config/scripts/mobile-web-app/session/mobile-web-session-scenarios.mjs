@@ -339,6 +339,7 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
       'bots.composio.status',
       'bots.tools.list',
       'botMirror.status',
+      'bots.wishes.list',
       'folderWorkspace.list',
       'orchestration.workerDockRead',
       'worktree.lineageList'

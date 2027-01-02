@@ -4,7 +4,7 @@ import { TOPOD_UPDATE_TERMINALS_RUNNING_CODE } from '#shared/remote-runtime/topo
 import { emptyTopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import { CURRENT_TOPOD_DAEMON_PROTOCOL } from '../../managed-server/activation/topod-daemon-protocol-crossing'
 import { planTopodUpdate } from '../../managed-server/activation/topod-update-plan'
-import { wslHostConnectOptions } from '../host-lifecycle/wsl-host-connect-request'
+import { wslHostConnectOptions } from '../host-lifecycle/connecting/wsl-host-connect-request'
 import { wslTopodDeployForce } from './wsl-topod-update-admission'
 
 const record = { ...emptyTopodActivationRecord(), active: 'v1' }

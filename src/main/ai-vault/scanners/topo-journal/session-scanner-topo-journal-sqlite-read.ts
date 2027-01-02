@@ -14,7 +14,8 @@ import {
 } from '../../parsing/session-scanner-accumulator'
 import {
   addDecodedSessionMessage,
-  recordSessionOpening
+  recordSessionOpening,
+  withPersonsWordsOnly
 } from '../../parsing/session-scanner-messages'
 import { normalizeTitleText } from '../../parsing/session-scanner-text-normalization'
 import { extractFullFirstUserPromptText } from '../../prompts/session-scanner-first-user-prompt'
@@ -38,6 +39,7 @@ export type TopoJournalReadArgs = {
   folderWorkspacePathsById?: Readonly<Record<string, string>>
   taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   onSnapshot?: (durationMs: number) => void
+  isCancelled?: () => boolean
 }
 
 type TopoJournalHeader = {
@@ -149,11 +151,17 @@ export function readTopoJournalVisibleMessages(
   db: SyncDatabase,
   args: Omit<TopoJournalReadArgs, 'dbPath' | 'platform' | 'fullFirstUserPrompt'>
 ): TopoJournalVisibleMessages | null {
+  if (args.isCancelled?.()) {
+    return null
+  }
   const header = readTopoJournalHeader(db, args)
-  if (!header) {
+  if (!header || args.isCancelled?.()) {
     return null
   }
   const contextFloor = latestContextClearSequence(db, args.topoSessionId, header.epoch)
+  if (args.isCancelled?.()) {
+    return null
+  }
   const floorClause = contextFloor === null ? '' : ' AND sequence > ?'
   const floorParams: readonly number[] = contextFloor === null ? [] : [contextFloor]
   const countRow = asRecord(
@@ -194,7 +202,8 @@ export function buildRowDecoder(
       hasTailTable && row.tail_seq === null && typeof row.item_id === 'string'
         ? { ...row, no_tail_id: row.item_id }
         : row
-    return decodeStoredJournalMessage(db, hasTailTable, topoSessionId, epoch, normalized)
+    const stored = decodeStoredJournalMessage(db, hasTailTable, topoSessionId, epoch, normalized)
+    return stored && withPersonsWordsOnly(stored)
   }
 }
 
@@ -207,9 +216,13 @@ type PreviewMetadataArgs = {
   accumulator: ReturnType<typeof createAccumulator>
   decodeRow: (row: Record<string, unknown> | null) => DecodedSessionMessage | null
   onSnapshot?: (durationMs: number) => void
+  isCancelled?: () => boolean
 }
 
 function* openingUserPrompts(args: PreviewMetadataArgs, clause: string): Generator<string[]> {
+  if (args.isCancelled?.()) {
+    return
+  }
   const { header, floorParams } = args.visible
   const rows = timedSqliteStatement(args.onSnapshot, () =>
     args.db
@@ -222,6 +235,9 @@ function* openingUserPrompts(args: PreviewMetadataArgs, clause: string): Generat
       .all(args.topoSessionId, header.epoch, ...floorParams)
   )
   for (const row of rows) {
+    if (args.isCancelled?.()) {
+      return
+    }
     const decoded = args.decodeRow(asRecord(row))
     const parts = decoded ? decodedTextParts(decoded) : []
     if (parts.some((part) => part.trim())) {
@@ -257,6 +273,9 @@ export function populatePreviewMetadata(args: PreviewMetadataArgs): void {
       }
     }
   }
+  if (args.isCancelled?.()) {
+    return
+  }
   const tailRows = timedSqliteStatement(args.onSnapshot, () =>
     args.db
       .prepare(
@@ -269,6 +288,9 @@ export function populatePreviewMetadata(args: PreviewMetadataArgs): void {
     accumulator.previewMessagesTruncated = true
   }
   for (const row of tailRows.toReversed()) {
+    if (args.isCancelled?.()) {
+      return
+    }
     const decoded = decodeRow(asRecord(row))
     if (decoded) {
       addDecodedSessionMessage(accumulator, decoded, { seedFirstUserPrompt: false })
@@ -300,14 +322,14 @@ export function createJournalAccumulator(
 }
 
 export function parseTopoJournalSqliteSession(args: TopoJournalReadArgs): AiVaultSession | null {
-  if (!existsSync(args.dbPath)) {
+  if (args.isCancelled?.() || !existsSync(args.dbPath)) {
     return null
   }
   return readOpenCodeDatabase({
     dbPath: args.dbPath,
     read: (db) => {
       const visible = readTopoJournalVisibleMessages(db, args)
-      if (!visible) {
+      if (!visible || args.isCancelled?.()) {
         return null
       }
       const { header, messageCount } = visible
@@ -324,8 +346,12 @@ export function parseTopoJournalSqliteSession(args: TopoJournalReadArgs): AiVaul
         fullFirstUserPrompt: args.fullFirstUserPrompt === true,
         accumulator,
         decodeRow,
-        onSnapshot: args.onSnapshot
+        onSnapshot: args.onSnapshot,
+        isCancelled: args.isCancelled
       })
+      if (args.isCancelled?.()) {
+        return null
+      }
       const session = finalizeSession(accumulator, args.platform)
       return session && { ...session, resumeCommand: '' }
     }

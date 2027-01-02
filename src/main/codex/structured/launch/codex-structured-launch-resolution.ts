@@ -12,6 +12,7 @@ import { pooledRelayRunOf as codexPooledRunOf } from '../../../provider-relay/pr
 import { pinProviderRelayFront } from '../../../provider-relay/provider-relay-front-pins'
 import { agentOwnMcpServerNames } from '../../../mcp-servers/agent-own-mcp-server-names'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
+import { withCodexThreadModel } from './codex-thread-model-selection'
 import type { StructuredAgentCommand } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { resolveCodexStructuredInvocation } from './codex-structured-invocation'
 export {
@@ -90,8 +91,7 @@ export function withLaunchModel(
   if (options === undefined) {
     return resolved
   }
-  const { model: _savedNextModel, ...settings } = resolved
-  return { ...settings, ...(options.model ? { model: options.model } : {}) }
+  return withCodexThreadModel(resolved, options.model)
 }
 
 /** Derive resume identity from the durable record and the account from the selection. */

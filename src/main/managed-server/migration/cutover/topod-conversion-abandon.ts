@@ -3,6 +3,7 @@ import { removeManagedTopodEnvironment } from '#shared/remote-runtime/host-store
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { closeTopodManagedTunnel } from '../../lifecycle/topod-managed-tunnel'
+import { answeringManagedTopodServer } from '../../lifecycle/topod-managed-tunnel-identity'
 import {
   abortTopodMigrationCutover,
   type TopodMigrationAbortResult,
@@ -36,7 +37,8 @@ export async function abandonTopodConversion(args: {
     await releaseUndeployedMigrationFence({ ...args, isDestinationRegistered: isRegistered })
     return 'none'
   }
-  const context = { ...args, destination: args.destinationFor(environment) }
+  const destination = args.destinationFor(await answeringManagedTopodServer(environment))
+  const context = { ...args, destination }
   return abortTopodMigrationCutover(context, cutover.migrationId, async (aborted) => {
     await closeTopodManagedTunnel(environment.id).catch(() => undefined)
     await removeManagedTopodEnvironment(args.userDataPath, environment.id)

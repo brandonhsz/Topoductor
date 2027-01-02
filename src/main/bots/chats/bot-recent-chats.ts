@@ -16,7 +16,7 @@ import { readAgentSessionRecordStore } from '../../runtime/orchestration/address
 import { botSessionCliCommand } from './bot-session-cli-command'
 import { BOT_TOPO_CLI } from '../turns/bot-topo-cli-command'
 
-export const BOT_RECENT_CHATS = {
+const BOT_RECENT_CHATS = {
   max: 10,
   windowMs: 48 * 60 * 60 * 1000,
   replyChars: 150,

@@ -7,7 +7,7 @@ import {
 import { errorMessage } from '#shared/errors/error-message'
 
 export const TOPOD_ACTIVATION_FILENAME = 'topod-active.json'
-export const TOPOD_ACTIVATION_SCHEMA_VERSION = 1
+const TOPOD_ACTIVATION_SCHEMA_VERSION = 1
 
 export const TOPOD_STATE_SNAPSHOT_DIR = 'topod-state-snapshots'
 

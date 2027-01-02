@@ -16,18 +16,18 @@ import {
   readTopodRuntimeFallbackState,
   recordTopodRuntimePair
 } from '../activation/topod-runtime-fallback-store'
-import { topodNodeRuntimeInstallOptions } from '../install/topod-node-runtime-install-options'
+import { topodNodeRuntimeInstallOptions } from '../install/node-runtime/topod-node-runtime-install-options'
 import {
   deployTopod,
   type TopodDeployOptions,
   type TopodDeployResult
 } from '../install/topod-remote-deploy'
 import { installTopodBundle } from '../install/topod-remote-install'
-import type { InstallTopodBundleOptions } from '../install/topod-remote-stage-reuse'
-import { preflightInstalledTopod } from '../install/topod-remote-preflight'
+import type { InstallTopodBundleOptions } from '../install/upload/topod-remote-stage-reuse'
+import { preflightInstalledTopod } from '../install/launch/topod-remote-preflight'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
-import type { PackedSlotSource } from '../install/topod-packed-slot-upload'
+import type { PackedSlotSource } from '../install/upload/topod-packed-slot-upload'
 import { isBunSlotInstalled, readTopodBunOffer, slotVersion } from './topod-bun-offer'
 import { withReclaimableTopodFence } from './topod-managed-wake'
 
@@ -39,7 +39,7 @@ type TopodSlotInstallInput = Pick<
   'conn' | 'host' | 'remoteHome' | 'target' | 'localTopodDir'
 > &
   Partial<DeployInput> &
-  Pick<InstallTopodBundleOptions, 'replaceInstalled'>
+  Pick<InstallTopodBundleOptions, 'replaceInstalled' | 'keepPresentNode'>
 
 /** The result, with the bundle the host was left on or offered last. */
 type RuntimeDeploy = { result: TopodDeployResult; localTopodDir: string }

@@ -1,6 +1,7 @@
 // The bot settings' Notifications group and the compact switch its rows share.
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
+import { useBotAccess } from '@/lib/bots/use-bot-member-limit'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -28,6 +29,9 @@ export function NotificationsGroup({
     'notificationsMutedByWorktree',
     (notificationsMutedByWorktree) => notificationsMutedByWorktree?.[workspaceId] === true
   )
+  // What the owner is told about; a teammate mutes the bot for themselves.
+  const listed = useBotNotificationToggles(bot)
+  const toggles = useBotAccess(bot) === 'owner' ? listed : []
   const toggleWorktreeNotificationsMuted = appStoreActions.toggleWorktreeNotificationsMuted
   const muteLabel = t('settings.bots.muteNotifications', 'Mute notifications')
   return (
@@ -47,7 +51,7 @@ export function NotificationsGroup({
           />
         }
       />
-      {useBotNotificationToggles(bot).map((toggle) => (
+      {toggles.map((toggle) => (
         <SettingsInsetRow
           key={toggle.key}
           title={toggle.label}

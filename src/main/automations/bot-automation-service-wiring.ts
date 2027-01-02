@@ -59,7 +59,9 @@ export function botAutomationServiceOptions(runtime: TopoRuntimeService) {
               release: (conversation) =>
                 runtime.parts.bots.getExternalConversationSeam()?.goneChats.release(conversation)
             },
-            (bot) => runtime.parts.bots.records.workChoices(bot)
+            (bot) => runtime.parts.bots.records.workChoices(bot),
+            (...admitted) =>
+              runtime.parts.commands.automationController.withdrawFailedStarts(...admitted)
           )
           return loadedDispatcher
         })
@@ -89,7 +91,7 @@ export function botAutomationServiceOptions(runtime: TopoRuntimeService) {
   const botPrecheckRefusal: BotPrecheckRefusal = (bot, target) => {
     const person = target.home && { botId: bot.id, accountId: target.home }
     // The command runs as its chat, where Topo can't tell it is the Member's and not the owner's.
-    return person && runtime.parts.bots.records.shareRoles.teamRoleNow(person) === 'member'
+    return person && runtime.parts.bots.records.shareRoles.roleNow(person) === 'member'
       ? 'A Member’s automation may not run a check command.'
       : automationPersonRefusal(runtime, bot, target)
   }

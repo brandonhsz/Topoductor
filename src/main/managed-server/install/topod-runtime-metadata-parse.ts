@@ -23,7 +23,7 @@ import {
   posixSlotServerArgsMatchShellFunction,
   writeTopodPidAtomicallyCommand
 } from './topod-remote-pid-marker'
-import { openPosixLockDescriptor } from './posix-lock-descriptor'
+import { openPosixLockDescriptor } from './install-lock/posix-lock-descriptor'
 
 export const TOPOD_RUNTIME_METADATA_MAX_BYTES = 64 * 1024
 

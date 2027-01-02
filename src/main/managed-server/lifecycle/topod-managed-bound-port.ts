@@ -25,12 +25,12 @@ import { selectTopodSlotRuntimeCommand } from '../install/topod-remote-runtime'
 import {
   parseTopodReadinessWaitOutput,
   readTopodReadinessNowCommand
-} from '../install/topod-remote-readiness-wait'
+} from '../install/launch/topod-remote-readiness-wait'
 import {
   execTopodRemote,
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
-import { refreshManagedTopodSshAuthSock } from '../install/topod-ssh-auth-sock'
+import { refreshManagedTopodSshAuthSock } from '../install/launch/topod-ssh-auth-sock'
 import { topodBoundPort } from '../install/topod-endpoint-port'
 export { topodBoundPort } from '../install/topod-endpoint-port'
 import {

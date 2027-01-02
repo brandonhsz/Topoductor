@@ -4,13 +4,16 @@ import { translate } from '@/i18n/i18n'
 import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import {
   getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
+  toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '#shared/execution-host/execution-host'
 import type { Repo } from '#shared/repository/repo-types'
 import type { UiMutateTopoHookTrustParams } from '#shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import { applyTopoHookTrustMutation } from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
 export { applyTopoHookTrustMutation } from '#shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { renameProjectGroupHookTrustHost } from '#shared/workspace-setup/hooks/workspace-hook-owner'
 import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yaml-hook-types'
 import { sanitizeTrustedTopoHooks } from '@/store/slices/ui/ui-slice-hydration-sanitizers'
 import { runtimeEnvironmentPairingId } from '../hosts/teammate-views/teammate-view-environment'
@@ -105,6 +108,17 @@ export function reposForPairedHookTrustHost(
     : repos
 }
 
+/** The host files its own groups under `local`; only this app calls them `runtime:<id>`. */
+function readHostTrust(environmentId: string, value: unknown): PersistedTrustedTopoHooks {
+  const host = toRuntimeExecutionHostId(environmentId)
+  return Object.fromEntries(
+    Object.entries(sanitizeTrustedTopoHooks(value)).flatMap(([key, entry]) => {
+      const ours = renameProjectGroupHookTrustHost(key, LOCAL_EXECUTION_HOST_ID, host)
+      return ours === null ? [] : [[ours, entry]]
+    })
+  )
+}
+
 function notifyPairedTrustListeners(
   environmentId: string,
   trust: PersistedTrustedTopoHooks | null
@@ -190,7 +204,7 @@ export async function readPairedHostTopoHookTrust(
     if ((pairedTrustAdmittedWriteSeqByEnv.get(envId) ?? 0) !== startWriteSeq) {
       continue
     }
-    const trust = sanitizeTrustedTopoHooks(response?.ui?.trustedTopoHooks)
+    const trust = readHostTrust(envId, response?.ui?.trustedTopoHooks)
     pairedTrustLatestByEnv.set(envId, trust)
     notifyPairedTrustListeners(envId, trust)
     return trust
@@ -205,7 +219,7 @@ export async function readPairedHostTopoHookTrust(
 /** Mutate `trustedTopoHooks` atomically on a paired server, falling back to serialized `ui.get`/`ui.set` on older hosts. */
 export function mutatePairedHostTopoHookTrust(
   hostId: ExecutionHostId | null | undefined,
-  mutation: UiMutateTopoHookTrustParams,
+  requested: UiMutateTopoHookTrustParams,
   options: { pairing?: PairedHookTrustPairing } = {}
 ): Promise<PersistedTrustedTopoHooks | null> {
   const pairing = options.pairing ?? capturePairedHookTrustPairing(hostId)
@@ -213,6 +227,19 @@ export function mutatePairedHostTopoHookTrust(
     return Promise.resolve(null)
   }
   const envId = pairing.target.environmentId
+  const repoId = renameProjectGroupHookTrustHost(
+    requested.repoId,
+    toRuntimeExecutionHostId(envId),
+    LOCAL_EXECUTION_HOST_ID
+  )
+  if (repoId === null) {
+    // Sent as is, this app's own `local` group would read as one of the host's.
+    return Promise.reject(new Error('This folder group belongs to another host'))
+  }
+  const mutation = { ...requested, repoId }
+  // Older versions of this app filed and still read a group under its own name: revoke that too.
+  const mutations =
+    requested.action === 'clear' && repoId !== requested.repoId ? [requested, mutation] : [mutation]
   // Bump synchronously so any concurrent ui.get already in flight discards its pre-write snapshot.
   pairedTrustAdmittedWriteSeqByEnv.set(
     envId,
@@ -222,12 +249,15 @@ export function mutatePairedHostTopoHookTrust(
   const next = prior.then(async () => {
     pairing.assertCurrent()
     try {
-      const saved = await callRuntimeRpc(pairing.target, 'ui.mutateTopoHookTrust', mutation, {
-        timeoutMs: 15_000
-      })
+      let saved: { ui?: { trustedTopoHooks?: unknown } } | undefined
+      for (const each of mutations) {
+        saved = await callRuntimeRpc(pairing.target, 'ui.mutateTopoHookTrust', each, {
+          timeoutMs: 15_000
+        })
+      }
       return recordWrittenPairedTrust(
         envId,
-        sanitizeTrustedTopoHooks(saved?.ui?.trustedTopoHooks),
+        readHostTrust(envId, saved?.ui?.trustedTopoHooks),
         pairing
       )
     } catch (error) {
@@ -240,9 +270,9 @@ export function mutatePairedHostTopoHookTrust(
       })
       pairing.assertCurrent()
       const current = sanitizeTrustedTopoHooks(response?.ui?.trustedTopoHooks)
-      const updated = applyTopoHookTrustMutation(current, mutation)
+      const updated = mutations.reduce(applyTopoHookTrustMutation, current)
       if (updated === current) {
-        return recordWrittenPairedTrust(envId, current, pairing)
+        return recordWrittenPairedTrust(envId, readHostTrust(envId, current), pairing)
       }
       const saved = await callRuntimeRpc(
         pairing.target,
@@ -252,7 +282,7 @@ export function mutatePairedHostTopoHookTrust(
       )
       return recordWrittenPairedTrust(
         envId,
-        sanitizeTrustedTopoHooks(saved?.ui?.trustedTopoHooks ?? updated),
+        readHostTrust(envId, saved?.ui?.trustedTopoHooks ?? updated),
         pairing
       )
     }

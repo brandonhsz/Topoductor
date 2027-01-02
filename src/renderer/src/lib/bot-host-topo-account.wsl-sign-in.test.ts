@@ -10,7 +10,7 @@ import {
   resolveWaitingSignInPrompt,
   signInWaitRetryDelayMs,
   validateBotHostApprovalUrl
-} from './bot-host-topo-account-browser'
+} from './bots/hosts/bot-host-topo-account-browser'
 
 afterEach(() => {
   vi.unstubAllGlobals()

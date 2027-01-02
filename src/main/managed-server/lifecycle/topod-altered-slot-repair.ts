@@ -21,10 +21,10 @@ import {
 } from '../activation/topod-recovery-slot'
 import { readTopodRuntimeFallbackState } from '../activation/topod-runtime-fallback-store'
 import { isSshTopodHostTarget } from '../install/topod-host-transport'
-import type { PackedSlotSource } from '../install/topod-packed-slot-upload'
+import type { PackedSlotSource } from '../install/upload/topod-packed-slot-upload'
 import { TopodProgramMissingError } from '../install/topod-remote-build-hash'
-import { topodLivenessProvenExited } from '../install/topod-remote-launch'
-import { preflightInstalledTopod } from '../install/topod-remote-preflight'
+import { topodLivenessProvenExited } from '../install/launch/topod-remote-launch'
+import { preflightInstalledTopod } from '../install/launch/topod-remote-preflight'
 import { readTopodRemote } from '../install/topod-remote-runtime-control'
 import {
   TOPOD_INSTALL_MODEL,
@@ -32,6 +32,7 @@ import {
 } from '../install/remote-install-model'
 import { installTopodSlot } from './topod-bun-deploy'
 import { readTopodBunOffer, slotVersion } from './topod-bun-offer'
+import { noteStoppedRepair } from './topod-host-write-block'
 import { resolveTopodRuntimeTarget } from './topod-runtime-target'
 
 /** `ruledOut` says why no further try can help; null while only the host or the link stood in the way. */
@@ -67,6 +68,10 @@ export async function repairAlteredTopodSlot(
   ) {
     return false
   }
+  if (missing?.nodeProgram === 'kept') {
+    missing.repairSpent = true
+    return false
+  }
   const generation = conn.getConnectGeneration()
   const earlier = attempts.get(conn)
   if (earlier?.generation === generation) {
@@ -96,7 +101,11 @@ export async function repairAlteredTopodSlot(
     }
     attempts.set(conn, attempt)
     console.warn(`[topod] Server files on ${label} are missing or altered; installing them again.`)
-    await installTopodSlot({ ...options, ...local, target, replaceInstalled: true }, version)
+    const keepPresentNode = missing?.nodeProgram === 'gone'
+    await installTopodSlot(
+      { ...options, ...local, target, replaceInstalled: true, keepPresentNode },
+      version
+    )
     attempt.ruledOut = 'It was installed again and went missing again.'
     return true
   } catch (error) {
@@ -114,6 +123,7 @@ export async function repairAlteredTopodSlot(
       attempt.ruledOut = reason
       ruleOutRepair(missing, reason)
     }
+    noteStoppedRepair(conn, error)
     console.warn(`[topod] Could not repair the server files on ${label}: ${reason}`)
     return false
   }
@@ -122,6 +132,7 @@ export async function repairAlteredTopodSlot(
 function ruleOutRepair(missing: TopodProgramMissingError | null, reason: string | null): void {
   if (missing) {
     missing.repairRuledOut = reason
+    missing.repairSpent = true
   }
 }
 

@@ -16,7 +16,7 @@ const CLONE_OWN_DATA_HINT =
   'shared home applies it everywhere; for `topo serve` set TOPO_USER_DATA.'
 
 /** Lock heartbeats refresh the record's mtime well inside this window. */
-export const TOPOD_LOCK_HEARTBEAT_MS = 60_000
+const TOPOD_LOCK_HEARTBEAT_MS = 60_000
 export const TOPOD_LOCK_FRESH_MS = 5 * TOPOD_LOCK_HEARTBEAT_MS
 
 /**

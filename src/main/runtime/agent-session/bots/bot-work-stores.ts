@@ -24,7 +24,6 @@ export class BotWorkStores {
   ) {
     const { db } = this
     const workRuntime = botWorkRuntime(deps)
-    this.botWork = runtimeBotWork(workRuntime, db)
     // Reads `botItems` only once items change.
     this.journal = journaledItemsNotice(this, changed)
     this.botItems = runtimeBotItems({
@@ -37,6 +36,9 @@ export class BotWorkStores {
       sendMail: (mail) => botSessions().sendItemMail(mail),
       orchestrationDb: () => deps.orchestration.getExistingOrchestrationDb()
     })
+    this.botWork = runtimeBotWork(workRuntime, db, (dispatchIds) =>
+      this.botItems.join.readWorkers(dispatchIds)
+    )
   }
 
   /** Sends the item mail a restart left owed and journals what closed while Topo was off. */

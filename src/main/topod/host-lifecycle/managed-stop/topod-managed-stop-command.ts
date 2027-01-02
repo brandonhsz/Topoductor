@@ -17,7 +17,7 @@ import {
   type TopodManagedStopCompletionOptions
 } from './topod-managed-stop-completion'
 
-export async function runTopodManagedStopCommand(
+async function runTopodManagedStopCommand(
   argv: readonly string[],
   options: TopodManagedStopCompletionOptions = {}
 ): Promise<TopodManagedStopCompletion> {
@@ -38,9 +38,7 @@ export async function runTopodManagedStopCommand(
   return completion
 }
 
-export function runTopodManagedStopCancelCommand(
-  argv: readonly string[]
-): TopodManagedStopCancellation {
+function runTopodManagedStopCancelCommand(argv: readonly string[]): TopodManagedStopCancellation {
   const request = parseRequestArgument(argv, TOPOD_CANCEL_MANAGED_STOP_FLAG)
   const cancellation: TopodManagedStopCancellation = {
     ...request,
@@ -67,9 +65,9 @@ function parseRequestArgument(argv: readonly string[], flag: string): TopodManag
   return TopodManagedStopRequestSchema.parse(JSON.parse(argv[1]))
 }
 
-export const TOPOD_MANAGED_STOP_EXIT_VERDICT = 0
-export const TOPOD_MANAGED_STOP_EXIT_FAILED = 1
-export const TOPOD_MANAGED_STOP_EXIT_USAGE = 64
+const TOPOD_MANAGED_STOP_EXIT_VERDICT = 0
+const TOPOD_MANAGED_STOP_EXIT_FAILED = 1
+const TOPOD_MANAGED_STOP_EXIT_USAGE = 64
 
 export async function runTopodManagedStopCommandAndExit(argv: readonly string[]): Promise<void> {
   let code = TOPOD_MANAGED_STOP_EXIT_VERDICT

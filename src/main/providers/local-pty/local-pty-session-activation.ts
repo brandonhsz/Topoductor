@@ -249,7 +249,8 @@ export function activateLocalPtySession(args: {
       command:
         windowsAttemptStartupCommand(plan.windowsFallbackAttempts, plan.shellPath) ?? spawn.command,
       shellPath: plan.shellPath,
-      topoBuiltLine: spawn.launchAgent !== undefined
+      topoBuiltLine: spawn.launchAgent !== undefined,
+      userWroteCommand: spawn.userWroteCommand
     })
     const notice = startupStagingFailureNotice(staging)
     if (notice) {

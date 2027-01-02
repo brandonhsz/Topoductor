@@ -3,7 +3,7 @@ import { acquire, release } from '../../execution/github-operation-slots'
 import { runAsDefaultWslCliUserAct } from '../../../git/command-runner/hosted-cli/default-wsl-cli-fallback'
 import { noteRateLimitSpend, rateLimitGuard } from '../../api/rate-limit'
 import { errorMessage } from '#shared/errors/error-message'
-export const TOPO_REPO = 'brandonhsz/Topoductor'
+const TOPO_REPO = 'brandonhsz/Topoductor'
 
 // Bound optional star prompts more tightly than user work; failures can fall back to the browser.
 const STAR_GH_TIMEOUT_MS = 15_000

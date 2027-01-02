@@ -8,11 +8,11 @@ import {
   nodeRuntimeStoreDir,
   posixNodeRuntimeExecutable,
   probeRemoteNodeRuntimeCommand
-} from '../../managed-server/install/topod-remote-node-runtime'
+} from '../../managed-server/install/node-runtime/topod-remote-node-runtime'
 import {
   REMOTE_NODE_RUNTIME_READY,
   assertRemoteNodeRuntimePromoted
-} from '../../managed-server/install/topod-remote-node-runtime-report'
+} from '../../managed-server/install/node-runtime/topod-remote-node-runtime-report'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   isGlibcBelow,

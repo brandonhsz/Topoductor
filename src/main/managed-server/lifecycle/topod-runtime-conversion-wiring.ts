@@ -72,12 +72,12 @@ export function topodServerFolderCatalogFor(
   )
 }
 
+/** Runs after the commit, also on later connects: each enable holds to the server that answers it. */
 export function topodServerAutomationEnablerFor(
   environment: KnownRuntimeEnvironment
 ): EnableServerAutomation {
   const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-  const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
-  return (automation) => enableRemoteTopodAutomation(pairingCode, automation, options)
+  return (automation) => enableRemoteTopodAutomation(pairingCode, automation)
 }
 
 export function conversionCollaborators(): Pick<

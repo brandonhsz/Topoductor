@@ -32,7 +32,7 @@
 1 src/renderer/src/components/settings/runtime-environments/connections-map/use-paired-environment-reports.ts # fork code that predates this ratchet
 1 src/renderer/src/components/settings/runtime-environments/pairing/use-cloud-web-sessions.ts # fork code that predates this ratchet
 1 src/renderer/src/lib/agent-session/launch/structured-agent-session-launch-create-call.ts
-1 src/renderer/src/lib/bot-read-retry.ts
+1 src/renderer/src/lib/bots/hosts/bot-read-retry.ts
 1 src/renderer/src/runtime/browser/creation/web-runtime-browser-create-failure-code.ts
 1 src/renderer/src/runtime/hosts/updates/remote-server-update-errors.ts
 1 src/renderer/src/web/preload-api/host-capabilities/web-host-capability-api.ts # fork code that predates this ratchet

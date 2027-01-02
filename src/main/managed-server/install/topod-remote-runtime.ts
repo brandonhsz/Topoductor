@@ -31,6 +31,9 @@ export function selectTopodSlotEntryCommand(host: RemoteHostPlatform, directory:
   )
 }
 
+/** What the commands below end with when the slot's runtime is gone or cannot be read. */
+export const TOPOD_RUNTIME_UNUSABLE_EXIT_CODE = 78
+
 /** Set $topod_runtime or exit 78; callers decide what an absent marker means. */
 export function topodNodeSlotRuntimeCommand(
   host: RemoteHostPlatform,

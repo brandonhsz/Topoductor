@@ -172,6 +172,7 @@ export function toDetectedWorktree(args: {
   isLegacyRepoForVisibility?: boolean
   agentScratchWorktreePathMatcher?: AgentScratchWorktreePathMatcher
   worktreeVisibilitySourceMatcher?: WorktreeVisibilitySourceMatcher
+  selectedCheckoutCanonicalPath?: string
 }): DetectedWorktree {
   const sourceMatcher =
     args.worktreeVisibilitySourceMatcher ??
@@ -190,7 +191,11 @@ export function toDetectedWorktree(args: {
     agentScratchWorktreePathMatcher: args.agentScratchWorktreePathMatcher,
     visibilitySource
   })
-  const selectedCheckout = areRuntimePathsEqual(args.worktree.path, args.repo.path)
+  const selectedCheckout = isSelectedCheckoutPath(
+    args.worktree.path,
+    args.repo.path,
+    args.selectedCheckoutCanonicalPath
+  )
   const isLegacyRepoForVisibility =
     args.isLegacyRepoForVisibility ?? isLegacyRepoForExternalWorktreeVisibility(args.repo)
   const visible = shouldShowWorktree({
@@ -229,6 +234,18 @@ export function applyMetadataFallbackVisibility(detected: DetectedWorktree): Det
 export function areRuntimePathsEqual(leftPath: string, rightPath: string): boolean {
   return (
     normalizeRuntimePathForComparison(leftPath) === normalizeRuntimePathForComparison(rightPath)
+  )
+}
+
+export function isSelectedCheckoutPath(
+  worktreePath: string,
+  repoPath: string,
+  selectedCheckoutCanonicalPath?: string
+): boolean {
+  return (
+    areRuntimePathsEqual(worktreePath, repoPath) ||
+    (selectedCheckoutCanonicalPath !== undefined &&
+      areRuntimePathsEqual(worktreePath, selectedCheckoutCanonicalPath))
   )
 }
 

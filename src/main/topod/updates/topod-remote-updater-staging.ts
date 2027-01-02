@@ -12,7 +12,7 @@ import { installTopodBundle } from '../../managed-server/install/topod-remote-in
 import {
   TopodPreflightUnansweredError,
   preflightInstalledTopod
-} from '../../managed-server/install/topod-remote-preflight'
+} from '../../managed-server/install/launch/topod-remote-preflight'
 import { TOPOD_INSTALL_MODEL } from '../../managed-server/install/remote-install-model'
 import { computeRemoteInstallDir } from '../../managed-server/install/remote-versioned-install'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'

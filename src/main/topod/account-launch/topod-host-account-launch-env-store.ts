@@ -12,7 +12,7 @@ import { createWslHostClaudeProfileRefresh } from './topod-wsl-host-claude-profi
 
 const FILE_NAME = 'host-account-launch-env.json'
 
-export function readTopodHostAccountLaunchEnv(userDataPath: string): HostAccountLaunchEnv | null {
+function readTopodHostAccountLaunchEnv(userDataPath: string): HostAccountLaunchEnv | null {
   let raw: string
   try {
     raw = readFileSync(join(userDataPath, FILE_NAME), 'utf8')
@@ -27,7 +27,7 @@ export function readTopodHostAccountLaunchEnv(userDataPath: string): HostAccount
   }
 }
 
-export function writeTopodHostAccountLaunchEnv(
+function writeTopodHostAccountLaunchEnv(
   userDataPath: string,
   launchEnv: HostAccountLaunchEnv
 ): void {

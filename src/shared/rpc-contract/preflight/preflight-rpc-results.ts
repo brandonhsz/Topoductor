@@ -70,6 +70,8 @@ export type InstalledAgentsReply = {
   agents: string[]
   /** Enabled custom CLI agents whose executable is present on this host; older hosts omit it. */
   customCliAgents?: InstalledCustomCliAgent[]
+  /** Custom ACP agents whose program is present on this host; older hosts omit it. */
+  customAcpAgents?: { id: string; name: string }[]
   /** Unset ones are left out. */
   settings: Partial<Pick<GlobalSettings, 'defaultTuiAgent' | 'disabledTuiAgents'>>
 }

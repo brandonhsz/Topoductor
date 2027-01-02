@@ -10,5 +10,5 @@ export async function prepareTopodSecretStoreAndMigrate(userDataPath: string): P
   if (await prepareTopodSecretStore(topodCredentialRoot(), userDataPath)) {
     await migratePlaintextCredentials(getSecretStore())
   }
-  reportSecretProtectionGap({ dataFile: join(userDataPath, 'topo-data.json') })
+  await reportSecretProtectionGap({ dataFile: join(userDataPath, 'topo-data.json') })
 }

@@ -12,11 +12,12 @@ export function realTopoJournalWorker(actual: typeof TopoJournalWorker): typeof 
   const entry = resolve('src/main/foreign-sqlite-readers/foreign-sqlite-reader-entry.ts')
   const current = () => {
     client ??= new actual.TopoJournalSqliteWorkerClient({
-      workerFactory: () =>
+      workerFactory: (workerData) =>
         spawnWorkerThread(`require(${JSON.stringify(loader)}); require(${JSON.stringify(entry)})`, {
           name: 'topo-foreign-sqlite-reader',
           eval: true,
-          execArgv: ['--conditions=topo-source']
+          execArgv: ['--conditions=topo-source'],
+          ...(workerData ? { workerData } : {})
         })
     })
     return client

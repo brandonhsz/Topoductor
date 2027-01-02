@@ -28,7 +28,7 @@ import { removeTopodMigrationJournalsForDestination } from '../../persistence/mi
 import { decommissionRemoteTopod } from '../install/topod-remote-decommission'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
-import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
+import { RemoteInstallLockBusyError } from '../install/install-lock/remote-install-lock'
 
 type ManagedTopodStopPolicy = {
   isActiveEnvironment: (environmentId: string) => boolean

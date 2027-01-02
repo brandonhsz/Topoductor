@@ -12,11 +12,17 @@ import type { AutomationRun } from '#shared/automations/history/automation-run'
 import { automationRunFailure } from '#shared/automations/history/automation-run-failure-copy'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { structuredSendEvidenceChanged } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-send-observation'
+import {
+  observeStructuredSend,
+  structuredSendEvidenceChanged,
+  type StructuredSendObservationHost
+} from '../../native-chat/agent-session-wire/delivery/structured-agent-session-send-observation'
+import { structuredAgentSessionSendTurn } from '#shared/structured-agent-session-send-turn'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
 import { createAutomationChatRunNoticeWatcher } from './automation-chat-run-notice-watcher'
-import { createLimitFollower, reportLimitRun } from './limit-continuation'
+import { createLimitFollower, reportLimitRun, sendTakenBack } from './limit-continuation'
 import { ownerNoticeDatabaseLoading, runtimeNoticeDeps } from './automation-run-owner-notice'
 
 export const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
@@ -58,7 +64,10 @@ export async function observeChatPromptReply(
       runtime.parts.bots.records.list()
     )
   }
-  const reportLimit = (result: AutomationRunCompletionObservation): void => {
+  const reportLimit = (
+    result: AutomationRunCompletionObservation,
+    way: NonNullable<ReturnType<typeof createLimitFollower>['followed']>
+  ): void => {
     const outcome =
       result.status === 'completed'
         ? 'completed'
@@ -67,7 +76,9 @@ export async function observeChatPromptReply(
           : 'failed'
     void runtime.parts.host
       .openAgentSessionRecordStore()
-      .then((store) => reportLimitRun(store.getConversation(sessionId)?.provider, 'chat', outcome))
+      .then((store) =>
+        reportLimitRun(store.getConversation(sessionId)?.provider, 'chat', outcome, way)
+      )
       .catch(() => {})
   }
   return new Promise((resolve, reject) => {
@@ -102,7 +113,7 @@ export async function observeChatPromptReply(
       stopTurnEnds?.()
       stopLimit?.()
       if (result && limit.followed) {
-        reportLimit(result)
+        reportLimit(result, limit.followed)
       }
       if (error) {
         reject(error)
@@ -125,7 +136,11 @@ export async function observeChatPromptReply(
       state,
       finish,
       noticeWatcher,
-      reportInputRequest: (request) => clock?.report(request)
+      reportInputRequest: (request) => clock?.report(request),
+      armDeadline: (since) =>
+        clock?.followLimit(
+          since === null || since === undefined ? since : since + OBSERVE_DEADLINE_MS
+        )
     })
     signal.addEventListener('abort', abort, { once: true })
     if (signal.aborted) {
@@ -175,6 +190,31 @@ export async function observeChatPromptReply(
 
 type ChatRunState = { settled: boolean; turnItemId: string | null }
 
+function chatRunDeadlineSince(
+  followed: ReturnType<typeof createLimitFollower>['followed'],
+  submission: ReturnType<typeof resolveChatAutomationRun>['submission']
+): number | undefined {
+  return followed ? (submission?.handedOverAt ?? submission?.submittedAt ?? Date.now()) : undefined
+}
+
+/** Another message in the turn shares its usage, which the run's own snapshot can't show. */
+async function isSoleInput(
+  host: StructuredSendObservationHost,
+  sessionId: string,
+  submission: AgentJournalSubmission,
+  turnItemId: string | undefined
+): Promise<boolean> {
+  const { clientMessageId, payloadFingerprint: fingerprint } = submission
+  const observed = await observeStructuredSend(
+    host,
+    { sessionId, clientMessageId },
+    { caller: 'automation-watch', withoutToolOutput: true }
+  ).catch(() => null)
+  const placed =
+    observed && structuredAgentSessionSendTurn(observed.journal, { clientMessageId, fingerprint })
+  return placed?.kind === 'turn' && placed.itemId === turnItemId
+}
+
 function createChatRunReader({
   host,
   sessionId,
@@ -185,7 +225,8 @@ function createChatRunReader({
   state,
   finish,
   noticeWatcher,
-  reportInputRequest
+  reportInputRequest,
+  armDeadline
 }: {
   host: NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
   sessionId: string
@@ -197,6 +238,7 @@ function createChatRunReader({
   finish: (result?: AutomationRunCompletionObservation, error?: unknown) => void
   noticeWatcher: ReturnType<typeof createAutomationChatRunNoticeWatcher> | undefined
   reportInputRequest: (request: Parameters<ChatRunWatchClock['report']>[0]) => void
+  armDeadline: (resumedAt?: number | null) => void
 }) {
   let reading = false
   let dirty = false
@@ -256,7 +298,11 @@ function createChatRunReader({
         }
         if (observation?.status === 'dispatch_failed') {
           const next = await limit.after(turnItem?.itemId, submissionId)
-          if (!current() || next === 'waiting') {
+          if (!current()) {
+            continue
+          }
+          if (next === 'waiting') {
+            armDeadline(null)
             continue
           }
           if (next) {
@@ -281,15 +327,32 @@ function createChatRunReader({
             continue
           }
         }
-        if (observation) {
-          const result = await withProviderDetail(observation, turnItem, host, sessionId)
-          if (!current()) {
-            continue
+        if (!observation) {
+          if (!turnItem && (await sendTakenBack(host, snapshot, submissionId))) {
+            const failure = automationRunFailure('agentDidNotComplete', { agent })
+            finish({ status: 'dispatch_failed', ...failure })
+            return
           }
-          finish(result)
-          return
+          reportInputRequest(inputRequest)
+          armDeadline(chatRunDeadlineSince(limit.followed, submission))
+          continue
         }
-        reportInputRequest(inputRequest)
+        const { claudeChatTurn, ...ended } = await withProviderDetail(
+          observation,
+          turnItem,
+          host,
+          sessionId
+        )
+        const ownsUsage =
+          claudeChatTurn &&
+          !limit.followed &&
+          submission &&
+          (await isSoleInput(host, sessionId, submission, turnItem?.itemId))
+        if (!current()) {
+          continue
+        }
+        finish(ownsUsage ? { ...ended, claudeChatTurn } : ended)
+        return
       } while (dirty && !state.settled)
     } catch (error) {
       if (!dirty) {

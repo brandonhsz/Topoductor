@@ -17,7 +17,7 @@ import {
   restoreTopodStateSnapshotCommand
 } from '../host-state/topod-state-snapshot'
 import { execTopodRemote } from '../install/topod-remote-runtime-control'
-import type { TopodSlotProcess } from '../install/topod-never-ready-process'
+import type { TopodSlotProcess } from '../install/launch/topod-never-ready-process'
 import {
   dataRootOwnerAdmission,
   ensureTopodSlotServing,

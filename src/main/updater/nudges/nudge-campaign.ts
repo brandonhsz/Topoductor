@@ -4,7 +4,7 @@ import { compareVersions, isValidVersion } from '../releases/updater-fallback'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
 import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
 
-export type NudgeConfig = {
+type NudgeConfig = {
   id: string
   minVersion?: string
   maxVersion?: string
@@ -69,7 +69,7 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
   }
 }
 
-export function versionMatchesRange(
+function versionMatchesRange(
   appVersion: string,
   range: { minVersion?: string; maxVersion?: string }
 ): boolean {

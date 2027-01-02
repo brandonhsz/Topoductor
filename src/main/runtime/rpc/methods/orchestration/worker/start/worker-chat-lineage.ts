@@ -20,15 +20,16 @@ export function startsInChatLineage(
     typeof resolveDispatchCreator
   >[0],
   db: OrchestrationDb,
-  params: { from?: string; retryOf?: string; chatLineage?: true },
+  params: { from?: string; retryOf?: string; chatLineage?: true; withoutGitHub?: true },
   caller: OrchestrationEntryCaller | undefined,
   followUpOf?: string
 ): boolean {
   if (isInBotHome(runtime.parts.bots.records, sessionCallerOf(caller))) {
     return true
   }
-  // A paired Topo's start continues its lineage here; nobody else can claim one.
-  if (params.chatLineage === true && caller?.kind === 'peer') {
+  // A paired Topo's start continues its lineage here; nobody else can claim one. Without GitHub is only
+  // for chats, whatever that Topo remembers of this one's abilities.
+  if ((params.chatLineage === true || params.withoutGitHub === true) && caller?.kind === 'peer') {
     return true
   }
   // A retry or follow-up of a lineage worker stays in it, whoever sends it.
@@ -51,6 +52,7 @@ export function decideStartMode(
     from?: string
     retryOf?: string
     chatLineage?: true
+    withoutGitHub?: true
   },
   caller: OrchestrationEntryCaller | undefined,
   followUp: { of: string } | undefined

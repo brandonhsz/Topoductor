@@ -10,7 +10,7 @@ import type * as nativeChatVisualsDelivery from '../../../native-chat/conversati
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
 import type { LinkedSkills } from '../../../native-chat/native-chat-skill-roots'
 import type { StructuredLaunchRequest } from './structured-agent-account-route'
-import type { SessionEnvResolver } from './structured-session-env-resolver'
+import type { GitHubEnvResolver, SessionEnvResolver } from './structured-session-env-resolver'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 
 /** Where a launch's shared inputs come from. */
@@ -27,6 +27,8 @@ export type StructuredAgentLaunchSources = {
   resolveAgentEnvironment: (agent: string) => Promise<Record<string, string>>
   resolveAgentLaunchEnv?: (agent: string) => Record<string, string>
   resolveSessionEnv?: SessionEnvResolver
+  /** What a bot's git and gh need over the sealed child's environment; none for any other chat. */
+  resolveGitHubEnv?: GitHubEnvResolver
   /** Selected managed Codex account home for non-Codex chat spawns; null leaves CODEX_HOME untouched. */
   prepareSelectedCodexHomeForChat?: () => Promise<string | null>
   logger?: Pick<StructuredAgentSessionLogger, 'warn'>
@@ -125,6 +127,8 @@ export type StructuredAgentLaunchPart<L> = {
   launch: Omit<L, ComposedLaunchFields> & { release?: () => Promise<void> }
   /** The agent's environment, before the seal names the child. */
   env: Record<string, string>
+  /** Set only where neither `env` nor the project's environment has a value. */
+  envDefaults?: Readonly<Record<string, string>>
   /** See `SessionEnvLaunch`. */
   configDir?: string
   /** Agent-specific inherited keys to strip; composition adds the shared pane-identity keys. */

@@ -4,7 +4,7 @@
  */
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import { TopodHostGlibcUnsupportedError } from '../../managed-server/lifecycle/topod-runtime-target'
-import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/topod-remote-node-runtime-report'
+import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/node-runtime/topod-remote-node-runtime-report'
 import { wslHostAddRefusalText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslDistroNotFoundText } from '#shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
 

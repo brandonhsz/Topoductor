@@ -46,7 +46,12 @@ import {
   nativeChatAgentRowWords
 } from '../../messages/rows/native-chat-message-row-words'
 
-import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
+import {
+  nativeChatReanchoredExpanded,
+  nativeChatResolvePaintedCut,
+  type NativeChatTranscriptSlotsInput
+} from './native-chat-transcript-input'
+import { reconcileNativeChatExpandedKeys } from '../../messages/disclosure/native-chat-expanded-keys'
 import {
   nativeChatSlotOffersFork,
   type NativeChatSideChatForkPoint
@@ -173,7 +178,6 @@ export function buildNativeChatTranscript(
     turnDiffs,
     openedPullRequests: openedPullRequestsByTurn,
     claudeArtifacts: claudeArtifactsByTurn,
-    expandedTurnKeys,
     subagentHeads = NO_SUBAGENT_HEADS,
     liveThoughtIds,
     forkOffer,
@@ -188,7 +192,17 @@ export function buildNativeChatTranscript(
   if (input.cutTurnKey !== undefined && input.cutTurnKey !== liveTurnKey) {
     settledTurnKeys.add(input.cutTurnKey)
   }
-  const { quiet, leaving, messages } = nativeChatShownRows(input, settledTurnKeys, imageSources)
+  const paintedCut = nativeChatResolvePaintedCut(input.messages, turnKeys, input.paintedCut)
+  const shownInput = paintedCut === input.paintedCut ? input : { ...input, paintedCut }
+  const { quiet, leaving, messages } = nativeChatShownRows(
+    shownInput,
+    settledTurnKeys,
+    imageSources
+  )
+  const expandedTurnKeys = reconcileNativeChatExpandedKeys(
+    input.expandedTurnKeys,
+    nativeChatReanchoredExpanded(input.expandedTurnKeys, paintedCut)
+  )
   unsettleNativeChatLeavingTurns(settledTurnKeys, leaving)
   const automationTurns = nativeChatAutomationTurnKeys(messages, turnKeys)
   const quietAnswers = nativeChatQuietAnswers(messages, turnKeys, {
@@ -416,7 +430,7 @@ export function buildNativeChatTranscript(
   if (input.inSubagentSheet !== true) {
     chargeNativeChatResponseControls(drawn, typography)
   }
-  markNativeChatActivityJoins(drawn, typography)
+  markNativeChatActivityJoins(drawn, typography, paintedCut)
   markNativeChatTurnBarJoins(drawn, typography)
   return {
     slots: drawn,

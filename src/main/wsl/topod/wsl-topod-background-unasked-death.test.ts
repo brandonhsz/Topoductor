@@ -77,7 +77,7 @@ import {
 } from './connection/wsl-topod-connection-errors'
 import { endWithWslSetUp } from './wsl-topod-set-up-stop-fence'
 import { WslTopodConnectionManager } from './connection/wsl-topod-connection'
-import { serverLaunch } from '../host-lifecycle/wsl-host-replaced-distro.test-support'
+import { serverLaunch } from '../host-lifecycle/connecting/wsl-host-replaced-distro.test-support'
 
 function reset(states: ('running' | 'stopped' | 'unverifiable')[]): void {
   _resetWslBackgroundStopFencesForTests()

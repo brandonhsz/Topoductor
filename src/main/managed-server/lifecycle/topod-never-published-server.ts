@@ -3,7 +3,7 @@ import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import type { TopodSlotProcess } from '../install/topod-never-ready-process'
+import type { TopodSlotProcess } from '../install/launch/topod-never-ready-process'
 import { TOPOD_PID_FILENAME, TOPOD_READINESS_FILENAME } from '../install/topod-remote-host-support'
 import { topodNodeSlotRuntimeCommand } from '../install/topod-remote-runtime'
 

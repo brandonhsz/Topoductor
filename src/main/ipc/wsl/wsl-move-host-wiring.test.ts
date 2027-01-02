@@ -44,7 +44,7 @@ vi.mock('../../managed-server/migration/linking/topod-server-repositories', () =
   listRemoteTopodRepositories: vi.fn(async () => [])
 }))
 vi.mock('../../managed-server/migration/linking/topod-server-folder-workspaces', () => ({
-  listRemoteTopodFolderCatalog: vi.fn(async () => ({ folderWorkspaces: [] }))
+  listRemoteTopodFolderCatalog: vi.fn(async () => ({ folderWorkspaces: [], projectGroups: [] }))
 }))
 
 it('expects the server that answered, not the one the host ran before this connect', async () => {

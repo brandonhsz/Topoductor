@@ -9,7 +9,7 @@ import {
   pushWslTopodHostAccountEnv
 } from '../../wsl/topod/wsl-topod-host-account-push'
 import { pushWslTopodHostChatAutoName } from '../../wsl/topod/wsl-topod-host-chat-naming-push'
-import { seedWslHostAgentPermission } from '../../wsl/host-lifecycle/wsl-host-permission-seed'
+import { seedWslHostAgentPermission } from '../../wsl/host-lifecycle/add-and-remove/wsl-host-permission-seed'
 import { wslTopodHostSupports } from '../../wsl/topod/wsl-topod-host-environments'
 import { onRuntimeEnvironmentRemoved } from '../../runtime/environments/catalog/runtime-environment-removal-hooks'
 import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'

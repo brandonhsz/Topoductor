@@ -8,6 +8,7 @@ import {
   type AutomationRunFailure
 } from '../../../shared/automations/history/automation-run-failure-copy'
 import type { AutomationRunObservationOptions } from './run-completion-watcher'
+import { awakeNow } from '../../power/awake-clock'
 import type { AutomationRunTerminalHost } from './runtime-terminal-run-observer'
 
 /** Stay below the runtime's 2s fallback to avoid starting a foreground-process poll. */
@@ -174,7 +175,7 @@ export async function waitForAgentStart(
   signal: AbortSignal,
   deadlineAt: number
 ): Promise<boolean> {
-  while (Date.now() < deadlineAt) {
+  while (awakeNow() < deadlineAt) {
     await sleep(AGENT_START_POLL_INTERVAL_MS, signal)
     if (!(await isTuiIdleSatisfiedNow(runtime, handle, signal))) {
       return true

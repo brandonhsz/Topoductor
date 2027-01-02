@@ -2,7 +2,7 @@ import {
   topodPosixNodeRuntimeGlobs,
   topodPosixStandaloneBinaryGlobs,
   wslCachePosixNodeRuntimeGlob
-} from '../../managed-server/install/topod-node-runtime-globs'
+} from '../../managed-server/install/node-runtime/topod-node-runtime-globs'
 
 const NODE_MIN_VERSION_CHECK = `'process.exit(Number(process.versions.node.split(".")[0])>=18?0:1)'`
 

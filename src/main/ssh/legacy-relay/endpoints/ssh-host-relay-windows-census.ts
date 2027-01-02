@@ -20,8 +20,8 @@ import { topodNodeRuntimeExecutable } from '#shared/remote-runtime/topod-distrib
 import {
   nodeRuntimeStoreDir,
   remoteNodeRuntimePresentCommand
-} from '../../../managed-server/install/topod-remote-node-runtime'
-import { REMOTE_NODE_RUNTIME_READY } from '../../../managed-server/install/topod-remote-node-runtime-report'
+} from '../../../managed-server/install/node-runtime/topod-remote-node-runtime'
+import { REMOTE_NODE_RUNTIME_READY } from '../../../managed-server/install/node-runtime/topod-remote-node-runtime-report'
 import { resolveRemoteNodePath } from '../../remote-host/node-toolchain/ssh-remote-node-resolution'
 
 const MAX_CENSUS_PIPES = 32

@@ -15,10 +15,13 @@ import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { listWslHostDistros } from './wsl-host-distro-list'
 import { resolveWslDistroName } from '../discovery/wsl-distro-registry-id'
-import type { WslHostConnector, WslHostReachability } from './wsl-host-connector-contract'
-import { readWslDistroTopodPublicKey } from './wsl-host-ssh-topod-conflict'
+import type {
+  WslHostConnector,
+  WslHostReachability
+} from './connecting/wsl-host-connector-contract'
+import { readWslDistroTopodPublicKey } from './add-and-remove/wsl-host-ssh-topod-conflict'
 import { WslTopodConnectionManager } from '../topod/connection/wsl-topod-connection'
-import { connectWslHostLiveness } from './wsl-host-liveness-connect'
+import { connectWslHostLiveness } from './connecting/wsl-host-liveness-connect'
 import type {
   WslTopodConnection,
   WslTopodConnectionDependencies
@@ -32,7 +35,7 @@ import {
   stopWslHostServer,
   wslHostRuntimeStopSteps,
   type WslHostRuntimeAccess
-} from './wsl-host-server-stop'
+} from './add-and-remove/wsl-host-server-stop'
 import { createWslTopodLivenessSupervisor } from '../topod/liveness/wsl-topod-liveness-wiring'
 import type { WslTopodLivenessSupervisor } from '../topod/liveness/wsl-topod-liveness-supervisor'
 import { confirmsRunning } from '../topod/liveness/wsl-topod-liveness-evidence'
@@ -41,7 +44,7 @@ import { whileBackgroundFenced } from '../topod/connection/wsl-topod-connect-sto
 import { gateTransportOnBackgroundStops } from '../topod/wsl-topod-background-stop-fences'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { noteWslHostFailure } from './wsl-host-failure-note'
-import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
+import { wslHostSwitchedOffRefusal } from './add-and-remove/wsl-host-add-admission'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 
 function targetFor(distro: string): WslTopodHostTarget {

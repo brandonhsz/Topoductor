@@ -2,11 +2,11 @@ import { errorMessage } from '#shared/errors/error-message'
 import {
   TopodPreflightUnansweredError,
   preflightInstalledTopod
-} from '../install/topod-remote-preflight'
+} from '../install/launch/topod-remote-preflight'
 import { asQuotedError } from './topod-quoted-error'
 
 type TopodCandidatePreflightFailure = {
-  // A failed preflight is remembered as host incompatibility; an unanswered one is retried next connect.
+  // Only loader/ABI preflight failures mark a host unavailable; other failures and unanswered checks retry next connect.
   code: 'topod_candidate_preflight_failed' | 'topod_candidate_preflight_unanswered'
   failure: string
   quotedError?: Error

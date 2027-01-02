@@ -172,6 +172,7 @@ export function composeStructuredLaunch<L>(
         sessionId: identity.sessionId,
         spawnToken,
         env: resolved.env,
+        envDefaults: resolved.envDefaults,
         inheritedEnvToDelete: resolved.inheritedEnvToDelete,
         explicitLaunchEnv: resolved.explicitLaunchEnv,
         sessionEnv,
@@ -179,13 +180,15 @@ export function composeStructuredLaunch<L>(
         prepareSelectedCodexHomeForChat: sources.prepareSelectedCodexHomeForChat,
         logger: sources.logger
       })
+      const gitHubEnv = (await sources.resolveGitHubEnv?.(record, child.env)) ?? {}
       admittedRecord(definition, sources.store, identity.sessionId)
       return {
         ...resolved.launch,
         cwd: resolved.cwd,
-        env: child.env,
+        env: { ...child.env, ...gitHubEnv },
         envToDelete: child.envToDelete,
-        commandEnv: { ...resolved.commandEnv, ...child.commandEnv }
+        // PATH too: Codex starts each command from the login shell's, which puts the real gh first.
+        commandEnv: { ...resolved.commandEnv, ...child.commandEnv, ...gitHubEnv }
       }
     } catch (error) {
       await resolved.launch.release?.().catch(() => undefined)
@@ -221,6 +224,7 @@ export function structuredAgentLaunchSources(
     refreshAfterMissingProgram: context.environment.refreshAfterMissingProgram,
     ...(deps.resolveAgentLaunchEnv ? { resolveAgentLaunchEnv: deps.resolveAgentLaunchEnv } : {}),
     ...(deps.resolveSessionEnv ? { resolveSessionEnv: deps.resolveSessionEnv } : {}),
+    ...(deps.resolveGitHubEnv ? { resolveGitHubEnv: deps.resolveGitHubEnv } : {}),
     ...(deps.prepareSelectedCodexHomeForChat
       ? { prepareSelectedCodexHomeForChat: deps.prepareSelectedCodexHomeForChat }
       : {}),

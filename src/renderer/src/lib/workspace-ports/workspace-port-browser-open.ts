@@ -7,7 +7,7 @@ type PortLinkSettings =
   | null
   | undefined
 
-export function shouldOpenWorkspacePortInTopoBrowser(
+function shouldOpenWorkspacePortInTopoBrowser(
   settings: { openLinksInApp?: boolean } | null | undefined
 ): boolean {
   return settings?.openLinksInApp === true

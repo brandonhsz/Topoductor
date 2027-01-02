@@ -20,7 +20,7 @@ import { layout, spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import type { ForceReconnect } from '../../transport/connection/rpc-client-context-contract'
 import type { HomeBotRow, HomeBotsUnavailable } from '../bots/home-bot-rows'
-import { homeBotsNotice } from '../bots/home-bots-notice'
+import { homeBotsNotice, openInFeedMessage } from '../bots/home-bots-notice'
 import { HomeBotsReadFailure } from '../bots/HomeBotsReadFailure'
 import { MobileHomeBotList } from '../bots/MobileHomeBotRow'
 import { useHomeNewGroup } from '../bots/use-home-new-group'
@@ -93,8 +93,8 @@ export function MobileHomeBotsTab(props: {
   const listed = requests.length > 0
   const canCreate = props.onNewBot !== undefined
   const notice = useMemo(
-    () => homeBotsNotice(data.bots, t, listed, canCreate),
-    [data.bots, t, listed, canCreate]
+    () => homeBotsNotice(data.bots, t, listed, canCreate, data.onDemandHosts),
+    [data.bots, t, listed, canCreate, data.onDemandHosts]
   )
   const newActions: ActionSheetAction[] = [
     ...(props.onNewBot
@@ -253,6 +253,7 @@ export function MobileHomeBotsTab(props: {
   if (notice.kind === 'offline') {
     const { entry } = notice
     const host = pairedHostIdOfBotsKey(entry.key) ?? entry.key
+    const openFromFeed = data.onDemandHosts.get(host)
     const reconnect =
       entry.desktopLabel === undefined && data.sortedHosts.some((item) => item.id === host)
         ? props.onReconnect
@@ -262,6 +263,14 @@ export function MobileHomeBotsTab(props: {
         {header}
         <MobileOfflineState
           hostName={entry.label}
+          title={reconnect ? openFromFeed : undefined}
+          message={
+            openFromFeed === undefined
+              ? undefined
+              : reconnect
+                ? t('components.hostCard.tapToConnect', 'Tap to connect')
+                : openInFeedMessage(t, openFromFeed)
+          }
           onReconnect={reconnect ? () => void reconnect(host) : null}
           bottomInset={props.bottomInset}
         />

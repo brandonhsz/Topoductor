@@ -12,7 +12,7 @@ import {
   releaseTopodActivationFence,
   withTopodActivationLock
 } from '../activation/topod-activation-lock'
-import { topodLivenessProvenExited } from '../install/topod-remote-launch'
+import { topodLivenessProvenExited } from '../install/launch/topod-remote-launch'
 import { readBoundedTopodRemoteRecord } from '../install/topod-remote-record-file'
 import { topodActivationFenceLockDir } from '../activation/topod-activation-transaction'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
@@ -239,7 +239,9 @@ async function startRepairingOnce(
   }
   try {
     return await start()
-  } catch (failure) {
+  } catch (error) {
+    const { nameUnusableNode } = await import('./topod-unusable-node')
+    const failure = await nameUnusableNode(options, version, error)
     const { repairAlteredTopodSlot } = await import('./topod-altered-slot-repair')
     if (!(await repairAlteredTopodSlot(options, version, failure))) {
       throw failure

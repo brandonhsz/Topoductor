@@ -4,7 +4,7 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 
-export class TopodRemoteLaunchUnsupportedError extends Error {
+class TopodRemoteLaunchUnsupportedError extends Error {
   readonly code = 'topod_remote_launch_unsupported_host'
   constructor(hostLabel: string) {
     super(

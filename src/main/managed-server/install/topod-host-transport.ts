@@ -1,8 +1,8 @@
-import type { PreparedLaunchSshAuthSock } from './topod-ssh-auth-sock'
+import type { PreparedLaunchSshAuthSock } from './launch/topod-ssh-auth-sock'
 import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { WslTopodHostTarget } from '../../wsl/topod/wsl-topod-host-target'
 import type { RemoteInstallTransport } from './remote-install-transport'
-import type { TopodLaunchDetach } from './topod-remote-launch'
+import type { TopodLaunchDetach } from './launch/topod-remote-launch'
 
 /** Host target for in-place local Linux topod management without SSH or WSL. */
 export type LocalTopodHostTarget = {
