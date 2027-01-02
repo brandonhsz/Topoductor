@@ -2,7 +2,7 @@
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { noteQuotedError } from './topod-quoted-error'
 import { quotePosixShellUnlessPlain } from '#shared/shell/launch/shell-argument-quoting'
-import { TOPOD_LAUNCH_BLOCKED_FOLDER_KEY } from '../install/topod-loopback-owner-gone-script'
+import { TOPOD_LAUNCH_BLOCKED_FOLDER_KEY } from '../install/launch/topod-loopback-owner-gone-script'
 import {
   TOPOD_LAUNCH_BLOCKED_MARKER,
   TOPOD_LAUNCH_BLOCKED_REASON_KEY,

@@ -62,7 +62,7 @@ type TopodMachineClaimRead =
   | { state: 'present'; machineKey: string }
   | { state: 'unreadable'; reason: string }
 
-export type TopodMachineHomeProbe = {
+type TopodMachineHomeProbe = {
   loginHome: string
   identity: TopodMachineIdentity | null
   claim: TopodMachineClaimRead
@@ -160,7 +160,7 @@ export function parseTopodMachineHomeProbe(
 }
 
 /** Prefer stable Linux machine-id or macOS hardware UUID over hostnames; missing identity retains login-home fallback. */
-export function topodMachineIdentity(
+function topodMachineIdentity(
   host: RemoteHostPlatform,
   machineRaw: string,
   hostnameRaw: string

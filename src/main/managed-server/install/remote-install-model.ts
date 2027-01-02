@@ -56,7 +56,7 @@ export const TOPOD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
     topodStandaloneArtifactFilenames(target ?? `${host.os}-${host.arch}`, [])
 }
 
-export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [
+const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [
   RELAY_INSTALL_MODEL,
   TOPOD_INSTALL_MODEL
 ]
@@ -94,7 +94,7 @@ export function remoteInstallListingRegexSource(model: RemoteInstallModel): stri
   return `^${model.dirPrefix}-(${VERSION_PATTERN})(${TOMBSTONE_PATTERN})?$`
 }
 
-export function remoteInstallDirOwner(dirName: string): RemoteInstallDirOwner | null {
+function remoteInstallDirOwner(dirName: string): RemoteInstallDirOwner | null {
   if (dirName === TOPOD_RUNTIMES_DIRNAME) {
     return 'runtimes'
   }

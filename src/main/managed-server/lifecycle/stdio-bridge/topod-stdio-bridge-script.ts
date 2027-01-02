@@ -3,7 +3,7 @@ import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   topodPosixNodeRuntimeGlobs,
   topodPosixStandaloneBinaryGlobs
-} from '../../install/topod-node-runtime-globs'
+} from '../../install/node-runtime/topod-node-runtime-globs'
 
 export type TopodStdioBridgeMode = 'raw' | 'base64'
 

@@ -64,6 +64,7 @@ import { legacyAgentLaunchCreateDedupeOptions } from '../../../workspaces/creati
 import { activeAgentLaunchesFor } from './agent-launch-active'
 import { CUSTOM_CLI_AGENT_METHODS } from './custom-cli-agent-methods'
 import { CUSTOM_ACP_AGENT_METHODS } from './custom-acp-agent-methods'
+import { CUSTOM_AGENT_LIST_METHODS } from './remote-custom-agent-launch'
 
 async function runAgentLaunch(
   { intent, decidedMode }: Awaited<ReturnType<typeof resolveUnlaunchedIntent>>,
@@ -318,6 +319,7 @@ export const AGENT_LAUNCH_METHODS = [
     handler: (params, context) =>
       launchAgentOnHost(params, context, pluginAgentLaunchPolicy(context))
   }),
+  ...CUSTOM_AGENT_LIST_METHODS,
   ...CUSTOM_CLI_AGENT_METHODS,
   ...CUSTOM_ACP_AGENT_METHODS
 ]

@@ -16,21 +16,24 @@ import {
   executablePermissionsCommand,
   TOPOD_LOCAL_UPLOAD_DIR,
   verifyLocalInstallArtifacts
-} from './topod-install-artifacts'
+} from './upload/topod-install-artifacts'
 import type { TopodHostTransport } from './topod-host-transport'
-import { remoteNodeRuntimeDir } from './topod-remote-node-runtime-commands'
-import type { InstallLockOwnerFile } from './remote-install-lock-commands'
-import { INSTALL_LOCK_FENCE_EXIT_CODE } from './remote-install-lock-holder-commands'
+import { remoteNodeRuntimeDir } from './node-runtime/topod-remote-node-runtime-commands'
+import type { InstallLockOwnerFile } from './install-lock/remote-install-lock-commands'
+import { INSTALL_LOCK_FENCE_EXIT_CODE } from './install-lock/remote-install-lock-holder-commands'
 import {
   LOCAL_INSTALL_GATE_FILENAME,
   localInstallGateFile,
   lockLocalInstallDescriptor,
   lockLocalInstallGate
-} from './remote-install-local-gate'
-import { probeRemoteInstallCompleteCommand } from './remote-install-completeness-command'
+} from './install-lock/remote-install-local-gate'
+import { probeRemoteInstallCompleteCommand } from './upload/remote-install-completeness-command'
 import type { RemoteInstallModel } from './remote-install-model'
-import { uploadRemoteInstallDirectory, writeRemoteInstallFile } from './remote-install-transfers'
-import { withRuntimeStoreLock } from './remote-node-runtime-store-lock'
+import {
+  uploadRemoteInstallDirectory,
+  writeRemoteInstallFile
+} from './upload/remote-install-transfers'
+import { withRuntimeStoreLock } from './node-runtime/remote-node-runtime-store-lock'
 
 export async function fenceLocalInstall(
   conn: TopodHostTransport,

@@ -3,7 +3,6 @@ import { automationRunPlaces, type AutomationRunPlace } from './dispatch/automat
 import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch-cancelled-error'
 import type { Store } from '../persistence/loading-store/store'
 import type {
-  AutomationDispatchResult,
   AutomationRun,
   AutomationRunStarter
 } from '../../shared/automations/history/automation-run'
@@ -17,7 +16,10 @@ import type * as Launch from './launch/automation-launch'
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import { createCoalescingKeyedRunner } from '../../shared/concurrency/coalescing-keyed-runner'
 import { commitAutomationDispatchResult } from './dispatch/automation-dispatch-commit'
-import { AutomationRunCompletionWatcher } from './observation/run-completion-watcher'
+import {
+  AutomationRunCompletionWatcher,
+  type ObservedAutomationDispatchResult
+} from './observation/run-completion-watcher'
 import {
   holdRestartCatchUp,
   settleRestartCatchUp,
@@ -261,7 +263,7 @@ export class AutomationService {
   }
 
   async markDispatchResult(
-    result: AutomationDispatchResult,
+    result: ObservedAutomationDispatchResult,
     onAccepted?: (run: AutomationRun) => void
   ): Promise<AutomationRun> {
     return await commitAutomationDispatchResult(

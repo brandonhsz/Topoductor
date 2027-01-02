@@ -6,7 +6,7 @@ import {
 } from './topod-activation-lock'
 import { readTopodActivationTransaction } from './topod-activation-transaction-store'
 import { topodActivationFenceLockDir } from './topod-activation-transaction'
-import { isRelayInstallLockStale } from '../install/remote-install-lock'
+import { isRelayInstallLockStale } from '../install/install-lock/remote-install-lock'
 import { findExitedOwnLockToken } from './topod-exited-own-lock'
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 

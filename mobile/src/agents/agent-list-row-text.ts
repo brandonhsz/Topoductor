@@ -1,7 +1,7 @@
 import { agentShownMessage } from '../../../src/shared/agent-status/presentation/agent-shown-message'
 import { getAgentRowPrimaryText } from '../../../src/shared/agent-status/presentation/agent-row-primary-text'
 import { formatAgentToolPreviewLine } from '../../../src/shared/agent-status/presentation/agent-tool-preview'
-import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
+import { formatMobileAgentTypeLabel } from './mobile-tui-agents'
 import { withoutNativeChatVisualDirectiveLines } from '../../../src/shared/native-chat/visuals/native-chat-visual-directive'
 import {
   type ComposedSearchQuery,
@@ -14,13 +14,13 @@ import type { HomeAgentEntry } from '../worktree/catalog/home-worktree-info'
 import type { AgentStatusGroup } from './agent-list-rows'
 
 /** The row's name: what the conversation is called, else its task, else what it was asked. */
-export function agentListTitle(agent: RuntimeWorktreeAgentRow): string {
+export function agentListTitle(agent: RuntimeWorktreeAgentRow, hostId?: string | null): string {
   return (
     agent.conversationName?.trim() ||
     agent.displayName?.trim() ||
     agent.taskTitle?.trim() ||
     getAgentRowPrimaryText({ prompt: agent.prompt }) ||
-    formatAgentTypeLabel(agent.agentType)
+    formatMobileAgentTypeLabel(agent.agentType, hostId)
   )
 }
 
@@ -65,15 +65,19 @@ export function agentListPreview(
 }
 
 /** Search covers what the row shows plus the prompt. */
-export function agentListEntryMatches(entry: HomeAgentEntry, query: ComposedSearchQuery): boolean {
+export function agentListEntryMatches(
+  entry: HomeAgentEntry,
+  query: ComposedSearchQuery,
+  hostId?: string | null
+): boolean {
   const { agent } = entry
   return [
-    agentListTitle(agent),
+    agentListTitle(agent, hostId),
     agent.activity?.listed === true ? agent.activity.title : null,
     entry.workspaceName,
     entry.branch,
     entry.repo,
-    formatAgentTypeLabel(agent.agentType),
+    formatMobileAgentTypeLabel(agent.agentType, hostId),
     agent.prompt,
     agent.lastAssistantMessage
   ].some(

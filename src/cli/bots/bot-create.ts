@@ -1,7 +1,6 @@
 // `topo bot create --offer`: shows the owner a card proposing a new bot, which creates nothing until
 // they press Create bot. Creating a bot is the owner's, in Topo.
 import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
-import { BOT_AGENTS, isBotAgent, type BotAgent } from '#shared/bot-types'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import {
   BOTS_CLI_CREATE_RUNTIME_CAPABILITY,
@@ -23,6 +22,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
 import { formatBot } from './bot'
+import { resolveBotAgentId } from './bot-agent-id'
 import { callBots } from './bot-client'
 import { handedWorkspacesOf } from './bot-create-workspaces'
 import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '../../shared/bot-runtime-capabilities'
@@ -52,13 +52,6 @@ function parseHostStatusCapabilities(raw: unknown): readonly string[] | null {
     result.push(entry)
   }
   return result
-}
-
-function agentFlag(value: string | undefined): BotAgent | undefined {
-  if (value !== undefined && !isBotAgent(value)) {
-    throw new RuntimeClientError('invalid_argument', `--agent is one of: ${BOT_AGENTS.join(', ')}`)
-  }
-  return value
 }
 
 function createOffer(client: RuntimeClient, params: RpcSendParams<'bots.createOffer'>) {
@@ -145,7 +138,8 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
   if (!callerSessionId) {
     throw new RuntimeClientError('invalid_argument', "Run this from a bot's chat.")
   }
-  const agent = agentFlag(getOptionalStringFlag(flags, 'agent'))
+  const typedAgent = getOptionalStringFlag(flags, 'agent')
+  const agent = typedAgent && (await resolveBotAgentId(flags.has('on') ? null : client, typedAgent))
   const model = getPresentStringFlag(flags, 'model')
   const effort = getPresentStringFlag(flags, 'effort')
   if (model?.trim() === '' || effort?.trim() === '') {
@@ -190,7 +184,8 @@ async function create({ flags, client, json }: Parameters<CommandHandler>[0]): P
       '--on, --worktree, --model and --effort go with --offer. Pick the server with --environment.'
     )
   }
-  const agent = agentFlag(getOptionalStringFlag(flags, 'agent'))
+  const typedAgent = getOptionalStringFlag(flags, 'agent')
+  const agent = typedAgent && (await resolveBotAgentId(client, typedAgent))
   const projectId = getOptionalStringFlag(flags, 'project')
   const seed = seedFlags(flags, 'topo bot create')
   const callerSessionId = readInjectedAgentSessionId()

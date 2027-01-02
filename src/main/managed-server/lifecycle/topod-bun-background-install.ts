@@ -26,9 +26,9 @@ import { dfAvailableKb } from '../host-state/remote-filesystem-space'
 import {
   PACKED_SLOT_MISMATCH_EXIT,
   PACKED_SLOT_REFUSED_EXIT
-} from '../install/topod-packed-slot-upload'
+} from '../install/upload/topod-packed-slot-upload'
 import type { TopodRemoteContext } from '../install/topod-remote-context'
-import { remoteFreeSpaceProbeCommand } from '../install/remote-install-out-of-space'
+import { remoteFreeSpaceProbeCommand } from '../install/upload/remote-install-out-of-space'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import { installTopodSlot } from './topod-bun-deploy'

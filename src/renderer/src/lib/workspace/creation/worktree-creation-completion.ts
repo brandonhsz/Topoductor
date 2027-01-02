@@ -27,6 +27,7 @@ export async function completeWorktreeCreation(args: {
   skipRemovePending?: boolean
 }): Promise<void> {
   const { request } = args
+  const creationHostId = request.workspaceRunContext?.hostId ?? request.executionHostId
   if (request.startPageDraft && !args.keepsStartPageDraft) {
     useAppStore.getState().finishStartPageDraft(request.startPageDraft)
   }
@@ -48,8 +49,7 @@ export async function completeWorktreeCreation(args: {
       })
     }
     const paired =
-      parseExecutionHostId(request.workspaceRunContext?.hostId ?? request.executionHostId)?.kind ===
-        'runtime' ||
+      parseExecutionHostId(creationHostId)?.kind === 'runtime' ||
       Boolean(runtimeEnvironmentIdOrLocalUnlessTwin(useAppStore.getState(), args.worktreeId))
     const deferred =
       !args.structuredLaunchAccepted &&
@@ -77,7 +77,15 @@ export async function completeWorktreeCreation(args: {
   // Why: note persistence is cosmetic and should not delay the visible workspace handoff.
   if (request.note) {
     try {
-      await useAppStore.getState().updateWorktreeMeta(args.worktreeId, { comment: request.note })
+      const store = useAppStore.getState()
+      // Why: an SSH workspace behind a paired server keeps its SSH host, not the requested server's.
+      const executionHostId =
+        store.getKnownWorktreeById(args.worktreeId, creationHostId)?.hostId ?? creationHostId
+      await store.updateWorktreeMeta(
+        args.worktreeId,
+        { comment: request.note },
+        { executionHostId }
+      )
     } catch {
       console.error('Failed to update worktree meta after creation')
     }

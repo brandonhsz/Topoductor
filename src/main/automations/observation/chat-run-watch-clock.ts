@@ -3,6 +3,7 @@ import {
   type AutomationRunInputRequest
 } from '../../../shared/automations/history/automation-run'
 import { automationRunFailure } from '../../../shared/automations/history/automation-run-failure-copy'
+import { AWAKE_CLOCK_HEARTBEAT_MS, awakeNow } from '../../power/awake-clock'
 import type {
   AutomationRunCompletionObservation,
   AutomationRunObservationOptions
@@ -21,6 +22,9 @@ type PendingRequest = Omit<AutomationRunInputRequest, 'since'>
 /** The chat run's watch deadline, paused while the agent waits on the user, plus that wait's timeout. */
 export class ChatRunWatchClock {
   private deadlineAt: number
+  private readonly originalDeadlineAt: number
+  /** The usage-limit continue's deadline; null while a limit wait suspends the watch. */
+  private limitDeadlineAt: number | null | undefined
   private deadline: ReturnType<typeof setTimeout> | undefined
   private waitTimer: ReturnType<typeof setTimeout> | undefined
   private waiting: { request: PendingRequest; since: number } | null = null
@@ -35,6 +39,7 @@ export class ChatRunWatchClock {
     private readonly deadlineObservation: () => AutomationRunCompletionObservation
   ) {
     this.deadlineAt = deadlineAt
+    this.originalDeadlineAt = deadlineAt
     this.recordedSince = inputWait.waitingSince
     this.waitLimitMs = inputWait.inputWaitTimeoutMs ?? automationInputWaitTimeoutMs(undefined)
     // A run restored mid-wait keeps its watch paused until the session says otherwise.
@@ -81,6 +86,22 @@ export class ChatRunWatchClock {
     this.inputWait.onWaitingForInput?.({ ...request, since })
   }
 
+  /** A usage-limit wait has its own end, and its continue gets the full time again. */
+  followLimit(deadlineAt: number | null | undefined): void {
+    if (deadlineAt === this.limitDeadlineAt) {
+      return
+    }
+    this.limitDeadlineAt = deadlineAt
+    if (deadlineAt === null) {
+      clearTimeout(this.deadline)
+      return
+    }
+    this.deadlineAt = deadlineAt ?? this.originalDeadlineAt
+    if (!this.waiting && this.recordedSince === undefined) {
+      this.armDeadline()
+    }
+  }
+
   /** The watch gets back the time it had left when the wait began. */
   private resume(since: number): void {
     this.waiting = null
@@ -92,10 +113,21 @@ export class ChatRunWatchClock {
 
   private armDeadline(): void {
     clearTimeout(this.deadline)
-    this.deadline = setTimeout(
-      () => this.expire(this.deadlineObservation()),
-      Math.max(1, this.deadlineAt - Date.now())
-    )
+    if (this.limitDeadlineAt === null) {
+      return
+    }
+    // An overdue run gets a minute after a restart for its chat's saved result to be read.
+    const dueAt = awakeNow() + Math.max(60_000, this.deadlineAt - Date.now())
+    const check = (): void => {
+      const left = dueAt - awakeNow()
+      if (left <= 0) {
+        this.expire(this.deadlineObservation())
+        return
+      }
+      // A single long timer would come due while the computer sleeps.
+      this.deadline = setTimeout(check, Math.min(left, AWAKE_CLOCK_HEARTBEAT_MS))
+    }
+    check()
   }
 
   private armWaitTimer(since: number): void {

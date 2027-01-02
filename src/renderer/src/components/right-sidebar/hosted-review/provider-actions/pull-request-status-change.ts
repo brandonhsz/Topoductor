@@ -2,11 +2,11 @@ import type { HostedReviewState } from '#shared/source-control/hosted-review/hos
 import type { HostedReviewPropertiesResult } from '#shared/rpc-contract/source-control/hosted-review-params'
 
 export type PullRequestStatusTarget = 'open' | 'draft' | 'closed'
-type PullRequestStatusAccess =
+export type PullRequestStatusAccess =
   | Pick<HostedReviewPropertiesResult, 'canClose' | 'canReopen' | 'canChangeDraft'>
   // Older servers can't report access or mark drafts; their existing close, reopen and ready writes still work.
   | 'legacy'
-type PullRequestStatusMenuItem = 'draft' | 'ready' | 'close' | 'reopen'
+export type PullRequestStatusMenuItem = 'draft' | 'ready' | 'close' | 'reopen'
 type WriteResult = { ok: true } | { ok: false; error: string; errorCode?: string }
 
 export function pullRequestStatusMenuItems(
@@ -23,16 +23,6 @@ export function pullRequestStatusMenuItems(
   const readiness: PullRequestStatusMenuItem[] =
     legacy && state === 'open' ? [] : legacy || access.canChangeDraft ? ['draft', 'ready'] : []
   return [...readiness, ...(legacy || access.canClose ? (['close'] as const) : [])]
-}
-
-/** Status choices for the PR header action menus: Ready is the draft primary button, not a menu row. */
-export function pullRequestHeaderStatusItems(
-  state: HostedReviewState,
-  access: PullRequestStatusAccess | null
-): PullRequestStatusMenuItem[] {
-  return pullRequestStatusMenuItems(state, access).filter(
-    (item) => item !== 'ready' && !(state === 'draft' && item === 'draft')
-  )
 }
 
 export function pullRequestStatusMenuTarget(

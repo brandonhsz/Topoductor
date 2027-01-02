@@ -123,37 +123,93 @@ ELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"
 `
 }
 
+// cmd.exe decodes UTF-8 batch files in the active OEM code page and requires CRLF after chcp 65001.
+const NON_ASCII_PATTERN = /[\u0080-\uffff]/
+const WINDOWS_BATCH_TARGET_PATTERN = /\.(?:cmd|bat)$/i
+// Qualify chcp.com to avoid CWD/PATH hijacking (cmd.exe searches CWD before PATH for bare commands).
+const WINDOWS_CHCP_EXE = '"%SystemRoot%\\System32\\chcp.com"'
+
+function windowsSanitizeInheritedCodePageLines(): string[] {
+  return [
+    'set "TOPO_CODE_PAGE=0"',
+    'if defined TOPO_RESTORE_CODE_PAGE set /a "TOPO_CODE_PAGE=TOPO_RESTORE_CODE_PAGE" >nul 2>nul',
+    'if %TOPO_CODE_PAGE% leq 0 set "TOPO_CODE_PAGE="'
+  ]
+}
+
+function windowsSwitchToUtf8Lines(preserveInherited: boolean): string[] {
+  const readPrefix = preserveInherited ? 'if not defined TOPO_CODE_PAGE ' : ''
+  return [
+    ...(preserveInherited ? windowsSanitizeInheritedCodePageLines() : ['set "TOPO_CODE_PAGE="']),
+    `${readPrefix}for /f "tokens=2 delims=:." %%c in ('${WINDOWS_CHCP_EXE} 2^>nul') do set /a TOPO_CODE_PAGE=%%c 2>nul`,
+    `if defined TOPO_CODE_PAGE if not "%TOPO_CODE_PAGE%"=="65001" ${WINDOWS_CHCP_EXE} 65001 >nul 2>nul`
+  ]
+}
+
+function windowsRestoreCodePageExitLines(): string[] {
+  return [
+    'set "TOPO_EXIT=%errorlevel%"',
+    `if defined TOPO_CODE_PAGE if not "%TOPO_CODE_PAGE%"=="65001" ${WINDOWS_CHCP_EXE} %TOPO_CODE_PAGE% >nul 2>nul`,
+    'exit /b %TOPO_EXIT%'
+  ]
+}
+
 export function buildWindowsDevLauncher(
   execPathValue: string,
   cliEntryPath: string,
   userDataPath: string
 ): string {
-  return `@echo off
-setlocal DisableDelayedExpansion
-set "ELECTRON=${escapeWindowsBatchValue(execPathValue)}"
-set "CLI=${escapeWindowsBatchValue(cliEntryPath)}"
-set "TOPO_USER_DATA_PATH=${escapeWindowsBatchValue(userDataPath)}"
-setlocal EnableDelayedExpansion
-if not defined TOPO_APP_EXECUTABLE (
-  set "TOPO_APP_EXECUTABLE=!ELECTRON!"
-  set "TOPO_APP_EXECUTABLE_NEEDS_APP_ROOT=1"
-)
-set "TOPO_NODE_OPTIONS=!NODE_OPTIONS!"
-set "TOPO_NODE_REPL_EXTERNAL_MODULE=!NODE_REPL_EXTERNAL_MODULE!"
-setlocal DisableDelayedExpansion
-set NODE_OPTIONS=
-set NODE_REPL_EXTERNAL_MODULE=
-set ELECTRON_RUN_AS_NODE=1
-"%ELECTRON%" "%CLI%" %*
-`
+  const escapedElectron = escapeWindowsBatchValue(execPathValue)
+  const escapedCli = escapeWindowsBatchValue(cliEntryPath)
+  const escapedUserData = escapeWindowsBatchValue(userDataPath)
+  const nonAscii = NON_ASCII_PATTERN.test(`${execPathValue}\0${cliEntryPath}\0${userDataPath}`)
+  return [
+    '@echo off',
+    'setlocal DisableDelayedExpansion',
+    'set "ERRORLEVEL="',
+    ...(nonAscii ? windowsSwitchToUtf8Lines(true) : windowsSanitizeInheritedCodePageLines()),
+    'set "TOPO_RESTORE_CODE_PAGE="',
+    `set "ELECTRON=${escapedElectron}"`,
+    `set "CLI=${escapedCli}"`,
+    `set "TOPO_USER_DATA_PATH=${escapedUserData}"`,
+    'setlocal EnableDelayedExpansion',
+    'if not defined TOPO_APP_EXECUTABLE (',
+    '  set "TOPO_APP_EXECUTABLE=!ELECTRON!"',
+    '  set "TOPO_APP_EXECUTABLE_NEEDS_APP_ROOT=1"',
+    ')',
+    'set "TOPO_NODE_OPTIONS=!NODE_OPTIONS!"',
+    'set "TOPO_NODE_REPL_EXTERNAL_MODULE=!NODE_REPL_EXTERNAL_MODULE!"',
+    'setlocal DisableDelayedExpansion',
+    'set NODE_OPTIONS=',
+    'set NODE_REPL_EXTERNAL_MODULE=',
+    'set ELECTRON_RUN_AS_NODE=1',
+    '"%ELECTRON%" "%CLI%" %*',
+    ...windowsRestoreCodePageExitLines(),
+    ''
+  ].join('\r\n')
 }
 
 export function buildWindowsForwarder(launcherPath: string): string {
-  return `@echo off
+  const escapedLauncher = escapeWindowsBatchValue(launcherPath)
+  if (!NON_ASCII_PATTERN.test(launcherPath)) {
+    return `@echo off
 setlocal DisableDelayedExpansion
-set "TOPO_LAUNCHER=${escapeWindowsBatchValue(launcherPath)}"
+set "TOPO_LAUNCHER=${escapedLauncher}"
 "%TOPO_LAUNCHER%" %*
 `
+  }
+  const forwardsToBatch = WINDOWS_BATCH_TARGET_PATTERN.test(launcherPath)
+  return [
+    '@echo off',
+    'setlocal DisableDelayedExpansion',
+    'set "ERRORLEVEL="',
+    ...windowsSwitchToUtf8Lines(forwardsToBatch),
+    ...(forwardsToBatch ? ['set "TOPO_RESTORE_CODE_PAGE=%TOPO_CODE_PAGE%"'] : []),
+    `set "TOPO_LAUNCHER=${escapedLauncher}"`,
+    '"%TOPO_LAUNCHER%" %*',
+    ...windowsRestoreCodePageExitLines(),
+    ''
+  ].join('\r\n')
 }
 
 export function extractManagedUnixLauncherTarget(content: string): string | null {

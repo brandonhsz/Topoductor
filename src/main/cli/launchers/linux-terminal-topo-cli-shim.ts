@@ -21,8 +21,7 @@ import {
 } from '../packaged-assets/bundled-cli-launcher-path'
 import { buildBareTopoCliScript } from './linux-bare-topo-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
-
-const SHIM_DIR_NAME = 'linux-topo-cli-shim'
+import { LINUX_TERMINAL_SHIM_DIR } from '../installation/cli-install-constants'
 
 type LinuxTerminalTopoCliShimOptions = {
   userDataPath: string
@@ -183,7 +182,7 @@ const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/topo" "$@"\n'
 let verifiedAliasPath: string | null = null
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
-  const shimDir = join(userDataPath, SHIM_DIR_NAME)
+  const shimDir = join(userDataPath, LINUX_TERMINAL_SHIM_DIR)
   // Desktop launches advertise `topo-ide`; inside an AppImage that name is also the Electron binary.
   const aliasPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
   const shims: [string, string][] = [

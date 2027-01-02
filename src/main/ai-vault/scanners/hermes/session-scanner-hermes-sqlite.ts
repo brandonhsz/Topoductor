@@ -307,9 +307,13 @@ export function captureHermesSqliteSession(args: {
   dbPath: string
   sessionId: string
   platform: NodeJS.Platform
+  keepTopoContext?: boolean
 }): { session: AiVaultSession | null; messages: TranscriptMessage[] } {
   const { result, messages } = captureWithTextBudget('Hermes', (sink) =>
-    parseHermesSqliteSession({ ...args, messages: sink })
+    parseHermesSqliteSession({
+      ...args,
+      messages: { ...sink, keepTopoContext: args.keepTopoContext }
+    })
   )
   return { session: result, messages }
 }

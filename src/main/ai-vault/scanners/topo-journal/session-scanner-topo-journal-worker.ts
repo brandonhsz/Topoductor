@@ -8,7 +8,7 @@ import {
 } from '../../../native-chat/agent-session-journal/sql-reader/journal-read-snapshot-span'
 import { WorkerThreadRequestQueue } from '../../../worker-threads/worker-thread-request-queue'
 import { spawnWorkerThread } from '../../../worker-threads/worker-thread-spawn'
-import type { WorkerThreadFactory } from '../../../worker-threads/worker-thread-transport'
+import type { WorkerRequestTransport } from '../../../worker-threads/worker-thread-transport'
 import { asRecord } from '../../parsing/session-record-fields'
 import { parseOpenCodeSqliteCaptureValue } from '../opencode/reader-transport/session-scanner-opencode-sqlite-worker-response'
 import type {
@@ -23,33 +23,58 @@ const DISCOVER_TIMEOUT_MS = 30_000
 const PARSE_TIMEOUT_MS = 15_000
 const CAPTURE_TIMEOUT_MS = 30_000
 const HOLDS_CHATS_TIMEOUT_MS = 15_000
+const GRACEFUL_CLOSE_TIMEOUT_MS = 2_000
 const IDLE_TEARDOWN_MS = 30_000
 const MAX_CONSECUTIVE_DEATHS = 3
+
+type TopoJournalSqliteWorkerData = { cancelBuffer?: SharedArrayBuffer }
+
+const describeTimeout = (ms: number): string => `Topo journal SQLite worker timed out after ${ms}ms`
 
 class TopoJournalWorkerUnavailableError extends Error {}
 
 export class TopoJournalSqliteWorkerClient {
+  private readonly log: (message: string) => void
   private readonly requests: WorkerThreadRequestQueue<
     TopoJournalSqliteRequest,
     TopoJournalSqliteResponse
   >
 
   constructor(options: {
-    workerFactory: WorkerThreadFactory
+    workerFactory: (workerData?: TopoJournalSqliteWorkerData) => WorkerRequestTransport
     log?: (message: string) => void
     idleTeardownMs?: number
   }) {
     const log = options.log ?? ((message: string) => console.warn(message))
+    this.log = log
+    const cancelViews = new WeakMap<WorkerRequestTransport, Int32Array>()
     this.requests = new WorkerThreadRequestQueue({
-      factory: options.workerFactory,
+      name: 'topo-journal-sqlite',
+      factory: () => {
+        const cancelBuffer = new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT)
+        const worker = options.workerFactory({ cancelBuffer })
+        cancelViews.set(worker, new Int32Array(cancelBuffer))
+        return worker
+      },
       idleTeardownMs: options.idleTeardownMs ?? IDLE_TEARDOWN_MS,
+      awaitRetirement: true,
+      gracefulClose: {
+        timeoutMs: GRACEFUL_CLOSE_TIMEOUT_MS,
+        requestClose: (worker) => {
+          const cancel = cancelViews.get(worker)
+          if (cancel) {
+            Atomics.store(cancel, 0, 1)
+          }
+          worker.postMessage({ type: 'close' })
+        }
+      },
       queueCap: {
         maxQueuedCalls: 64,
         describeFull: () => 'Topo journal SQLite reader queue is full.'
       },
       maxConsecutiveDeaths: MAX_CONSECUTIVE_DEATHS,
       createUnavailableError: (message) => new TopoJournalWorkerUnavailableError(message),
-      describeTimeout: (ms) => `Topo journal SQLite worker timed out after ${ms}ms`,
+      describeTimeout,
       describeExit: (code) => `Topo journal SQLite worker exited with code ${code}`,
       describeCrashLoop: (lastError) =>
         `Topo journal SQLite worker crashed repeatedly; skipping remaining sessions (${lastError})`,
@@ -193,15 +218,25 @@ export class TopoJournalSqliteWorkerClient {
     signal?: AbortSignal
   ): Promise<Extract<TopoJournalSqliteResponse, { ok: true }>> {
     let requestKind: TopoJournalSqliteRequest['kind'] = 'topoJournalDiscover'
-    const response = await this.requests.dispatch(
-      (id) => {
-        const request = buildRequest(id)
-        requestKind = request.kind
-        return request
-      },
-      timeoutMs,
-      signal
-    )
+    let response: TopoJournalSqliteResponse
+    try {
+      response = await this.requests.dispatch(
+        (id) => {
+          const request = buildRequest(id)
+          requestKind = request.kind
+          return request
+        },
+        timeoutMs,
+        signal
+      )
+    } catch (err) {
+      if (err instanceof Error && err.message === describeTimeout(timeoutMs)) {
+        this.log(
+          `[ai-vault] Topo journal SQLite worker ${requestKind} timed out after ${timeoutMs}ms`
+        )
+      }
+      throw err
+    }
     if (response.maxSnapshotMs !== undefined) {
       const owner: JournalReadSnapshotOwner =
         requestKind === 'topoJournalDiscover'
@@ -234,11 +269,14 @@ export function getTopoJournalSqliteClient(): Promise<TopoJournalSqliteWorkerCli
     }
     return new TopoJournalSqliteWorkerClient({
       ...(workerPath ? {} : { log: reportMissingBundleOnce }),
-      workerFactory: () => {
+      workerFactory: (workerData) => {
         if (!workerPath) {
           throw new Error(`Topo journal SQLite worker entry not found under ${__dirname}`)
         }
-        return spawnWorkerThread(workerPath, { name: 'topo-foreign-sqlite-reader' })
+        return spawnWorkerThread(workerPath, {
+          name: 'topo-foreign-sqlite-reader',
+          ...(workerData ? { workerData } : {})
+        })
       }
     })
   })

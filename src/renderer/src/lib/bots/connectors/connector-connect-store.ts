@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import type { PairedConnectorReturn } from './connector-return-host'
-import { signedInTopoAccount } from '@/lib/signed-in-topo-account'
+import { signedInTopoAccount } from '@/lib/bots/connectors/signed-in-topo-account'
 import type { BotSlackResult } from '#shared/connector-bot-slack-contract'
 import {
   CONNECTOR_TRIP_SOURCES,

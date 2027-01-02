@@ -26,6 +26,7 @@ import {
   sortHostsByLastConnected
 } from '../host-catalog/host-catalog-selection'
 import { loadHostCatalog } from '../host-catalog/host-store'
+import { useConnectedByItself } from '../account/computers/use-account-computers'
 import type { HostCatalogEntry } from '../host-catalog/host-profile'
 import { hostObserverOptions, type HostQuery } from '../query/host-query'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -71,6 +72,7 @@ export function useMobileHomeData() {
   // Drives the agent clock and Home's reads; Home stays mounted under other screens.
   const [homeFocused, setHomeFocused] = useState(false)
   const hosts = useMemo(() => selectConnectableHostProfiles(hostCatalog), [hostCatalog])
+  const connecting = useConnectedByItself(homeFocused, setLoadedHostCatalog) && hosts.length === 0
   const connections = useMobileHomeHostConnections(hosts, hostCatalog)
   const { allClients, hostLastConnected, hostStates: rawHostStates } = connections
   const hostConnections = useMemo(() => projectHomeHostConnections(allClients), [allClients])
@@ -225,15 +227,15 @@ export function useMobileHomeData() {
   const hostIds = useMemo(() => hosts.map((host) => host.id), [hosts])
   const stats = useMemo(() => totalHomeStats(statsByHost, hostIds), [statsByHost, hostIds])
   const { autoConnectHostIds, hostAttempts } = connections
-  const unreachableHosts = useHomeUnreachableHosts(
+  const { unreachableHosts, onDemandHosts } = useHomeUnreachableHosts(
     hosts,
     { autoConnectHostIds, hostAttempts, hostConnections, hostLastConnected, hostStates },
     now
   )
   // A desktop still dialing may yet connect; one Home never dials or gave up on won't.
-  const hostsConnecting = hosts.some(
-    (host) => hostStates[host.id] !== 'connected' && !unreachableHosts.has(host.id)
-  )
+  const hostsConnecting =
+    connecting ||
+    hosts.some((host) => hostStates[host.id] !== 'connected' && !unreachableHosts.has(host.id))
   const awaitedRows = useHomeAwaitedRows(
     agentList,
     autoConnectHostIds,
@@ -279,6 +281,7 @@ export function useMobileHomeData() {
     hostConnections,
     hostsConnecting,
     needsYouByHost,
+    onDemandHosts,
     projectCatalogs,
     refreshAgents,
     relayedServers,

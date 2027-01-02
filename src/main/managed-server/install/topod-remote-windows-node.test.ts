@@ -13,7 +13,7 @@ import {
   readWindowsTopodSlotEntry,
   readWindowsTopodSlotRuntime,
   windowsTopodLaunchCommand
-} from './topod-remote-launch-windows'
+} from './launch/topod-remote-launch-windows'
 import {
   TopodWindowsCommandLineError,
   topodWindowsNodeCommandLine,

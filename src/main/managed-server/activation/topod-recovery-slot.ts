@@ -16,7 +16,7 @@ import {
   topodLivenessProvenExited,
   parseTopodLiveness,
   type TopodLiveness
-} from '../install/topod-remote-launch'
+} from '../install/launch/topod-remote-launch'
 import {
   topodStopFreedTheHost,
   type TopodStopOutcome
@@ -28,7 +28,7 @@ import {
 } from '../install/topod-remote-runtime-control'
 import { stopInterruptedBunSlot, stopTopodSlot } from './topod-slot-stop'
 import { stopNeverReadyTopodSlot } from './topod-interrupted-start'
-import type { TopodSlotProcess } from '../install/topod-never-ready-process'
+import type { TopodSlotProcess } from '../install/launch/topod-never-ready-process'
 import { topodActivationTransactionRoot } from './topod-activation-transaction'
 import { heldDataRootOwnerFromTopodLog } from '../../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {

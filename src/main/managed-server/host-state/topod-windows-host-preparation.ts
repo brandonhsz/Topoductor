@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
-import { ensureRemoteTopodNodeRuntime } from '../install/topod-remote-node-runtime'
+import { ensureRemoteTopodNodeRuntime } from '../install/node-runtime/topod-remote-node-runtime'
 import {
   installTopodWindowsHostScript,
   topodRemoteBaseDir,

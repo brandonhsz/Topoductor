@@ -28,7 +28,8 @@ import { errorMessage } from '#shared/errors/error-message'
 import {
   isSameBootForeignLinuxPidNamespace,
   topodLockHolderLocality,
-  topodLockHolderUnverifiableError
+  topodLockHolderUnverifiableError,
+  type TopodPeerMachine
 } from './topod-lock-holder-locality'
 import {
   topodLockPeer,
@@ -100,18 +101,8 @@ export function acquireTopodInstanceLock(
   hooks: TopodInstanceLockHooks = {}
 ): TopodInstanceLock {
   const identity = (hooks.identity ?? defaultIdentity)()
-  const isAlive = hooks.processIsAlive ?? isProcessAlive
   const readStartedAt = hooks.startedAtMs ?? readTopodProcessStartedAtMs
   const readIncarnation = hooks.incarnation ?? readTopodProcessIncarnation
-  const holderIdentity =
-    hooks.holderIdentity ??
-    ((holder: TopodLockRecord) =>
-      compareTopodProcessIdentity(holder.pid, holder, {
-        startedAtMs: readStartedAt,
-        incarnation: readIncarnation,
-        ownerUid: hooks.ownerUid,
-        platform: hooks.platform
-      }))
 
   try {
     mkdirSync(dataRoot, { recursive: true, mode: 0o700 })
@@ -141,7 +132,6 @@ export function acquireTopodInstanceLock(
     host: hostname()
   }
   const serialized = JSON.stringify(record)
-  const platform = hooks.platform ?? process.platform
   const self = topodLockSelf(record, Date.parse(record.acquiredAt), hooks.bootStartedAtMs?.())
 
   // Stage then hard-link so canonical records are always complete and never overwrite a holder.
@@ -182,59 +172,16 @@ export function acquireTopodInstanceLock(
         : undefined,
       onExclusivityLost: hooks.onExclusivityLost ?? (() => {})
     })
-  let existingContents: string | null = null
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if (publish()) {
-      return lockFor()
-    }
-    const entry = readLockEntry(lockPath)
-    if (entry.state === 'present') {
-      existingContents = entry.record
-      break
-    }
-    if (entry.state === 'unreadable') {
-      throw new TopodInstanceLockError(
-        'topod_instance_lock_unreadable',
-        `The topod instance lock at ${lockPath} is unreadable or larger than ${MAX_TOPOD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder has exited. Stop topod and remove the stale lock manually.`
-      )
-    }
-  }
+  const existingContents = publishOrReadHolder(lockPath, publish)
   if (existingContents === null) {
-    throw new TopodInstanceLockError(
-      'topod_instance_lock_held',
-      `The topod instance lock at ${lockPath} changed hands during acquisition. Retry.`
-    )
+    return lockFor()
   }
-
-  const dataRootIsLocal = (): boolean =>
-    (hooks.dataRootIsOnLocalDisk ?? topodDataRootIsOnLocalDisk)(dataRoot)
-  const judgedHere = (holder: TopodLockRecord, role: 'holder' | 'recovery-owner'): boolean => {
-    const peer = topodLockPeer(holder, role === 'holder' ? lockPath : null)
-    const locality = topodLockHolderLocality(peer, self, dataRootIsLocal, platform)
-    return (
-      locality === 'local' || (locality === 'unknown' && !!hooks.reclaimConfirmed?.(holder, role))
-    )
-  }
-  // A WSL distro restarted on the same kernel leaves its old namespace's records behind.
-  const namespaceEnded = (holder: TopodLockRecord, role: 'holder' | 'recovery-owner'): boolean =>
-    topodLockHolderPidNamespaceEnded(
-      topodLockPeer(holder, role === 'holder' ? lockPath : null),
-      self,
-      dataRootIsLocal,
-      platform,
-      { dataRootOnRootDevice: () => pathIsOnRootDevice(dataRoot), ...hooks }
-    )
+  const judge = createLockHolderJudge({ dataRoot, lockPath, self, hooks })
   const recoveryOwner: TopodLockRecoveryOwner = {
     record: serialized,
     exited: (ownerRecord) => {
       const owner = parseTopodInstanceLockRecord(ownerRecord)
-      return Boolean(
-        owner &&
-        owner.identity === identity &&
-        ((judgedHere(owner, 'recovery-owner') &&
-          (!isAlive(owner.pid) || holderIdentity(owner) === 'differs')) ||
-          namespaceEnded(owner, 'recovery-owner'))
-      )
+      return owner?.identity === identity && judge.recoveryOwnerExited(owner)
     }
   }
   const existing = parseTopodInstanceLockRecord(existingContents)
@@ -257,20 +204,79 @@ export function acquireTopodInstanceLock(
         'root corrupts it. Give each its own TOPO_USER_DATA.'
     )
   }
-  const holder = topodLockPeer(existing, lockPath)
-  // A confirmed holder in another namespace is proven dead already; its PID means nothing in this one.
-  const provenDead =
-    isSameBootForeignLinuxPidNamespace(holder, self, platform) && judgedHere(existing, 'holder')
-  if (provenDead || namespaceEnded(existing, 'holder')) {
-    reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
-    return lockFor(
-      reclaimedUnexpectedExit(existing, record, self.bootStartedAtMs),
-      existingContents
+  judge.assertHolderGone(existing)
+  reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
+  return lockFor(reclaimedUnexpectedExit(existing, record, self.bootStartedAtMs), existingContents)
+}
+
+/** Takes a free lock and answers null, or answers with the record of whoever holds it. */
+function publishOrReadHolder(lockPath: string, publish: () => boolean): string | null {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (publish()) {
+      return null
+    }
+    const entry = readLockEntry(lockPath)
+    if (entry.state === 'present') {
+      return entry.record
+    }
+    if (entry.state === 'unreadable') {
+      throw new TopodInstanceLockError(
+        'topod_instance_lock_unreadable',
+        `The topod instance lock at ${lockPath} is unreadable or larger than ${MAX_TOPOD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder has exited. Stop topod and remove the stale lock manually.`
+      )
+    }
+  }
+  throw new TopodInstanceLockError(
+    'topod_instance_lock_held',
+    `The topod instance lock at ${lockPath} changed hands during acquisition. Retry.`
+  )
+}
+
+type JudgedRole = 'holder' | 'recovery-owner'
+
+/** Decides whether the process that a lock record names is gone, so the lock may be taken over. */
+function createLockHolderJudge({
+  dataRoot,
+  lockPath,
+  self,
+  hooks
+}: {
+  dataRoot: string
+  lockPath: string
+  self: ReturnType<typeof topodLockSelf>
+  hooks: TopodInstanceLockHooks
+}) {
+  const platform = hooks.platform ?? process.platform
+  const isAlive = hooks.processIsAlive ?? isProcessAlive
+  const holderIdentity =
+    hooks.holderIdentity ??
+    ((holder: TopodLockRecord) =>
+      compareTopodProcessIdentity(holder.pid, holder, {
+        startedAtMs: hooks.startedAtMs ?? readTopodProcessStartedAtMs,
+        incarnation: hooks.incarnation ?? readTopodProcessIncarnation,
+        ownerUid: hooks.ownerUid,
+        platform: hooks.platform
+      }))
+  const dataRootIsLocal = (): boolean =>
+    (hooks.dataRootIsOnLocalDisk ?? topodDataRootIsOnLocalDisk)(dataRoot)
+  const peerOf = (record: TopodLockRecord, role: JudgedRole) =>
+    topodLockPeer(record, role === 'holder' ? lockPath : null)
+
+  const judgedHere = (record: TopodLockRecord, role: JudgedRole): boolean => {
+    const locality = topodLockHolderLocality(peerOf(record, role), self, dataRootIsLocal, platform)
+    return (
+      locality === 'local' || (locality === 'unknown' && !!hooks.reclaimConfirmed?.(record, role))
     )
   }
-  if (!judgedHere(existing, 'holder')) {
-    // Foreign/unverifiable PIDs prove neither absence nor reuse here.
-    throw topodLockHolderUnverifiableError({
+  // A WSL distro restarted on the same kernel leaves its old namespace's records behind.
+  const namespaceEnded = (record: TopodLockRecord, role: JudgedRole): boolean =>
+    topodLockHolderPidNamespaceEnded(peerOf(record, role), self, dataRootIsLocal, platform, {
+      dataRootOnRootDevice: () => pathIsOnRootDevice(dataRoot),
+      ...hooks
+    })
+
+  const unverifiableHolderError = (existing: TopodLockRecord, holder: TopodPeerMachine) =>
+    topodLockHolderUnverifiableError({
       holder: `${describeLockHolder(existing)} (pid ${existing.pid}, started ${existing.acquiredAt})`,
       foreign: topodLockHolderLocality(holder, self, dataRootIsLocal, platform) === 'foreign',
       ...(topodPeerIsLiveCloneMachine(holder, self, dataRootIsLocal, platform)
@@ -285,23 +291,42 @@ export function acquireTopodInstanceLock(
             ? null
             : { execPath: process.execPath, entry: process.argv[1] }
     })
+
+  return {
+    recoveryOwnerExited: (owner: TopodLockRecord): boolean =>
+      (judgedHere(owner, 'recovery-owner') &&
+        (!isAlive(owner.pid) || holderIdentity(owner) === 'differs')) ||
+      namespaceEnded(owner, 'recovery-owner'),
+
+    /** Throws unless the holder is proven gone: one that lives or cannot be judged keeps its lock. */
+    assertHolderGone: (existing: TopodLockRecord): void => {
+      const holder = topodLockPeer(existing, lockPath)
+      // A confirmed holder in another namespace is proven dead already; its PID means nothing in this one.
+      const provenDead =
+        isSameBootForeignLinuxPidNamespace(holder, self, platform) && judgedHere(existing, 'holder')
+      if (provenDead || namespaceEnded(existing, 'holder')) {
+        return
+      }
+      if (!judgedHere(existing, 'holder')) {
+        // Foreign/unverifiable PIDs prove neither absence nor reuse here.
+        throw unverifiableHolderError(existing, holder)
+      }
+      // Electron’s already-held lock proves other desktop instances absent despite PID reuse.
+      const staleDesktopRecord = hooks.role === 'desktop' && existing.role === 'desktop'
+      const verdict = staleDesktopRecord || !isAlive(existing.pid) ? null : holderIdentity(existing)
+      if (verdict === 'unproven' && !existing.bootId) {
+        throw possiblyReusedPidError(lockPath, existing, hooks.processName ?? readTopodProcessName)
+      }
+      if (verdict !== null && verdict !== 'differs') {
+        throw new TopodInstanceLockError(
+          'topod_instance_lock_held',
+          `${describeLockHolder(existing)} (pid ${existing.pid}, started ` +
+            `${existing.acquiredAt || 'unknown'}) already owns the data root ${dataRoot}. Stop it ` +
+            'before starting another, or use a different TOPO_USER_DATA.'
+        )
+      }
+    }
   }
-  // Electron’s already-held lock proves other desktop instances absent despite PID reuse.
-  const staleDesktopRecord = hooks.role === 'desktop' && existing.role === 'desktop'
-  const verdict = staleDesktopRecord || !isAlive(existing.pid) ? null : holderIdentity(existing)
-  if (verdict === 'unproven' && !existing.bootId) {
-    throw possiblyReusedPidError(lockPath, existing, hooks.processName ?? readTopodProcessName)
-  }
-  if (verdict !== null && verdict !== 'differs') {
-    throw new TopodInstanceLockError(
-      'topod_instance_lock_held',
-      `${describeLockHolder(existing)} (pid ${existing.pid}, started ` +
-        `${existing.acquiredAt || 'unknown'}) already owns the data root ${dataRoot}. Stop it ` +
-        'before starting another, or use a different TOPO_USER_DATA.'
-    )
-  }
-  reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
-  return lockFor(reclaimedUnexpectedExit(existing, record, self.bootStartedAtMs), existingContents)
 }
 
 function possiblyReusedPidError(

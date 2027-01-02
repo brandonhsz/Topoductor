@@ -40,9 +40,12 @@ export type NativeChatTranscriptRowContext = {
   turnBot?: BotChatIdentity | null
   /** Stands in the live turn's bar until the turn's first output. */
   barLine?: NativeChatLiveLine | null
+  /** A follow-up takes the pause below it without ending streamed prose. */
+  settleTrailingRun?: boolean
   agentName?: string
   /** The agent's English name as its host writes it, for matching host words. */
   hostAgentName?: string
+  executionHostId?: string
   /** The chat this transcript shows, so its replies draw at once only text their own chat held. */
   heldTextSession?: string
   /** Its agent saves replies as they grow, so a reply that redraws whole may show only saves. */
@@ -112,17 +115,18 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
   // Offered only on the conversation's own turn-opening prompts (`nativeChatRowOffersRewind`).
   const rewind = useContext(NativeChatRewindContext)
   const fork = useContext(NativeChatForkContext)
-  const { expandSignal, onScrollMessageToTop, runtimeContext } = context
+  const { expandSignal, executionHostId, onScrollMessageToTop, runtimeContext } = context
   const renderUpdate = useCallback(
     (update: NativeChatMessage) => (
       <MessageRow
         message={update}
+        executionHostId={executionHostId}
         expandSignal={expandSignal}
         onScrollMessageToTop={onScrollMessageToTop}
         runtimeContext={runtimeContext}
       />
     ),
-    [expandSignal, onScrollMessageToTop, runtimeContext]
+    [executionHostId, expandSignal, onScrollMessageToTop, runtimeContext]
   )
   if (slot.kind === 'subagent') {
     return (
@@ -252,6 +256,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           message={message}
           agentName={context.agentName}
           hostAgentName={context.hostAgentName}
+          executionHostId={context.executionHostId}
           previousTodoWrite={predecessors?.todowrite}
           previousUpdatePlan={predecessors?.update_plan}
           revealedDiff={
@@ -262,7 +267,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           }
           expandSignal={context.expandSignal}
           activeTurnIsWorking={slot.activeTurnIsWorking}
-          trailingRun={slot.trailingRun}
+          trailingRun={slot.trailingRun && !context.settleTrailingRun}
+          trailingProse={slot.trailingRun}
           continuesTurn={slot.continuesTurn}
           inAutomationTurn={slot.inAutomationTurn === true}
           inActingTurn={slot.inActingTurn === true}

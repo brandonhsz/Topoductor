@@ -8,7 +8,7 @@ import type {
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import type { InstallLockWait } from '../../managed-server/install/remote-install-lock'
+import type { InstallLockWait } from '../../managed-server/install/install-lock/remote-install-lock'
 import type { TopodUpdateIntent } from '../../managed-server/lifecycle/updates/topod-managed-update-decision'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'

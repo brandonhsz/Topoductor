@@ -6,7 +6,7 @@ import {
   topodLivenessProbeCommand,
   topodLivenessProvenExited,
   parseTopodLiveness
-} from '../install/topod-remote-launch'
+} from '../install/launch/topod-remote-launch'
 import { execTopodRemote } from '../install/topod-remote-runtime-control'
 import {
   ensureTopodSlotServing,

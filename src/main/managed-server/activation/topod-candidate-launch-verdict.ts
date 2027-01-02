@@ -1,6 +1,6 @@
 import { evaluateTopodActivation, type TopodActivationVerdict } from './topod-activation-gate'
 import { topodActivationTransactionRoot } from './topod-activation-transaction'
-import type { TopodReadinessParse } from '../install/topod-remote-launch'
+import type { TopodReadinessParse } from '../install/launch/topod-remote-launch'
 import {
   launchTopodAndAwaitReadiness,
   type TopodLaunchOwnership,

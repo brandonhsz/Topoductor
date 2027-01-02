@@ -1,18 +1,20 @@
 import type { AutomationUsageClient } from '../../../shared/backend/backend-service-contract'
 import {
   isFinalAutomationRunStatus,
-  type AutomationDispatchResult,
   type AutomationRun
 } from '../../../shared/automations/history/automation-run'
 import type { Store } from '../../persistence/loading-store/store'
-import type { AutomationRunCompletionWatcher } from '../observation/run-completion-watcher'
+import type {
+  AutomationRunCompletionWatcher,
+  ObservedAutomationDispatchResult
+} from '../observation/run-completion-watcher'
 import { writeAutomationRunUsage } from '../run-history/run-usage-collection'
 import type { AutomationRunWriter } from '../run-history/run-writer'
 import { clearAutomationDispatchTokens } from '../ownership/dispatch-tokens'
 
 /** Commits a dispatch result and settles what follows it: tokens, the completion watch, and usage. */
 export async function commitAutomationDispatchResult(
-  result: AutomationDispatchResult,
+  result: ObservedAutomationDispatchResult,
   ctx: {
     store: Store
     runs: AutomationRunWriter
@@ -42,6 +44,7 @@ export async function commitAutomationDispatchResult(
     store: ctx.store,
     runs: ctx.runs,
     run,
+    claudeChatTurn: result.claudeChatTurn,
     claudeUsage: ctx.claudeUsage,
     codexUsage: ctx.codexUsage
   })

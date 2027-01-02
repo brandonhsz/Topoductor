@@ -3,8 +3,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import type * as InstallLockModule from '../install/remote-install-lock'
-import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
+import type * as InstallLockModule from '../install/install-lock/remote-install-lock'
+import { RemoteInstallLockBusyError } from '../install/install-lock/remote-install-lock'
 import type { TopodHostTransport } from '../install/topod-host-transport'
 import { FakeTopodHost, NEW, OLD } from './topod-activation-host-test-harness'
 import { noteTopodFailedStart, readTopodHeldBuild } from './topod-failed-starts'
@@ -39,7 +39,7 @@ vi.mock('../../ssh/remote-exec/remote-exec-command', async (original) => ({
     return transport.host?.exec(command)
   }
 }))
-vi.mock('../install/remote-install-lock', async (original) => ({
+vi.mock('../install/install-lock/remote-install-lock', async (original) => ({
   ...(await original<typeof InstallLockModule>()),
   acquireInstallLock: async (...args: Parameters<typeof InstallLockModule.acquireInstallLock>) => {
     if (!transport.host?.acquireFence(args[3])) {

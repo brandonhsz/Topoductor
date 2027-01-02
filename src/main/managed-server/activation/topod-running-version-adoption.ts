@@ -7,7 +7,7 @@ import { TopodActiveReadinessError, probeActiveTopodReadiness } from './topod-ac
 import type { TopodActivationRecord } from './topod-activation-record'
 import { readTopodActivationRecord } from './topod-activation-record-store'
 import { wakeStoppedManagedTopod } from '../lifecycle/topod-managed-wake'
-import { refreshManagedTopodSshAuthSock } from '../install/topod-ssh-auth-sock'
+import { refreshManagedTopodSshAuthSock } from '../install/launch/topod-ssh-auth-sock'
 import { resolveTopodSlotIdentity, type TopodSlotOptions } from './topod-recovery-slot'
 
 export type TopodRunningAdoption = {

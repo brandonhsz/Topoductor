@@ -124,6 +124,7 @@ export type GithubPullRequestApi = {
     args: GitHubRepoSelectorArgs & {
       prNumber: number
       headSha?: string
+      expectedHeadSha?: string
       failedOnly?: boolean
       prRepo?: GitHubOwnerRepo | null
     }

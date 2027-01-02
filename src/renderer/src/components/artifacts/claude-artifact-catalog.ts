@@ -21,7 +21,7 @@ import {
   claudeArtifactKindLabel,
   claudeArtifactRecordKind
 } from '../claude-artifact-panel/claude-artifact-presentation'
-import { activeArtifactListSearchQuery } from './artifact-list-search'
+import { activeArtifactListSearchWords } from './artifact-list-search'
 import {
   artifactUpdatedSinceMs,
   type ArtifactListFilter,
@@ -164,16 +164,16 @@ export function filterClaudeArtifactRows(
   if (filter.types.length > 0 || filter.expires !== 'any') {
     return []
   }
-  const activeQuery = activeArtifactListSearchQuery(query)
+  const words = activeArtifactListSearchWords(query)
   const updatedSince = artifactUpdatedSinceMs(filter.updated, nowMs)
-  if (activeQuery === null && updatedSince === null) {
+  if (words === null && updatedSince === null) {
     return rows
   }
   return rows.filter(
     (row) =>
       (updatedSince === null || Date.parse(row.entry.record.updatedAt) >= updatedSince) &&
-      (activeQuery === null ||
-        includesComposedSearchText(claudeSearchHaystack(row, t), activeQuery))
+      (words === null ||
+        words.every((word) => includesComposedSearchText(claudeSearchHaystack(row, t), word)))
   )
 }
 

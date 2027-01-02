@@ -115,7 +115,8 @@ export function installServeSupervisorDisconnectQuit(
   const stopsOverIpc = process.env[TOPO_SERVE_SUPERVISOR_IPC_ENV] === TOPOD_SUPERVISOR_IPC_VERSION
   delete process.env[TOPO_SERVE_SUPERVISOR_IPC_ENV]
   if (isBrowserSidecar && isServeMode) {
-    markBrowserEngineSidecarLaunch()
+    // Electron fixes its Linux storage application name before Topo changes the casing at ready.
+    markBrowserEngineSidecarLaunch(app.getName())
   }
   if (!isServeMode || (!isBrowserSidecar && !stopsOverIpc && !hasServeUpdateSupervisor())) {
     return () => undefined

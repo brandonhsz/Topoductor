@@ -8,16 +8,16 @@ import { RELAY_INSTALL_LOCK_NAME } from '#shared/remote-runtime/relay/relay-inst
 import { getRemoteHostPlatform } from '../../../ssh/remote-host/ssh-remote-platform'
 import type { TopodHostTransport } from '../topod-host-transport'
 import { createLocalTopodHostTransport } from '../topod-local-host-transport'
-import type * as RecordedProbe from '../topod-remote-node-runtime-recorded-probe'
-import { REMOTE_NODE_RUNTIME_READY } from '../topod-remote-node-runtime-report'
+import type * as RecordedProbe from '../node-runtime/topod-remote-node-runtime-recorded-probe'
+import { REMOTE_NODE_RUNTIME_READY } from '../node-runtime/topod-remote-node-runtime-report'
 import {
   acquireInstallLockOrReuse,
   checkCompleteSlotReuseBeforeLock
-} from '../topod-remote-stage-reuse'
+} from '../upload/topod-remote-stage-reuse'
 import { relayGcClaimPath } from './remote-install-gc-claim'
 import { RELAY_INSTALL_MODEL } from '../remote-install-model'
 
-vi.mock('../topod-remote-node-runtime-recorded-probe', async (importOriginal) => ({
+vi.mock('../node-runtime/topod-remote-node-runtime-recorded-probe', async (importOriginal) => ({
   ...(await importOriginal<typeof RecordedProbe>()),
   // The pinned runtime reads as cached, so only the slot half of the combined probe decides.
   recordedRemoteNodeRuntimeProbeCommand: () => `echo ${REMOTE_NODE_RUNTIME_READY}`

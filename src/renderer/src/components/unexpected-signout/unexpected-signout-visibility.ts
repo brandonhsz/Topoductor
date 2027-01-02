@@ -1,6 +1,6 @@
 import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 
-export type UnexpectedSignoutGate = {
+type UnexpectedSignoutGate = {
   authStatus: TopoProfileAuthStatus | null
   persistedUIReady: boolean
   dismissedEventIds: readonly string[]

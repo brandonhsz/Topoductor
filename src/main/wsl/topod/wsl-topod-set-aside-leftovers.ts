@@ -5,7 +5,7 @@ import {
   type WslHostStatusDetailCode
 } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
-import { TOPOD_LAUNCH_BLOCKED_FOLDER_KEY } from '../../managed-server/install/topod-loopback-owner-gone-script'
+import { TOPOD_LAUNCH_BLOCKED_FOLDER_KEY } from '../../managed-server/install/launch/topod-loopback-owner-gone-script'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { WslSetAsideRefusedError } from './wsl-set-aside-refused-error'

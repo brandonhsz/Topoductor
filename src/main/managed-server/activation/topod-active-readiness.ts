@@ -5,7 +5,7 @@ import {
   parseTopodLiveness,
   type TopodLaunchSpec,
   type TopodReadinessParse
-} from '../install/topod-remote-launch'
+} from '../install/launch/topod-remote-launch'
 import {
   execTopodRemote,
   readTopodRemote,
@@ -15,7 +15,7 @@ import {
 import {
   parseTopodReadinessWaitOutput,
   readTopodReadinessNowCommand
-} from '../install/topod-remote-readiness-wait'
+} from '../install/launch/topod-remote-readiness-wait'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
 import {

@@ -21,7 +21,7 @@ export const RUNTIME_LAUNCHER_PATHS = [
   'src/shared/node-runtime/node-runtime-pin.ts',
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
-  'src/main/managed-server/install/topod-remote-node-runtime.ts',
+  'src/main/managed-server/install/node-runtime/topod-remote-node-runtime.ts',
   // topod slot layout: which runtime file a packaged slot carries.
   'src/shared/remote-runtime/topod-distribution/topod-artifacts.ts',
   'config/scripts/topod-distribution/server-bundle/build-topod.mjs',

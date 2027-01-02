@@ -24,7 +24,7 @@ import { TOPOD_PID_FILENAME } from '../../managed-server/install/topod-remote-ho
 import {
   parseTopodReadinessWaitOutput,
   readTopodReadinessNowCommand
-} from '../../managed-server/install/topod-remote-readiness-wait'
+} from '../../managed-server/install/launch/topod-remote-readiness-wait'
 import { readBoundedTopodRemoteRecord } from '../../managed-server/install/topod-remote-record-file'
 import {
   execTopodRemote,

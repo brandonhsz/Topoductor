@@ -347,6 +347,11 @@
       "empty": "Nenhuma alteração no submódulo",
       "loadFailed": "Não foi possível carregar as alterações do submódulo"
     },
+    "detachedHead": {
+      "sidebarLabel": "HEAD desanexado @ {{head}}",
+      "label": "HEAD desanexado · {{head}}",
+      "tooltip": "HEAD desanexado em {{head}}"
+    },
     "branchPicker": {
       "switch": "Trocar de branch: {{branch}}",
       "search": "Pesquisar branches",
@@ -458,7 +463,7 @@
     "codexSubagent": "Subagente",
     "sessionAccount": "Conta",
     "sessionAccountUnknown": "Desconhecida",
-    "antigravityChatToCli": "Bate-papo → CLI",
+    "antigravityChatToCli": "Chat → CLI",
     "errors": {
       "runtimeHostsUnavailable": "Os hosts de runtime estão indisponíveis."
     },
@@ -725,6 +730,7 @@
     },
     "loadingActivity": "Carregando atividade…",
     "loadingBots": "Carregando bots…",
+    "loadingThreads": "Carregando threads…",
     "createProject": {
       "errors": {
         "nameEmpty": "O nome não pode estar vazio",
@@ -1075,10 +1081,10 @@
         "backTitle": "Volte quando quiser",
         "settingPath": "Configurações › Experimental › Barra lateral unificada",
         "close": "Fechar",
-        "failed": "Não foi possível salvar a nova barra lateral. Tente novamente.",
-        "laterTitle": "Experimente Threads quando quiser"
+        "failed": "Não foi possível salvar a nova barra lateral. Tente novamente."
       }
-    }
+    },
+    "agentElsewhere": "em {{workspace}}"
   },
   "tray": {
     "quit": "Sair",
@@ -1161,6 +1167,7 @@
       "cta": "Ativar busca de sessões"
     },
     "eyebrowNew": "Novo",
+    "showMe": "Ver como",
     "eyebrowTip": "Dica",
     "cmdJPalette": {
       "title": "Vá para uma worktree com <shortcut>",
@@ -1299,6 +1306,10 @@
     "stalledDetail": "O Topo recarregou a janela após uma falha, mas o carregamento nunca foi concluído.",
     "crashLoopDetail": "O Topo tentou se recuperar {{recoveryCount}} vezes consecutivas sem sucesso.",
     "driverFallback": "Se isso não ajudar, a causa geralmente é um driver de vídeo.",
+    "childrenEndedDetail": "Um software de segurança ou o aplicativo que abriu o Topo pode estar encerrando os processos do Topo.",
+    "childrenEndedRestart": "Reinicie o Topo. Se isso não ajudar, saia do Topo e abra-o pelo menu Iniciar. Ao reiniciar, todas as janelas do Topo serão fechadas.",
+    "childrenEndedRestartFailed": "Não foi possível reiniciar o Topo. Saia do Topo e abra-o pelo menu Iniciar.",
+    "childrenEndedReopen": "Saia do Topo e abra-o pelo menu Iniciar.",
     "genericDetail": "Isso costuma ser um problema de driver de vídeo ou de instalação. Recarregue para tentar novamente, ou saia e reinicie o Topo.",
     "title": "O Topo continua falhando ao carregar",
     "stalledMessage": "A janela do aplicativo parou de responder ao recarregar após uma falha.",
@@ -1546,6 +1557,9 @@
     "waitForSettings": "Aguardar as configurações novamente",
     "waitAgain": "Aguardar novamente",
     "taskSearchLoading": "Buscando tarefas…",
+    "taskAndChatSearchLoading": "Buscando tarefas e chats…",
+    "chatSearchLoading": "Buscando chats…",
+    "messageSearchSlow": "Buscando nas mensagens…",
     "taskSearchFailed": "Não foi possível buscar em algumas fontes de tarefas",
     "taskSearchRetry": "Tentar novamente",
     "noMatches": "Nenhum resultado",
@@ -2959,6 +2973,7 @@
         "editTooltip": "Editar",
         "removeAria": "Remover {{name}}",
         "removeTooltip": "Remover",
+        "removeDescription": "O Topo exclui o comando, as variáveis de ambiente e outras configurações deste agente em {{host}}. Esta ação não pode ser desfeita.",
         "probeFailed": "Não foi possível alcançar o agente ACP.",
         "probeTitle": "Verificação de conexão",
         "probing": "Testando…",
@@ -3007,9 +3022,9 @@
         "hostTarget": "Host",
         "launchCommand": "Comando",
         "checksumLabel": "SHA-256",
-        "checksumSidecar": "Verificado a partir do arquivo auxiliar .sha256",
+        "checksumSidecar": "Verificado pelo arquivo .sha256 ou pelo release do GitHub",
         "pinnedPackage": "Pacote",
-        "checksumSidecarNotice": "Este publicador não lista um SHA-256 embutido no registro. O Topo verificará a existência de um arquivo auxiliar .sha256 antes de adicionar e cancelará se nenhum for publicado.",
+        "checksumSidecarNotice": "Este publicador não lista um SHA-256 embutido no registro. O Topo procurará um arquivo .sha256 ou a soma de verificação do release do GitHub antes de adicionar e cancelará se nenhum dos dois for publicado.",
         "managedPackageTrustNotice": "Instala um pacote {{runner}} gerenciado isolado em {{host}}, fixado na versão v{{version}}. Adicione apenas pacotes de publicadores confiáveis.",
         "envHint": "Pares KEY=value opcionais passados ao iniciar. Deixe vazio se o agente usar o próprio login.",
         "adding": "Adicionando…",
@@ -3269,7 +3284,7 @@
       "defaultSurfaceServerDescription": "Agentes iniciados por {{host}} usam este padrão, incluindo CLI e workers de orquestração. Agentes que você abre neste computador usam a configuração deste computador.",
       "cliUpdateCheck": {
         "title": "Atualizações das CLIs dos agentes",
-        "description": "Atualizar CLIs locais compatíveis entre sessões",
+        "description": "Mostrar lembretes de atualização ou atualizar automaticamente as CLIs compatíveis (macOS, Linux); atualizar as outras manualmente.",
         "keywordCli": "cli",
         "keywordUpdate": "atualizar",
         "keywordUpdates": "atualizações",
@@ -5091,7 +5106,6 @@
       "cba0fafda5": "A página ativa permanece aberta. Tente novamente na lista ou alterne de visualização.",
       "1468601e7b": "A lista de espaços de trabalho encontrou um erro.",
       "bdc71dddc9": "O espaço de trabalho ativo permanece aberto. Tente novamente na lista ou alterne de visualização.",
-      "c1cf0b0e4a": "Recolher painel",
       "8504ddf267": "O aplicativo continua em execução. Tente novamente a visualização ou use o menu para relatar os detalhes da falha.",
       "df1d56bf87": "A visualização do espaço de trabalho encontrou um erro.",
       "9e0b441a91": "Alternar barra lateral direita",
@@ -5386,7 +5400,7 @@
           "localBaseRefRefreshFailedDetailNotFastForward": "A {{value0}} local não existe ou não pode ser atualizada por fast-forward de forma limpa a partir da base remota. Verifique se há commits somente locais antes de atualizá-la manualmente.",
           "localBaseRefRefreshFailedDetailError": "O Git retornou um erro ao atualizar a {{value0}} local. Verifique se há refs bloqueadas ou um estado incomum de worktree no repositório e depois atualize a {{value0}} local manualmente.",
           "localBaseRefNotUpdated": "{{value0}} não atualizada",
-          "localBaseRefNotUpdatedDirty": "Alterações não confirmadas em {{value0}}.",
+          "localBaseRefNotUpdatedDirty": "Alterações não commitadas em {{value0}}.",
           "localBaseRefNotUpdatedNotFastForward": "Commits apenas locais em {{value0}}.",
           "localBaseRefNotUpdatedError": "Erro do Git.",
           "staleBaseTitle": "Não foi possível buscar {{value0}}",
@@ -6326,6 +6340,7 @@
           "registerForWindowsShell": "Registre {{path}} para usar o Topo pelo Prompt de Comando ou PowerShell.",
           "devLauncherOnly": "O modo de desenvolvimento usa um launcher gerado apenas para validação.",
           "differentLauncher": "{{path}} aponta para outro launcher.",
+          "failedUpdateCopy": "O Topo está em execução a partir de uma pasta temporária deixada por uma atualização que falhou. Reinstale o Topo para usar a CLI em outros terminais.",
           "launcherMissing": "O launcher da CLI incluído está ausente nesta versão do Topo.",
           "noWslDistro": "Nenhuma distribuição WSL está disponível.",
           "olderLauncher": "{{path}} contém um launcher do Topo mais antigo.",
@@ -11389,6 +11404,7 @@
           "pathGroup": "Como o celular alcança este computador",
           "anywhereTitle": "Topo Relay",
           "anywhereDescription": "O celular pode estar na rede celular ou em qualquer Wi-Fi. Login necessário somente para o Relay.",
+          "signedInDescription": "O celular pode estar na rede celular ou em qualquer Wi-Fi.",
           "relayUnavailable": "O Topo Relay não está disponível nesta versão. Use a LAN.",
           "signIn": "Entrar para o Relay",
           "signInAgain": "Entrar novamente",
@@ -12497,9 +12513,6 @@
           "envExposedAllowlist": "Os scripts são executados neste computador e recebem estas credenciais de passEnv: {{names}}.",
           "envExposedAll": "Os scripts são executados neste computador com todo o seu ambiente, incluindo {{names}}. Defina passEnv na receita para passar apenas o necessário."
         },
-        "MobileRelayBetaNotice": {
-          "notice": "O Topo Relay está em beta."
-        },
         "shortcutDefinitionCatalog": {
           "missionControlConflict": "Bloqueado pelo Mission Control. Remapeie aqui ou altere nos Ajustes do Sistema.",
           "bindingConflict": "{{binding}} conflita com {{actions}}."
@@ -12715,6 +12728,9 @@
           "updating": "Atualizando Topo em {{host}}…",
           "starting": "Iniciando Topo em {{host}}…",
           "notServing": "O Topo não conseguiu confirmar se o servidor em {{host}} está respondendo.",
+          "programMissing": "O servidor do Topo não está em execução em {{host}} porque os arquivos dele estão ausentes ou não podem ser lidos. Conecte para instalá-los novamente.",
+          "hostDiskFull": "O servidor do Topo não está em execução em {{host}} porque o disco está cheio. Libere espaço e conecte novamente.",
+          "hostNoWrite": "O servidor do Topo não está em execução em {{host}} porque o Topo não consegue gravar na pasta dele. Dê à sua conta acesso de gravação a ela. Se o servidor não iniciar sozinho, conecte novamente.",
           "hostNewer": "Executa uma versão do servidor Topo mais recente que este aplicativo; essa versão será mantida.",
           "failureDetails": "Detalhes",
           "cause": {
@@ -13175,6 +13191,8 @@
         "PluginContributionActionPanel": {
           "open": "Abrir painel",
           "openName": "Abrir painel: {{value0}}",
+          "openPage": "Abrir página",
+          "openPageName": "Abrir página: {{value0}}",
           "needsWorkspace": "Requer um espaço de trabalho aberto"
         },
         "PluginDetailPage": {
@@ -13209,7 +13227,7 @@
           "typeIconTheme": "Tema de ícones de arquivo",
           "typeSyntax": "Realce de sintaxe",
           "typeInstructions": "Instruções para agentes",
-          "typePanel": "Painel lateral",
+          "typePanel": "Painel",
           "typeWorker": "Código em segundo plano",
           "adds": "Adiciona ao Topo",
           "replaces": "Substitui seu atalho de {{value0}}",
@@ -13222,6 +13240,7 @@
           "noAccessReach": "Nada fora dos próprios arquivos",
           "customEditor": "Editor",
           "panel": "Painel da barra lateral",
+          "page": "Página inteira",
           "recipe": "Receita de máquina",
           "logs": "Logs",
           "copyLogs": "Copiar",
@@ -20892,7 +20911,6 @@
             "terminalNotFoundBody": "O Topo reconectará quando ele voltar. Reconecte para tentar agora."
           },
           "TerminalPane": {
-            "ac112e9036": "Remover título",
             "f984ab2a30": "Remover título do painel: {{value0}}",
             "cc5a2dc706": "Editar título do painel: {{value0}}",
             "7dbbfcbecc": "Título do painel"
@@ -21081,7 +21099,7 @@
           "65b3f2e8bc": "Gerando…",
           "27735e5f4e": "QR de Pareamento",
           "010dddcf27": "Copiar código de pareamento",
-          "4c1df4eba7": "Não consegue escanear?",
+          "pasteOnPhone": "No Topo Mobile, toque em “Colar código”.",
           "85067b9e06": "Atualizar interfaces de rede",
           "dfd2aa9d5d": "Rede",
           "3960f5c339": "Etapa 2 de 2",
@@ -21111,13 +21129,12 @@
           "noRelayCode": "Nenhum código de pareamento disponível",
           "noPairingCode": "Nenhum código de pareamento disponível",
           "qrSignInRequired": "Entre para criar um código de pareamento do Relay",
-          "qrRenderFailed": "O QR não pôde ser renderizado — copie o código abaixo",
+          "qrRenderFailed": "O QR não pôde ser renderizado. Copie o código de pareamento.",
           "qrGeneratePrompt": "Gere um código de pareamento para continuar",
           "pairingCodeReady": "Código de pareamento pronto",
           "pairThisMac": "Pareie este Mac.",
           "pairThisPc": "Pareie este PC.",
           "pairThisComputer": "Pareie este computador.",
-          "directAddressDisclosure": "Conexão local",
           "directAddressHint": "Escolha uma conexão próxima mais rápida por Wi-Fi ou Tailscale. O Relay ainda funciona quando você está longe.",
           "androidHelp": {
             "guide": "Guia de instalação"
@@ -22037,22 +22054,14 @@
         "expires": "O link expira {{when}}",
         "ArtifactPublishButton": {
           "a4a49da6af": "Compartilhar como artefato",
-          "confirmTitle": "Compartilhar como artefato",
-          "confirmDescription": "Isso publica o arquivo atual em um link que qualquer pessoa com a URL pode visualizar.",
-          "accountTitle": "Conta do Topo",
-          "accountDescription": "Entre para criar e gerenciar este link.",
-          "signInAgain": "Entrar novamente",
-          "signIn": "Entrar",
           "publishingOffTitle": "O compartilhamento de artefatos está desativado",
           "publishingOffDescription": "Saiba mais sobre links públicos e ative o compartilhamento em Configurações.",
           "openSettings": "Abrir configurações de Artefatos",
-          "sharing": "Compartilhando…",
-          "sharePublicLink": "Gerar link",
           "shareAnyway": "Compartilhar mesmo assim",
-          "publishedDescription": "Qualquer pessoa com este link pode visualizar o arquivo compartilhado.",
           "checkingLink": "Verificando se já existe um link…",
           "checkFailed": "Não foi possível verificar se já existe um link.",
-          "tryAgain": "Tentar novamente"
+          "tryAgain": "Tentar novamente",
+          "shareAndCopy": "Compartilhar como artefato e copiar link público"
         },
         "artifact-publish-flow": {
           "9a078a0c65": "O compartilhamento de artefatos não está disponível",
@@ -22068,10 +22077,17 @@
           "visualUnreadable": "Não foi possível ler este conteúdo visual para compartilhá-lo."
         },
         "ArtifactPublishedLinkPanel": {
-          "copyLink": "Copiar link",
           "openLink": "Abrir link",
-          "updating": "Atualizando…",
-          "update": "Atualizar conteúdo compartilhado"
+          "copied": "Copiado",
+          "updateAndCopy": "Atualizar e copiar link",
+          "manage": "Gerenciar artefatos",
+          "publishing": "Publicando…",
+          "shared": "Este arquivo está compartilhado",
+          "live": "Seu link está no ar",
+          "updated": "Seu link está atualizado",
+          "copiedDescription": "Copiado. Qualquer pessoa com o link pode ver.",
+          "publicDescription": "Qualquer pessoa com o link pode ver.",
+          "copy": "Copiar"
         },
         "ArtifactDetailDrawer": {
           "description": "Pré-visualize e gerencie este artefato compartilhado."
@@ -22115,6 +22131,16 @@
           "selected_one": "{{count}} selecionado",
           "selected_other": "{{count}} selecionados",
           "selected_many": "{{count}} selecionados"
+        },
+        "ArtifactSharePrompt": {
+          "turnOnAndGet": "Ativar compartilhamento e obter link",
+          "getLink": "Obter link",
+          "signInAndGet": "Entrar e obter link",
+          "noticeTitle": "Algumas imagens não serão incluídas",
+          "title": "Compartilhe este arquivo com um link",
+          "description": "Qualquer pessoa com o link pode abri-lo no navegador. Não é preciso ter conta do Topo.",
+          "signInStep": "Entre pelo navegador. Deixe isto aberto para obter seu link.",
+          "turnOnStep": "Ativa o compartilhamento neste dispositivo. Os agentes e a CLI topo também poderão publicar links públicos. Os links ficam públicos até serem excluídos em Artefatos."
         }
       },
       "NewWorkspaceComposerCard": {
@@ -22805,8 +22831,8 @@
                 "splitBrowser": "navegador dividido",
                 "browserSplit": "divisão do navegador"
               },
-              "newBrowserTabSplitRight": "Nova guia do navegador na divisão direita",
-              "newBrowserTabSplitRightDescription": "Abra uma guia do navegador em uma nova divisão à direita."
+              "newBrowserTabSplitRight": "Nova aba do navegador na divisão direita",
+              "newBrowserTabSplitRightDescription": "Abra uma aba do navegador em uma nova divisão à direita."
             }
           },
           "palette": {
@@ -22852,7 +22878,6 @@
         "48565a32bc": "Tentar Download Novamente",
         "933c6fdf5b": "Ativar e Reiniciar",
         "1339b82cee": "Download HTTP/2 Bloqueado",
-        "7274ef6e59": "Descartar dica",
         "a726967bd3": "Descartar",
         "e944c2de43": "Verificação de Atualização Bloqueada",
         "5b309b19f3": "A Atualização Não Foi Instalada",
@@ -23865,7 +23890,7 @@
           },
           "PendingNativeChatCreation": {
             "sendBlockedFailed": "Tente criar a worktree novamente para poder enviar",
-            "openingChat": "Abrindo bate-papo…"
+            "openingChat": "Abrindo chat…"
           },
           "WorktreeSetupSteps": {
             "prepare": "Preparar espaço de trabalho",
@@ -24282,6 +24307,7 @@
       "ZoomOverlay": {
         "uiZoom": "Zoom da interface",
         "editorZoom": "Zoom do editor",
+        "chatZoom": "Zoom do chat",
         "terminalZoom": "Zoom do terminal"
       },
       "issueCopy": {
@@ -24543,7 +24569,7 @@
           "windowsTerminal": "Windows Terminal",
           "notifications": "Notificações",
           "integrations": "Integrações",
-          "agentSurface": "Bate-papo ou Terminal"
+          "agentSurface": "Chat ou Terminal"
         },
         "actions": {
           "addFirstProject": "Adicione seu primeiro projeto",
@@ -24619,7 +24645,7 @@
         "terminalTipHow": "Mostrar como iniciar um agente em um terminal",
         "terminalTip": "Você pode voltar a qualquer momento em <em>Configurações → Chat e voz → Interface de chat</em>. Também pode iniciar qualquer agente em um terminal pelo menu <em>+</em>.",
         "terminalTipWeb": "Você pode voltar a qualquer momento em <em>Configurações → Checklist de introdução</em>. Também pode iniciar qualquer agente em um terminal pelo menu <em>+</em>.",
-        "terminalTipCaption": "Clique em <em>+</em> na barra de guias e escolha um agente marcado como <em>(CLI)</em>. Se a CLI de um agente de chat estiver instalada, passe o mouse sobre sua linha e clique no ícone do terminal para usar a CLI.",
+        "terminalTipCaption": "Clique em <em>+</em> na barra de abas e escolha um agente marcado como <em>(CLI)</em>. Se a CLI de um agente de chat estiver instalada, passe o mouse sobre sua linha e clique no ícone do terminal para usar a CLI.",
         "chatTip": "Quer usar o chat também? Ative-o a qualquer momento em <em>Configurações → Chat e voz → Interface de chat</em>.",
         "turnOnChat": "Ativar agora",
         "opensInTerminal": "Abre em um terminal",
@@ -25570,11 +25596,12 @@
         "startNoAnswerStep": "Verifique se ele está sobrecarregado e envie sua mensagem novamente.",
         "startNoAnswerHint": "No Linux, o serviço de usuário (systemd) pode não estar respondendo.",
         "startServiceRestarted": "O serviço em segundo plano do Topo reiniciou enquanto este chat iniciava.",
+        "startModelProviderMissing": "{{agent}} não encontra o provedor de modelos deste chat. Adicione-o de volta ao config.toml ou inicie um novo chat.",
         "startServerLog": "O log do servidor tem mais detalhes: logs/topod.trace.ndjson na pasta de dados do Topo nesse computador.",
         "mcpServerFailed": "O servidor MCP {{server}} falhou ao conectar. Reconecte-o ou remova-o.",
         "codexSystemHomeMissing": "A pasta do login do Codex CLI estava ausente quando este chat tentou iniciar. No computador que executa este chat, use um terminal com o mesmo HOME deste chat e execute `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` com a mesma instalação compatível do Codex. Quando o Codex tiver criado ~/.codex, pare esse comando e tente o chat novamente.",
         "autoPermissionUnavailable": "{{agent}} não oferece Aprovar por mim neste computador ou nesta conta. Escolha outra permissão e envie sua mensagem novamente.",
-        "conversationOpenElsewhere": "Outra janela, terminal ou chat do Codex está com esta conversa aberta. Feche-a lá e tente novamente.",
+        "conversationOpenElsewhere": "Este chat está aberto em outro app, terminal ou chat. Feche-o lá e tente novamente.",
         "sessionBackendChanged": "Este chat continua em uma nova conversa do Antigravity.",
         "sessionRestoredWithHistory": "{{agent}} não conseguiu reabrir a sessão anterior, então este chat continua em uma nova conversa que inclui as mensagens anteriores.",
         "agentSwitchUnavailable": "{{targetAgent}} não está disponível no computador que executa este chat, então este chat continua com {{agent}}. Instale {{targetAgent}} lá ou escolha outro agente.",
@@ -25868,7 +25895,7 @@
         "onDemand": "Sob demanda, não contam"
       },
       "contextMenu": {
-        "noSessionContext": "Nenhum contexto de bate-papo está disponível.",
+        "noSessionContext": "Nenhum contexto de chat está disponível.",
         "copyTopoSessionId": "Copiar ID de sessão do Topo",
         "topoSessionIdCopied": "ID de sessão do Topo copiado",
         "topoSessionIdCopyFailed": "Não foi possível copiar o ID de sessão do Topo",
@@ -25931,7 +25958,7 @@
         "waitsForLimit": "aguarda o limite",
         "pausedStopped": "parado",
         "pausedFailed": "falhou",
-        "editReturned": "Sua edição está na caixa de bate-papo.",
+        "editReturned": "Sua edição está na caixa de chat.",
         "commandsUnsupported": "Comandos não podem ser salvos em uma mensagem na fila.",
         "imageCount": "{{count}} imagens",
         "queuedCount_one": "{{count}} na fila",
@@ -26166,7 +26193,7 @@
         "ompInit": "Gerar AGENTS.md para a base de código atual",
         "opencodeInit": "Criar ou atualizar AGENTS.md",
         "opencodeInitGuided": "Configuração guiada de AGENTS.md",
-        "opencodeReview": "Revisar as alterações [commit|branch|pr]; por padrão, as não confirmadas",
+        "opencodeReview": "Revisar as alterações [commit|branch|pr]; por padrão, as não commitadas",
         "opencodeCompact": "Compactar a sessão"
       },
       "builtinSkillDescriptions": {
@@ -26253,6 +26280,8 @@
       "explicitChatWindows": "O chat deste agente ainda não está disponível no Windows. Abra-o em um terminal.",
       "fork": {
         "action": "Criar ramificação a partir desta resposta",
+        "lockedAction": "Ramificar chat",
+        "lockedHint": "Este chat está aberto em outro app, terminal ou chat. Feche-o lá ou ramifique-o.",
         "hostUnsupported": "Este host executa uma versão antiga do Topo. Atualize o Topo no host e tente novamente.",
         "pending": "Criando ramificação deste chat…",
         "checking": "Verificando se este chat pode ser ramificado…",
@@ -26666,10 +26695,10 @@
         "notConnected": "Não estava conectado",
         "pairedComputer": "Computador pareado",
         "waitingForYou": "Aguardando você",
-        "waitingOn": "Aguardando aprovação em {{computer}}"
+        "waitingForApproval": "Aguardando aprovação"
       },
       "editDeliveryNotice": "Editar",
-      "explicitChatWslAddHost": "O bate-papo não está disponível em uma pasta WSL aberta no Windows. Adicione a distribuição como um host WSL (Adicionar um projeto → Adicionar host remoto → Adicionar distribuição WSL) para conversar lá ou abra o agente em um terminal.",
+      "explicitChatWslAddHost": "O chat não está disponível em uma pasta WSL aberta no Windows. Adicione a distribuição como um host WSL (Adicionar um projeto → Adicionar host remoto → Adicionar distribuição WSL) para conversar lá ou abra o agente em um terminal.",
       "explicitChatWslMoveToHost": "O chat não está disponível em uma pasta WSL aberta pelo Windows. Execute o projeto em um host WSL para conversar lá ou abra o agente em um terminal.",
       "explicitChatWslRunAsHost": "Executar {{distro}} como host",
       "githubPeek": {
@@ -27039,6 +27068,7 @@
       "botRequest": {
         "notSentTo": "Não enviado para",
         "asked": "Pergunta para",
+        "answered": "respondeu",
         "handedTo": "Passado para",
         "paused": "{{bot}} está pausado.",
         "botsOff": "Os bots estão desativados.",
@@ -27421,9 +27451,9 @@
           "notGit": "Não é um espaço de trabalho Git. Remova o projeto do Topo.",
           "unreachable": "Não foi possível acessar {{host}}. Reconecte para excluir ou remova do Topo.",
           "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
-          "uncommittedFiles_one": "{{count}} arquivo não confirmado",
-          "uncommittedFiles_other": "{{count}} arquivos não confirmados",
-          "uncommittedFiles_many": "{{count}} arquivos não confirmados",
+          "uncommittedFiles_one": "{{count}} arquivo sem commit",
+          "uncommittedFiles_other": "{{count}} arquivos sem commit",
+          "uncommittedFiles_many": "{{count}} arquivos sem commit",
           "couldntCheck": "Não foi possível verificar alterações",
           "unreachableReconnectOnly": "Não é possível alcançar {{host}}. Reconecte para excluir.",
           "wslNotRunning": "{{distro}} não está em execução, por isso o estado do Git não foi verificado.",
@@ -27484,7 +27514,7 @@
           "unavailableDetails": "Detalhes indisponíveis",
           "none": "Nenhuma alteração não commitada",
           "noUnsaved": "Nenhum arquivo não salvo",
-          "noneLower": "sem alterações não confirmadas",
+          "noneLower": "sem alterações não commitadas",
           "checkingShort": "Verificando…"
         },
         "unsavedEdits": {
@@ -27562,7 +27592,6 @@
       "noContext": "Nenhum contexto de sessão está disponível para continuar em uma nova sessão.",
       "agentDisabled": "{{agent}} está desativado nas configurações de Agente.",
       "agentUnavailable": "{{agent}} não foi detectado neste host do espaço de trabalho.",
-      "sent": "Contexto da sessão enviado para {{agent}} em uma nova sessão.",
       "deliveryFailed": "A nova sessão do {{agent}} foi iniciada, mas o contexto não pôde ser enviado.",
       "launchFailed": "Não foi possível iniciar uma nova sessão do {{agent}}.",
       "handOffToAnotherAgent": "Passar para agente",
@@ -27575,7 +27604,10 @@
       "modeLatestStatus": "Status mais recente (recomendado)",
       "modeFullTranscript": "Transcrição completa",
       "modeFullCost": "Mais lento e consome mais do seu plano ou créditos de API.",
-      "startSessionSentence": "Iniciar sessão"
+      "startSessionSentence": "Iniciar sessão",
+      "sentShort": "Contexto enviado para {{agent}}",
+      "openWorkspaceNamed": "Abrir {{workspace}}",
+      "openWorkspace": "Abrir"
     },
     "status": {
       "bar": {
@@ -27741,7 +27773,7 @@
         "usageLimitContinueCopy": "Se o horário de redefinição for conhecido, o Topo pede ao agente que retome o trabalho nesse horário com os mesmos modelos, inclusive para os subagentes.",
         "usageLimitContinueSearchLimit": "limite de uso",
         "usageLimitContinueSearchReset": "reiniciar",
-        "usageLimitContinueToggleLabel": "Alternar a continuação dos bate-papos quando um limite de uso for redefinido",
+        "usageLimitContinueToggleLabel": "Alternar a continuação dos chats quando um limite de uso for redefinido",
         "openedPullRequestsSearchPr": "PR",
         "promptSuggestionsTitle": "Prompts sugeridos",
         "promptSuggestionsCopy": "Pressione Tab para aceitar. Cada sugestão conta como uma solicitação extra ao Claude ou Codex.",
@@ -28669,11 +28701,11 @@
         },
         "newTab": {
           "title": "Novos agentes começam aqui",
-          "body": "Clique em + para iniciar um agente, um terminal ou uma guia do navegador."
+          "body": "Clique em + para iniciar um agente, um terminal ou uma aba do navegador."
         },
         "splitChat": {
-          "body": "Pressione {terminal.splitRight} ou clique no botão dividir na parte superior do bate-papo. Cada lado recebe suas próprias guias.",
-          "bodyWithoutShortcut": "Clique no botão dividir na parte superior do bate-papo. Cada lado recebe suas próprias guias."
+          "body": "Pressione {terminal.splitRight} ou clique no botão dividir na parte superior do chat. Cada lado recebe suas próprias abas.",
+          "bodyWithoutShortcut": "Clique no botão dividir na parte superior do chat. Cada lado recebe suas próprias abas."
         },
         "split": {
           "bodyWithoutShortcut": "Clique com o botão direito no painel para opções de divisão."
@@ -29617,6 +29649,7 @@
         "ownerSilent": "O dispositivo que iniciou este login parou de responder.",
         "superseded": "Uma alteração de conta neste host interrompeu o login. Inicie novamente.",
         "noPrompt": "O comando de login do servidor não mostrou um link de login em um minuto. Atualize o Topo no servidor e tente novamente.",
+        "reauthUnsupported": "Este servidor executa uma versão antiga do Topo que não permite autenticar contas novamente a partir daqui. Atualize o Topo nesse servidor, ou remova a conta e adicione-a novamente.",
         "failed": "Falha no login. Tente novamente."
       }
     },
@@ -29723,8 +29756,19 @@
       "switch": "Trocar",
       "usageOnly": "Somente uso",
       "openBrowser": "Abrir navegador",
-      "approveAccess": "O Topo adiciona a conta após você autorizar o acesso.",
-      "googleCode": "Digite o código do Google"
+      "approveAccess": "O Topo adiciona a conta após você autorizar o acesso."
+    },
+    "googleSignIn": {
+      "title": "Entrar no Antigravity",
+      "openDetail": "Entre com o Google e depois cole o código que ele fornecer.",
+      "continue": "Continuar com Google",
+      "opening": "Abrindo o Google…",
+      "pasteTitle": "Cole seu código",
+      "pasteDetail": "O Google mostra o código depois que você entra.",
+      "verifyDetail": "O Antigravity está verificando seu código.",
+      "openAgain": "Abrir Google novamente",
+      "failedTitle": "O login não foi concluído",
+      "retry": "Tentar novamente"
     },
     "mistralVibe": {
       "title": "Mistral Vibe",
@@ -29877,11 +29921,11 @@
         "allLocalOnly": "{{changes}}, {{files}} e arquivos somente locais serão perdidos",
         "withLocalOnly": "{{what}} e arquivos somente locais serão perdidos",
         "localOnlyOnly": "Arquivos somente locais serão excluídos",
-        "uncommittedShort": "{{count}} não confirmadas",
-        "uncountedShort": "Não confirmadas",
-        "uncommittedPlusShort_one": "{{count}}+ não confirmadas",
-        "uncommittedPlusShort_other": "{{count}}+ não confirmadas",
-        "uncommittedPlusShort_many": "{{count}}+ não confirmadas",
+        "uncommittedShort": "{{count}} sem commit",
+        "uncountedShort": "Sem commit",
+        "uncommittedPlusShort_one": "{{count}}+ sem commit",
+        "uncommittedPlusShort_other": "{{count}}+ sem commit",
+        "uncommittedPlusShort_many": "{{count}}+ sem commit",
         "uncommittedPlusShort": "{{count}}+ sem commit"
       },
       "unsavedSuffix": "(não salvo)",
@@ -29893,7 +29937,7 @@
       "batchTitle": "Excluir {{count}} espaços de trabalho?",
       "allVerb": "Excluir tudo",
       "singleTitle": "Excluir {{name}}?",
-      "forceExplanation": "O Git não pôde excluir porque há alterações não confirmadas.",
+      "forceExplanation": "O Git não pôde excluir porque há alterações não commitadas.",
       "errorDetails": "Detalhes",
       "changesIncomplete": "Não foi possível verificar completamente algumas alterações.",
       "detachingChildren": "Desvinculando os filhos...",
@@ -29915,7 +29959,7 @@
         "orphanDirectory": "A pasta do espaço de trabalho permanece no disco sem registro no Git.",
         "missingRegistration": "A worktree não está mais registrada no Git."
       },
-      "uncountedDirtyDetail": "Alterações não confirmadas (lista de arquivos indisponível)",
+      "uncountedDirtyDetail": "Alterações não commitadas (lista de arquivos indisponível)",
       "grandchildPreservedShort": "Permanecerá aninhado sob o espaço de trabalho pai.",
       "notCheckedShort": "Não verificado",
       "notCheckedCount_one": "{{count}} não verificado",
@@ -30163,6 +30207,12 @@
     "attachments": {
       "updateRuntime": "Atualize o runtime remoto para alterar os links do espaço de trabalho",
       "updateRuntimeSafely": "Atualize o runtime remoto para alterar com segurança os links do espaço de trabalho"
+    },
+    "githubNumberChoice": {
+      "unchecked": "Não foi possível verificar #{{number}} em {{repos}}.",
+      "more": "mais {{count}}",
+      "pickOne": "#{{number}} existe em {{repos}}. Escolha um.",
+      "pickFound": "Escolha o resultado encontrado para usá-lo."
     },
     "activity": {
       "active": "Ativo",
@@ -30689,6 +30739,8 @@
       "tabReopenClosed": "Reabrir aba fechada",
       "tabMoveLeft": "Mover aba ativa para a esquerda",
       "tabMoveRight": "Mover aba ativa para a direita",
+      "tabFocusNextPane": "Focar o próximo painel (todos os tipos)",
+      "tabFocusPreviousPane": "Focar o painel anterior (todos os tipos)",
       "tabNextSameType": "Próxima aba (mesmo tipo)",
       "tabPreviousSameType": "Aba anterior (mesmo tipo)",
       "tabNextAllTypes": "Próxima aba (todos os tipos)",
@@ -30777,6 +30829,8 @@
       "botItemBack": "Voltar aos itens",
       "editorNavigateBack": "Navegar para trás",
       "editorNavigateForward": "Navegar para frente",
+      "chatMoveEarlier": "Mover chat para antes do painel anterior",
+      "chatMoveLater": "Mover chat para depois do próximo painel",
       "chatIncreaseEffort": "Aumentar o esforço de raciocínio",
       "chatDecreaseEffort": "Diminuir o esforço de raciocínio"
     },
@@ -31015,7 +31069,11 @@
         "hostRestarted": "O host reiniciou durante o envio do anexo.",
         "overLimit": "'{{fileName}}' tem {{fileSize}} e excede o limite de {{limit}} para anexos no chat"
       }
-    }
+    },
+    "moveLeft": "Mover chat para a esquerda",
+    "moveRight": "Mover chat para a direita",
+    "moveUp": "Mover chat para cima",
+    "moveDown": "Mover chat para baixo"
   },
   "wslRuntimeRetired": {
     "hint": "Para executar agentes no WSL, adicione o projeto no host WSL dele.",
@@ -31191,6 +31249,7 @@
         "commentFailed": "Não foi possível criar o comentário",
         "projectCreateFailed": "Falha ao criar o projeto do Linear",
         "noApiKey": "Nenhuma chave de API armazenada.",
+        "changedWhileTested": "Esta conexão do Linear mudou durante o teste.",
         "workspaceAuthExpired": "A autenticação do Linear expirou para este espaço de trabalho.",
         "projectNameRequired": "O nome do projeto é obrigatório",
         "projectIdRequired": "O ID do projeto é obrigatório",
@@ -31468,7 +31527,7 @@
       "exportIncompletePreview": "Parte do estado salvo destes projetos ainda não pode ser movida:",
       "tooLarge": "Estes projetos têm estado salvo demais para mover de uma vez. Mova menos projetos por vez.",
       "pauseFailed": "O Topo não conseguiu pausar os terminais destes projetos, então nada foi movido. Os terminais pausados reiniciam quando você os abre. Tente novamente.",
-      "terminalsStillOpen": "Nada foi movido porque estes terminais ainda estão abertos nas pastas dos projetos: {{names}}. Feche-os e tente novamente.",
+      "terminalsStillOpen": "Nada foi movido porque estes terminais abertos pertencem aos projetos ou já estiveram nas pastas deles: {{names}}. Conclua ou salve seu trabalho neles, feche-os e tente novamente.",
       "unknownTerminalsNamed": "Nada foi movido porque o Topo não consegue determinar em que pasta estão estes terminais: {{names}}. Feche-os e tente novamente.",
       "unknownTerminals": "Nada foi movido porque o Topo não consegue determinar em que pasta estão alguns terminais abertos. Feche os terminais flutuantes, de configuração e de login e tente novamente.",
       "outsideTerminalsNamed": "Nada foi movido porque o Topo não consegue determinar em que pasta estão estes terminais: {{names}}. Feche-os, ou reinicie o Topo para fechá-los, e tente novamente.",
@@ -31639,6 +31698,7 @@
         "hostUpdate": "o host precisa ser atualizado primeiro",
         "attemptsExhausted": "ela não foi concluída após várias tentativas"
       },
+      "openAtLastTry": "Na última tentativa, estes terminais abertos pertenciam aos projetos ou já tinham estado nas pastas deles: {{names}}. Conclua ou salve seu trabalho nos que ainda estiverem abertos, feche-os e tente novamente.",
       "pausedStep": {
         "exportIncomplete": "Para ver por que os projetos continuam aqui, abra Configurações e escolha “Mover projetos desta distro…” no menu do host {{distro}}.",
         "manifestTooLarge": "Feche as abas de que não precisa ou, para mover menos projetos por vez, escolha “Mover projetos desta distro…” no menu do host {{distro}} em Configurações."
@@ -32069,6 +32129,7 @@
         "autoMergeAlreadyMergeable": "Este pull request já pode ser mergeado. Use Merge em vez de merge automático.",
         "noFailedChecks": "Não há verificações com falha do GitHub Actions para executar novamente.",
         "noRerunnableChecks": "Não foram encontradas verificações para executar novamente.",
+        "checksHeadChanged": "O pull request foi atualizado para um commit mais recente. Revise as verificações mais recentes antes de executar novamente.",
         "stackMergeInvalidResponse": "O GitHub retornou uma resposta inválida ao fazer merge da pilha.",
         "stackMergePending": "O GitHub ainda está fazendo merge desta pilha. Atualize para verificar o status.",
         "rateLimited": "Limite de taxa do GitHub atingido. Tente novamente em alguns minutos.",
@@ -32774,6 +32835,43 @@
         "status": "gh desconectado · {{host}}",
         "line": "O gh está desconectado ({{host}}). Execute <code>gh auth login</code> nesse computador.",
         "copy": "Copiar {{text}}"
+      },
+      "worksAs": {
+        "account": "Trabalha como @{{name}}, pelo gh em {{host}}.",
+        "app": "Trabalha como topo-bots. Execute <code>gh auth login</code> em {{host}} para que ele trabalhe como você.",
+        "appNoGh": "Trabalha como topo-bots. Precisa do gh em {{host}} para abrir pull requests.",
+        "copy": "Copiar {{text}}",
+        "thisComputer": "este computador",
+        "connected": "Trabalha como @{{name}}.",
+        "stoppedStatus": "O login parou de funcionar",
+        "stopped": "O login de @{{name}} parou de funcionar. {{bot}} não trabalha no GitHub até que ele seja reconectado.",
+        "stoppedConnect": "O login de @{{name}} parou de funcionar. {{bot}} não trabalha no GitHub até que ele seja reconectado. <action>Conectar novamente</action>",
+        "appTeam": "Trabalha como topo-bots.",
+        "appConnect": "Trabalha como topo-bots. <action>Conectar uma conta</action>",
+        "none": "{{bot}} ainda não pode trabalhar no GitHub em {{host}}."
+      },
+      "connectAccount": {
+        "title": "Conectar uma conta do GitHub",
+        "note": "Entre no GitHub com a conta que {{bot}} deve usar e digite este código. Qualquer navegador serve.",
+        "starting": "Obtendo um código…",
+        "expired": "O código expirou.",
+        "denied": "O login foi cancelado no GitHub.",
+        "failed": "Não foi possível acessar o GitHub.",
+        "notSaved": "O Topo não conseguiu salvar a conta.",
+        "open": "Abrir o GitHub",
+        "newCode": "Obter um novo código",
+        "copyCode": "Copiar código",
+        "copyLink": "Copiar link",
+        "waiting": "Aguardando o GitHub…",
+        "useTitle": "Conectado como @{{login}}",
+        "useNote": "Usar esta conta para {{bot}}?",
+        "someoneElse": "Entrar com outra conta",
+        "use": "Usar @{{login}}",
+        "menu": "Trabalhar com outra conta…",
+        "disconnectMenu": "Desconectar @{{login}}…",
+        "disconnectTitle": "Desconectar @{{login}}?",
+        "disconnectNote": "{{bot}} não trabalhará mais no GitHub como @{{login}}.",
+        "disconnect": "Desconectar"
       }
     },
     "upcoming": {
@@ -33695,6 +33793,7 @@
     },
     "row": {
       "runsOn": "Em execução em {{host}}",
+      "noLongerShared": "Não está mais compartilhado",
       "disconnected": "Desconectado",
       "hostFull": "Limite de conexões atingido",
       "idle": "Inativo",
@@ -34266,7 +34365,13 @@
       "reachTelegram": "Publicar no Telegram como {{name}}",
       "reachLark": "Publicar no Feishu / Lark como {{name}}",
       "reachChatApp": "Publicar neste app de chat como {{name}}",
-      "reachTeams": "Publicar no Microsoft Teams como {{name}}"
+      "reachTeams": "Publicar no Microsoft Teams como {{name}}",
+      "controlBriefOwnName": "Eles podem fazer {{name}} trabalhar no {{service}}, com o próprio nome dele.",
+      "controlBriefIfAddedOwnName": "Qualquer pessoa que você adicionar pode fazer {{name}} trabalhar no {{service}}, com o próprio nome dele.",
+      "reachOwnName": "Trabalhar no {{service}} como {{name}}",
+      "controlBriefAsApp": "Eles podem fazer {{name}} trabalhar no GitHub como {{account}}.",
+      "controlBriefIfAddedAsApp": "Qualquer pessoa que você adicionar pode fazer {{name}} trabalhar no GitHub como {{account}}.",
+      "reachGitHubAs": "Comentar, revisar e fazer push no GitHub como {{account}}"
     },
     "automations": {
       "failed": "Falhou",
@@ -34976,6 +35081,8 @@
       "openFileFailed": "Não foi possível abrir a pasta de {{name}}.",
       "accountChecking": "Verificando…",
       "noHome": "Não é possível abrir a alma e a memória de {{name}} aqui. Elas ficam na pasta dele, em {{path}}.",
+      "noHomeShared": "Não é possível abrir a alma e a memória de {{name}} aqui.",
+      "notYours": "Você não pode alterar as configurações de {{name}}.",
       "unreadOffline": "{{file}} abre quando {{host}} voltar.",
       "topoAccount": "Conta Topo",
       "tidyUpShort": {
@@ -35136,6 +35243,7 @@
         "ownChats": "Você tem suas próprias conversas no computador de {{owner}}, usando as contas de {{owner}}.",
         "ownWorkspace": "Você tem suas próprias conversas, terminais e abas do navegador no computador de {{owner}}, usando as contas de {{owner}}.",
         "everyoneSeesChats": "Todos com acesso veem todas as conversas de {{name}}.",
+        "membersSeeOwnChats": "Quem pode alterar {{name}} vê todas as conversas. As outras pessoas veem só as próprias.",
         "pausesThere": "Ele pausa enquanto esse computador está desligado."
       },
       "shareBot": "Compartilhar bot…",
@@ -35452,10 +35560,11 @@
       "deleteWorkerRunning": "Um worker que ele não iniciou ainda está em execução na pasta dele. Pare-o e depois exclua o bot.",
       "deleteSharedWorkspace": "Outro bot usa o espaço de trabalho deste bot, então ele não pode ser excluído.",
       "deleteTrashFailed": "Não foi possível mover os arquivos dele para a Lixeira, então nada foi excluído.",
-      "deleteRecycleBinFailed": "Não foi possível mover os arquivos dele para a Lixeira, então nada foi excluído.",
+      "deleteRecycleBinFailed": "Talvez um programa ainda esteja com um dos arquivos dele aberto, então nada foi excluído. Feche-o e tente novamente.",
       "deleteUnfinished": "Não foi possível excluir um dos chats deste bot. Exclua o bot de novo para concluir."
     },
     "google": {
+      "cleanupUnconfirmed": "O bot foi excluído. Alguns dados de configuração do Google ainda podem estar salvos no host.",
       "bot": {
         "account": "Conta",
         "settingUp": "Configurando",
@@ -35785,6 +35894,14 @@
         "title": "Sair de {{workspace}}?",
         "one": "{{bots}} responde lá agora. Ele para até você entrar neste workspace de novo.",
         "many": "{{bots}} respondem lá agora. Eles param até você entrar neste workspace de novo."
+      },
+      "worksAs": {
+        "account": "Trabalha como {{name}}, seu login do Linear neste computador.",
+        "accountOnHost": "Trabalha como {{name}}, seu login do Linear em {{host}}.",
+        "stopped": "O login de {{name}} parou de funcionar. {{bot}} não trabalha no Linear até que ele seja reconectado.",
+        "bot": "Trabalha como {{bot}} (via Topo).",
+        "stoppedConnect": "O login de {{name}} parou de funcionar. {{bot}} não trabalha no Linear até que ele seja reconectado. <action>Conectar novamente</action>",
+        "botSignIn": "Trabalha como {{bot}} (via Topo). <action>Entre no Linear</action> para que ele trabalhe como você."
       }
     },
     "whoCanAsk": {
@@ -35951,6 +36068,7 @@
       "reconnecting": "Reconectando…",
       "credentialsUnreadable": "Não foi possível ler as credenciais",
       "credentialsUnreadableOwner": "Não foi possível ler as credenciais salvas em {{host}}. O proprietário precisa configurar novamente nesse computador.",
+      "ownerConnects": "Só o proprietário deste bot pode conectar este app.",
       "failedToStart": "Falha ao iniciar"
     },
     "lookSteps": {
@@ -36134,7 +36252,8 @@
         "stillTeam": "{{firstName}} pode receber {{agent}} de novo pela equipe.",
         "title": "Remover o acesso de {{name}}?",
         "body": "{{firstName}} perde o acesso a {{agent}} e seus dispositivos são desconectados dele. O espaço de trabalho dessa pessoa no seu computador é fechado, incluindo seus terminais, e as automações criadas para ela são pausadas. Os chats dela permanecem.",
-        "confirm": "Remover acesso"
+        "confirm": "Remover acesso",
+        "bodyOf": "{{firstName}} perde o acesso a {{agent}} e seus dispositivos são desconectados dele. O espaço de trabalho dessa pessoa no computador de {{owner}} é fechado, incluindo seus terminais, e as automações criadas para ela são pausadas. Os chats dela permanecem."
       },
       "addPlaceholderTopo": "E-mail ou conta do Topo",
       "namesAnd": " e ",
@@ -36149,19 +36268,49 @@
         "titleOne": "Dar acesso a {{name}} no seu computador para {{person}}?",
         "titleMany": "Dar acesso a {{name}} no seu computador para {{count}} pessoas?",
         "confirm": "Dar acesso",
-        "warning": "Elas terão o mesmo acesso que você tem neste computador."
+        "warning": "Elas terão o mesmo acesso que você tem neste computador.",
+        "titleAdmin": "Tornar {{person}} administrador de {{name}}?",
+        "confirmAdmin": "Tornar administrador",
+        "memberFiles": "Pedir a {{name}}, que pode executar comandos e alterar seus arquivos",
+        "memberAccounts": "Receber respostas feitas com suas contas, como GitHub e Google",
+        "memberChats": "Ver apenas as próprias conversas",
+        "memberWarning": "O acesso a {{name}} será como membro. Compartilhe apenas com pessoas a quem você confiaria este computador.",
+        "memberChatsShared": "Ver as próprias conversas e as compartilhadas com a pessoa",
+        "titleOneOf": "Dar acesso a {{name}} para {{person}}?",
+        "titleManyOf": "Dar acesso a {{name}} para {{count}} pessoas?",
+        "memberFilesOf": "Pedir a {{name}}, que pode executar comandos e alterar os arquivos de {{owner}}",
+        "memberAccountsOf": "Receber respostas feitas com as contas de {{owner}}, como GitHub e Google",
+        "memberWarningOf": "O acesso a {{name}} será como membro. Compartilhe apenas com pessoas a quem você confiaria o computador de {{owner}}."
       },
       "teammate": "Colega de equipe",
       "everyone": {
+        "offTitle": "Desativar o acesso de todos da equipe {{team}}?",
+        "offTitleUnnamed": "Desativar o acesso de todos da sua equipe?",
+        "offBody": "Eles perdem o acesso a {{agent}}. Os espaços de trabalho deles no seu computador são fechados, e as automações criadas para eles são pausadas. Os chats deles permanecem. As pessoas que você adicionou manualmente mantêm o acesso.",
+        "offConfirm": "Desativar",
         "title": "Todos da equipe",
         "tooMany": "{{team}} tem pessoas demais. Um bot pode ser compartilhado com até {{max}}.",
         "paused": "Em pausa, porque o Topo não consegue verificar agora quem está em {{team}}.",
         "unreadable": "O Topo não consegue ler agora quem tem {{agent}} pela equipe.",
         "leftOutOne": "1 pessoa de {{team}} ainda não tem {{agent}}. Um bot pode ser compartilhado com até {{max}}.",
         "leftOutMany": "{{people}} pessoas de {{team}} ainda não têm {{agent}}. Um bot pode ser compartilhado com até {{max}}.",
-        "what": "Os membros de {{team}} podem usar {{agent}}. Os administradores também podem alterá-lo e usar {{host}}."
+        "what": "Os membros de {{team}} podem usar {{agent}}. Os administradores também podem alterá-lo e usar {{host}}.",
+        "titleIn": "Todos em {{team}}",
+        "whoOne": "1 pessoa e quem entrar depois",
+        "whoMany": "{{count}} pessoas e quem entrar depois"
       },
-      "member": "Membro"
+      "member": "Membro",
+      "level": {
+        "memberLine": "Conversas próprias com {{agent}}.",
+        "adminLine": "Altera {{agent}} e vê todas as conversas.",
+        "none": "Sem acesso",
+        "admin": "Administrador",
+        "memberLineShared": "Conversas próprias com {{agent}} e as compartilhadas com a pessoa."
+      },
+      "accessWarningLevels": "{{name}} sempre usa seu plano, seus arquivos e suas contas.",
+      "addedBy": "Adição de {{name}}",
+      "theOwner": "quem é proprietário",
+      "accessWarningOf": "{{name}} sempre usa o plano, os arquivos e as contas de {{owner}}."
     },
     "sharingPage": {
       "teammates": "Colegas",
@@ -36296,7 +36445,8 @@
       "tab": "Pessoas",
       "search": "Buscar pessoas",
       "youOwner": "Você · proprietário",
-      "viewTabs": "Ver abas",
+      "lastChat": "Último chat {{when}}",
+      "notOpened": "Ainda não abriu {{name}}",
       "removeAccess": "Remover acesso…",
       "noMatch": "Ninguém corresponde.",
       "newSinceLooked": "Novidades desde a última vez que você viu",
@@ -36305,7 +36455,11 @@
       "viewing": "Visualizando o espaço de trabalho de {{name}}",
       "back": "Voltar",
       "backTip": "Voltar (Esc)",
-      "title": "Pessoas"
+      "title": "Pessoas",
+      "workspaceFailed": "Não foi possível carregar o espaço de trabalho de {{name}}. Volte e abra-o novamente.",
+      "workspaceLoading": "Carregando o espaço de trabalho de {{name}}…",
+      "workspaceNoHome": "{{name}} ainda não tem um Home Chat. Ele começa quando essa pessoa abre {{bot}}.",
+      "workspaceNoTabs": "{{name}} não tem abas abertas."
     },
     "offline": "Offline",
     "telegram": {
@@ -36423,11 +36577,9 @@
         "copyAdminLink": "Copiar link de aprovação de administrador",
         "checkAgain": "Verificar novamente",
         "useQrInstead": "Usar código QR em vez disso",
-        "step1Title": "Escolha Feishu ou Lark",
         "step2Title": "Escaneie o código QR no {{service}}",
         "manualShort": "Configurar manualmente",
         "openInBrowser": "Abrir no navegador",
-        "showQr": "Mostrar código QR",
         "tryIt": "Experimente no {{service}}",
         "tryItDm": "Envie uma mensagem direta para {{name}}",
         "tryItGroup": "ou mencione em qualquer grupo em que {{name}} esteja",
@@ -36462,38 +36614,30 @@
       },
       "manual": {
         "devConsole": "Abrir Console de Desenvolvedor do {{service}}",
-        "step1Tail": "e clique em <strong>Create Custom App</strong> com o nome <strong>{{name}}</strong>, ou use um app existente.",
-        "step2": "Em <strong>Add Features</strong>, ative <strong>Bot</strong>. Em <strong>Permissions & Scopes</strong>, importe em lote este JSON de permissões:",
-        "copyPermissions": "Copiar JSON de permissões",
-        "step3": "Em <strong>Credentials & Basic Info</strong>, cole <strong>App ID</strong> e <strong>App Secret</strong> abaixo e clique em <strong>Conectar</strong>.",
-        "back": "Voltar",
         "appId": "App ID",
         "appSecret": "App Secret",
         "secretPlaceholder": "Cole o App Secret",
-        "storageNote": "Armazenado em {{host}}. Nunca enviado ao Topo Cloud. Após conectar, o Topo mostra as etapas restantes no console.",
         "connect": "Conectar",
         "copyPairingCode": "Copiar mensagem de pareamento",
         "appIdPlaceholder": "cli_…",
         "pairingPrompt": "Envie esta mensagem em uma mensagem direta para {{name}} no {{service}} para que o Topo saiba que o app pertence a você.",
         "updateStorageNote": "Armazenado em {{host}}. Nunca enviado ao Topo Cloud.",
         "saveAndReconnect": "Salvar e reconectar",
-        "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> e cole o novo <strong>App Secret</strong> abaixo. Para usar outro app, remova este conector e configure-o novamente."
+        "updateSecretTail": "→ <strong>Credentials & Basic Info</strong> e cole o novo <strong>App Secret</strong> abaixo. Para usar outro app, remova este conector e configure-o novamente.",
+        "serverLabel": "Endereço do {{service}} (opcional)",
+        "serverHint": "Para {{service}} auto-hospedado: o endereço do Developer Console. Deixe vazio para {{site}}.",
+        "serverUnreachable": "Nenhum servidor {{service}} respondeu em {{address}}. Verifique o endereço e sua rede.",
+        "serverCertificate": "O certificado de {{address}} não é confiável em {{host}}. Instale o certificado da sua empresa lá e tente novamente.",
+        "serverNeedsUpdate": "{{service}} auto-hospedado precisa de um Topo mais recente. Atualize o Topo em {{host}}.",
+        "serverOf": "Endereço do {{service}}: {{address}}"
       },
       "manualFinish": {
         "title": "Concluir no {{service}}",
         "connectedLine": "Conectado · conexão persistente ativa",
-        "step1": "<strong>Events & Callbacks → Event configuration:</strong> defina o modo de assinatura como <strong>Receive events through persistent connection</strong>, depois clique em <strong>Verify</strong> e <strong>Save</strong>.",
-        "step2": "<strong>Add Events:</strong> adicione o evento de mensagem",
-        "copyMessageEvent": "Copiar im.message.receive_v1",
-        "step2Hint": "Aba Messenger → “Message received”, ou pesquise pelo nome.",
-        "step3": "<strong>Callback configuration:</strong> escolha conexão persistente, clique em <strong>Save</strong> e adicione",
-        "copyCallbackEvent": "Copiar card.action.trigger",
-        "step4": "<strong>Version Management & Release:</strong> crie uma versão e publique.",
-        "step5": "<strong>Envie uma mensagem direta para {{name}} no {{service}}</strong> para testar.",
-        "step5Pairing": "<strong>Envie uma mensagem direta para {{name}} no {{service}}</strong> com este código para verificar e vincular sua conta.",
         "waiting": "Aguardando sua primeira mensagem…",
         "openConsole": "Abrir Console do {{service}}",
-        "newCodeSoon": "Um novo código aparecerá aqui em breve."
+        "newCodeSoon": "Um novo código aparecerá aqui em breve.",
+        "socketWaitingLine": "Chaves aceitas · aguardando a conexão ao vivo com {{address}}"
       },
       "region": {
         "feishu": "Feishu (中国大陆)",
@@ -36567,6 +36711,27 @@
         "planLimitReached": "Limite do plano do {{service}} atingido",
         "planLimitDetail": "O plano do {{service}} da sua empresa não tem mais uso de apps disponível neste mês.",
         "openAdmin": "Abrir a administração do {{service}}"
+      },
+      "steps": {
+        "createTitle": "Crie o app",
+        "openConsole": "Abrir console",
+        "create": "Escolha <strong>Create Custom App</strong> e depois adicione <strong>Bot</strong> em <strong>Add Features</strong>.",
+        "permissionsTitle": "Adicione as permissões",
+        "copyPermissions": "Copiar permissões",
+        "permissions": "Em <strong>Permissions & Scopes</strong>, cole em <strong>Batch import/export scopes</strong>.",
+        "keysTitle": "Cole as chaves",
+        "keys": "Estão em <strong>Credentials & Basic Info</strong>. Elas ficam em {{host}}.",
+        "eventsTitle": "Receba mensagens",
+        "copyEvent": "Copiar evento",
+        "events": "Em <strong>Events & Callbacks</strong>, escolha <strong>Receive events through persistent connection</strong>, depois <strong>Verify</strong> e <strong>Save</strong>. Em <strong>Add Events</strong>, procure <strong>{{event}}</strong>.",
+        "callbackTitle": "Ative os botões",
+        "copyCallback": "Copiar callback",
+        "callback": "Em <strong>Callback configuration</strong>, escolha a conexão persistente e <strong>Save</strong>. Depois adicione <strong>{{callback}}</strong>.",
+        "publishTitle": "Publique o app",
+        "publish": "Em <strong>Version Management & Release</strong>, crie uma versão e publique-a.",
+        "testTitle": "Envie uma mensagem para {{name}}",
+        "pairTitle": "Envie esta mensagem para {{name}} no {{service}}",
+        "copyMessage": "Copiar mensagem"
       }
     },
     "windowMenu": {
@@ -36948,7 +37113,8 @@
         "title": "Atualizar {{name}} no Teams",
         "how": "O Teams ainda mostra o nome antigo. Seu administrador do Teams o atualiza com este arquivo.",
         "message": "Atualize o assistente {{name}} no centro de administração do Teams: abra-o em Gerenciar aplicativos, escolha Carregar arquivo e selecione o arquivo anexado.",
-        "addAgain": "Depois da atualização, remova {{name}} de cada equipe e adicione de novo. Caso contrário, ele pode deixar de ver mensagens anteriores nas conversas."
+        "addAgain": "Depois da atualização, remova {{name}} de cada equipe e adicione de novo. Caso contrário, ele pode deixar de ver mensagens anteriores nas conversas.",
+        "files": "Para enviar arquivos a {{name}} em uma mensagem direta, primeiro um administrador o atualiza no Teams e depois cada pessoa clica em “Atualizar agora” no chat com ele."
       },
       "unreadable": {
         "team": "{{name}} não consegue ler mensagens anteriores em {{team}}. Um proprietário da equipe pode resolver: remover {{name}} da equipe e adicionar de novo.",
@@ -36964,7 +37130,8 @@
     "member": {
       "askAdmin": "Só um administrador pode fazer isso. Peça a {{names}}.",
       "adminOnly": "Só um administrador pode fazer isso.",
-      "teamPaused": "O computador deste agente não consegue verificar sua equipe no momento. Você poderá usar o agente novamente quando ele conseguir."
+      "teamPaused": "O computador deste agente não consegue verificar sua equipe no momento. Você poderá usar o agente novamente quando ele conseguir.",
+      "teamOwnerLeft": "{{owner}} não está mais em {{team}}, por isso você não pode usar {{bot}} no momento."
     },
     "delete": {
       "chats": "Isto exclui para sempre {{name}} e todos os chats dele.",
@@ -36979,6 +37146,54 @@
       "agentCopies_other": "{{agents}} mantêm as próprias cópias dos chats.",
       "agentCopies_many": "{{agents}} mantêm as próprias cópias dos chats.",
       "copiesLeft": "Alguns chats ainda podem estar em {{agents}}."
+    },
+    "wish": {
+      "you": "você",
+      "about": "{{what}}, a pedido de {{name}}",
+      "working": "{{name}} está trabalhando nisso",
+      "saving": "O Topo ainda não sabe se isso foi salvo",
+      "approvedBy": "Aprovado por {{name}}",
+      "declinedBy": "Recusado por {{name}}",
+      "both": "Ambos, {{bot}} combina os dois",
+      "unchangedLines": "Mostrar {{count}} linhas inalteradas",
+      "soul": "Alma",
+      "memory": "Memória",
+      "listConflict": "Conflito em {{file}}: {{title}}",
+      "list": "{{file}}: {{title}}",
+      "askSeveral": "Fazer esta alteração?",
+      "askChange": "Alterar esta linha?",
+      "askRemember": "Lembrar disso?",
+      "askForget": "Esquecer isso?",
+      "askAdd": "Adicionar esta linha?",
+      "askRemove": "Remover esta linha?",
+      "somebody": "alguém",
+      "approve": "Aprovar",
+      "decline": "Recusar",
+      "wantedBy": "Solicitado por {{name}}",
+      "there": "Isto já está salvo.",
+      "close": "Fechar",
+      "unread": "Não é possível ler {{file}} agora.",
+      "lineGone": "Esta linha foi alterada ou removida desde então.",
+      "askGone": "O que deve acontecer?",
+      "todayFor": "{{file}} hoje, aprovado para {{name}}",
+      "conflict": "A sugestão de {{name}} entra em conflito com a alteração mais recente de {{other}}.",
+      "original": "Linha original",
+      "askConflict": "Qual deve ficar?",
+      "theirs": "Versão de {{name}}",
+      "wordsGo": "O trecho “{{words}}” de {{name}} será removido.",
+      "today": "Linha de hoje",
+      "declines": "O pedido de {{name}} é recusado."
+    },
+    "chatShare": {
+      "sharedWithEveryone": "Compartilhado com todos que têm {{name}}",
+      "everyone": "Todos que têm {{name}}",
+      "note": "Eles podem ler tudo e escrever no chat.",
+      "share": "Compartilhar chat",
+      "failed": "Não foi possível alterar com quem este chat é compartilhado",
+      "ended": "“{{title}}” não é mais compartilhado com você."
+    },
+    "sharedAgents": {
+      "removeEnded": "Remover {{bot}}"
     }
   },
   "speechModelUpdate": {
@@ -37056,8 +37271,8 @@
       "why": "{{name}} está em uma unidade do Windows, mas é executado em {{distro}}. O Topo vai encerrar esse suporte, então execute-o no Windows (recomendado). Os agentes podem precisar que você entre novamente no Windows.",
       "whyMixed": "O Topo já executa o Git para {{name}} no Windows, mas inicia seus agentes e terminais em {{distro}}. O Topo está encerrando o suporte a essa combinação. Execute-os também no Windows (recomendado) ou clone o projeto em {{distro}} para mantê-los lá. Talvez seja preciso entrar novamente nas suas contas de agentes no Windows.",
       "ownTerminal": "Você ainda pode abrir um terminal de {{distro}} por conta própria.",
-      "cloneOffer": "Para continuar trabalhando em {{distro}}, clone o repositório nela. Alterações não confirmadas não são copiadas.",
-      "cloneLater": "Para continuar trabalhando em {{distro}}, adicione-a como host WSL nas Configurações e clone o repositório lá. Alterações não confirmadas não são copiadas.",
+      "cloneOffer": "Para continuar trabalhando em {{distro}}, clone o repositório nela. Alterações não commitadas não são copiadas.",
+      "cloneLater": "Para continuar trabalhando em {{distro}}, adicione-a como host WSL nas Configurações e clone o repositório lá. Alterações não commitadas não são copiadas.",
       "review": "Novos terminais e agentes em {{name}} iniciam no Windows. Abas e espaços de trabalho permanecem, mas chats iniciados no WSL não podem ser retomados no Windows.",
       "runOnWindows": "Executar no Windows",
       "clone": "Clonar em {{distro}}",
@@ -37315,7 +37530,16 @@
     "unconfirmed": "Não confirmado",
     "loading": "Carregando…",
     "choose": "Escolher…",
-    "automaticHelp": "Atualizar CLIs compatíveis entre sessões",
+    "automaticHelp": "Atualiza as CLIs compatíveis. Atualize as outras manualmente.",
+    "automaticDefaultHelp": "Atualiza o Claude Code. Selecione novamente para adicionar mais.",
+    "autoHelpLabel": "Sobre as atualizações automáticas das CLIs de agentes",
+    "autoHelpTitle": "O que a “Atualização automática” abrange",
+    "autoHelpScope": "É executada entre sessões no macOS e no Linux, inclusive em servidores pareados.",
+    "autoHelpDefaultLabel": "Por padrão",
+    "autoHelpDefaultBody": "Instalações nativas do Claude Code.",
+    "autoHelpExplicitLabel": "Depois de selecionar “Atualização automática”",
+    "autoHelpExplicitBody": "Também inclui instalações verificadas do OpenCode 2, pacotes de app do Claude Code no macOS, bem como o Codex instalado com npm em ~/.local em Macs com Apple Silicon.",
+    "autoHelpManualNote": "Outras CLIs, outras instalações por gerenciador de pacotes e instalações no Windows são atualizadas manualmente.",
     "automaticOnceChosen": "Selecione “{{mode}}” novamente em Configurações para atualizar automaticamente: {{clis}}",
     "veto": "Atualização automática indisponível em {{host}}",
     "saved": "Salvo",
@@ -37520,6 +37744,12 @@
       "workerOwed": "Uma orquestração ainda aguarda este chat",
       "home": "O Home Chat de um agente gerenciado não pode ser excluído"
     }
+  },
+  "pluginPages": {
+    "toolbar": "Páginas de plugins",
+    "more": "Mais páginas de plugins",
+    "moveOutOfMore": "Mover para fora de “Mais”",
+    "description": "Página do plugin {{name}}"
   },
   "activityBar": {
     "moveUp": "Mover para cima",
@@ -38366,6 +38596,9 @@
     "alwaysStartNew": "Sempre começar em um novo espaço de trabalho?",
     "alwaysStartLast": "Sempre começar no último espaço de trabalho?",
     "moreProjects": "+{{count}} mais",
+    "pinnedProjects": "Fixados",
+    "pinProject": "Fixar projeto",
+    "unpinProject": "Desafixar projeto",
     "recentPlaces": "Recentes",
     "hostNeedsProject": "Precisa de um projeto",
     "hostChanged": "Este host mudou. Escolha um host novamente antes de enviar.",
@@ -38419,25 +38652,45 @@
     "alreadyOpen": "Este arquivo já está aberto nesse espaço de trabalho.",
     "failed": "Não foi possível mover a aba para esse espaço de trabalho.",
     "otherHost": "As abas só podem ser movidas entre espaços de trabalho do mesmo host.",
-    "menuItem": "Mover para Espaço de Trabalho…",
-    "title": "Mover Aba para Espaço de Trabalho",
-    "description": "Escolha um espaço de trabalho do mesmo host."
+    "menuItem": "Mover para Espaço de Trabalho"
   },
   "pullRequestSidebar": {
     "changes": "Alterações",
     "checksPassed": "Aprovadas: {{count}}",
     "couldNotLoadChanges": "Não foi possível carregar os arquivos alterados",
     "couldNotLoadChecks": "Não foi possível carregar as verificações",
+    "hiddenLines_one": "{{lines}} linha oculta",
+    "hiddenLines_other": "{{lines}} linhas ocultas",
+    "hiddenLines_many": "{{lines}} linhas ocultas",
     "loadingChangedFiles": "Carregando arquivos alterados",
     "loadingChecks": "Carregando verificações",
     "noChangedFiles": "Nenhum arquivo alterado",
     "noChecksYet": "Nenhuma verificação ainda",
+    "noTextChanges": "Nenhuma alteração de texto",
     "openOnProvider": "Abrir no {{provider}}",
+    "renamedOnly": "Renomeado sem alterações de conteúdo",
     "retry": "Tentar novamente",
     "statusChangeFailed": "Não foi possível alterar o status",
     "statusRefreshFailed": "Não foi possível atualizar o status",
     "writePermissionDenied": "Você não tem permissão para alterar este {{review}}.",
     "writeUnreachable": "Não é possível acessar {{host}}.",
-    "writeFailureDetails": "Detalhes"
+    "writeFailureDetails": "Detalhes",
+    "branchNotCheckedOut": "O checkout desta branch não foi feito aqui.",
+    "convertToDraft": "Converter em rascunho",
+    "fixChecks": "Corrigir verificações",
+    "inMergeQueue": "Na fila de merge",
+    "leaveQueue": "Sair da fila",
+    "moreConflictingFiles": "+{{count}} mais",
+    "queued": "Na fila",
+    "readyForReview": "Pronto para revisão",
+    "resolveComments": "Resolver comentários",
+    "resolveConflicts": "Resolver conflitos",
+    "copyLink": "Copiar link",
+    "copyLinkFailed": "Não foi possível copiar o link",
+    "editTitle": "Editar título",
+    "linkCopied": "Link copiado",
+    "notLinked": "Este {{review}} não está vinculado a este espaço de trabalho.",
+    "openedAt": "Aberto em {{date}}",
+    "refreshing": "Atualizando…"
   }
 }

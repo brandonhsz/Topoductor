@@ -33,6 +33,7 @@ import { useHomeTabComputer } from './MobileHomeTabComputer'
 import { useHomeTabHost } from './home-tab-host'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { HostUpdateNotice } from '../../host-update-notice/HostUpdateNotice'
+import { MobileAgentHostContext, mobileAgentHostKey } from '../../agents/mobile-agent-host-context'
 
 const RECENT_RUN_LIMIT = 5
 const UPDATE_OPTIONS = { failWhenDisconnected: true }
@@ -191,45 +192,48 @@ function HostAutomations(props: {
     )
   }
   const runs = history.runs.slice(0, RECENT_RUN_LIMIT)
+  const agentHost = mobileAgentHostKey(props.host.id)
   return (
-    <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
-      <MobileHomeSectionHeading
-        title={t('home.automationsTab.scheduled', 'Scheduled')}
-        count={catalog.rows.length}
-        first={false}
-      />
-      <View style={list.group}>
-        {catalog.rows.map((row, index) => (
-          <Fragment key={row.automation.id}>
-            {index > 0 ? <View style={[list.separator, list.fullSeparator]} /> : null}
-            <MobileHomeAutomationRow
-              row={row}
-              project={projectName(row.automation)}
-              enabled={enabled.valueOf(row)}
-              disabled={!catalog.connected || catalog.busy}
-              onToggle={enabled.toggle}
-              onOpen={props.onOpen}
+    <MobileAgentHostContext.Provider value={agentHost}>
+      <Animated.View entering={reducedMotion ? undefined : FadeIn.duration(180)}>
+        <MobileHomeSectionHeading
+          title={t('home.automationsTab.scheduled', 'Scheduled')}
+          count={catalog.rows.length}
+          first={false}
+        />
+        <View style={list.group}>
+          {catalog.rows.map((row, index) => (
+            <Fragment key={row.automation.id}>
+              {index > 0 ? <View style={[list.separator, list.fullSeparator]} /> : null}
+              <MobileHomeAutomationRow
+                row={row}
+                project={projectName(row.automation)}
+                enabled={enabled.valueOf(row)}
+                disabled={!catalog.connected || catalog.busy}
+                onToggle={enabled.toggle}
+                onOpen={props.onOpen}
+              />
+            </Fragment>
+          ))}
+        </View>
+        {runs.length > 0 ? (
+          <>
+            <MobileHomeSectionHeading
+              title={t('automations.mobile.recentRuns', 'Recent runs')}
+              first={false}
             />
-          </Fragment>
-        ))}
-      </View>
-      {runs.length > 0 ? (
-        <>
-          <MobileHomeSectionHeading
-            title={t('automations.mobile.recentRuns', 'Recent runs')}
-            first={false}
-          />
-          <View style={list.group}>
-            {runs.map((run, index) => (
-              <Fragment key={run.id}>
-                {index > 0 ? <View style={list.separator} /> : null}
-                <MobileHomeAutomationRunRow run={run} now={now} onOpen={props.onOpen} />
-              </Fragment>
-            ))}
-          </View>
-        </>
-      ) : null}
-    </Animated.View>
+            <View style={list.group}>
+              {runs.map((run, index) => (
+                <Fragment key={run.id}>
+                  {index > 0 ? <View style={list.separator} /> : null}
+                  <MobileHomeAutomationRunRow run={run} now={now} onOpen={props.onOpen} />
+                </Fragment>
+              ))}
+            </View>
+          </>
+        ) : null}
+      </Animated.View>
+    </MobileAgentHostContext.Provider>
   )
 }
 

@@ -1,4 +1,5 @@
 // This host's link to the Topo Cloud connector, as whichever Topo account it is signed in to.
+import { topoCloudNeedsSignIn } from '#shared/bots/hosts/host-topo-sign-in'
 import { listsTeams } from '#shared/connector-cloud-features'
 import { connectorOutboundBody } from './connector-item-links'
 import { previewTriggerOmissions } from './connector-trigger-preview'
@@ -360,6 +361,13 @@ export class ConnectorCloud {
 
   /** What the cloud's last hello answer listed; null until one arrives or while no client runs. */
   readonly cloudFeatures = (): ReadonlySet<string> | null => this.client?.cloudFeatures ?? null
+
+  /** Whether the cloud hasn't answered yet and still can: not once it stopped this client for good. */
+  readonly awaitsFirstAnswer = (): boolean =>
+    this.cloudFeatures() === null &&
+    this.clientStop === null &&
+    !this.isIdle() &&
+    !topoCloudNeedsSignIn(this.status())
 
   /** Asks the cloud now what it offers, rather than at the next hello; false when it couldn't be asked. */
   readonly refreshCloudFeatures = async (): Promise<boolean> =>

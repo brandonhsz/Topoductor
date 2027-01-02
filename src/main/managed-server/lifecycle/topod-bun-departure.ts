@@ -28,7 +28,7 @@ import {
 } from '../install/topod-remote-process-control'
 import { stopNeverReadyTopodSlot } from '../activation/topod-interrupted-start'
 import { findHungUnpublishedServer } from './topod-never-published-server'
-import { preflightInstalledTopod } from '../install/topod-remote-preflight'
+import { preflightInstalledTopod } from '../install/launch/topod-remote-preflight'
 
 const SILENT_FOR_MS = 2 * 60_000
 // The readiness wait of a launch: a slow host may still be starting it.

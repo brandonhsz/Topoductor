@@ -12,6 +12,9 @@ import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { MobileSessionViewSwitch } from './MobileSessionViewSwitch'
+import { sessionChatStatusWord } from './session-connection-verdict'
+import { pickMobileNativeChatState } from './native-chat/status/mobile-native-chat-state'
+import { useMobileNativeChatLimitReached } from './native-chat/status/use-mobile-native-chat-usage-limit'
 import { MobileSessionTitleBlock, sessionTitleTabMark } from './MobileSessionTitleBlock'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
@@ -38,6 +41,36 @@ import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persist
 // The fork's header also renders the view switch, which reads the whole controller.
 export type MobileSessionHeaderController = MobileSessionGroups
 
+/** What is wrong with the open chat, in a word and as the header's line; null while nothing is. */
+function useChatState(
+  { bot, nativeChat, presentation, workspace }: MobileSessionHeaderController,
+  inChat: boolean,
+  { connectionIssue, paused }: { connectionIssue: boolean; paused: boolean }
+): { word: string; line: string } | null {
+  const t = useMobileTranslation()
+  const { nativeChatUsageLimit, nativeChatStartFailureId } = nativeChat.nativeChatController
+  const state = pickMobileNativeChatState({
+    outage: connectionIssue,
+    paused,
+    startFailed: nativeChatStartFailureId !== null,
+    limit: useMobileNativeChatLimitReached(nativeChatUsageLimit)
+  })
+  // A failed start or send changes nothing about the chat itself.
+  const word =
+    state === 'outage'
+      ? sessionChatStatusWord(presentation.connectionVerdict, presentation.presentedConnState, t)
+      : state === 'paused'
+        ? bot.botStatus?.line
+        : state === 'limit'
+          ? t('session.header.limitReached', 'Limit reached')
+          : undefined
+  if (!inChat || !word) {
+    return null
+  }
+  const place = bot.routeBot?.bot.name ?? workspace.worktreeName
+  return { word, line: place ? `${place} · ${word}` : word }
+}
+
 /** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that
  *  opens the sidebar; under it, the tab's Chat · Terminal · Changes. */
 export function MobileSessionHeader({
@@ -45,7 +78,8 @@ export function MobileSessionHeader({
   summaries,
   sidebar,
   motion,
-  connectionIssue
+  connectionIssue,
+  paused
 }: {
   controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
@@ -53,6 +87,8 @@ export function MobileSessionHeader({
   motion: SessionPageMotion
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */
   connectionIssue: boolean
+  /** The open chat is one of a paused bot's own. */
+  paused: boolean
 }) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -61,10 +97,14 @@ export function MobileSessionHeader({
   const { worktreeName } = controller.workspace
   const { setHeaderMoreActionsTarget } = controller.sheets
   const { canReturnToChat, handleBack } = controller.fileActions
-  const { showConnectionRetry, terminalSummary, statusDot, pendingTab } = controller.presentation
+  const { terminalSummary, statusDot, pendingTab } = controller.presentation
   const { routeBot, botStatus, itemsOnPhone, openBotPanel } = controller.bot
   const { activePanel } = controller.screenLayout
   const { handlePanelTap } = controller.panelRoutes
+  // A chat has the state in a word here and the way on above its message box.
+  const inChat = controller.nativeChat.showNativeChat && !pendingTab
+  const chat = useChatState(controller, inChat, { connectionIssue, paused })
+  const showConnectionRetry = controller.presentation.showConnectionRetry && !inChat
   const { terminalResume } = controller.subscriptions
   const { activeSessionTab } = controller.selection
   const { activeSessionTabId } = controller.tabState
@@ -115,7 +155,8 @@ export function MobileSessionHeader({
     : worktreeName || t('session.header.terminalTitle', 'Terminal')
   // A bot's place line says how it's doing (Paused, Working…), as its header always has.
   const place = routeBot && botStatus ? `${routeBot.bot.name} · ${botStatus.line}` : workspace
-  const tabStatus = connectionIssue ? terminalSummary : place
+  const tabStatus = chat?.line ?? (connectionIssue ? terminalSummary : place)
+  const headerDot = connectionIssue && !inChat ? statusDot : null
   const tabSubtitle =
     workerLabel === 'header'
       ? `${t('session.workerAutoClose.badge', 'Worker')} · ${tabStatus}`
@@ -148,8 +189,9 @@ export function MobileSessionHeader({
       forked={isForkedChatTab(active.tab)}
       leading={sessionTitleTabMark(active, routeBot?.avatar)}
       swipeBotAvatar={routeBot?.avatar}
+      endsInState={chat !== null}
       subtitle={tabSubtitle}
-      status={connectionIssue ? statusDot : null}
+      status={headerDot}
       accessibilityLabel={[
         isForkedChatTab(active.tab) ? mobileForkAccessibleName(active.title, t) : active.title,
         ...(workerLabel ? [t('session.workerAutoClose.badgeTooltip', 'Orchestration worker')] : [])
@@ -163,8 +205,11 @@ export function MobileSessionHeader({
     <MobileSessionTitleBlock
       title={workspace}
       leading={routeBot ? <MobileBotAvatar avatar={routeBot.avatar} size={18} /> : undefined}
-      subtitle={routeBot && botStatus && !connectionIssue ? botStatus.line : terminalSummary}
-      status={connectionIssue ? statusDot : null}
+      subtitle={
+        chat?.word ?? (routeBot && botStatus && !connectionIssue ? botStatus.line : terminalSummary)
+      }
+      endsInState={chat !== null}
+      status={headerDot}
       accessibilityLabel={workspace}
       showConnectionRetry={showConnectionRetry}
       onRetry={press(retry)}

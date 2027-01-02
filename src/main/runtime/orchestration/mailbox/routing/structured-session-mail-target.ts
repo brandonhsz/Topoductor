@@ -30,7 +30,7 @@ import { structuredWorkerCustody } from '../../terminal-authority/structured-ses
 export type StructuredMailboxCustody = StructuredPointerTarget | 'elsewhere' | 'unverifiable'
 
 /** Any lineage session's custody: its live reachable session, or why mail cannot reach it. */
-export function structuredSessionMailCustody(
+function structuredSessionMailCustody(
   sessionId: string,
   db: OrchestrationDb | null | undefined,
   store: AgentSessionRecordReader | null = readAgentSessionRecordStore()

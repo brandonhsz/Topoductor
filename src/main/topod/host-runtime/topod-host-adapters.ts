@@ -44,7 +44,7 @@ export async function prepareTopodSecretStore(
 }
 
 /** Stamp the bundle’s own release so inherited desktop versions cannot misidentify this server. */
-export function stampTopodAppVersion(installRoot: () => string = resolveTopodInstallRoot): void {
+function stampTopodAppVersion(installRoot: () => string = resolveTopodInstallRoot): void {
   let version: unknown
   try {
     const path = join(installRoot(), ...TOPOD_CLI_PACKAGE_FILENAME.split('/'))

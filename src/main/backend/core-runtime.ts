@@ -1,4 +1,3 @@
-import type * as desktopPairing from './backend-desktop-pairing'
 import type { PluginDesktopCall, createPluginDesktop } from './backend-plugin-desktop'
 import type { BackendBootstrap } from '#shared/backend/backend-service-constants'
 import type { PluginStartupState } from '../startup/plugin-startup/plugin-startup-state'
@@ -7,6 +6,7 @@ import type { MobileRelayStatusPublisher } from '#shared/remote-runtime/relay/mo
 import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { DesktopAccountBrowsers } from '../topod/topod-topo-account'
 import type { TopoAccountService } from '../topo-profiles/topo-account-service'
+import type { createDesktopPairing } from './backend-desktop-pairing'
 import type { BackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { startTopodWithHost } from '../topod/host-lifecycle/topod-lifecycle'
@@ -62,7 +62,7 @@ export type BackendCoreHost = {
     agentHookServer: AgentHookServer,
     registerCleanup: (cleanup: BackendServiceCleanup) => void
   ): (runtime: TopoRuntimeService) => void
-  desktopPairing?: typeof desktopPairing
+  desktopPairing?: ReturnType<typeof createDesktopPairing>
   startDesktopConnections?(
     runtime: TopoRuntimeService,
     store: Store,

@@ -1,4 +1,4 @@
-export function resolveDiagnosticBuildTokenEndpoint(): string | null {
+function resolveDiagnosticBuildTokenEndpoint(): string | null {
   const endpoint =
     typeof TOPO_DIAGNOSTICS_TOKEN_URL !== 'undefined'
       ? TOPO_DIAGNOSTICS_TOKEN_URL
@@ -7,7 +7,7 @@ export function resolveDiagnosticBuildTokenEndpoint(): string | null {
   return typeof endpoint === 'string' && endpoint.length > 0 ? endpoint : null
 }
 
-export function resolveDiagnosticBuildIdentity(): 'stable' | 'rc' | null {
+function resolveDiagnosticBuildIdentity(): 'stable' | 'rc' | null {
   const ident =
     typeof TOPO_BUILD_IDENTITY !== 'undefined'
       ? TOPO_BUILD_IDENTITY

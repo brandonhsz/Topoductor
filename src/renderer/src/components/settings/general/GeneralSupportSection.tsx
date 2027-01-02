@@ -7,6 +7,7 @@ import { getGeneralSupportSearchEntries } from './general-support-search'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { Button } from '../../ui/button'
 import { useTranslate } from '@/i18n/use-translate'
+import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 
 // Do not deep-link to /stargazers: GitHub 404s that page for users without repo write access.
 const TOPO_GITHUB_URL = 'https://github.com/brandonhsz/Topoductor'
@@ -52,7 +53,7 @@ export function GeneralSupportStarAction(): React.JSX.Element | null {
   const handleStarClick = async (): Promise<void> => {
     if (starState === 'web-fallback') {
       setStarState('opening-github')
-      await window.api.shell.openUrl(TOPO_GITHUB_URL)
+      await openSystemHttpLink(TOPO_GITHUB_URL)
       if (mountedRef.current) {
         setStarState('web-fallback')
       }

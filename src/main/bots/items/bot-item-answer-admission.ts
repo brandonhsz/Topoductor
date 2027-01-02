@@ -1,6 +1,6 @@
 // Standalone admission for Slack `item_answer` deliveries (zero chat turn started).
 import type { Bot } from '#shared/bot-types'
-import type { ConnectorItemAnswerDelivery } from '#shared/connector-item-ask-contract'
+import type { ConnectorItemAnswerDelivery } from '#shared/connectors/connector-item-ask-contract'
 import type { ConnectorDeliveryResult } from '#shared/connectors/connector-cloud-contract'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { BotItemError } from './bot-item-error'

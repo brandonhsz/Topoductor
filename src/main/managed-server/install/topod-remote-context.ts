@@ -167,7 +167,7 @@ export async function resolveTopodRemoteContext<Target extends TopodHostTarget =
 }
 
 /** Resolve per-machine state for shared POSIX homes; Windows and WSL retain login-home placement. */
-export async function resolveTopodMachineHome(
+async function resolveTopodMachineHome(
   remote: TopodRemoteExecTarget,
   keyByMachine: boolean,
   knownLoginHome?: string

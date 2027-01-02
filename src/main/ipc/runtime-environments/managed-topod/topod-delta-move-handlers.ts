@@ -7,6 +7,7 @@ import type {
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { requireManagedTopodInfrastructure } from '../../../managed-server/lifecycle/topod-managed-runtime-context'
 import { ensureTopodManagedTunnel } from '../../../managed-server/lifecycle/topod-managed-tunnel'
+import { answeringManagedTopodServer } from '../../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import {
   keepTopodServerVersion,
   runTopodDeltaMove
@@ -54,7 +55,9 @@ export function registerTopodDeltaMoveHandlers(
         environment,
         connectDestination: async () =>
           topodMigrationDestinationFor(
-            await ensureTopodManagedTunnel(userDataPath, environment.id)
+            await answeringManagedTopodServer(
+              await ensureTopodManagedTunnel(userDataPath, environment.id)
+            )
           ),
         censusHost: censusHostRelayTerminalsFor(target),
         runTargetLifecycle

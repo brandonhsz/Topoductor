@@ -15,7 +15,7 @@ import {
   TOPOD_NEVER_LAUNCHED,
   topodLivenessAnswerBlocksGc,
   topodLivenessProbeCommand
-} from '../topod-remote-launch'
+} from '../launch/topod-remote-launch'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
 import { topodRuntimePartnerPins } from '../../activation/topod-runtime-fallback-store'
 import { readTopodGcTransactionPins } from '../../activation/topod-gc-transaction-pins'

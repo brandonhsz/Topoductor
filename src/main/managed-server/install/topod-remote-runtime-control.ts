@@ -10,7 +10,7 @@ import {
   parseTopodReadinessOutput,
   type TopodLaunchSpec,
   type TopodReadinessParse
-} from './topod-remote-launch'
+} from './launch/topod-remote-launch'
 import {
   hasWindowsTopodLaunchReport,
   readWindowsTopodLaunchReport,
@@ -18,18 +18,18 @@ import {
   readWindowsTopodSlotEntry,
   windowsTopodLaunchCommand,
   windowsTopodLaunchRuntimeCommand
-} from './topod-remote-launch-windows'
+} from './launch/topod-remote-launch-windows'
 import {
   TOPOD_READINESS_WAIT_MAX_SECONDS,
   topodLaunchExitedDuringWait,
   topodReadinessWaitCommand,
   parseTopodReadinessWaitOutput
-} from './topod-remote-readiness-wait'
+} from './launch/topod-remote-readiness-wait'
 import type { TopodHostTransport } from './topod-host-transport'
 import { topodLaunchBlockTracker } from '../activation/topod-launch-blocked'
-import { readinessMatchesReusedIncumbent } from './topod-reused-incumbent-readiness'
+import { readinessMatchesReusedIncumbent } from './launch/topod-reused-incumbent-readiness'
 import { isRemoteTransportRefusal } from './remote-install-transport'
-import { prepareTopodLaunchSshAuth } from './topod-ssh-auth-sock'
+import { prepareTopodLaunchSshAuth } from './launch/topod-ssh-auth-sock'
 import { errorMessage } from '#shared/errors/error-message'
 import {
   execCommand,
@@ -66,14 +66,17 @@ export async function execTopodRemote(
   command: string,
   signal = target.signal,
   beforeDispatch?: () => void,
-  readOnly = false
+  readOnly = false,
+  holdFenceLock = !readOnly,
+  timeoutMs?: number
 ): Promise<string> {
   const fence = currentTopodFence()
   const run = (line: string): Promise<string> =>
     execCommand(target.conn, line, {
       wrapCommand: target.host.commandDialect !== 'powershell',
       signal,
-      ...(readOnly ? { readOnly } : {})
+      ...(readOnly ? { readOnly } : {}),
+      ...(timeoutMs !== undefined ? { timeoutMs } : {})
     })
   try {
     if (!fence) {
@@ -82,7 +85,7 @@ export async function execTopodRemote(
     }
     if (!isWindowsRemoteHost(target.host)) {
       beforeDispatch?.()
-      return await run(`${posixTopodFenceGuard(fence)} ${command}`)
+      return await run(`${posixTopodFenceGuard(fence, { lock: holdFenceLock })} ${command}`)
     }
     // Host ops check ownership internally; other commands need a preceding check.
     if (!command.includes(TOPOD_WINDOWS_FENCE_ARG) && target.remoteHome) {
@@ -101,6 +104,16 @@ export async function execTopodRemote(
 /** For a command that changes nothing on the host (see `readOnly`). */
 export function readTopodRemote(target: TopodRemoteExecTarget, command: string): Promise<string> {
   return execTopodRemote(target, command, target.signal, undefined, true)
+}
+
+/** Readiness waits change nothing on the host, so they check the fence token without taking fd 7. */
+export function runTopodReadinessWait(
+  target: TopodRemoteExecTarget,
+  remoteInstallDir: string,
+  waitSeconds: number
+): Promise<string> {
+  const command = topodReadinessWaitCommand(target.host, remoteInstallDir, waitSeconds)
+  return execTopodRemote(target, command, target.signal, undefined, false, false)
 }
 
 /** Only confirmed failures use fallback; unconfirmed failures and lost fences propagate. */
@@ -168,7 +181,9 @@ export async function launchTopodAndAwaitReadiness(
     )
   } else {
     const launchDetach = target.conn.topodLaunchDetach ?? 'nohup'
-    const authSock = await prepareTopodLaunchSshAuth(target, spec.userDataDir)
+    const authSock = await prepareTopodLaunchSshAuth(target, spec.userDataDir, (t, cmd, ms) =>
+      execTopodRemote(t, cmd, t.signal, undefined, false, true, ms)
+    )
     const launchCommand = topodLaunchCommand(
       target.host,
       spec,
@@ -219,10 +234,7 @@ export async function launchTopodAndAwaitReadiness(
     )
     let output: string
     try {
-      output = await execTopodRemote(
-        target,
-        topodReadinessWaitCommand(target.host, spec.remoteInstallDir, waitSeconds)
-      )
+      output = await runTopodReadinessWait(target, spec.remoteInstallDir, waitSeconds)
     } catch (error) {
       if (endsReadinessWait(error)) {
         throw error

@@ -66,7 +66,7 @@ export async function connectWslMoveHost(
         listRemoteTopodRepositories(pairingCode, options),
         listRemoteTopodFolderCatalog(pairingCode, options)
       ])
-      return wslMoveHostHolding(repositories, folders.folderWorkspaces)
+      return wslMoveHostHolding(repositories, folders)
     }
   }
 }

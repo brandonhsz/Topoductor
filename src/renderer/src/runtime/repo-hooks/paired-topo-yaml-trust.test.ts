@@ -5,7 +5,12 @@ import type { PersistedTrustedTopoHooks } from '#shared/workspace-setup/topo-yam
 import { replaceRuntimeEnvironmentRevisions } from '../rpc/environment-revisions/runtime-environment-revision'
 import { ensureHooksApproved, reviewTopoYamlApproval } from './ensure-hooks-confirmed'
 import { hashTopoHookScript } from './topo-hook-trust'
-import { isPairedHookTrustPairing } from './remote-topo-hook-trust'
+import {
+  applyTopoHookTrustMutation,
+  isPairedHookTrustPairing,
+  mutatePairedHostTopoHookTrust,
+  readPairedHostTopoHookTrust
+} from './remote-topo-hook-trust'
 import { confirmWorkspaceSetupDecision } from '../../lib/workspace/creation/setup/workspace-setup-trust'
 
 const { callRuntimeRpcMock, toastErrorSpy } = vi.hoisted(() => ({
@@ -289,6 +294,54 @@ describe('paired host topo.yaml hook trust isolation and persistence (#72334)', 
     expect(store.getState().trustedTopoHooks).toEqual({
       'other-local-repo': { all: { approvedAt: 9 } }
     })
+  })
+
+  it('files a folder group approval under the name its host uses, for that host only', async () => {
+    const approved = { all: { approvedAt: 1 } }
+    const hosts: Record<string, PersistedTrustedTopoHooks> = {
+      'srv-1': { 'group-hooks:["runtime:srv-1","team"]': approved },
+      'srv-2': {
+        'group-hooks:["runtime:srv-2","team"]': approved,
+        'group-hooks:["runtime:srv-1","team"]': approved,
+        'group-hooks:[ "local" , "team" ]': approved
+      }
+    }
+    callRuntimeRpcMock.mockImplementation(async (target, method, params) => {
+      if (method === 'ui.mutateTopoHookTrust') {
+        hosts[target.environmentId] = applyTopoHookTrustMutation(
+          hosts[target.environmentId]!,
+          params
+        )
+      }
+      return { ui: { trustedTopoHooks: hosts[target.environmentId] } }
+    })
+    const savedOnSecond = structuredClone(hosts['srv-2'])
+
+    await mutatePairedHostTopoHookTrust('runtime:srv-1', {
+      action: 'alwaysTrust',
+      repoId: 'group-hooks:["runtime:srv-1","team"]'
+    })
+    expect(Object.keys(hosts['srv-1']!)).toEqual([
+      'group-hooks:["runtime:srv-1","team"]',
+      'group-hooks:["local","team"]'
+    ])
+    expect(Object.keys((await readPairedHostTopoHookTrust('runtime:srv-1'))!)).toEqual([
+      'group-hooks:["runtime:srv-1","team"]'
+    ])
+    expect(await readPairedHostTopoHookTrust('runtime:srv-2')).toEqual({})
+
+    for (const repoId of ['group-hooks:["local","team"]', 'group-hooks:["runtime:srv-1","team"]']) {
+      await expect(
+        mutatePairedHostTopoHookTrust('runtime:srv-2', { action: 'alwaysTrust', repoId })
+      ).rejects.toThrow()
+    }
+    expect(hosts['srv-2']).toEqual(savedOnSecond)
+
+    await mutatePairedHostTopoHookTrust('runtime:srv-1', {
+      action: 'clear',
+      repoId: 'group-hooks:["runtime:srv-1","team"]'
+    })
+    expect(hosts['srv-1']).toEqual({})
   })
 
   it('awaits exact mutation persistence, fails closed on write failure, and never rejects unhandled on abort', async () => {

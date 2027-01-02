@@ -17,7 +17,7 @@ import {
   importProfileStateJson
 } from '../../persistence/profile-state/documents/profile-state-documents'
 import { openProfileStateDatabase } from '../../persistence/profile-state/database/profile-state-database'
-import { topodLivenessProbeCommand, parseTopodLiveness } from './topod-remote-launch'
+import { topodLivenessProbeCommand, parseTopodLiveness } from './launch/topod-remote-launch'
 import { TOPOD_PID_FILENAME, TOPOD_READINESS_FILENAME } from './topod-remote-host-support'
 import { TOPOD_STOP_REQUEST_FILENAME } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { parseTopodStopOutcome, stopTopodCommand } from './topod-remote-process-control'

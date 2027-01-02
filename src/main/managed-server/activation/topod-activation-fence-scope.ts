@@ -2,13 +2,14 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
+import { installLockFenceStatement } from '../install/install-lock/remote-install-lock-holder-commands'
 
 export const TOPOD_FENCE_OWNER_FILENAME = '.topo-fence-owner'
 export const TOPOD_FENCE_LOST_MARKER = '__TOPOD_FENCE_LOST__'
 /** EX_TEMPFAIL: this superseded generation cannot retry its step. */
 export const TOPOD_FENCE_LOST_EXIT = 75
 
-export type TopodFence = { lockDir: string; token: string }
+export type TopodFence = { lockDir: string; token: string; flockBacked?: boolean }
 
 const scope = new AsyncLocalStorage<TopodFence>()
 
@@ -36,8 +37,15 @@ export function posixTopodFenceOwnedTest(fence: TopodFence): string {
   return `[ "$(cat ${owner} 2>/dev/null)" = ${quotePosixShell(fence.token)} ]`
 }
 
-export function posixTopodFenceGuard(fence: TopodFence): string {
-  return `${posixTopodFenceOwnedTest(fence)} || { echo ${TOPOD_FENCE_LOST_MARKER}; exit ${TOPOD_FENCE_LOST_EXIT}; };`
+export function posixTopodFenceGuard(fence: TopodFence, options?: { lock?: boolean }): string {
+  const displaced = `{ echo ${TOPOD_FENCE_LOST_MARKER}; exit ${TOPOD_FENCE_LOST_EXIT}; }`
+  return fence.flockBacked && options?.lock !== false
+    ? installLockFenceStatement(
+        fence.lockDir,
+        { fileName: TOPOD_FENCE_OWNER_FILENAME, token: fence.token },
+        displaced
+      )
+    : `${posixTopodFenceOwnedTest(fence)} || ${displaced};`
 }
 
 /** Use exit status and stdout; error messages quote commands containing the marker even when no guard failed. */

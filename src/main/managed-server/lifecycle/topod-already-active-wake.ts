@@ -2,7 +2,7 @@ import { topodRecoveryRefusalError } from '../activation/topod-launch-blocked'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import { refreshManagedTopodSshAuthSock } from '../install/topod-ssh-auth-sock'
+import { refreshManagedTopodSshAuthSock } from '../install/launch/topod-ssh-auth-sock'
 
 /** Already-active deploys launch nothing; wake that slot only on proven exit, including after reboot. Return whether it was started. */
 export async function wakeAlreadyActiveTopod(

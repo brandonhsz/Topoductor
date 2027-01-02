@@ -19,7 +19,7 @@ import {
   topodLivenessProbeCommand,
   topodLivenessProvenExited,
   parseTopodLiveness
-} from '../install/topod-remote-launch'
+} from '../install/launch/topod-remote-launch'
 import {
   posixSlotLivePidShellFunction,
   posixSlotServerArgsMatchShellFunction

@@ -5,7 +5,7 @@ import {
   parseTopodSlotProcess,
   stopNeverReadyTopodCommand,
   type TopodSlotProcess
-} from '../install/topod-never-ready-process'
+} from '../install/launch/topod-never-ready-process'
 import {
   parseTopodStopOutcome,
   type TopodStopOutcome
@@ -13,10 +13,9 @@ import {
 import {
   TOPOD_READINESS_WAIT_MAX_SECONDS,
   topodLaunchExitedDuringWait,
-  topodReadinessWaitCommand,
   parseTopodReadinessWaitOutput
-} from '../install/topod-remote-readiness-wait'
-import { execTopodRemote } from '../install/topod-remote-runtime-control'
+} from '../install/launch/topod-remote-readiness-wait'
+import { execTopodRemote, runTopodReadinessWait } from '../install/topod-remote-runtime-control'
 import type { TopodSlotOptions } from './topod-recovery-slot'
 import { TOPOD_SLOT_STOP_WAIT_SECONDS } from './topod-slot-stop'
 
@@ -69,13 +68,10 @@ export async function waitOutInterruptedStart(
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)))
   for (let left = waitMs; left > 0; left = deadline - Date.now()) {
     options.signal?.throwIfAborted()
-    const output = await execTopodRemote(
+    const output = await runTopodReadinessWait(
       options,
-      topodReadinessWaitCommand(
-        options.host,
-        remoteDir,
-        Math.min(TOPOD_READINESS_WAIT_MAX_SECONDS, Math.ceil(left / 1000))
-      )
+      remoteDir,
+      Math.min(TOPOD_READINESS_WAIT_MAX_SECONDS, Math.ceil(left / 1000))
     )
     if (
       parseTopodReadinessWaitOutput(options.host, output).state !== 'pending' ||

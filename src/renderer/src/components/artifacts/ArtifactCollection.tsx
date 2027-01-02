@@ -64,6 +64,7 @@ export function ArtifactCollection({
   loading,
   loadingMore,
   loadMore,
+  refreshedAtMs,
   notice,
   claude
 }: {
@@ -85,6 +86,8 @@ export function ArtifactCollection({
   loading: boolean
   loadingMore: boolean
   loadMore: () => void
+  /** Last successful load; date filters count from the later of this and a filter change. */
+  refreshedAtMs?: number
   /** The page's notice band (load error), drawn under the toolbar. */
   notice?: React.ReactNode
   /** Claude artifacts listed beside Topo's; omitted lists only Topo's. */
@@ -93,7 +96,7 @@ export function ArtifactCollection({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [query, setQuery] = useState('')
-  // Why: date filters read the clock once per filter change, not per render or keystroke.
+  // Why: date filters read the clock per filter change or successful reload, not per render.
   const [{ filter, nowMs }, setFilterState] = useState<{
     filter: ArtifactListFilter
     nowMs: number
@@ -116,8 +119,11 @@ export function ArtifactCollection({
   )
   const searched = useMemo(() => filterArtifactsBySearchQuery(sorted, query), [sorted, query])
   const topoMatches = useMemo(
-    () => (source === 'claude' ? [] : filterArtifactList(searched, filter, nowMs)),
-    [searched, filter, nowMs, source]
+    () =>
+      source === 'claude'
+        ? []
+        : filterArtifactList(searched, filter, Math.max(nowMs, refreshedAtMs ?? 0)),
+    [searched, filter, nowMs, refreshedAtMs, source]
   )
   const claudeEntries = claude?.entries ?? NO_CLAUDE_ENTRIES
   const originLabels = useClaudeArtifactOriginLabels(claudeEntries)

@@ -163,6 +163,7 @@ export class OpenCodeSqliteWorkerClient {
     sessionId: string
     platform: NodeJS.Platform
     agent?: SqliteReaderAgent
+    keepTopoContext?: boolean
     signal?: AbortSignal
   }): Promise<OpenCodeSqliteCaptureValue> {
     try {
@@ -173,7 +174,8 @@ export class OpenCodeSqliteWorkerClient {
           dbPath: args.dbPath,
           sessionId: args.sessionId,
           platform: args.platform,
-          ...(args.agent ? { agent: args.agent } : {})
+          ...(args.agent ? { agent: args.agent } : {}),
+          ...(args.keepTopoContext ? { keepTopoContext: true } : {})
         }),
         CAPTURE_TIMEOUT_MS,
         args.signal,

@@ -14,6 +14,7 @@ import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue
 import { environmentMatchesManagedTopodCutover } from './topod-managed-migration-status'
 import { requireManagedTopodInfrastructure } from './topod-managed-runtime-context'
 import { ensureTopodManagedTunnel } from './topod-managed-tunnel'
+import { answeringManagedTopodServer } from './topod-managed-tunnel-identity'
 import { commitTopodMigrationDestination } from '../migration/cutover/topod-migration-cutover-coordinator'
 import type { TopodMigrationDestinationCatalog } from '../migration/catalog/topod-migration-destination-catalog'
 import {
@@ -95,7 +96,6 @@ export async function convertSshTargetToManagedTopod(
   const marked = await ensureTopodManagedTunnel(userDataPath, environment.id)
   const { claims, targetStore } = requireManagedTopodInfrastructure()
   const store = targetStore.getTopodMigrationSource()
-  const destination = args.destinationFor(marked)
   const serverRepositoriesFor = args.serverRepositoriesFor
   const serverFolderCatalogFor = args.serverFolderCatalogFor
   let linked: Pick<
@@ -104,6 +104,8 @@ export async function convertSshTargetToManagedTopod(
   > = {}
   const committed = await runTargetLifecycle(fenced.sshTargetId, async () => {
     const journaled = requireJournaledCutover(userDataPath, fenced)
+    const server = await answeringManagedTopodServer(marked)
+    const destination = args.destinationFor(server)
     const cutover = serverRepositoriesFor
       ? await linkServerHeldRepositories({
           userDataPath,
@@ -111,9 +113,9 @@ export async function convertSshTargetToManagedTopod(
           claims,
           cutover: journaled,
           destination,
-          serverRepositories: () => serverRepositoriesFor(marked),
+          serverRepositories: () => serverRepositoriesFor(server),
           ...(serverFolderCatalogFor
-            ? { serverFolderCatalog: () => serverFolderCatalogFor(marked) }
+            ? { serverFolderCatalog: () => serverFolderCatalogFor(server) }
             : {}),
           now: args.now
         })

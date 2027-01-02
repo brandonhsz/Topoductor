@@ -64,6 +64,8 @@ export type AgentSessionFailureSurface = 'row' | 'rejection' | 'answer'
 export type AgentSessionFailureWordsContext = {
   /** The chat's agent, when the writer knows it. */
   agentName?: string
+  /** `agentName` was chosen by a person, so it may match a built-in agent it isn't. */
+  customAgent?: boolean
   stopNotice?: 'pauseUnconfirmed' | 'stopUnconfirmed' | 'workloadUnconfirmed'
   /** Names the legacy queue-full marker; without it a full queue is worded as a sentence. */
   provider?: 'claude' | 'codex'
@@ -157,6 +159,9 @@ function couldNot(verb: 'couldNotStart' | 'couldNotRestart'): Sentence {
         say('previousExitUnverifiable', agent(say, context)),
         ...startRetry(say, context, 'sendAgainToTryOnceMore')
       ])
+    }
+    if (fact.startProblem?.reason === 'modelProviderMissing') {
+      return say('startModelProviderMissing', agent(say, context))
     }
     const code = fact.refusal?.code
     return joinSentences(
@@ -357,7 +362,7 @@ function withNotSignedInAgent(
   fact: AgentSessionFailureFact,
   context: AgentSessionFailureWordsContext
 ): AgentSessionFailureFact {
-  if (fact.kind !== 'notSignedIn' || fact.agent) {
+  if (fact.kind !== 'notSignedIn' || fact.agent || context.customAgent) {
     return fact
   }
   const failingAgent =

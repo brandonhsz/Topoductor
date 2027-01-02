@@ -2,7 +2,7 @@
 import { logTopodActivationOutcome } from '../activation/topod-activation-outcome-log'
 import { join } from 'node:path'
 import type { TopodHostTransport } from './topod-host-transport'
-import type { PackedSlotSource } from './topod-packed-slot-upload'
+import type { PackedSlotSource } from './upload/topod-packed-slot-upload'
 import type { TopodUpdateForce } from '../activation/topod-update-plan'
 import { TOPOD_INSTALL_MODEL } from './remote-install-model'
 import { computeRemoteInstallDir, readLocalFullVersion } from './remote-versioned-install'
@@ -12,7 +12,7 @@ import type { TopodActivationVerdict } from '../activation/topod-activation-gate
 import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { installTopodBundle } from './topod-remote-install'
-import type { InstallLockWait } from './remote-install-lock'
+import type { InstallLockWait } from './install-lock/remote-install-lock'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
@@ -22,7 +22,7 @@ import { resolveTopodRuntimeTarget } from '../lifecycle/topod-runtime-target'
 import {
   topodNodeRuntimeInstallOptions,
   type NodeRuntimeDownloadBudget
-} from './topod-node-runtime-install-options'
+} from './node-runtime/topod-node-runtime-install-options'
 import {
   topodActivationFenceExists,
   resolveTopodActivationReadinessTimeout,

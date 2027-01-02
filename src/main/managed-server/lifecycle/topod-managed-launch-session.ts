@@ -4,7 +4,7 @@ import {
   parseTopodLaunchSshSession,
   recordsTopodLaunchSshSession,
   type TopodLaunchSshSession
-} from '../install/topod-launch-ssh-session'
+} from '../install/launch/topod-launch-ssh-session'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import {
   managedTopodInstallDir,

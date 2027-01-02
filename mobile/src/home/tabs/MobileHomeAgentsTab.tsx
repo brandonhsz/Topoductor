@@ -7,6 +7,7 @@ import {
   buildAgentList,
   DEFAULT_AGENT_LIST_VIEW
 } from '../../agents/agent-list-model'
+import { useMobileRegisteredAgentLabelsVersion } from '../../agents/use-mobile-tui-agent-label'
 import { loadAgentListView, saveAgentListView } from '../../agents/agent-list-preferences'
 import {
   AGENT_LIST_PAGE,
@@ -111,10 +112,13 @@ export function MobileHomeAgentsTab(props: {
   const hostFilter = hosts.some((host) => host.id === pickedHost) ? pickedHost : null
   const activeAgentList = useWhileActive(data.agentList, props.active)
   const { projectCatalogs } = data
+  const agentLabelsVersion = useMobileRegisteredAgentLabelsVersion()
   const list = useMemo(
     () =>
-      buildAgentList(activeAgentList, { view, hostFilter, query: filterQuery, projectCatalogs }),
-    [activeAgentList, view, hostFilter, filterQuery, projectCatalogs]
+      recomputeOn([agentLabelsVersion], () =>
+        buildAgentList(activeAgentList, { view, hostFilter, query: filterQuery, projectCatalogs })
+      ),
+    [activeAgentList, agentLabelsVersion, view, hostFilter, filterQuery, projectCatalogs]
   )
   const nameDesktops = hosts.length > 1 && hostFilter === null
   // Bulk actions reach every row the list holds, never only the shown slice.

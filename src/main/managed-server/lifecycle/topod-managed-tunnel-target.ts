@@ -15,6 +15,7 @@ import {
   verifyManagedTopodTunnelIdentity,
   type TopodTunnelIdentity
 } from './topod-managed-tunnel-identity'
+import { managedTopodProgramGivenUp } from './topod-managed-serving'
 import { managedTopodSlot } from './topod-managed-runtime-context'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
@@ -79,6 +80,9 @@ export function readPublishedPortBeforeRedial(
   targeting: TopodManagedTunnelTargeting,
   input: TopodTunnelPortInput
 ): Promise<number | null> {
+  if (managedTopodProgramGivenUp(input.environment.id, input.connection)) {
+    return Promise.resolve(null)
+  }
   const signal = AbortSignal.timeout(REDIAL_PORT_READ_TIMEOUT_MS)
   const read = targeting.readPublishedPort?.({ ...input, signal }) ?? Promise.resolve(null)
   return withTimeout(read, REDIAL_PORT_READ_TIMEOUT_MS, null)

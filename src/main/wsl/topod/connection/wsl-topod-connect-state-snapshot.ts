@@ -16,7 +16,7 @@ import {
   readTopodStateFileSectionCommand,
   type TopodConnectStateSnapshot
 } from '../../../managed-server/activation/topod-connect-state-snapshot'
-import { probeInstallLockExistsCommand } from '../../../managed-server/install/remote-install-lock-commands'
+import { probeInstallLockExistsCommand } from '../../../managed-server/install/install-lock/remote-install-lock-commands'
 import { TOPOD_LOCK_FILE_NAME } from '../../../topod/instance-lock/topod-instance-lock'
 import {
   parseWslGuestIdentity,

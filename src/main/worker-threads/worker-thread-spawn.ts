@@ -51,6 +51,7 @@ const LIGHTWEIGHT_WORKER_ROLES: ReadonlySet<WorkerThreadRole> = new Set([
   'topo-environment-store',
   'topo-imessage',
   'topo-journal-checkpoint',
+  'topo-missing-path-look',
   'topo-orchestration-checkpoint',
   'topo-page-metadata',
   'topo-row-cache-checkpoint',

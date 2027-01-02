@@ -75,6 +75,7 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
 export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'customCliAgent.launch',
   'customAcpAgent.launch',
+  'customAgent.list',
   'project.update',
   'projectGroup.create',
   'projectGroup.update',

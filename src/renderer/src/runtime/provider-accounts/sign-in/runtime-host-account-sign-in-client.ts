@@ -24,6 +24,7 @@ import {
   PROVIDER_LABEL
 } from './host-account-sign-in-routes'
 import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
+import { translate } from '@/i18n/i18n'
 
 type EnvironmentTarget = Extract<RuntimeClientTarget, { kind: 'environment' }>
 
@@ -91,7 +92,10 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
   if (!proof.supported) {
     throw new Error(
       attempt.accountId
-        ? 'This server runs an older Topo that cannot re-authenticate accounts from here. Update Topo on that server, or remove the account and add it again.'
+        ? translate(
+            'accounts.hostSignIn.errors.reauthUnsupported',
+            'This server runs an older Topo that cannot re-authenticate accounts from here. Update Topo on that server, or remove the account and add it again.'
+          )
         : route.outdated
     )
   }

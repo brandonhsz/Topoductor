@@ -7,7 +7,7 @@ import { ensureLinuxTerminalTopoCliShimDir } from './linux-terminal-topo-cli-shi
 import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
 import { DEV_COMMAND_NAME } from '../installation/cli-install-constants'
 
-export type TopoCliChildPathOptions = {
+type TopoCliChildPathOptions = {
   isPackaged: boolean
   userDataPath: string
   resourcesPath?: string | null

@@ -32,7 +32,8 @@ import {
 import { hostTopoUpdateRowValue } from './host-topo-update-row-value'
 import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
 import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
-import { hostTopoUpdateKey } from './host-topo-update-transport'
+import { hostTopoUpdateKey, hostTopoUpdateTarget } from './host-topo-update-transport'
+import { mobileAgentHostKey } from '../../../agents/mobile-agent-host-context'
 import { offeredTopoVersion } from './host-topo-update-snapshot'
 import { hostTopoUpdateSheetActions, openHostTopoUpdate } from './host-topo-update-run'
 import {
@@ -382,6 +383,10 @@ export function useHostServerUpdates(props: {
     }
     setOpen(null)
   }
+  const openTarget = open ? hostTopoUpdateTarget(open.key) : null
+  const openHostScope = openTarget
+    ? mobileAgentHostKey(openTarget.hostId, openTarget.server)
+    : undefined
   return {
     anyDue: dueHosts.length > 0,
     rows: dueHosts.map((host) => (
@@ -401,6 +406,7 @@ export function useHostServerUpdates(props: {
     sheet: (
       <HostTopoUpdateSheet
         visible={open !== null}
+        hostId={openHostScope}
         hostName={open?.name ?? ''}
         update={sheetUpdate}
         online={online}

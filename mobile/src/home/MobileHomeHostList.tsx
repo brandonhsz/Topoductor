@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import { ListRow } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
+import { useRpcClientContext } from '../transport/connection/client-context'
 import type { ConnectionState } from '../transport/connection/connection-state'
 import type { HostCatalogEntry } from '../host-catalog/host-profile'
 import type { HostWorktreeInfo } from '../worktree/catalog/home-worktree-info'
@@ -141,7 +142,8 @@ type MobileHomeHostRowProps = Pick<
 const MobileHomeHostRow = memo(function MobileHomeHostRow(props: MobileHomeHostRowProps) {
   const { item, onOpen, onOpenActions, onOpenUpdate } = props
   const t = useMobileTranslation()
-  const { state, verdict } = classifyHomeHostConnection(item, props, t)
+  const { isUserDisconnected } = useRpcClientContext()
+  const { state, verdict } = classifyHomeHostConnection(item, props, t, isUserDisconnected)
   const connection = props.hostConnections[item.id]
   const open = useCallback(() => onOpen(item), [item, onOpen])
   const openActions = useCallback(() => onOpenActions(item), [item, onOpenActions])

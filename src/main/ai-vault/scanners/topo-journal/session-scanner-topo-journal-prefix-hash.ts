@@ -11,7 +11,7 @@ const TOPO_JOURNAL_PREFIX_HASH_VERSION = 'topo-journal-prefix-v1'
 
 export type TopoJournalPrefixScope = TopoJournalVisibleMessages & {
   db: SyncDatabase
-  args: { topoSessionId: string }
+  args: { topoSessionId: string; isCancelled?: () => boolean }
   tailSeqColumn: string
 }
 
@@ -29,6 +29,9 @@ export function verifyTopoJournalPrefixHash(
     .iterate(scope.args.topoSessionId, header.epoch, ...scope.floorParams, resume.afterSequence)
   const hasher = createTopoJournalPrefixHasher(header.epoch, scope.contextFloor)
   for (const raw of prefixRows) {
+    if (scope.args.isCancelled?.()) {
+      return null
+    }
     updateTopoJournalPrefixHash(hasher, asRecord(raw))
   }
   return hasher.copy().digest('hex') === resume.prefixHash ? hasher : null

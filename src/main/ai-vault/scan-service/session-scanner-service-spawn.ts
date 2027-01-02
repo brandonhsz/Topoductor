@@ -7,7 +7,7 @@ import {
   resolveReadyDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
 import { buildTopoInternalChildArgs } from '../../../shared/runtime/topod-internal-child'
-import { isScannerHeldOnNode } from '../../bun-runtime/bun-aot-scanner-slow-start'
+import { isScannerHeldOnNode } from '../../bun-runtime/bun-aot-slow-start'
 import { registerBunAotHelperProbe } from '../../bun-runtime/bun-aot-helper-session-health'
 import {
   recordBunAotStartupFailure,

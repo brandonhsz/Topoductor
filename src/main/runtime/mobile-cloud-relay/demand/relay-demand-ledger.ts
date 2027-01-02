@@ -1,3 +1,4 @@
+import { sameRelayAccount } from '../authentication/same-relay-account'
 import type { DeviceRegistry } from '../../rpc/server/pairing/device-registry'
 import type { RelayDeviceBinding, RelayRevokeOutbox } from '../pairing/relay-revoke-outbox'
 import { isRelayRuntimeDevice } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
@@ -47,7 +48,7 @@ export class RelayDemandLedger {
     return this.relayClients().some(({ relayBinding: binding }) => {
       if (
         !binding ||
-        binding.ownerIdentityKey !== ownerIdentityKey ||
+        !sameRelayAccount(binding.ownerIdentityKey, ownerIdentityKey) ||
         binding.relayHostId !== this.options.relayHostId
       ) {
         return false

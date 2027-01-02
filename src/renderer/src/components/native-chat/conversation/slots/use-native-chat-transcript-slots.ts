@@ -20,6 +20,10 @@ import {
 import { isNativeChatRowInLiveWorkingTurn } from '#shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { useNativeChatLiveStep } from './native-chat-transcript-tail-row'
 import type { NativeChatTranscriptSlotsHookInput } from './native-chat-transcript-input'
+import {
+  useNativeChatCommitPaintedSuffix,
+  useNativeChatPaintedSuffixCut
+} from './use-native-chat-painted-suffix-cut'
 import { useNativeChatFoldedCutTurn } from './use-native-chat-folded-cut-turn'
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
 import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
@@ -55,13 +59,19 @@ const NO_THOUGHT_IDS: readonly string[] = []
 
 const ALWAYS_DRAW_USAGE_LIMIT = (): boolean => true
 
-export function useNativeChatTranscriptSlots(
-  input: NativeChatTranscriptSlotsHookInput & {
-    /** Pages above the loaded rows remain. */
-    hasOlder: boolean
-  }
-) {
-  const { line, structureMessages, agentName } = input
+const openingTailOf = (
+  readCurrent?: boolean,
+  items?: UseNativeChatTranscriptSlotsInput['journalItems']
+) => (readCurrent === false ? items?.at(-1) : undefined)
+
+type UseNativeChatTranscriptSlotsInput = NativeChatTranscriptSlotsHookInput & {
+  /** Pages above the loaded rows remain. */
+  hasOlder: boolean
+}
+
+export function useNativeChatTranscriptSlots(input: UseNativeChatTranscriptSlotsInput) {
+  const { line, structureMessages, session, isVisible, botHome } = input
+  const agentName = session.agent
   const visualOwner = useContext(NativeChatVisualOwnerContext)
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
   const antigravityAuth = useNativeChatAntigravityAuth()
@@ -148,6 +158,7 @@ export function useNativeChatTranscriptSlots(
     typography,
     turnKeys,
     partialTurnKey,
+    loadedMessageIds,
     liveTurnKey,
     receipts,
     turnStatuses,
@@ -162,14 +173,24 @@ export function useNativeChatTranscriptSlots(
     forkOffer,
     timedRows
   } = input
-  const { foldedCutTurnKey, showCutTurn } = useNativeChatFoldedCutTurn(
-    input,
-    input.journalItems?.[0]?.sequence
-  )
   const { tailRow, stopping = false, activityText, retry = null, waitingFor, delivering } = line
   const working = isWorking || lifecycleWorking
   // Which rows are in the live turn is structure: found once per save, not per streamed frame.
   const structureRows = structureMessages?.length === messages.length ? structureMessages : messages
+  const painted = useNativeChatPaintedSuffixCut({
+    transcriptKey: input.transcriptKey,
+    session,
+    loadedMessageIds,
+    structureRows,
+    turnKeys,
+    expandedTurnKeys,
+    onToggleExpandedTurn: input.onToggleExpandedTurn,
+    onReconcileExpandedTurn: input.onReconcileExpandedTurn
+  })
+  const { foldedCutTurnKey, showCutTurn } = useNativeChatFoldedCutTurn(
+    { ...input, expandedTurnKeys: painted.expandedTurnKeys },
+    input.journalItems?.[0]?.sequence
+  )
   const foldedRequestMail = useBotRequestFoldedMail(botChat ? structureRows : undefined)
   const resolvedAskMessageIds = useResolvedAskMessageIds(botChat, chatBot, structureRows)
   const liveTail = useMemo(() => {
@@ -194,7 +215,7 @@ export function useNativeChatTranscriptSlots(
     hostClockOffsetMs: input.hostClockOffsetMs,
     heldUp,
     openThoughtId: thinking ? structureRows[newest]!.id : undefined,
-    readCurrent: input.readCurrent
+    readCurrent: session.readCurrent
   })
   const pauseDraws =
     tailRow === 'activity' && !input.turnEnded && !stopping && !heldUp && !waitingFor
@@ -268,6 +289,7 @@ export function useNativeChatTranscriptSlots(
       typography,
       turnKeys,
       partialTurnKey,
+      paintedCut: painted.paintedCut,
       cutTurnKey: foldedCutTurnKey,
       liveTurnKey,
       receipts,
@@ -275,7 +297,7 @@ export function useNativeChatTranscriptSlots(
       turnDiffs,
       openedPullRequests,
       claudeArtifacts,
-      expandedTurnKeys,
+      expandedTurnKeys: painted.expandedTurnKeys,
       isWorking,
       queueSendsNext,
       lifecycleWorking,
@@ -309,7 +331,7 @@ export function useNativeChatTranscriptSlots(
       turnWatch,
       usageLimitNoticeDraws,
       workers,
-      expandedTurnKeys,
+      painted.expandedTurnKeys,
       imageSources,
       forkOffer,
       isWorking,
@@ -321,6 +343,7 @@ export function useNativeChatTranscriptSlots(
       openedPullRequests,
       claudeArtifacts,
       partialTurnKey,
+      painted.paintedCut,
       foldedCutTurnKey,
       receipts,
       subagentHeads,
@@ -336,6 +359,19 @@ export function useNativeChatTranscriptSlots(
     () => streamedTranscript(buildInput, structureRows, messages),
     [streamedTranscript, buildInput, structureRows, messages]
   )
+  useNativeChatCommitPaintedSuffix(painted.paintedSuffix, painted.visitKey, loadedMessageIds, {
+    isVisible,
+    firstScreen: botHome?.firstScreen,
+    readPhase: session.readPhase,
+    hasDrawnSlots: slots.length > 0,
+    hasJournal: !inSubagentSheet && (input.journalItems?.length ?? 0) > 0,
+    readCurrent: session.readCurrent,
+    openingTail: openingTailOf(session.readCurrent, input.journalItems),
+    structureRows,
+    turnKeys,
+    partialTurnKey,
+    foldedCutTurnKey
+  })
   const keepsLineSpace = tailRow === 'activity' && owesLineSpace
   const standing = stepLine ?? (keepsLineSpace ? NATIVE_CHAT_LIVE_LINE_SPACE : null)
   const lastLine = !input.turnEnded ? standing : held && held.key === liveTurnKey ? held.line : null
@@ -353,11 +389,15 @@ export function useNativeChatTranscriptSlots(
     foldedTurnOf,
     forkPoint,
     liveLine,
+    drawsQuietLine:
+      liveLine !== null && liveTail.kind === 'quiet' && liveStep.endedCallSeconds === undefined,
     keepsLineSpace,
     liveStep,
     botChat,
     unfoldedForFind,
     quietTurnKeys,
+    expandedTurnKeys: painted.expandedTurnKeys,
+    onToggleExpandedTurn: painted.onToggleExpandedTurn,
     foldedCutTurnKey,
     showCutTurn
   }
