@@ -8,7 +8,7 @@ import {
 import { CountBadge } from '../components/feedback/CountBadge'
 import { SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { spacing, type } from '../theme/mobile-theme'
+import { feedback, spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
@@ -89,24 +89,37 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
       {props.collapsed ? null : (
         <View style={styles.rows}>
           {shown.map((entry) => (
-            <WorktreeListRow
+            <View
               key={entry.key}
-              item={entry.row}
-              view={rowView(entry, props.nameComputer)}
-              isReadOnly={false}
-              status={entry.status}
-              repoColor={DEFAULT_REPO_BADGE_COLOR}
-              hideRepo
-              cardDetails={CARD_DETAILS}
-              agentActivityDisplayMode="compact"
-              onPress={props.onOpen}
-              onAgentPress={props.onOpen}
-              {...(props.onDelete ? { onLongPress: () => props.onDelete?.(entry) } : {})}
-              statusLive
-              activityLabel={
-                entry.activityAt > 0 ? formatTimeAgo(entry.activityAt, props.now, t) : undefined
-              }
-            />
+              style={entry.deleting ? styles.deleting : undefined}
+              pointerEvents={entry.deleting ? 'none' : 'auto'}
+              accessibilityState={{
+                busy: entry.deleting === true,
+                disabled: entry.deleting === true
+              }}
+            >
+              <WorktreeListRow
+                item={entry.row}
+                view={rowView(entry, props.nameComputer)}
+                isReadOnly={false}
+                status={entry.status}
+                repoColor={DEFAULT_REPO_BADGE_COLOR}
+                hideRepo
+                cardDetails={CARD_DETAILS}
+                agentActivityDisplayMode="compact"
+                onPress={props.onOpen}
+                onAgentPress={props.onOpen}
+                {...(props.onDelete ? { onLongPress: () => props.onDelete?.(entry) } : {})}
+                statusLive
+                activityLabel={
+                  entry.deleting
+                    ? t('home.workspaceDelete.deletingRow', 'Deleting…')
+                    : entry.activityAt > 0
+                      ? formatTimeAgo(entry.activityAt, props.now, t)
+                      : undefined
+                }
+              />
+            </View>
           ))}
           {hidden > 0 ? (
             <MobileHomeShowMore
@@ -124,6 +137,7 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
 const stylesSheet = themedStyleSheet((colors) => ({
   // Edge to edge, as the computer's own list draws these rows.
   rows: { marginHorizontal: -spacing.lg },
+  deleting: { opacity: feedback.disabledOpacity },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   working: { ...type.footnote, color: colors.textMuted, fontVariant: ['tabular-nums'] }
 }))

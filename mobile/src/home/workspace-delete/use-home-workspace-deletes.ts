@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { useTransientToast } from '../../components/feedback/TransientToast'
 import type { AgentListRow } from '../../agents/agent-list-rows'
 import type { HomeWorkspaceRow } from '../home-project-groups'
 import type { MobileHomeData } from '../use-mobile-home-data'
@@ -14,7 +15,9 @@ export function useHomeWorkspaceDeletes(data: MobileHomeData) {
     [allClients]
   )
   const onDeleted = useCallback(() => void refreshAgents(), [refreshAgents])
-  const { ask, sheet } = useHomeWorkspaceDelete({ clientOf, onDeleted })
+  const { message, showToast } = useTransientToast()
+  const notify = useCallback((text: string) => void showToast(text), [showToast])
+  const { ask, sheet } = useHomeWorkspaceDelete({ clientOf, onDeleted, notify })
   const agentRows = useMemo(
     () => ({
       can: (row: AgentListRow) => agentRowWorkspace(worktreeInfo, row) !== null,
@@ -32,5 +35,5 @@ export function useHomeWorkspaceDeletes(data: MobileHomeData) {
       ask({ pairedHostId: entry.hostId, row: entry.row, computer: entry.computer }),
     [ask]
   )
-  return { agentRows, projectRow, sheet }
+  return { agentRows, projectRow, sheet, message }
 }

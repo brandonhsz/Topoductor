@@ -38,6 +38,7 @@ Use `gh run watch <run-id> --compact --exit-status` or `gh pr checks --watch` to
 
 - Ensure main is always releasable
 - Never break the CI. If it's broken borken, merge fixes.
+- When a PR's changes are ready (checks green), merge it yourself without asking: merging to `main` cuts the release and the mobile OTA.
 - **Do not add tests by default, including for bug fixes.** Prove the change by running it (app via CDP screenshot, CLI, script).
   - Write one only if you can name the data loss, security hole, race, wire/parser break or cross-platform path bug it catches. Can't name it? Don't write it.
   - Add a case to the existing test that owns the behavior before creating a file. Call real code with minimal mocks, hardcode expectations, and make sure it fails if the fix is reverted.

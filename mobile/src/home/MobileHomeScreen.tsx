@@ -415,7 +415,10 @@ export function MobileHomeScreen() {
         </View>
         {agentActions.sheet}
         {workspaceDeletes.sheet}
-        <HomeBottomNotices message={agentActions.message} bottomInset={bottomCovered} />
+        <HomeBottomNotices
+          message={workspaceDeletes.message ?? agentActions.message}
+          bottomInset={bottomCovered}
+        />
         <HomeNewBotSheet
           visible={newBotOpen}
           bots={bots}

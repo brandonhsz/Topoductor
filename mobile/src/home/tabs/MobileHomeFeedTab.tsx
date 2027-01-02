@@ -34,6 +34,7 @@ import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
 import { homeProjectGroups } from '../home-project-groups'
 import type { HomeWorkspaceRow } from '../home-project-groups'
 import { MobileHomeProjects } from '../MobileHomeProjects'
+import { useRowDeletes } from '../../worktree/catalog/row-deletes'
 import { MobileHomeWorkingAgents } from '../MobileHomeWorkingAgents'
 import { isWorkflowRunAsking, MobileHomeYourTurn } from '../MobileHomeYourTurn'
 import { HOME_EASE_OUT } from './home-tabs'
@@ -71,6 +72,7 @@ export function MobileHomeFeedTab(props: {
   const tabTitle = useMobileHomeTabTitle()
   const title = t('home.tabs.activity', 'Activity')
   const toast = useTransientToast()
+  const rowDeletes = useRowDeletes()
   const working = useMemo(() => countWorkingAgents(data.agentList), [data.agentList])
   const workingRows = useMemo(() => selectWorkingAgents(data.agentList), [data.agentList])
   const recent = useMemo(
@@ -141,7 +143,8 @@ export function MobileHomeFeedTab(props: {
   const projects = homeProjectGroups({
     hosts: data.sortedHosts,
     worktreeInfo: data.worktreeInfo,
-    catalogs: data.projectCatalogs
+    catalogs: data.projectCatalogs,
+    deletes: rowDeletes
   })
   // Before a computer's first read, Projects keeps its place when stored counts expect workspaces.
   const awaitingProjects = projects.sections.length === 0 && data.awaitedRows > 0
