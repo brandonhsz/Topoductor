@@ -10909,5 +10909,12 @@
       "whereNote": "Es läuft dort, nicht in der Cloud: Wähle einen, der eingeschaltet bleibt. Google verbindest du im ersten Chat.",
       "pair": "Computer verbinden"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "Später",
+      "restart": "Neu starten",
+      "title": "Update bereit"
+    }
   }
 }

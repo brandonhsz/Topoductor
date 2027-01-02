@@ -371,6 +371,11 @@
       "copiedBody": "Pégalo en Signulous para instalar la nueva build.",
       "copiedTitle": "Enlace del IPA copiado",
       "title": "Nuevo IPA de Topo disponible"
+    },
+    "otaBanner": {
+      "later": "Luego",
+      "restart": "Reiniciar",
+      "title": "Actualización lista"
     }
   },
   "browser": {

@@ -10961,5 +10961,12 @@
       "whereNote": "它在那裡執行，而不是雲端：請選一台一直開著的電腦。你將在第一次聊天中連接 Google。",
       "pair": "連接電腦"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "稍後",
+      "restart": "重新啟動",
+      "title": "更新已就緒"
+    }
   }
 }

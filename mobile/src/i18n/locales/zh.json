@@ -10888,5 +10888,12 @@
       "whereNote": "它在那里运行，而不是云端：请选一台一直开着的电脑。你将在第一次聊天中连接 Google。",
       "pair": "连接电脑"
     }
+  },
+  "appUpdate": {
+    "otaBanner": {
+      "later": "稍后",
+      "restart": "重新启动",
+      "title": "更新已就绪"
+    }
   }
 }

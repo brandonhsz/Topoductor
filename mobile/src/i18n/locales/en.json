@@ -615,6 +615,11 @@
       "copiedBody": "Paste it in Signulous to install the new build.",
       "copiedTitle": "IPA link copied",
       "title": "New Topo IPA available"
+    },
+    "otaBanner": {
+      "later": "Later",
+      "restart": "Restart",
+      "title": "Update ready"
     }
   },
   "accounts": {
