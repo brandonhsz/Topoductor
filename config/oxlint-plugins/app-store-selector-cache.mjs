@@ -30,6 +30,7 @@ export const ARRAY_STORE_FIELDS = new Set([
   'manualRepoOrder',
   'openFiles',
   'topoProfiles',
+  'pinnedProjectIds',
   'projectGroups',
   'repos',
   'runtimeEnvironments',

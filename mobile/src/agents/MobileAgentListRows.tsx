@@ -3,7 +3,8 @@ import { MobileForkMarkedName } from '../session/fork/MobileForkMarkedName'
 import { mobileForkAccessibleName } from '../session/fork/mobile-fork-marked-name'
 import { Fragment, memo, useCallback, useState } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
-import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
+import { mobileAgentHostKey } from './mobile-agent-host-context'
+import { useMobileAgentTypeLabel } from './use-mobile-tui-agent-label'
 import { AgentAgedPressable, AgentRelativeTime } from './presentation/AgentRelativeTime'
 import { AgentSpinner } from './presentation/AgentSpinner'
 import { MobileAgentIcon } from '../components/icons/MobileAgentIcon'
@@ -157,8 +158,10 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
       : needsYou
         ? needsYouWord
         : stateWord
+  const agentHost = mobileAgentHostKey(row.hostId, row.entry.executionHost?.id)
+  const agentTypeLabel = useMobileAgentTypeLabel(agent.agentType, agentHost)
   const place = [
-    props.footer === 'agent' ? formatAgentTypeLabel(agent.agentType) : row.entry.workspaceName,
+    props.footer === 'agent' ? agentTypeLabel : row.entry.workspaceName,
     row.entry.executionHost?.label,
     props.nameDesktop ? desktop : null
   ]
@@ -284,7 +287,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                       size={13}
                     />
                   ) : agent.agentType ? (
-                    <MobileAgentIcon agentId={agent.agentType} size={13} />
+                    <MobileAgentIcon agentId={agent.agentType} hostId={agentHost} size={13} />
                   ) : null}
                   {props.inlinePlace ? (
                     <Text style={[styles.preview, styles.inlineDetail]} numberOfLines={1}>

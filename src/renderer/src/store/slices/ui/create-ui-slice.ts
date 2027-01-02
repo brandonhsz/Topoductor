@@ -14,6 +14,7 @@ import { createUiSurfaceActions } from './ui-slice-surface-actions'
 import { createUiPersistenceActions } from './ui-slice-persistence-actions'
 import { createUiHydrationActions } from './ui-slice-hydration-actions'
 import { createUiUpdateActions } from './ui-slice-update-actions'
+import { createUiPinnedProjectActions } from './ui-slice-pinned-project-actions'
 import { createUiWslMovedSectionActions } from './ui-slice-wsl-moved-section-actions'
 import { createClaudeArtifactPanelSlice } from './claude-artifact-panel-slice'
 
@@ -34,5 +35,6 @@ export const createUISlice: StateCreator<AppState, [], [], UISlice> = (set, get)
     ...createUiHydrationActions(set, get),
     ...createUiUpdateActions(set, get),
     ...createUiWslMovedSectionActions(set),
-    ...createClaudeArtifactPanelSlice(set, get)
+    ...createClaudeArtifactPanelSlice(set, get),
+    ...createUiPinnedProjectActions(set)
   }) as UISlice

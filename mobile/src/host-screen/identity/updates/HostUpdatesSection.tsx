@@ -208,6 +208,7 @@ export function HostUpdatesSection(props: {
   const sheet = (
     <HostTopoUpdateSheet
       visible={sheetOpen}
+      hostId={hostId}
       hostName={props.hostName}
       update={topo}
       online={online}

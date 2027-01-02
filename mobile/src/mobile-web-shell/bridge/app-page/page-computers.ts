@@ -129,6 +129,7 @@ export function publishPageComputers(
       }
       const client = createBridgeRpcClient({
         ...createTopoBridgePageTransport(channels.port(hostId)),
+        hostId,
         frameOverheadBytes: computerTagBytes(hostId)
       })
       open.set(hostId, { client, store: createPageDeviceStore(client), holders: 1 })

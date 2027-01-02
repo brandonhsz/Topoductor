@@ -56,6 +56,7 @@ export function useHomeUpdateSheets(isOnline: (hostId: string) => boolean) {
       <>
         <HostTopoUpdateSheet
           visible={oneOpen}
+          hostId={one?.id}
           hostName={one?.name ?? ''}
           update={update}
           waiting={waiting}

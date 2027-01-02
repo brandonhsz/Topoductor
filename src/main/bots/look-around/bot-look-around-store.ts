@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { isFileMissing } from '#shared/errors/errno-code'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { SUGGESTION_SOURCES } from '../../../shared/bots/look-around/bot-look-around'
 import { backgroundRunSessionIds, EMPTY_BOT_LOOK, type BotLookState } from './bot-look-around-state'
@@ -51,7 +52,7 @@ const RunSchema = lazyZodSchema(() =>
   })
 )
 
-const BotLookSchema = lazyZodSchema(() =>
+export const BotLookSchema = lazyZodSchema(() =>
   z.object({
     armedAt: z.number().optional(),
     runs: z.array(RunSchema),
@@ -97,8 +98,11 @@ export function lookAroundFileIo(path: () => string): LookAroundStoreIo {
     read: () => {
       try {
         return readFileSync(path(), 'utf8')
-      } catch {
-        return null
+      } catch (error) {
+        if (isFileMissing(error)) {
+          return null
+        }
+        throw error
       }
     },
     write: async (text) => {
@@ -125,6 +129,8 @@ export class BotLookAroundStore {
   private runOwners: RunOwners | null = null
   private writing: Promise<void> = Promise.resolve()
   private saveQueued = false
+  private failed: unknown = null
+  private unreadable = false
 
   constructor(
     private readonly io: LookAroundStoreIo,
@@ -135,17 +141,26 @@ export class BotLookAroundStore {
 
   private all(): Map<string, BotLookState> {
     if (!this.bots) {
-      const text = this.io.read()
       let parsed: z.infer<typeof FileSchema> | null = null
       try {
+        const text = this.io.read()
         parsed = text ? FileSchema.parse(JSON.parse(text)) : null
       } catch (error) {
         // Unreadable: start again rather than block the bot; suggestions are cheap to make again.
         console.warn('[bots] look-around record unreadable; starting it again', error)
+        this.unreadable = true
       }
       this.bots = new Map(Object.entries(parsed?.bots ?? {}))
     }
     return this.bots
+  }
+
+  /** Throws when this run started again on a file that it could not read. */
+  assertRead(): void {
+    this.all()
+    if (this.unreadable) {
+      throw new Error('bot_look_unreadable')
+    }
   }
 
   get(botId: string): BotLookState {
@@ -228,9 +243,12 @@ export class BotLookAroundStore {
     }
   }
 
-  /** Resolves once every change so far is on disk. */
-  flushed(): Promise<void> {
-    return this.writing
+  /** Resolves once every change so far is on disk; rejects when it could not be written. */
+  async flushed(): Promise<void> {
+    await this.writing
+    if (this.failed) {
+      throw this.failed
+    }
   }
 
   private save(): void {
@@ -240,11 +258,15 @@ export class BotLookAroundStore {
     }
     this.saveQueued = true
     this.writing = this.writing
-      .then(() => {
+      .then(async () => {
         this.saveQueued = false
-        return this.io.write(JSON.stringify({ bots: Object.fromEntries(this.all()) }))
+        await this.io.write(JSON.stringify({ bots: Object.fromEntries(this.all()) }))
+        this.failed = null
       })
-      .catch((error: unknown) => console.warn('[bots] could not save look-around record', error))
+      .catch((error: unknown) => {
+        this.failed = error
+        console.warn('[bots] could not save look-around record', error)
+      })
   }
 }
 
