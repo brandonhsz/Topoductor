@@ -147,7 +147,15 @@ export const CONNECTOR_BOT_MASCOT_IDS = [
   'Q1',
   'R3',
   'S2',
-  'T1'
+  'T1',
+  'MO1',
+  'MO2',
+  'MO3',
+  'MO4',
+  'MO5',
+  'MO6',
+  'MO7',
+  'MO8'
 ] as const
 
 // A bot's uploaded picture: a square PNG of 512 to 2000 px, at most this many bytes.

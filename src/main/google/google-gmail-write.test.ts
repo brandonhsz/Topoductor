@@ -203,7 +203,7 @@ it('keeps the latest MIME bytes and a Bcc missing from them when revising only t
   const [lastHeaders, ...body] = content.split('\r\n\r\n')
   const edited = 'Bcc: hidden@example.net\r\nSubject: Plan revised'
   expect(upload).toContain(
-    `message/rfc822\r\n\r\n${headers}${[`${lastHeaders}\r\n${edited}`, ...body].join('\r\n\r\n')}\r\n--orca-`
+    `message/rfc822\r\n\r\n${headers}${[`${lastHeaders}\r\n${edited}`, ...body].join('\r\n\r\n')}\r\n--topo-`
   )
   expect(result).toMatchObject({
     subject: 'Plan revised',

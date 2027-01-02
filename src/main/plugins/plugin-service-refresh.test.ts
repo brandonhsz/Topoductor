@@ -360,7 +360,7 @@ describe('MCP servers of a development plugin whose folder breaks', () => {
       publisher: 'samples',
       name: id,
       version: '1.0.0',
-      engines: { topo: '>=1.0.0' },
+      engines: { orca: '>=1.0.0' },
       pluginApi: 1,
       contributes: { mcpServers: [{ name: id, url: urlOf(id) }] }
     }

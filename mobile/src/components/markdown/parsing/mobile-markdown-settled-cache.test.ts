@@ -148,7 +148,7 @@ describe('createMobileMarkdownSettledCache', () => {
     const updated = resolveChatTree(cache, source, (link) => link.pathText === 'src/a.ts', repo)
     expect(collectLinkUrls(updated)).toEqual([
       createNativeChatFileHref('src/a.ts'),
-      'https://github.com/stablyai/orca/issues/123'
+      'https://github.com/stablyai/topo/issues/123'
     ])
     expect(collectLinkUrls(initial)).toEqual([])
   })
