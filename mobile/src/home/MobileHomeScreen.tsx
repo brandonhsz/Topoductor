@@ -46,6 +46,7 @@ import { MadrigueraHome } from '../madriguera/MadrigueraHome'
 import { MadrigueraModeSwitch } from '../madriguera/MadrigueraModeSwitch'
 import { setHomeMode, useHomeMode } from '../madriguera/madriguera-preferences'
 import { useMadrigueraHomeTabs } from '../madriguera/use-madriguera-home-tabs'
+import { useCodeHomeData } from '../madriguera/use-code-home-data'
 import { MobileHomeAgentsTab } from './tabs/MobileHomeAgentsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
@@ -252,6 +253,7 @@ export function MobileHomeScreen() {
     [openBotHome, router, t]
   )
   const madriguera = useMadrigueraHomeTabs({ bots, selectTab, openBot, openBotHome })
+  const codeData = useCodeHomeData(data, madriguera.assistant.botIds)
   // + shows only when a connected computer takes a new bot; the tab's lines say why not.
   const canCreateBot = useMemo(
     () => homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined),
@@ -317,7 +319,7 @@ export function MobileHomeScreen() {
               >
                 {id === 'activity' ? (
                   <MobileHomeFeedTab
-                    data={data}
+                    data={codeData}
                     bottomInset={feedBottomInset}
                     agentHandlers={agentActions.handlers}
                     workflowRuns={workflowRuns.runs}
@@ -335,7 +337,7 @@ export function MobileHomeScreen() {
                   />
                 ) : id === 'bots' ? (
                   <MobileHomeBotsTab
-                    data={data}
+                    data={codeData}
                     bottomInset={spacing.xl}
                     active={id === tab}
                     onBarHeightChange={setBotsBarHeight}
@@ -347,7 +349,7 @@ export function MobileHomeScreen() {
                   />
                 ) : id === 'workspaces' ? (
                   <MobileHomeAgentsTab
-                    data={data}
+                    data={codeData}
                     handlers={agentActions.handlers}
                     active={id === tab}
                     onBarHeightChange={setAgentsBarHeight}
@@ -366,7 +368,7 @@ export function MobileHomeScreen() {
                   />
                 ) : (
                   <MobileHomeMorePane
-                    data={data}
+                    data={codeData}
                     section={moreSection}
                     active={id === tab}
                     automationsBottomInset={automationsBottomInset}
@@ -397,8 +399,8 @@ export function MobileHomeScreen() {
               active={madriguera.on ? madriguera.tab : tab}
               madrigueraBadge={madriguera.assistant.row?.needsYou ?? 0}
               bottomInset={insets.bottom}
-              activityBadge={data.agentsNeedingYou.length + workflowRuns.waiting.length}
-              botsBadge={data.bots.needsYou}
+              activityBadge={codeData.agentsNeedingYou.length + workflowRuns.waiting.length}
+              botsBadge={codeData.bots.needsYou}
               workflowsBadge={workflowRuns.waiting.length}
               onSelect={madriguera.selectBarTab}
             />

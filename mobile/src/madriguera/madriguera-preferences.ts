@@ -11,7 +11,7 @@ export const { useValue: useHomeMode, setValue: setHomeMode } = createStoredPref
   saveFailedMessage: 'Home mode could not be saved'
 })
 
-/** The assistant's row key when more than one computer runs one; empty picks the first. */
+/** The assistant's bot id: the one set up or picked here; empty picks the first. */
 export const { useValue: useMadrigueraBotKey, setValue: setMadrigueraBotKey } =
   createStoredPreference<string>({
     key: 'topo:madrigueraBotKey',
